@@ -1,6 +1,6 @@
 namespace model;
 
-public sealed class Biome
+public sealed class Biome : StaticType<Biome>
 {
     public static readonly Biome IceAndSnow = new(
         "iceAndSnow", 
@@ -104,12 +104,9 @@ public sealed class Biome
         description: "A lone fire mountain: a steep, dark cone with a smoking crater, black lava fields and grey ash on its flanks, and hot springs and yellow sulphur vents at its foot. Little grows on it but birch, heather and fireweed. Etna, Hekla, Fuji.",
         lore: "Every people says a smith or a dragon lives under it, and the Dwarves do not contradict either. The soil at its foot is the richest there is, so it is farmed between its tempers.");
 
-    public string Id { get; }
-    public string Name { get; }
     public string Description { get; }
     public string Lore { get; }
 
-    private Biome(string id, string name, string description, string lore) =>
-        (Id, Name, Description, Lore) =
-        (id, name, description, lore);
+    private Biome(string id, string name, string description, string lore) : base(id, name) =>
+        (Description, Lore) = (description, lore);
 }

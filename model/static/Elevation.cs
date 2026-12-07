@@ -1,6 +1,6 @@
 namespace model;
 
-public sealed class Elevation
+public sealed class Elevation : StaticType<Elevation>
 {
     public static readonly Elevation Ocean = new(
         "ocean", "Ocean", 0,
@@ -23,19 +23,10 @@ public sealed class Elevation
         description: "High ranges of bare rock, with snow on the peaks, cliffs, scree and deep gorges. Forest clings to the lower slopes, torrents fall white to the valleys, and the few roads cross by high passes.",
         lore: "The gods live on the peaks and the Dwarves under them. A pass is a kingdom's gate, and the peoples of the heights have never been ruled for long.");
 
-    public static IReadOnlyList<Elevation> All { get; } =
-    [
-        Ocean, FlatLand, Lowland, Hills, Mountains
-    ];
-
-
-    public string Id { get; }
-    public string Name { get; }
     public int Value { get; }
     public string Description { get; }
     public string Lore { get; }
 
-    private Elevation(string id, string name, int value, string description, string lore) =>
-        (Id, Name, Value, Description, Lore) =
-        (id, name, value, description, lore);
+    private Elevation(string id, string name, int value, string description, string lore) : base(id, name) =>
+        (Value, Description, Lore) = (value, description, lore);
 }

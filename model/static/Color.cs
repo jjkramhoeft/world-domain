@@ -1,6 +1,6 @@
 namespace model;
 
-public sealed class Color
+public sealed class Color : StaticType<Color>
 {
     public static readonly Color White = new("white", "White", "#F2F0E6");
     public static readonly Color Cream = new("cream", "Cream", "#E8DCC0");
@@ -27,11 +27,8 @@ public sealed class Color
     public static readonly Color ForestGreen = new("forestGreen", "Forest green", "#1F4D2B");
     public static readonly Color Olive = new("olive", "Olive", "#6B7A2A");
 
-    public string Id { get; }
-    public string Name { get; }
     public string Hex { get; }
 
-    private Color(string id, string name, string hex) => 
-        (Id, Name, Hex) = 
-        (id, name, hex);
+    private Color(string id, string name, string hex) : base(id, name) =>
+        Hex = hex;
 }
