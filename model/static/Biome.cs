@@ -18,7 +18,7 @@ public sealed class Biome
         "coldSteppe", 
         name: "Cold steppe",
         description: "The Mongolian and Kazakh steppe, the high plateau steppe, Patagonia.",
-        lore: "The sea of grass. The Grass riders hold that it belongs to no one and that walls are an insult to it. Every few generations it empties itself onto the settled lands.");
+        lore: "The sea of grass. The Grassriders hold that it belongs to no one and that walls are an insult to it. Every few generations it empties itself onto the settled lands.");
 
     public static readonly Biome BorealForest = new(
         "borealForest", 

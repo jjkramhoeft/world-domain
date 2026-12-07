@@ -9,7 +9,7 @@ public sealed class Elevation
     public static readonly Elevation FlatLand = new(
         "flatLand", "Flat land", 1,
         description: "Level land under a wide sky, with a far, straight horizon: plains, river flats and marsh. Rivers wind slowly across it, roads run straight, and a tower is seen from a day away.",
-        lore: "There is nowhere to hide and nothing to stop an army or a flood. The people of the plain build mounds, dikes and walls, and watch the horizon.");
+        lore: "There is nowhere to hide and nothing to stop an army or a flood. The people of the plain build mounds, dykes and walls, and watch the horizon.");
     public static readonly Elevation Lowland = new(
         "lowland", "Lowland", 2,
         description: "Gently rolling country of low rises and broad, shallow valleys, easy to plough and to cross. Fields, hedges and woods cover the swells, and a village lies in every hollow.",

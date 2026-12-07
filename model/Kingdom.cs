@@ -1,7 +1,7 @@
 namespace model;
 
 /// <summary>
-/// A stub for the top level entity in the game world domain. A kingdom contains counties, which contain parishes.
+/// A stub for the top-level entity in the game world domain. A kingdom contains counties, which contain parishes.
 /// </summary>
 public class Kingdom
 {
