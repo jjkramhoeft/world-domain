@@ -256,10 +256,12 @@ Then run the demo app and look at the map:
 dotnet run --project MapDemo -c Release
 ```
 
-Open http://localhost:5288. "Under the pointer" lists the races of a kingdom with their
-persons where the race is a main race or a minority race of the kingdom, the factions with
-their lead race, and the races of a Prospect and of a settlement. The reference tests fail
-from now on: the new race has changed every world (step 3).
+Open http://localhost:5288, turn the layer Prospects or Names on and click the map. "Under
+the pointer" then lists the races of the kingdom with their persons, the minority races
+marked, the factions with their lead race, and the races of the Prospect of the hamlet.
+With the travel network on, it shows the settlement of the hamlet with the persons of each
+race. A race that is not a race of the kingdom is not listed. The reference tests of the
+Planned stage and later fail from now on: the new race has changed every world (step 3).
 
 Check the result. A race has 0 persons in a kingdom it is not a race of, so look at more
 than a handful of kingdoms. For numbers, read them in a throwaway program:
@@ -284,9 +286,9 @@ Do step 2 first and look at the numbers. Then change these together:
 
 | Where | What |
 |---|---|
-| [model/static/Race.cs](../model/static/Race.cs) | Write the description and the lore of the race: the parts "Appearance" and "History and lore" of its entry in races-basis.md, each on one line. Add its id to the `appreciated` and `hated` lists of the races that appreciate or hate it. The value may be moved to its group in the file: every world changes with a new race anyway, and the order of the file is the order of every table in the docs. Update the counts in the summary of the type. |
+| [model/static/Race.cs](../model/static/Race.cs) | Write the description and the lore of the race: the parts "Appearance" and "History and lore" of its entry in races-basis.md, each on one line. Add its id to the `appreciated` and `hated` lists of the races that appreciate or hate it. The value stays last in the file, as every new value of the reference data does (readme, "Reference data"), so the race is the last row of every table in the docs too. Update the counts in the summary of the type. |
 | [model/static/Hairstyle.cs](../model/static/Hairstyle.cs), [Outfit.cs](../model/static/Outfit.cs), [Accessory.cs](../model/static/Accessory.cs) | Name the race in the hairstyles, the outfits and the accessories it wears (`WornBy.Races`), or add values for it, each with its description and lore. Every race needs a hairstyle and an outfit for each sex at each wealth: nothing checks it, and a person without one has none. [model/static/RaceGroups.cs](../model/static/RaceGroups.cs) holds the groups of races that dress alike. A new value is a row of [research/portrait-components.md](research/portrait-components.md) first, and it goes last in its list. |
-| [WorldGenerator/Names/SettlementNameLexicons.cs](../WorldGenerator/Names/SettlementNameLexicons.cs) | Write the lexicon of the race: its first parts and its place words for the names of its cities, towns and villages (society-generation.md section 5.3). Every tongue has place words for a city and for a town, and no first part or place word stands twice in a list. Adding a lexicon does not change the names the other races give. |
+| [WorldGenerator/Names/SettlementNameLexicons.cs](../WorldGenerator/Names/SettlementNameLexicons.cs) | Write the lexicon of the race: its first parts and its place words for the names of its cities, towns and villages (society-generation.md section 5.3). Every tongue has place words for a city and for a town, and no first part or place word stands twice in a list: nothing checks the two. Adding a lexicon does not change the names the other races give. |
 | [city-and-town-names.md](city-and-town-names.md) | Add the section of the race: what its names are built from, and 50 names. Update the counts at the top. |
 | [society-generation.md](society-generation.md) section 2 | Update the count in the parameter table ("28") and the list of names below it. |
 | [society-generation.md](society-generation.md) section 5.3 | Add the row of the race to the table of lexicons, and update the count of 28. |
@@ -295,7 +297,7 @@ Do step 2 first and look at the numbers. Then change these together:
 | [races-basis.md](races-basis.md) | Add the entry of the race, its row in the list and in the habitat table, and the counts at the top. |
 | [README.md](../README.md), Race | Update the count ("the 28 values of `Race`") and the number of human peoples. |
 | [map-generation-research.md](map-generation-research.md) section 10.7 | Update the count of 28 and say where the weights of the new race come from. |
-| `WorldGenerator.Tests` | Set the reference hashes of the Planned stage and of every later stage again: `ReferenceTests` (the Planned kingdoms and the views that show Prospects), `SettleTests` and `PeopleTests`. The hashes of the map itself stay: a race changes nothing before the Planned stage. A failing test prints the new hash. |
+| `WorldGenerator.Tests` | Set the reference hashes that fail again: those of the Planned kingdoms in `ReferenceTests`, and those of `SettleTests` and `PeopleTests`. The hashes of the map and of its views stay: a race changes nothing before the Planned stage. A failing test prints the new hash. |
 
 The Parameter Set holds no race, so it does not change.
 
