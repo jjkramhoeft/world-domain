@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map demo</title>
+<style>
+  :root {
+    --bg: #f4f2ec; --panel: #fbfaf6; --ink: #1f2328; --muted: #646b73; --line: #d9d5c9;
+    --accent: #2f6f4f; --accent-ink: #ffffff; --field: #ffffff; --warn: #9a3412; --map-bg: #1d3550;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --panel: #1c2026; --ink: #e6e3da; --muted: #9aa1a9; --line: #313741;
+      --accent: #6fbf94; --accent-ink: #10231a; --field: #12151a; --warn: #f0a070; --map-bg: #0e1b2a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-columns: 340px 1fr; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 16px; }
+  h1 { font-size: 17px; margin: 0 0 2px; letter-spacing: .01em; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 20px 0 8px; }
+  p.sub { margin: 0; color: var(--muted); font-size: 12.5px; }
+  input[type=text] { width: 100%; background: var(--field); color: var(--ink); border: 1px solid var(--line);
+         border-radius: 6px; padding: 7px 9px; font: inherit; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 6px;
+           padding: 6px 12px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > input { flex: 1; min-width: 0; }
+  .segmented { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .segmented label { text-align: center; padding: 6px 0; cursor: pointer; background: var(--field); border-right: 1px solid var(--line); }
+  .segmented label:last-child { border-right: 0; }
+  .segmented input { position: absolute; opacity: 0; }
+  .segmented label:has(input:checked) { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .segmented label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+  .error { color: var(--warn); font-size: 12.5px; margin: 6px 0 0; min-height: 1em; }
+
+  #inspect { transition: opacity .15s; }
+  #inspect.stale { opacity: .55; }
+  #inspect h3 { font-size: 13px; margin: 14px 0 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  #inspect h3 small { color: var(--muted); font: 11.5px ui-monospace, Consolas, monospace; font-weight: 400; }
+  #inspect dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; }
+  #inspect dt { color: var(--muted); }
+  #inspect dd { margin: 0; overflow-wrap: anywhere; }
+  #inspect ul { list-style: none; margin: 4px 0 0; padding: 0; }
+  #inspect li { display: grid; grid-template-columns: 34px 1fr 34px; gap: 6px; align-items: baseline; }
+  #inspect li .abbr { font: 600 11px ui-monospace, Consolas, monospace; letter-spacing: .04em; }
+  #inspect li .amount { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  #inspect li small { color: var(--muted); }
+
+  main { position: relative; overflow: hidden; background: var(--map-bg); cursor: grab; touch-action: none; user-select: none; }
+  main.dragging { cursor: grabbing; }
+  #tiles img { position: absolute; width: 256px; height: 256px; image-rendering: auto; pointer-events: none; }
+  #pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #fff; border-radius: 50%;
+         box-shadow: 0 0 0 1.5px #000a; pointer-events: none; display: none; }
+  .overlay { position: absolute; background: color-mix(in srgb, var(--panel) 92%, transparent); color: var(--ink);
+             border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+  #legend { right: 12px; top: 12px; padding: 8px 10px; max-height: calc(100% - 24px); overflow-y: auto; cursor: default; }
+  #legend:empty { display: none; }
+  #legend h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 8px 0 4px; }
+  #legend h4:first-child { margin-top: 0; }
+  #legend ul { list-style: none; margin: 0; padding: 0; }
+  #legend li { display: flex; gap: 7px; align-items: center; white-space: nowrap; }
+  #legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #0003; flex: none; }
+  #zoom { left: 12px; top: 12px; display: grid; overflow: hidden; }
+  #zoom button { border: 0; border-radius: 0; width: 34px; height: 32px; font-size: 18px; line-height: 1; padding: 0; background: transparent; }
+  #zoom button + button { border-top: 1px solid var(--line); }
+  #scale { left: 12px; bottom: 12px; padding: 4px 8px 6px; pointer-events: none; }
+  #scale div { height: 4px; border: 1px solid var(--ink); border-top: 0; margin-top: 2px; }
+  #status { right: 12px; bottom: 12px; padding: 4px 8px; font: 11.5px ui-monospace, Consolas, monospace; pointer-events: none; }
+  #status:empty { display: none; }
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 46vh) 1fr; }
+    aside { border-right: 0; border-top: 1px solid var(--line); order: 2; }
+    #legend { max-width: 46%; max-height: 55%; font-size: 11px; }
+    #legend li { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Map demo</h1>
+  <p class="sub" id="foundation">Loading the foundation…</p>
+
+  <h2>Seed</h2>
+  <form id="seed-form" class="row">
+    <input type="text" id="seed" aria-label="Seed text" autocomplete="off" spellcheck="false">
+    <button class="primary" type="submit">Generate</button>
+  </form>
+  <p class="error" id="seed-error" role="alert"></p>
+
+  <h2>Base map</h2>
+  <div class="segmented" role="radiogroup" aria-label="Base map">
+    <label><input type="radio" name="mode" value="map" checked>Elevation</label>
+    <label><input type="radio" name="mode" value="biomes">Biomes</label>
+    <label><input type="radio" name="mode" value="height">Height</label>
+    <label><input type="radio" name="mode" value="none">Blank</label>
+  </div>
+  <p class="note" id="mode-note"></p>
+
+  <h2>Layers</h2>
+  <div class="checks" id="layers">
+    <label><input type="checkbox" value="mainborders" checked>Coast and kingdoms</label>
+    <label><input type="checkbox" value="otherborders" checked>Counties and hamlets</label>
+    <label><input type="checkbox" value="rivers" checked>Rivers</label>
+    <label><input type="checkbox" value="lakes" checked>Lakes</label>
+    <label><input type="checkbox" value="hillshade">Hillshade</label>
+    <label><input type="checkbox" value="final">Final biomes</label>
+    <label><input type="checkbox" value="temperature">Temperature</label>
+    <label><input type="checkbox" value="precipitation">Precipitation</label>
+    <label><input type="checkbox" value="prosperity">Prosperity</label>
+    <label><input type="checkbox" value="supernatural">Supernatural</label>
+  </div>
+  <p class="note">Height, hillshade and final biomes build the height map of every kingdom in view, which takes a moment.</p>
+
+  <h2>Under the pointer</h2>
+  <div id="inspect"><p class="note">Click the map to see the kingdom, county and hamlet at that point.</p></div>
+</aside>
+
+<main id="map" aria-label="Map">
+  <div id="tiles"></div>
+  <div id="pin"></div>
+  <div id="legend" class="overlay"></div>
+  <div id="zoom" class="overlay"><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button></div>
+  <div id="scale" class="overlay"><span></span><div></div></div>
+  <div id="status" class="overlay"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const map = $('map'), tilesEl = $('tiles');
+const state = { version: 0, tile: 256, baseMpp: 2000, maxZoom: 6, zoom: 2, cx: 192000, cy: 192000, mode: 'map', pinned: null, legend: null };
+const tiles = new Map();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const mpp = () => state.baseMpp / 2 ** state.zoom;
+const layers = () => [...document.querySelectorAll('#layers input:checked')].map(i => i.value);
+
+function draw() {
+  const w = map.clientWidth, h = map.clientHeight, m = mpp(), span = state.tile * m;
+  const left = state.cx - w / 2 * m, top = state.cy - h / 2 * m;
+  const query = `?mode=${state.mode}&layers=${layers().join(',')}`;
+  const wanted = new Set();
+  for (let ty = Math.floor(top / span); ty <= Math.floor((top + h * m) / span); ty++)
+    for (let tx = Math.floor(left / span); tx <= Math.floor((left + w * m) / span); tx++) {
+      const key = `${state.version}/${state.zoom}/${tx}/${ty}.png${query}`;
+      wanted.add(key);
+      let img = tiles.get(key);
+      if (!img) {
+        img = new Image();
+        img.alt = '';
+        img.draggable = false;
+        img.src = `/api/tiles/${key}`;
+        tiles.set(key, img);
+        tilesEl.appendChild(img);
+      }
+      img.style.left = Math.round((tx * span - left) / m) + 'px';
+      img.style.top = Math.round((ty * span - top) / m) + 'px';
+    }
+  for (const [key, img] of tiles)
+    if (!wanted.has(key)) { img.src = ''; img.remove(); tiles.delete(key); }
+
+  const pin = $('pin');
+  if (state.pinned) {
+    pin.style.display = 'block';
+    pin.style.left = (state.pinned.x - left) / m + 'px';
+    pin.style.top = (state.pinned.y - top) / m + 'px';
+  } else pin.style.display = 'none';
+
+  // A scale bar of a round number of kilometres, about 120 px wide.
+  const km = [1, 2, 5, 10, 20, 50, 100, 200].find(k => k * 1000 / m >= 90) ?? 200;
+  $('scale').firstElementChild.textContent = km + ' km';
+  $('scale').lastElementChild.style.width = km * 1000 / m + 'px';
+}
+
+function toWorld(ev) {
+  const r = map.getBoundingClientRect(), m = mpp();
+  return { x: state.cx + (ev.clientX - r.left - r.width / 2) * m, y: state.cy + (ev.clientY - r.top - r.height / 2) * m };
+}
+
+function setZoom(z, anchor) {
+  z = Math.max(0, Math.min(state.maxZoom, z));
+  if (z === state.zoom) return;
+  if (anchor) {
+    // Keep the world point under the pointer where it is.
+    const before = mpp(), after = state.baseMpp / 2 ** z;
+    state.cx = anchor.x + (state.cx - anchor.x) * after / before;
+    state.cy = anchor.y + (state.cy - anchor.y) * after / before;
+  }
+  state.zoom = z;
+  draw();
+}
+
+let drag = null;
+map.addEventListener('pointerdown', ev => {
+  if (ev.target.closest('.overlay')) return;
+  map.setPointerCapture(ev.pointerId);
+  drag = { x: ev.clientX, y: ev.clientY, cx: state.cx, cy: state.cy, moved: false };
+  map.classList.add('dragging');
+});
+map.addEventListener('pointermove', ev => {
+  const p = toWorld(ev);
+  $('status').textContent = `${(p.x / 1000).toFixed(1)} km, ${(p.y / 1000).toFixed(1)} km`;
+  if (!drag) return;
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  state.cx = drag.cx - dx * mpp();
+  state.cy = drag.cy - dy * mpp();
+  draw();
+});
+map.addEventListener('pointerup', ev => {
+  map.classList.remove('dragging');
+  const wasDrag = drag?.moved;
+  const started = drag !== null;
+  drag = null;
+  if (started && !wasDrag) inspect(toWorld(ev));
+});
+map.addEventListener('pointerleave', () => { $('status').textContent = ''; });
+map.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  setZoom(state.zoom + (ev.deltaY < 0 ? 1 : -1), toWorld(ev));
+}, { passive: false });
+$('zoom-in').addEventListener('click', () => setZoom(state.zoom + 1));
+$('zoom-out').addEventListener('click', () => setZoom(state.zoom - 1));
+window.addEventListener('resize', draw);
+
+// The base map and the layers.
+const modeNotes = {
+  map: 'The elevation of each county.',
+  biomes: 'The biome of each hamlet: estimated, or final with the height map.',
+  height: 'The height map, tinted by height.',
+  none: 'A blank base, to look at the layers alone.',
+};
+
+function showLegend() {
+  const legend = state.legend;
+  if (!legend) return;
+  const block = (title, items) => `<h4>${esc(title)}</h4><ul>${items.map(([colour, text]) =>
+    `<li><i style="background:${esc(colour)}"></i>${esc(text)}</li>`).join('')}</ul>`;
+  const range = b => b.From == null ? `below ${b.To}` : b.To == null ? `${b.From} and up` : `${b.From} – ${b.To}`;
+  let html = '';
+  if (state.mode === 'map') html += block('Elevation', legend.Elevations.map(e => [e.Colour, e.Name]));
+  if (state.mode === 'biomes') html += block('Biome', legend.Biomes.map(b => [b.Colour, b.Name]));
+  const on = layers();
+  for (const field of legend.Fields)
+    if (on.includes(field.Layer))
+      html += block(`${field.Name} (${field.Unit})`, field.Bands.map(b => [b.Colour, range(b)]));
+  $('legend').innerHTML = html;
+}
+
+function viewChanged() {
+  state.mode = document.querySelector('input[name=mode]:checked').value;
+  $('mode-note').textContent = modeNotes[state.mode];
+  showLegend();
+  draw();
+}
+document.querySelectorAll('input[name=mode]').forEach(i => i.addEventListener('change', viewChanged));
+$('layers').addEventListener('change', viewChanged);
+
+// Under the pointer.
+let inspectRun = 0;
+async function inspect(p) {
+  const run = ++inspectRun;
+  state.pinned = p;
+  draw();
+  const box = $('inspect');
+  box.classList.add('stale');
+  // The final form needs the height map: ask for it only when the map already shows it.
+  const final = state.mode === 'height' || layers().includes('final') || layers().includes('hillshade');
+  try {
+    const response = await fetch(`/api/inspect?x=${p.x}&y=${p.y}&final=${final}`);
+    if (!response.ok) throw new Error(`The server answered ${response.status}.`);
+    const d = await response.json();
+    if (run !== inspectRun) return;
+    box.innerHTML = renderInspect(d);
+  } catch (e) {
+    if (run !== inspectRun) return;
+    box.innerHTML = `<p class="error">${esc(e.message)}</p>`;
+  } finally {
+    if (run === inspectRun) box.classList.remove('stale');
+  }
+}
+
+function rows(pairs) {
+  return '<dl>' + pairs.filter(([, v]) => v !== null && v !== undefined && v !== '')
+    .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
+}
+
+function renderInspect(d) {
+  const k = d.Kingdom, c = d.County, h = d.Hamlet;
+  let html = `<h3>Kingdom <small>${esc(k.Id)}</small></h3>` + rows([
+    ['Stage', k.Stage],
+    ['Sea access', k.HasSeaAccess ? 'yes' : 'landlocked'],
+    ['Counties', `${k.Counties} (${k.LandCounties} land)`],
+    ['Hamlets', k.Hamlets],
+    ['Lakes', k.Lakes],
+  ]);
+  html += `<h3>County <small>${esc(c.Id)}</small></h3>` + rows([
+    ['Elevation', c.Elevation],
+    ['Bedrock', c.Bedrock],
+    ['Hamlets', c.Hamlets],
+  ]);
+  html += `<h3>Hamlet <small>${esc(h.Id)}</small></h3>` + rows([
+    ['Kind', h.IsOcean ? 'ocean' : h.IsCoastal ? 'coastal land' : 'land'],
+    ['Biome', h.Biome && `${h.Biome} (${h.IsFinal ? 'final' : 'estimated'})`],
+    ['Climate', h.Belt && `${h.Belt}, ${h.TemperatureC} °C, ${h.PrecipitationMm} mm/yr`],
+    ['Height', h.HeightAtPointM != null ? `${h.HeightAtPointM} m here, ${h.MeanHeightM ?? '–'} m mean` : null],
+    ['Food', h.Food],
+    ['Wealth', h.Wealth],
+    ['Flora', h.Flora.join(', ')],
+    ['Fauna', h.Fauna.join(', ')],
+  ]);
+  if (h.Resources.length)
+    html += '<h3>Resources</h3><ul>' + h.Resources.map(r =>
+      `<li><span class="abbr">${esc(r.Abbreviation)}</span><span>${esc(r.Name)}${r.Variant ? ` <small>${esc(r.Variant)}${r.Deposit ? ', deposit' : ''}</small>` : ''}</span><span class="amount">${r.Amount.toFixed(2)}</span></li>`).join('') + '</ul>';
+  return html;
+}
+
+// The foundation.
+function show(f) {
+  state.version = f.Version;
+  state.tile = f.TileSize;
+  state.baseMpp = f.BaseMetresPerPixel;
+  state.maxZoom = f.MaxZoom;
+  $('seed').value = f.Seed;
+  $('foundation').textContent = `Seed “${f.Seed}” (${f.SeedValue}), generator version ${f.GeneratorVersion}`;
+  for (const [, img] of tiles) img.remove();
+  tiles.clear();
+  state.pinned = null;
+  $('inspect').innerHTML = '<p class="note">Click the map to see the kingdom, county and hamlet at that point.</p>';
+  viewChanged();
+}
+
+$('seed-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  $('seed-error').textContent = '';
+  try {
+    const response = await fetch('/api/foundation', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Seed: $('seed').value }),
+    });
+    if (!response.ok) throw new Error((await response.json()).error ?? `The server answered ${response.status}.`);
+    show(await response.json());
+  } catch (e) {
+    $('seed-error').textContent = e.message;
+  }
+});
+
+(async () => {
+  try {
+    const [foundation, legend] = await Promise.all([fetch('/api/foundation'), fetch('/api/legend')]);
+    state.legend = await legend.json();
+    show(await foundation.json());
+  } catch (e) {
+    $('foundation').textContent = 'The server did not answer: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>

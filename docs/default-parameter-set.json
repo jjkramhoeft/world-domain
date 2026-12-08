@@ -1,0 +1,254 @@
+{
+  "$schema": "./parameter-set.schema.json",
+  "Siting": {
+    "KingdomGridSizeKm": 128,
+    "KingdomJitter": 1,
+    "CountyGridSizeKm": 32,
+    "CountyJitter": 1,
+    "CountyWarp": 0,
+    "CountyWarpFrequency": 0.6,
+    "HamletGridSizeKm": 8,
+    "HamletJitter": 1,
+    "HamletWarp": 0.26,
+    "HamletWarpFrequency": 0.33,
+    "NestLevels": true,
+    "OceanSeedsPerKingdom": {
+      "Min": 0,
+      "Max": 2
+    },
+    "ElevationWeights": {
+      "FlatLand": 5,
+      "Lowland": 6,
+      "Hills": 1,
+      "Mountains": 1
+    }
+  },
+  "Outline": {
+    "OceanLinkChance": 0.4,
+    "OceanDoubleLinkChance": 0.05,
+    "OceanLinkRangeKingdoms": 2,
+    "OceanExpansionFrom": "Linked",
+    "OceanExpansionPasses": 1,
+    "OceanExpansionWeights": [
+      23,
+      33,
+      33,
+      10
+    ],
+    "CountyMergersPerKingdom": {
+      "Min": 2,
+      "Max": 4
+    },
+    "MergeAcrossCoast": false
+  },
+  "Detail": {
+    "HamletMergersPerCountyCell": {
+      "Min": 2,
+      "Max": 4
+    },
+    "Rivers": {
+      "AttractorsPerHamletCell": 10,
+      "StepKm": 1,
+      "InfluenceKm": 47.8,
+      "KillKm": 5,
+      "RandomMotion": 0.4,
+      "Wander": 0.23,
+      "PerceptionConeDegrees": 120,
+      "MainStemDominance": 0.24,
+      "PullPower": "Normal",
+      "Inertia": 0,
+      "SkipCoastalHamletCells": true,
+      "RiverPoorPrecipitationCutoffMm": 1470
+    },
+    "Lakes": {
+      "Frequency": 0.06,
+      "MinSizeKm": 1.5,
+      "MaxSizeKm": 5
+    }
+  },
+  "Elevation": {
+    "HeightMap": {
+      "ResolutionM": 1000,
+      "ChannelSlope": 0.01,
+      "Concavity": 0.4375,
+      "HillslopeMultiplier": 1,
+      "LevelFlatCounties": 1,
+      "MountainBelts": 0.5,
+      "KingdomRidgeM": 80,
+      "BasinDivideM": 30,
+      "DetailNoise": 1,
+      "ChannelDepthM": 3,
+      "SeaDepthM": 300,
+      "Hillslope": {
+        "FlatLand": 0.006,
+        "Lowland": 0.06,
+        "Hills": 0.15,
+        "Mountains": 0.277
+      },
+      "RiverGradientFactor": {
+        "FlatLand": 0.7,
+        "Lowland": 1,
+        "Hills": 1.8,
+        "Mountains": 3
+      },
+      "Floodplain": {
+        "Points": [
+          {
+            "BedHeightM": 0,
+            "HalfWidthM": 400
+          },
+          {
+            "BedHeightM": 100,
+            "HalfWidthM": 200
+          },
+          {
+            "BedHeightM": 400,
+            "HalfWidthM": 90
+          },
+          {
+            "BedHeightM": 1000,
+            "HalfWidthM": 30
+          }
+        ],
+        "ScaleWithRiverSize": true
+      }
+    },
+    "Biomes": {
+      "Cooling": [
+        {
+          "HeightM": 0,
+          "CoolingC": 0
+        },
+        {
+          "HeightM": 200,
+          "CoolingC": 1
+        },
+        {
+          "HeightM": 400,
+          "CoolingC": 5
+        },
+        {
+          "HeightM": 900,
+          "CoolingC": 11
+        },
+        {
+          "HeightM": 1250,
+          "CoolingC": 20
+        }
+      ],
+      "RiverPoorPrecipitationFactor": 0.2,
+      "MangroveMinTemperatureC": 20,
+      "MangroveMinAridity": 0.5,
+      "VolcanoChance": 0.0067,
+      "FloraPerHamlet": {
+        "Min": 3,
+        "Max": 6
+      },
+      "FaunaPerHamlet": {
+        "Min": 3,
+        "Max": 6
+      }
+    }
+  },
+  "Fields": {
+    "Precipitation": {
+      "FeatureSizeKm": 80,
+      "Octaves": 2,
+      "Lacunarity": 2.2,
+      "Gain": 0.55,
+      "Min": 100,
+      "Max": 12000,
+      "WarpKm": 200,
+      "WarpFeatureSizeKm": 500,
+      "Distribution": [
+        {
+          "Share": 0.05,
+          "Value": 150
+        },
+        {
+          "Share": 0.12,
+          "Value": 350
+        },
+        {
+          "Share": 0.43,
+          "Value": 700
+        },
+        {
+          "Share": 0.66,
+          "Value": 1400
+        },
+        {
+          "Share": 0.88,
+          "Value": 2800
+        }
+      ]
+    },
+    "InitialTemperature": {
+      "FeatureSizeKm": 110,
+      "Octaves": 2,
+      "Lacunarity": 2,
+      "Gain": 0.5,
+      "Min": -16,
+      "Max": 30,
+      "WarpKm": 300,
+      "WarpFeatureSizeKm": 800,
+      "Distribution": [
+        {
+          "Share": 0.055,
+          "Value": -10
+        },
+        {
+          "Share": 0.09,
+          "Value": -3
+        },
+        {
+          "Share": 0.21,
+          "Value": 3
+        },
+        {
+          "Share": 0.59,
+          "Value": 18
+        }
+      ]
+    },
+    "Prosperity": {
+      "FeatureSizeKm": 200,
+      "Octaves": 3,
+      "Lacunarity": 2,
+      "Gain": 0.5,
+      "Min": 1,
+      "Max": 100,
+      "WarpKm": 0,
+      "WarpFeatureSizeKm": 200,
+      "Distribution": []
+    },
+    "Supernatural": {
+      "FeatureSizeKm": 10,
+      "Octaves": 3,
+      "Lacunarity": 2,
+      "Gain": 0.5,
+      "Min": 0,
+      "Max": 100,
+      "WarpKm": 0,
+      "WarpFeatureSizeKm": 200,
+      "Distribution": [
+        {
+          "Share": 0.4,
+          "Value": 20
+        },
+        {
+          "Share": 0.7,
+          "Value": 40
+        },
+        {
+          "Share": 0.9,
+          "Value": 60
+        },
+        {
+          "Share": 0.99,
+          "Value": 80
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "map-demo",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "MapDemo", "-c", "Release", "--launch-profile", "http"],
+      "port": 5288
+    }
+  ]
+}

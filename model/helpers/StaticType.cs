@@ -19,12 +19,19 @@ public abstract class StaticType<T> where T : StaticType<T>
     public string Id { get; }
     public string Name { get; }
 
+    /// <summary>
+    /// The place of the value in <see cref="All"/>, from 0. The generation reads it where a value
+    /// is part of a hash or indexes a table, so a new value goes last.
+    /// </summary>
+    public int Index { get; }
+
     protected StaticType(string id, string name)
     {
         if (!byId.TryAdd(id, (T)this))
             throw new InvalidOperationException($"Duplicate {typeof(T).Name} id '{id}'.");
         Id = id;
         Name = name;
+        Index = all.Count;
         all.Add((T)this);
     }
 
@@ -40,4 +47,15 @@ public abstract class StaticType<T> where T : StaticType<T>
         byId.TryGetValue(id, out value);
 
     public override string ToString() => Id;
+}
+
+public static class StaticTypeExtensions
+{
+    /// <summary>Whether the value is one of <paramref name="values"/>. A null value is none of them.</summary>
+    public static bool In<T>(this T? value, params ReadOnlySpan<T> values) where T : StaticType<T>
+    {
+        foreach (var candidate in values)
+            if (ReferenceEquals(value, candidate)) return true;
+        return false;
+    }
 }
