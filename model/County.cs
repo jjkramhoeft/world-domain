@@ -7,12 +7,12 @@ public class County
 {
     public string Name { get; set; }
     public Elevation? Elevation { get; set; }
-    public List<Parish> Parishes { get; set; }
+    public List<Hamlet> Hamlets { get; set; }
 
     public County()
     {
         Name = "unnamed";
         Elevation = null;
-        Parishes = [];
+        Hamlets = [];
     }
 }
