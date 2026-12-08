@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Boreal forest</title>
+  <path d="M22.67 10L25.79 14.89L24.23 14.89L27.35 19.77L25.27 19.77L28.39 24.67L16.95 24.67L20.07 19.77L17.99 19.77L21.11 14.89L19.55 14.89z"/>
+  <path d="M22.67 24.67V28"/>
+  <path d="M12 3.33L16.2 9.92L14.09 9.92L18.31 16.49L15.51 16.49L19.71 23.07L4.29 23.07L8.51 16.49L5.69 16.49L9.89 9.92L7.8 9.92z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M12 23.07V28"/>
+  <path d="M3.33 28h25.33"/>
+</svg>

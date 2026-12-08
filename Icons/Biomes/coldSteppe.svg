@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Cold steppe</title>
+  <path d="M4 8h12a2.67 2.67 0 1 0-2.67-2.67M4 13.33h19.33a2.93 2.93 0 1 1-2.93 2.93"/>
+  <path d="M6.67 26.67c0-4 1.33-6.67 4-8M11.33 26.67c0-4 1.6-7.33 4.67-8.67M16 26.67c0-3.33 1.33-6 4-7.33M20.67 26.67c0-4 1.73-6.67 4.67-8"/>
+  <path d="M4 26.67h24"/>
+</svg>

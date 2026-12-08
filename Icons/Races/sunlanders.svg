@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Sunlanders</title>
+  <path d="M11.33 14c0-1.33 2-2.4 4.67-2.4s4.67 1.07 4.67 2.4l-1.6 9.33c-.27 2-1.47 3.33-3.07 3.33s-2.8-1.33-3.07-3.33z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M11.6 13.33C8 13.33 4.67 10 4.67 4M20.4 13.33c3.6 0 6.93-3.33 6.93-9.33"/>
+  <path d="M11.47 16l-4.13 1.33M20.53 16l4.13 1.33"/>
+  <circle cx="13.87" cy="17.33" r=".93" fill="currentColor" stroke="none"/>
+  <circle cx="18.13" cy="17.33" r=".93" fill="currentColor" stroke="none"/>
+  <path d="M14.67 23.73h2.67"/>
+</svg>

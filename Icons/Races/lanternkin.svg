@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Lanternkin</title>
+  <path d="M13.33 6.67V6a2.67 2.67 0 0 1 5.33 0V6.67"/>
+  <path d="M11.33 6.67h9.33l2 4H9.33z"/>
+  <path d="M10 10.67v12.67M22 10.67v12.67"/>
+  <path d="M8.67 23.33h14.67V26.67h-14.67z"/>
+  <path d="M16 20.67c-1.6 0-2.67-1.07-2.67-2.53 0-1.6 1.6-2.67 2.67-4.4 1.07 1.73 2.67 2.8 2.67 4.4 0 1.47-1.07 2.53-2.67 2.53z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M4 16.67h2M26 16.67H28M5.07 11.33l1.73 .93M26.93 11.33l-1.73 .93M5.07 22l1.73-.93M26.93 22l-1.73-.93"/>
+</svg>

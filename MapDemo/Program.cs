@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json;
+using Icons;
 using MapDemo;
 using model;
 using WorldGenerator;
@@ -62,6 +63,14 @@ app.MapGet("/api/legend", () => Results.Json(new
     }),
     Prospects = ProspectClass.All.Reverse().Select(c => new { c.Name, Color = WorldHost.Hex(MapRenderer.ProspectColor(c)) }),
     Travel = TravelLink.All.Select(t => new { t.Name, Color = WorldHost.Hex(MapRenderer.TravelColor(t)) }),
+}, WorldHost.Json));
+
+// The icon set: the icon of every race, biome and resource, with the color the gallery tints it in.
+app.MapGet("/api/icons", () => Results.Json(new
+{
+    Races = Race.All.Select(r => new { r.Id, r.Name, Color = r.FavouriteColors.FirstOrDefault()?.Hex, Svg = IconSet.Svg(r) }),
+    Biomes = Biome.All.Select(b => new { b.Id, b.Name, Color = WorldHost.Hex(BiomeColor(b)), Svg = IconSet.Svg(b) }),
+    Resources = Resource.All.Select(r => new { r.Id, r.Name, Group = r.Group.Name, Svg = IconSet.Svg(r) }),
 }, WorldHost.Json));
 
 // The kingdom, county and hamlet at a point. Looking takes the kingdom to Detailed; with final=true to Elevated,

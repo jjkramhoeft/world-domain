@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Temperate grassland</title>
+  <path d="M3.33 18.67c4-4.67 8.67-5.07 13.33-.67"/>
+  <path d="M12 20c4.67-5.33 10.67-6 16.67-1.33"/>
+  <path d="M8 27.6v-5m-1.6 5c0-1.8-.6-3-1.6-3.8m4.8 3.8c0-1.8.6-3 1.6-3.8"/>
+  <path d="M16 26.4v-5m-1.6 5c0-1.8-.6-3-1.6-3.8m4.8 3.8c0-1.8.6-3 1.6-3.8"/>
+  <path d="M24 27.6v-5m-1.6 5c0-1.8-.6-3-1.6-3.8m4.8 3.8c0-1.8.6-3 1.6-3.8"/>
+  <circle cx="24" cy="7.33" r="3.07" fill="currentColor" fill-opacity=".2"/>
+</svg>

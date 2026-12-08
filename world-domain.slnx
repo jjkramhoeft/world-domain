@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Icons/Icons.csproj" />
   <Project Path="MapDemo/MapDemo.csproj" />
   <Project Path="model/WorldDomain.csproj" />
   <Project Path="WorldGenerator.Tests/WorldGenerator.Tests.csproj" />

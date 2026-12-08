@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Crystal</title>
+  <path d="M12.67 26V9.33L16 4l3.33 5.33v16.67z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M16 4v22"/>
+  <path d="M12.67 18L8.67 13.33 5.33 16.67l2 9.33"/>
+  <path d="M19.33 16.67L24 14l3.07 4-2.4 8"/>
+  <path d="M4.67 26h22.67"/>
+</svg>

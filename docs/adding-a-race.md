@@ -297,6 +297,7 @@ Do step 2 first and look at the numbers. Then change these together:
 | [races-basis.md](races-basis.md) | Add the entry of the race, its row in the list and in the habitat table, and the counts at the top. |
 | [README.md](../README.md), Race | Update the count ("the 28 values of `Race`") and the number of human peoples. |
 | [map-generation-research.md](map-generation-research.md) section 10.7 | Update the count of 28 and say where the weights of the new race come from. |
+| [Icons/Races](../Icons/Races) | Draw the icon of the race: a file named by its id, such as `moonfolk.svg`, drawn like the others (a size and a view box of 32 by 32, lines of width 2, `currentColor` only, the name of the race as its `title`). Add its line at the end of the races in [Icons/index.html](../Icons/index.html), the page of all icons. `IconTests` fails until the file and the line are there. Look at the icon in that page, or tinted on the icons page of the demo app. |
 | `WorldGenerator.Tests` | Set the reference hashes that fail again: those of the Planned kingdoms in `ReferenceTests`, and those of `SettleTests` and `PeopleTests`. The hashes of the map and of its views stay: a race changes nothing before the Planned stage. A failing test prints the new hash. |
 
 The Parameter Set holds no race, so it does not change.

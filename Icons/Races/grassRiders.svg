@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Grass riders</title>
+  <path d="M8.67 4c1.6 .27 2.67 1.07 4 2.93C15.33 10.4 16.67 13.33 16.67 16s-1.33 5.6-4 9.07c-1.33 1.87-2.4 2.67-4 2.93"/>
+  <path d="M8.67 4L6 16l2.67 12"/>
+  <path d="M6 16h21.33M24 12.67l3.33 3.33-3.33 3.33"/>
+  <path d="M6 16L4 14M6 16L4 18"/>
+</svg>

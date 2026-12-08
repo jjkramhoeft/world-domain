@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\model\WorldDomain.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- The icon files of IconSet.cs. The resource name is the folder and the file name with the namespace in front. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Races\*.svg" LogicalName="Icons.Races.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Biomes\*.svg" LogicalName="Icons.Biomes.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\*.svg" LogicalName="Icons.Resources.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

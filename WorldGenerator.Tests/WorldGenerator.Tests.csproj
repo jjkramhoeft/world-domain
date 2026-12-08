@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Icons\Icons.csproj" />
     <ProjectReference Include="..\model\WorldDomain.csproj" />
     <ProjectReference Include="..\WorldGenerator\WorldGenerator.csproj" />
   </ItemGroup>

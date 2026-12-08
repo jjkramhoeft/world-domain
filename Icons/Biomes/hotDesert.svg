@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Hot desert</title>
+  <circle cx="22.67" cy="8.67" r="3.73" fill="currentColor" fill-opacity=".2"/>
+  <path d="M22.67 2v1.33M22.67 14v1.33M16 8.67h1.33M28 8.67h1.33M18 4l.93 .93M27.33 4l-.93 .93M18 13.33l.93-.93M27.33 13.33l-.93-.93"/>
+  <path d="M2.67 26.67c4-7.33 8.67-8.67 12.67-4.67 1.33 1.33 2.67 2.93 4 4.67"/>
+  <path d="M15.33 22c3.33-3.73 8-4.4 14 .67"/>
+  <path d="M2.67 26.67h26.67"/>
+</svg>

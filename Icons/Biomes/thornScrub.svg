@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Thorn scrub</title>
+  <path d="M16 28v-10M16 18C13.33 15.33 10 13.33 7.33 8M16 18c2.67-2.67 6-4.67 8.67-10M16 18V6.67"/>
+  <path d="M16 10.67l-2.4-1.73M16 14l2.4-1.73M11.87 14l-2.8 .67M9.73 11.73l2.4-1.2M20.13 14l2.8 .67M22.27 11.73l-2.4-1.2M16 22.67l-2.67-1.33M16 24.67l2.67-1.33"/>
+  <path d="M8 28h16"/>
+</svg>

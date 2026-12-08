@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Iron ore</title>
+  <path d="M5.33 27.33l2-6 5.33-2.67 6.67 .67 5.33 4 2 4z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M12.67 18.67l1.33 4 5.33-3.33M14 22.67l-1.33 4.67"/>
+  <path d="M21.6 6.13L13.33 17.33"/>
+  <path d="M14.4 5.07c5.07-1.2 9.73 .4 12.93 4.53"/>
+</svg>

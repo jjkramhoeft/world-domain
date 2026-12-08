@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Midlanders</title>
+  <path d="M6.67 4.67h9.33v9.33H6.67zM16 14h9.33c0 6.67-4 11.33-9.33 13.33z" fill="currentColor" fill-opacity=".2" stroke="none"/>
+  <path d="M6.67 4.67h18.67v9.33c0 6.67-4 11.33-9.33 13.33-5.33-2-9.33-6.67-9.33-13.33z"/>
+  <path d="M16 4.67v22.67M6.67 14h18.67"/>
+</svg>

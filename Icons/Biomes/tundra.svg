@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Tundra</title>
+  <path d="M3.33 22c4-3.07 8-4.4 12.67-4.4s8.67 1.33 12.67 4.4"/>
+  <path d="M10 18.6v-5m-1.6 5c0-1.8-.6-3-1.6-3.8m4.8 3.8c0-1.8.6-3 1.6-3.8"/>
+  <path d="M21.5 18.4v-5m-1.6 5c0-1.8-.6-3-1.6-3.8m4.8 3.8c0-1.8.6-3 1.6-3.8"/>
+  <path d="M16 28v-5m-1.6 5c0-1.8-.6-3-1.6-3.8m4.8 3.8c0-1.8.6-3 1.6-3.8"/>
+  <path d="M23.33 4.67v6.67M20.4 6.4l5.87 3.2M26.27 6.4l-5.87 3.2"/>
+  <circle cx="6.67" cy="10" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="13.33" cy="6.67" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="15.33" cy="12" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="8.5" cy="27" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="24" cy="27" r=".8" fill="currentColor" stroke="none"/>
+</svg>

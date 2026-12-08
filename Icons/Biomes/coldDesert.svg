@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Cold desert</title>
+  <path d="M5.33 22l2-10h6.67l2 10" fill="currentColor" fill-opacity=".2"/>
+  <path d="M19.33 8.67h6a2.4 2.4 0 1 0-2.4-2.4M18 13.33h9.33"/>
+  <path d="M3.33 26.67c4-4.67 8-4.67 12 0 2.67-3.33 7.33-4 13.33-1.33"/>
+  <circle cx="21.33" cy="19.33" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="25.33" cy="20.67" r=".8" fill="currentColor" stroke="none"/>
+</svg>

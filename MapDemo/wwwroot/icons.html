@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icons</title>
+<style>
+  :root {
+    --bg: #f4f2ec; --panel: #fbfaf6; --ink: #1f2328; --muted: #646b73; --line: #d9d5c9; --accent: #2f6f4f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15181c; --panel: #1c2026; --ink: #e6e3da; --muted: #9aa1a9; --line: #313741; --accent: #6fbf94; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 28px 48px; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
+  h1 { font-size: 17px; margin: 0; letter-spacing: .01em; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 28px 0 10px; }
+  a { color: var(--accent); }
+  p.sub { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .controls { margin-left: auto; display: flex; gap: 16px; align-items: center; color: var(--muted); }
+  .controls label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+  figure { margin: 0; padding: 14px 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+           display: grid; justify-items: center; gap: 8px; text-align: center; }
+  figure svg { display: block; box-sizing: content-box; width: var(--size, 32px); height: var(--size, 32px);
+               padding: 6px; border-radius: 8px; }
+  figcaption { font-size: 12.5px; line-height: 1.25; }
+  figcaption small { display: block; color: var(--muted); font: 11px ui-monospace, Consolas, monospace; }
+  .error { color: #9a3412; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Icons</h1>
+  <p class="sub">The icon of every race, biome and resource, from the <code>Icons</code> project. <a href="/">Back to the map</a></p>
+  <div class="controls">
+    <label><input type="checkbox" id="tint">Tint</label>
+    <label>Size
+      <select id="size">
+        <option value="16">16</option>
+        <option value="24">24</option>
+        <option value="32" selected>32</option>
+        <option value="48">48</option>
+        <option value="96">96</option>
+      </select>
+    </label>
+  </div>
+</header>
+<main id="sets"></main>
+
+<script>
+  // An icon has no color of its own: it takes the text color of the place it is shown in. With the
+  // tint on, a race stands on its first favourite color and a biome on its map color, in black or
+  // white ink by which reads best; a resource has no color.
+  const sets = document.getElementById('sets');
+  const tint = document.getElementById('tint');
+  const size = document.getElementById('size');
+
+  function show(title, icons) {
+    const heading = document.createElement('h2');
+    heading.textContent = `${title} (${icons.length})`;
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    for (const icon of icons) {
+      const figure = document.createElement('figure');
+      figure.dataset.color = icon.Color ?? '';
+      figure.innerHTML = icon.Svg;                 // The set of this server: its own files.
+      const caption = document.createElement('figcaption');
+      caption.textContent = icon.Name;
+      const id = document.createElement('small');
+      id.textContent = icon.Id;
+      caption.append(id);
+      figure.append(caption);
+      grid.append(figure);
+    }
+    sets.append(heading, grid);
+  }
+
+  function apply() {
+    document.body.style.setProperty('--size', size.value + 'px');
+    for (const figure of document.querySelectorAll('figure')) {
+      const svg = figure.querySelector('svg');
+      if (!svg) continue;
+      const color = tint.checked ? figure.dataset.color : '';
+      svg.style.background = color;
+      svg.style.color = color ? ink(color) : '';
+    }
+  }
+
+  // Black or white, by the luminance of the "#rrggbb" color behind it.
+  function ink(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#1f2328' : '#ffffff';
+  }
+
+  tint.addEventListener('change', apply);
+  size.addEventListener('change', apply);
+
+  fetch('/api/icons')
+    .then(response => response.ok ? response.json() : Promise.reject(new Error(response.statusText)))
+    .then(data => {
+      show('Races', data.Races);
+      show('Biomes', data.Biomes);
+      show('Resources', data.Resources);
+      apply();
+    })
+    .catch(error => {
+      const p = document.createElement('p');
+      p.className = 'error';
+      p.textContent = `The icons could not be loaded: ${error.message}`;
+      sets.append(p);
+    });
+</script>
+</body>
+</html>

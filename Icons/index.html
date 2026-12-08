@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icons</title>
+<style>
+  :root { --bg: #f4f2ec; --panel: #fbfaf6; --ink: #1f2328; --muted: #646b73; --line: #d9d5c9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15181c; --panel: #1c2026; --ink: #e6e3da; --muted: #9aa1a9; --line: #313741; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 28px 48px; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  h1 { font-size: 17px; margin: 0 0 2px; letter-spacing: .01em; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 28px 0 10px; }
+  p { margin: 0; color: var(--muted); font-size: 12.5px; max-width: 78ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+  figure { margin: 0; padding: 14px 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+           display: grid; justify-items: center; gap: 8px; text-align: center; }
+  /* A file shown as an image is drawn in black, so every icon stands on a light chip, also on a dark page. */
+  figure img { display: block; box-sizing: content-box; padding: 8px; border-radius: 8px; background: #fbfaf6; }
+  figcaption { font-size: 12.5px; line-height: 1.25; }
+  figcaption small { display: block; color: var(--muted); font: 11px ui-monospace, Consolas, monospace; }
+</style>
+</head>
+<body>
+<h1>Icons</h1>
+<p>The icon of every race, biome and resource, each shown from its own file at its size of 32 by 32. A list is in the
+order of its values in <code>model/static</code>. A new icon gets its line here: <code>IconTests</code> holds the page
+against the files.</p>
+
+<h2>Races (28)</h2>
+<div class="grid">
+  <figure><img src="Races/northmen.svg" width="32" height="32" alt=""><figcaption>Northmen<small>northmen.svg</small></figcaption></figure>
+  <figure><img src="Races/midlanders.svg" width="32" height="32" alt=""><figcaption>Midlanders<small>midlanders.svg</small></figcaption></figure>
+  <figure><img src="Races/saltroadFolk.svg" width="32" height="32" alt=""><figcaption>Saltroad folk<small>saltroadFolk.svg</small></figcaption></figure>
+  <figure><img src="Races/sunlanders.svg" width="32" height="32" alt=""><figcaption>Sunlanders<small>sunlanders.svg</small></figcaption></figure>
+  <figure><img src="Races/grassRiders.svg" width="32" height="32" alt=""><figcaption>Grass riders<small>grassRiders.svg</small></figcaption></figure>
+  <figure><img src="Races/rainkeepers.svg" width="32" height="32" alt=""><figcaption>Rainkeepers<small>rainkeepers.svg</small></figcaption></figure>
+  <figure><img src="Races/canalFolk.svg" width="32" height="32" alt=""><figcaption>Canal folk<small>canalFolk.svg</small></figcaption></figure>
+  <figure><img src="Races/elf.svg" width="32" height="32" alt=""><figcaption>Elves<small>elf.svg</small></figcaption></figure>
+  <figure><img src="Races/dwarf.svg" width="32" height="32" alt=""><figcaption>Dwarves<small>dwarf.svg</small></figcaption></figure>
+  <figure><img src="Races/halfling.svg" width="32" height="32" alt=""><figcaption>Halflings<small>halfling.svg</small></figcaption></figure>
+  <figure><img src="Races/gnome.svg" width="32" height="32" alt=""><figcaption>Gnomes<small>gnome.svg</small></figcaption></figure>
+  <figure><img src="Races/orc.svg" width="32" height="32" alt=""><figcaption>Orcs<small>orc.svg</small></figcaption></figure>
+  <figure><img src="Races/hoarkin.svg" width="32" height="32" alt=""><figcaption>Hoarkin<small>hoarkin.svg</small></figcaption></figure>
+  <figure><img src="Races/hearthbloods.svg" width="32" height="32" alt=""><figcaption>Hearthbloods<small>hearthbloods.svg</small></figcaption></figure>
+  <figure><img src="Races/widegaze.svg" width="32" height="32" alt=""><figcaption>Widegaze<small>widegaze.svg</small></figcaption></figure>
+  <figure><img src="Races/amberbloods.svg" width="32" height="32" alt=""><figcaption>Amberbloods<small>amberbloods.svg</small></figcaption></figure>
+  <figure><img src="Races/brinefolk.svg" width="32" height="32" alt=""><figcaption>Brinefolk<small>brinefolk.svg</small></figcaption></figure>
+  <figure><img src="Races/duskreaders.svg" width="32" height="32" alt=""><figcaption>Duskreaders<small>duskreaders.svg</small></figcaption></figure>
+  <figure><img src="Races/noonfolk.svg" width="32" height="32" alt=""><figcaption>Noonfolk<small>noonfolk.svg</small></figcaption></figure>
+  <figure><img src="Races/boughwalkers.svg" width="32" height="32" alt=""><figcaption>Boughwalkers<small>boughwalkers.svg</small></figcaption></figure>
+  <figure><img src="Races/shoalfolk.svg" width="32" height="32" alt=""><figcaption>Shoalfolk<small>shoalfolk.svg</small></figcaption></figure>
+  <figure><img src="Races/swiftborn.svg" width="32" height="32" alt=""><figcaption>Swiftborn<small>swiftborn.svg</small></figcaption></figure>
+  <figure><img src="Races/flinchless.svg" width="32" height="32" alt=""><figcaption>Flinchless<small>flinchless.svg</small></figcaption></figure>
+  <figure><img src="Races/lanternkin.svg" width="32" height="32" alt=""><figcaption>Lanternkin<small>lanternkin.svg</small></figcaption></figure>
+  <figure><img src="Races/stillfaces.svg" width="32" height="32" alt=""><figcaption>Stillfaces<small>stillfaces.svg</small></figcaption></figure>
+  <figure><img src="Races/twofold.svg" width="32" height="32" alt=""><figcaption>Twofold<small>twofold.svg</small></figcaption></figure>
+  <figure><img src="Races/bitterbloods.svg" width="32" height="32" alt=""><figcaption>Bitterbloods<small>bitterbloods.svg</small></figcaption></figure>
+  <figure><img src="Races/catfolk.svg" width="32" height="32" alt=""><figcaption>Catfolk<small>catfolk.svg</small></figcaption></figure>
+</div>
+
+<h2>Biomes (17)</h2>
+<div class="grid">
+  <figure><img src="Biomes/iceAndSnow.svg" width="32" height="32" alt=""><figcaption>Ice &amp; snow<small>iceAndSnow.svg</small></figcaption></figure>
+  <figure><img src="Biomes/tundra.svg" width="32" height="32" alt=""><figcaption>Tundra<small>tundra.svg</small></figcaption></figure>
+  <figure><img src="Biomes/coldSteppe.svg" width="32" height="32" alt=""><figcaption>Cold steppe<small>coldSteppe.svg</small></figcaption></figure>
+  <figure><img src="Biomes/borealForest.svg" width="32" height="32" alt=""><figcaption>Boreal forest<small>borealForest.svg</small></figcaption></figure>
+  <figure><img src="Biomes/coldDesert.svg" width="32" height="32" alt=""><figcaption>Cold desert<small>coldDesert.svg</small></figcaption></figure>
+  <figure><img src="Biomes/temperateGrassland.svg" width="32" height="32" alt=""><figcaption>Temperate grassland<small>temperateGrassland.svg</small></figcaption></figure>
+  <figure><img src="Biomes/woodlandAndShrubland.svg" width="32" height="32" alt=""><figcaption>Woodland &amp; shrubland<small>woodlandAndShrubland.svg</small></figcaption></figure>
+  <figure><img src="Biomes/temperateMixedForest.svg" width="32" height="32" alt=""><figcaption>Temperate mixed forest<small>temperateMixedForest.svg</small></figcaption></figure>
+  <figure><img src="Biomes/temperateBroadleafForest.svg" width="32" height="32" alt=""><figcaption>Temperate broadleaf forest<small>temperateBroadleafForest.svg</small></figcaption></figure>
+  <figure><img src="Biomes/temperateRainForest.svg" width="32" height="32" alt=""><figcaption>Temperate rain forest<small>temperateRainForest.svg</small></figcaption></figure>
+  <figure><img src="Biomes/hotDesert.svg" width="32" height="32" alt=""><figcaption>Hot desert<small>hotDesert.svg</small></figcaption></figure>
+  <figure><img src="Biomes/thornScrub.svg" width="32" height="32" alt=""><figcaption>Thorn scrub<small>thornScrub.svg</small></figcaption></figure>
+  <figure><img src="Biomes/savanna.svg" width="32" height="32" alt=""><figcaption>Savanna<small>savanna.svg</small></figcaption></figure>
+  <figure><img src="Biomes/tropicalDryForest.svg" width="32" height="32" alt=""><figcaption>Tropical dry forest<small>tropicalDryForest.svg</small></figcaption></figure>
+  <figure><img src="Biomes/tropicalRainForest.svg" width="32" height="32" alt=""><figcaption>Tropical rain forest<small>tropicalRainForest.svg</small></figcaption></figure>
+  <figure><img src="Biomes/mangrove.svg" width="32" height="32" alt=""><figcaption>Mangrove<small>mangrove.svg</small></figcaption></figure>
+  <figure><img src="Biomes/volcano.svg" width="32" height="32" alt=""><figcaption>Volcano<small>volcano.svg</small></figcaption></figure>
+</div>
+
+<h2>Resources (27)</h2>
+<div class="grid">
+  <figure><img src="Resources/grain.svg" width="32" height="32" alt=""><figcaption>Grain<small>grain.svg</small></figcaption></figure>
+  <figure><img src="Resources/produce.svg" width="32" height="32" alt=""><figcaption>Produce<small>produce.svg</small></figcaption></figure>
+  <figure><img src="Resources/orchard.svg" width="32" height="32" alt=""><figcaption>Orchard<small>orchard.svg</small></figcaption></figure>
+  <figure><img src="Resources/livestock.svg" width="32" height="32" alt=""><figcaption>Livestock<small>livestock.svg</small></figcaption></figure>
+  <figure><img src="Resources/fish.svg" width="32" height="32" alt=""><figcaption>Fish<small>fish.svg</small></figcaption></figure>
+  <figure><img src="Resources/wildFoodAndGame.svg" width="32" height="32" alt=""><figcaption>Wild food &amp; game<small>wildFoodAndGame.svg</small></figcaption></figure>
+  <figure><img src="Resources/timber.svg" width="32" height="32" alt=""><figcaption>Timber<small>timber.svg</small></figcaption></figure>
+  <figure><img src="Resources/stone.svg" width="32" height="32" alt=""><figcaption>Stone<small>stone.svg</small></figcaption></figure>
+  <figure><img src="Resources/clay.svg" width="32" height="32" alt=""><figcaption>Clay<small>clay.svg</small></figcaption></figure>
+  <figure><img src="Resources/crystal.svg" width="32" height="32" alt=""><figcaption>Crystal<small>crystal.svg</small></figcaption></figure>
+  <figure><img src="Resources/fibre.svg" width="32" height="32" alt=""><figcaption>Fibre<small>fibre.svg</small></figcaption></figure>
+  <figure><img src="Resources/fuel.svg" width="32" height="32" alt=""><figcaption>Fuel<small>fuel.svg</small></figcaption></figure>
+  <figure><img src="Resources/salt.svg" width="32" height="32" alt=""><figcaption>Salt<small>salt.svg</small></figcaption></figure>
+  <figure><img src="Resources/ironOre.svg" width="32" height="32" alt=""><figcaption>Iron ore<small>ironOre.svg</small></figcaption></figure>
+  <figure><img src="Resources/copperOre.svg" width="32" height="32" alt=""><figcaption>Copper ore<small>copperOre.svg</small></figcaption></figure>
+  <figure><img src="Resources/tin.svg" width="32" height="32" alt=""><figcaption>Tin<small>tin.svg</small></figcaption></figure>
+  <figure><img src="Resources/silverAndLead.svg" width="32" height="32" alt=""><figcaption>Silver &amp; lead<small>silverAndLead.svg</small></figcaption></figure>
+  <figure><img src="Resources/gold.svg" width="32" height="32" alt=""><figcaption>Gold<small>gold.svg</small></figcaption></figure>
+  <figure><img src="Resources/gemsAndPearls.svg" width="32" height="32" alt=""><figcaption>Gems &amp; pearls<small>gemsAndPearls.svg</small></figcaption></figure>
+  <figure><img src="Resources/spices.svg" width="32" height="32" alt=""><figcaption>Spices<small>spices.svg</small></figcaption></figure>
+  <figure><img src="Resources/stimulantsAndSugar.svg" width="32" height="32" alt=""><figcaption>Stimulants &amp; sugar<small>stimulantsAndSugar.svg</small></figcaption></figure>
+  <figure><img src="Resources/fursAndIvory.svg" width="32" height="32" alt=""><figcaption>Furs &amp; ivory<small>fursAndIvory.svg</small></figcaption></figure>
+  <figure><img src="Resources/dyes.svg" width="32" height="32" alt=""><figcaption>Dyes<small>dyes.svg</small></figcaption></figure>
+  <figure><img src="Resources/horsesAndPackAnimals.svg" width="32" height="32" alt=""><figcaption>Horses &amp; pack animals<small>horsesAndPackAnimals.svg</small></figcaption></figure>
+  <figure><img src="Resources/reagents.svg" width="32" height="32" alt=""><figcaption>Reagents<small>reagents.svg</small></figcaption></figure>
+  <figure><img src="Resources/herbs.svg" width="32" height="32" alt=""><figcaption>Herbs<small>herbs.svg</small></figcaption></figure>
+  <figure><img src="Resources/arcaneMaterials.svg" width="32" height="32" alt=""><figcaption>Arcane materials<small>arcaneMaterials.svg</small></figcaption></figure>
+</div>
+</body>
+</html>

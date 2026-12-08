@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Spices</title>
+  <path d="M20 10c3.33 1.33 5.33 4 5.33 7.73 0 6-6 9.6-14.67 9.6-2.67 0-4.67-.4-6-1.33 6.67 0 10.67-3.33 10.67-8.67 0-3.33 1.33-6 4.67-7.33z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M18.4 10.67c1.2-1.33 2.93-1.73 4.67-1.07M21.07 9.33c0-2 1.07-3.73 2.93-4.67"/>
+</svg>
