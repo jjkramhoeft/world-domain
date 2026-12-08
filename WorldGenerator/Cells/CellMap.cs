@@ -544,7 +544,7 @@ public sealed partial class CellMap
         var total = 0;
         foreach (var b in Bedrock.All) total += Math.Max(0, b.Weights.GetValueOrDefault(type));
         if (total <= 0) return null;
-        var h = (int)(Hashing.Hash4(_seed, 0x5e01, countyCell.I, countyCell.J) % (uint)total);
+        var h = (int)(Hashing.Hash4(_seed, 0x0c02, countyCell.I, countyCell.J) % (uint)total);
         foreach (var b in Bedrock.All)
         {
             h -= Math.Max(0, b.Weights[type]);

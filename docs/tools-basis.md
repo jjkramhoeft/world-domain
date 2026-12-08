@@ -713,7 +713,7 @@ Miner).
   Burning Tools (1)"](https://www.revolutionaryplayers.org.uk/?p=2377). *Undated traditional
   practice with no medieval attestation.*
 - **Lore.** The long shovel patches the turf where the clamp breathes, and the collier reads
-  the colour of the smoke to know where. Duskreaders see the heat through the cover itself
+  the color of the smoke to know where. Duskreaders see the heat through the cover itself
   and are hired as kiln readers for the largest burns.
 - **Fitting vocations.** Charcoal burner.
 
@@ -851,7 +851,7 @@ Miner).
   Davis](https://medieval.ucdavis.edu/SWEDEN/Clothmaking.html).
 - **Lore.** The upright loom stands in the farmhouse and the treadle loom in the town
   workshop: the first makes a household's cloth, the second a guild's. The Rainkeepers weave
-  cotton, the Canal folk silk, and the Boughwalkers paint finished cloth in a colour nobody
+  cotton, the Canal folk silk, and the Boughwalkers paint finished cloth in a color nobody
   else can see.
 - **Fitting vocations.** Weaver.
 
@@ -1185,7 +1185,7 @@ and square](#plumb-rule-level-and-square) (under Carpenter).
   cleaner edges. Source: [Victoria and Albert Museum, "Stained glass: an
   introduction"](https://www.vam.ac.uk/articles/stained-glass-an-introduction).
 - **Lore.** The glazier travels to the temple or the hall with his glass in straw, and the
-  nibbled edge his iron leaves is hidden in the lead. A coloured window is the costliest
+  nibbled edge his iron leaves is hidden in the lead. A colored window is the costliest
   wall a patron can buy.
 - **Fitting vocations.** Glassmaker.
 
@@ -1336,7 +1336,7 @@ Also used by the Jeweller: [Cupel](#cupel) (under Smelter).
   pigment is crushed on the slab and ground with water for half an hour, an hour or longer.
   Source: [Cennino Cennini, The Craftsman's Handbook, trans. D. V. Thompson, ch.
   XXXVI](https://noteaccess.com/Texts/Cennini/2.htm).
-- **Lore.** An apprentice painter grinds colour for years before he is given a brush. Lapis
+- **Lore.** An apprentice painter grinds color for years before he is given a brush. Lapis
   for blue, malachite and azurite from the copper lands for green and blue, kermes and
   madder for red: the slab is where the Luxuries of half a world end up.
 - **Fitting vocations.** Artist.
@@ -1351,7 +1351,7 @@ Also used by the Jeweller: [Cupel](#cupel) (under Smelter).
   LXIIII-LXV](https://noteaccess.com/Texts/Cennini/2a.htm).
 - **Lore.** Squirrel is one of the furs of the boreal forest, and the trapper sells the
   tails to the painter separately. The Boughwalkers paint a second picture over the first in
-  the colour only they see, and sell the secret of it to nobody.
+  the color only they see, and sell the secret of it to nobody.
 - **Fitting vocations.** Artist.
 
 #### Silver style
@@ -1363,7 +1363,7 @@ Also used by the Jeweller: [Cupel](#cupel) (under Smelter).
   Thompson, ch. V-VIII](https://noteaccess.com/Texts/Cennini/1.htm).
 - **Lore.** A line of silver cannot be rubbed out, so a drawing in it is a proof of the
   hand, and masters set it as the test for an apprentice. The illuminators of a temple
-  scriptorium lay out a page with it before any colour goes on.
+  scriptorium lay out a page with it before any color goes on.
 - **Fitting vocations.** Artist.
 
 ### Artificer
@@ -1640,7 +1640,7 @@ Also used by the Innkeeper: [Tally stick](#tally-stick) (under Merchant).
 #### Uroscopy flask
 
 - **Description.** A glass flask in which a patient's urine is held up and inspected.
-  Physicians judged its colour, consistency, clarity and sediment as signs of imbalance in
+  Physicians judged its color, consistency, clarity and sediment as signs of imbalance in
   the four humours, with the help of charts (urine wheels) that show rows of flasks. Urine
   was examined in ancient Greece, medieval Europe and the Islamic world, and a urine wheel
   was printed in Venice in 1491. Source: [Royal College of Physicians, "The urine

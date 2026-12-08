@@ -10,7 +10,7 @@ public sealed class SettlementWork
     public required GridCoord Kingdom { get; init; }
     /// <summary>The links this kingdom decides.</summary>
     public required TravelRoute[] Links { get; init; }
-    /// <summary>The cities and towns of the kingdom, and the persons on the land between them.</summary>
+    /// <summary>The cities, towns and villages of the kingdom, and the persons outside them.</summary>
     public required KingdomSettlements Places { get; init; }
 
     /// <summary>
@@ -47,7 +47,7 @@ internal static class TravelBuilder
 
     private sealed record Candidate(int A, int B, bool Water, double Cost, int CellA, int CellB);
 
-    /// <param name="settlements">The cities and towns of the kingdom: they are carried into the working data as they are.</param>
+    /// <param name="settlements">The cities, towns and villages of the kingdom: they are carried into the working data as they are.</param>
     public static SettlementWork Build(World world, GridCoord kingdom, KingdomSettlements settlements)
     {
         var cells = world.Cells;

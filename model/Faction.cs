@@ -53,10 +53,10 @@ public class Faction
     /// <summary>0 to 1. The ruling faction: 1 − the tension of the kingdom. The opposition: the tension. A lesser faction: its fit.</summary>
     public double Grip { get; set; }
 
-    /// <summary>Its main colour: the field of its banner and the cloth of its livery.</summary>
+    /// <summary>Its main color: the field of its banner and the cloth of its livery.</summary>
     public Color? MainColor { get; set; }
 
-    /// <summary>Its secondary colour: the device on the banner and the trim of the livery. Never the main colour.</summary>
+    /// <summary>Its secondary color: the device on the banner and the trim of the livery. Never the main color.</summary>
     public Color? SecondaryColor { get; set; }
 
     public Faction()

@@ -332,18 +332,18 @@ const modeNotes = {
 function showLegend() {
   const legend = state.legend;
   if (!legend) return;
-  const block = (title, items) => `<h4>${esc(title)}</h4><ul>${items.map(([colour, text]) =>
-    `<li><i style="background:${esc(colour)}"></i>${esc(text)}</li>`).join('')}</ul>`;
+  const block = (title, items) => `<h4>${esc(title)}</h4><ul>${items.map(([color, text]) =>
+    `<li><i style="background:${esc(color)}"></i>${esc(text)}</li>`).join('')}</ul>`;
   const range = b => b.From == null ? `below ${b.To}` : b.To == null ? `${b.From} and up` : `${b.From} – ${b.To}`;
   let html = '';
-  if (state.mode === 'map') html += block('Elevation', legend.Elevations.map(e => [e.Colour, e.Name]));
-  if (state.mode === 'biomes') html += block('Biome', legend.Biomes.map(b => [b.Colour, b.Name]));
+  if (state.mode === 'map') html += block('Elevation', legend.Elevations.map(e => [e.Color, e.Name]));
+  if (state.mode === 'biomes') html += block('Biome', legend.Biomes.map(b => [b.Color, b.Name]));
   const on = layers();
-  if (on.includes('prospects')) html += block('Prospect', legend.Prospects.map(c => [c.Colour, c.Name]));
-  if (on.includes('travel')) html += block('Travel', legend.Travel.map(t => [t.Colour, t.Name]));
+  if (on.includes('prospects')) html += block('Prospect', legend.Prospects.map(c => [c.Color, c.Name]));
+  if (on.includes('travel')) html += block('Travel', legend.Travel.map(t => [t.Color, t.Name]));
   for (const field of legend.Fields)
     if (on.includes(field.Layer))
-      html += block(`${field.Name} (${field.Unit})`, field.Bands.map(b => [b.Colour, range(b)]));
+      html += block(`${field.Name} (${field.Unit})`, field.Bands.map(b => [b.Color, range(b)]));
   $('legend').innerHTML = html;
 }
 

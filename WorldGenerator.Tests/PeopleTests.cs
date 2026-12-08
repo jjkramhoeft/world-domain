@@ -14,8 +14,8 @@ public class PeopleTests(SettledWorld shared)
 
     /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
-    [InlineData(0, 0, "A8077F9D2F35C1F0C3DD2A3E23BF752D9BB5D995C6F46FD53A1A67F82A41AAB9")]
-    [InlineData(1, 0, "2CB9B6DF21767BDA72121CB438B78602848B66CF572A160436E912F9581E0BFF")]
+    [InlineData(0, 0, "B4EC4F806A2C0DE77B136AB8730020BFEFD7D51891E7DFFC4509DC1B76CD1689")]
+    [InlineData(1, 0, "2620005ABA224B658930913B734733C0D871B6534CB302A7B82FC5A879B3FEAC")]
     [InlineData(-2, 3, "F317176F11B8ECFC059B36DDDBBB0E3CFD8FF829DCCE1EFE2ECD69AE1A218E4F")]
     public void A_peopled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
@@ -126,10 +126,10 @@ public class PeopleTests(SettledWorld shared)
                     // At most one accessory of a kind, and never more than three.
                     Assert.Equal(looks.Accessories.Count, looks.Accessories.Select(a => a.Kind).Distinct().Count());
                     Assert.True(looks.Accessories.Count <= LooksRules.MostAccessories);
-                    // The colours are colours of the race, and an outfit has its two colours.
-                    if (looks.SkinColor is { } skin) Assert.Contains(skin, person.Race.SkinColours);
-                    if (looks.EyeColor is { } eyes) Assert.Contains(eyes, person.Race.EyeColours);
-                    if (looks.NaturalHairColor is { } hair) Assert.Contains(hair, person.Race.HairColours);
+                    // The colors are colors of the race, and an outfit has its two colors.
+                    if (looks.SkinColor is { } skin) Assert.Contains(skin, person.Race.SkinColors);
+                    if (looks.EyeColor is { } eyes) Assert.Contains(eyes, person.Race.EyeColors);
+                    if (looks.NaturalHairColor is { } hair) Assert.Contains(hair, person.Race.HairColors);
                     Assert.Equal(looks.Outfit is null, looks.OutfitMainColor is null);
                 })));
     }

@@ -4,7 +4,7 @@ using WorldGenerator.Basics;
 namespace WorldGenerator.Names;
 
 /// <summary>
-/// What the place word of a name says about the site of a city or a town
+/// What the place word of a name says about the site of a settlement
 /// (society-generation.md section 5.3). A site holds every class whose condition is true for
 /// its Prospect, and one of them is drawn for the name.
 /// </summary>

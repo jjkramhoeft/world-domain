@@ -7,7 +7,7 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 {
     public Rgb Scale(double factor) => new(Clamp(R * factor), Clamp(G * factor), Clamp(B * factor));
 
-    /// <summary>Channel by channel, as one transparent ink over another: white leaves the other colour as it is.</summary>
+    /// <summary>Channel by channel, as one transparent ink over another: white leaves the other color as it is.</summary>
     public Rgb Multiply(Rgb other) => new(Clamp(R * other.R / 255.0), Clamp(G * other.G / 255.0), Clamp(B * other.B / 255.0));
 
     public static Rgb Lerp(Rgb a, Rgb b, double t)
@@ -141,7 +141,7 @@ public sealed class Canvas
         BinaryPrimitives.WriteInt32BigEndian(header, Width);
         BinaryPrimitives.WriteInt32BigEndian(header[4..], Height);
         header[8] = 8;  // bit depth
-        header[9] = 2;  // colour type: RGB
+        header[9] = 2;  // color type: RGB
         header[10] = 0; // compression
         header[11] = 0; // filter
         header[12] = 0; // interlace

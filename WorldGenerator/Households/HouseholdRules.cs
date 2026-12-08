@@ -6,15 +6,16 @@ namespace WorldGenerator.Households;
 
 /// <summary>
 /// The households of a kingdom (society-generation.md section 6): the households of the
-/// factions first, then the other households of the cities, then those of the towns. The
-/// households of a city or a town hold exactly its persons, race by race. A pure function of
-/// the kingdom's own factions, cities and towns; nothing is read from another kingdom.
+/// factions first, then the other households of the cities, then those of the towns, then
+/// those of the villages. The households of a settlement hold exactly its persons, race by
+/// race. A pure function of the kingdom's own factions and settlements; nothing is read from
+/// another kingdom.
 /// </summary>
 public sealed class HouseholdRules
 {
     /// <summary>Hash purpose of the draws for a household of a faction.</summary>
     public const uint FactionPurpose = 0x4d01;
-    /// <summary>Hash purpose of the draws for the other households of a city or a town.</summary>
+    /// <summary>Hash purpose of the draws for the other households of a settlement.</summary>
     public const uint SettlementPurpose = 0x4d02;
     /// <summary>Hash purpose of the draws for the surname of a household.</summary>
     public const uint SurnamePurpose = 0x4d03;
@@ -55,12 +56,12 @@ public sealed class HouseholdRules
     /// <summary>The households of a kingdom.</summary>
     /// <param name="kingdom">The kingdom: the identity the draws are seeded from.</param>
     /// <param name="factions">The factions of the kingdom, by slot.</param>
-    /// <param name="settlements">The cities and towns of the kingdom, by rank.</param>
+    /// <param name="settlements">The cities, towns and villages of the kingdom, by rank.</param>
     /// <param name="rulingHouse">The surname of the ruling house; null when the ruling faction is not of the type Family.</param>
     public List<Household> Build(
         GridCoord kingdom, IReadOnlyList<Faction> factions, IReadOnlyList<Settlement> settlements, string? rulingHouse)
     {
-        // The persons of each city or town that are not yet in a household, per race of its list.
+        // The persons of each settlement that are not yet in a household, per race of its list.
         var left = settlements.Select(s => s.Races.Select(r => Math.Max(0, r.Persons)).ToArray()).ToArray();
 
         // Step 1: the heads of the households of the factions. Each takes one person.
@@ -182,9 +183,9 @@ public sealed class HouseholdRules
     }
 
     /// <summary>
-    /// The heads of the households of the factions: for each faction, the city or town and the
+    /// The heads of the households of the factions: for each faction, the settlement and the
     /// race of each of its households, as indexes. A faction looks at its seat for its lead race
-    /// first, then in the other cities and towns by rank; then, unless it is of the type Race,
+    /// first, then in the other settlements by rank; then, unless it is of the type Race,
     /// for any race the same way. Every faction gets its first head before any gets a second in
     /// the same pass, and a later household of a house keeps the race of the first.
     /// </summary>
@@ -228,7 +229,7 @@ public sealed class HouseholdRules
         return heads;
     }
 
-    /// <summary>The index of a race in the list of a city or a town when a person of it is left; −1 otherwise.</summary>
+    /// <summary>The index of a race in the list of a settlement when a person of it is left; −1 otherwise.</summary>
     private static int IndexOf(Settlement settlement, Race race, long[] left)
     {
         for (var r = 0; r < settlement.Races.Count; r++)
@@ -313,7 +314,7 @@ public sealed class HouseholdRules
         u < (family >= 2 ? _parameters.MaleHeadChance : 0.5) ? Sex.Male : Sex.Female;
 
     /// <summary>
-    /// The servants of a household: as many as its wealth wants and the city or town has left,
+    /// The servants of a household: as many as its wealth wants and the settlement has left,
     /// each from the race with the most persons left, or from one race only.
     /// </summary>
     private List<RacePersons> Servants(Settlement settlement, long[] left, WealthLevel wealth, double u, int onlyRace)

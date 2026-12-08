@@ -5,7 +5,7 @@ using WorldGenerator.Cells;
 
 namespace WorldGenerator.Rendering;
 
-/// <summary>What the base colour of the map shows.</summary>
+/// <summary>What the base color of the map shows.</summary>
 public enum MapMode
 {
     /// <summary>The elevation type of the counties.</summary>
@@ -18,7 +18,7 @@ public enum MapMode
     None,
 }
 
-/// <summary>The layers drawn on top of the base colour.</summary>
+/// <summary>The layers drawn on top of the base color.</summary>
 public sealed record MapLayers
 {
     /// <summary>The main borders: the coastline and the kingdom borders.</summary>
@@ -61,22 +61,22 @@ public readonly record struct MapView(double Left, double Top, double MetresPerP
 
 /// <summary>
 /// Drawing the map (map-generation.md section 17): per pixel, classify the pixel's world
-/// position and colour it; then the borders, rivers, lakes, travel and Prospects on top.
+/// position and color it; then the borders, rivers, lakes, travel and Prospects on top.
 /// Rendering advances the kingdoms in view as far as the requested mode and layers need.
 /// </summary>
 public static partial class MapRenderer
 {
-    private static readonly Rgb OceanColour = new(38, 84, 132);
-    private static readonly Rgb CoastColour = new(14, 20, 30);
-    private static readonly Rgb KingdomBorderColour = new(235, 28, 36);
-    private static readonly Rgb WaterColour = new(64, 122, 178);
+    private static readonly Rgb OceanColor = new(38, 84, 132);
+    private static readonly Rgb CoastColor = new(14, 20, 30);
+    private static readonly Rgb KingdomBorderColor = new(235, 28, 36);
+    private static readonly Rgb WaterColor = new(64, 122, 178);
 
-    public static Rgb ElevationColour(Elevation type) =>
+    public static Rgb ElevationColor(Elevation type) =>
         type == Elevation.FlatLand ? new Rgb(143, 174, 93)
         : type == Elevation.Lowland ? new Rgb(92, 134, 74)
         : type == Elevation.Hills ? new Rgb(154, 138, 98)
         : type == Elevation.Mountains ? new Rgb(124, 116, 112)
-        : OceanColour;
+        : OceanColor;
 
     public static Canvas Render(World world, MapView view, MapMode mode, MapLayers? layers = null)
     {
@@ -106,37 +106,37 @@ public static partial class MapRenderer
         var needHeight = mode == MapMode.Height || layers.Hillshade;
         var heights = needHeight ? HeightBuffer(world, view, info, bw, bh, margin) : null;
 
-        // Base colour, then the field layers on the land.
+        // Base color, then the field layers on the land.
         var fields = FieldLayers(layers);
-        var hamletColour = new Dictionary<long, Rgb>();
+        var hamletColor = new Dictionary<long, Rgb>();
         for (var y = 0; y < view.Height; y++)
             for (var x = 0; x < view.Width; x++)
             {
                 var c = info[(y + margin) * bw + x + margin];
-                Rgb colour;
+                Rgb color;
                 if (mode == MapMode.Height)
                 {
-                    colour = HeightColour(heights![(y + margin) * bw + x + margin]);
+                    color = HeightColor(heights![(y + margin) * bw + x + margin]);
                 }
                 else if (mode == MapMode.None)
                 {
-                    colour = BlankColour;
+                    color = BlankColor;
                 }
-                else if (!hamletColour.TryGetValue(c.HamletCell.Key, out colour))
+                else if (!hamletColor.TryGetValue(c.HamletCell.Key, out color))
                 {
-                    colour = BaseColour(world, c, mode, layers.FinalBiomes);
-                    hamletColour[c.HamletCell.Key] = colour;
+                    color = BaseColor(world, c, mode, layers.FinalBiomes);
+                    hamletColor[c.HamletCell.Key] = color;
                 }
                 if (fields.Length > 0 && !c.Ocean)
                 {
                     var wx = view.Left + (x + 0.5) * mpp;
                     var wy = view.Top + (y + 0.5) * mpp;
                     foreach (var kind in fields)
-                        colour = colour.Multiply(FieldColour(kind, world.Fields.Sample(kind, wx, wy)));
+                        color = color.Multiply(FieldColor(kind, world.Fields.Sample(kind, wx, wy)));
                 }
                 if (layers.Hillshade && heights != null)
-                    colour = colour.Scale(Shade(heights, bw, x + margin, y + margin, mpp));
-                canvas.Set(x, y, colour);
+                    color = color.Scale(Shade(heights, bw, x + margin, y + margin, mpp));
+                canvas.Set(x, y, color);
             }
 
         if (layers.MainBorders || layers.OtherBorders)
@@ -166,20 +166,20 @@ public static partial class MapRenderer
     private static double Vary(uint purpose, GridCoord c, double amount) =>
         1 + (Hashing.Unit(0x51ed270bu, purpose, c.I, c.J) * 2 - 1) * amount;
 
-    private static Rgb BaseColour(World world, CellInfo c, MapMode mode, bool finalBiomes)
+    private static Rgb BaseColor(World world, CellInfo c, MapMode mode, bool finalBiomes)
     {
         if (c.Ocean)
-            return OceanColour.Scale(Vary(1, c.County, 0.07) * Vary(2, c.Hamlet, 0.03));
+            return OceanColor.Scale(Vary(1, c.County, 0.07) * Vary(2, c.Hamlet, 0.03));
         if (mode == MapMode.Biomes)
         {
             var biome = BiomeOf(world, c, finalBiomes);
             if (biome is { } b)
             {
-                var (r, g, bl) = BiomeRules.Colour(b);
+                var (r, g, bl) = BiomeRules.Color(b);
                 return new Rgb(r, g, bl); // exact, so a hamlet can be matched against the legend
             }
         }
-        return ElevationColour(world.Cells.CountyElevation(c.County)).Scale(Vary(4, c.Hamlet, 0.08));
+        return ElevationColor(world.Cells.CountyElevation(c.County)).Scale(Vary(4, c.Hamlet, 0.08));
     }
 
     private static void DrawBorders(Canvas canvas, MapView view, CellMap cells, CellInfo[] info, int bw, int margin, bool main, bool other)
@@ -203,7 +203,7 @@ public static partial class MapRenderer
                 if (here.Ocean != left.Ocean || here.Ocean != up.Ocean)
                 {
                     // Without the main borders the coast stays as it is: no county or hamlet border is drawn on it.
-                    if (main) canvas.Set(x, y, CoastColour);
+                    if (main) canvas.Set(x, y, CoastColor);
                     continue;
                 }
                 if (here.Ocean) continue;
@@ -213,7 +213,7 @@ public static partial class MapRenderer
                 var dy = DotOffset(gy0 + y);
                 if (main && Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1 && KingdomEdgeAround(info, bw, bx - dx, by - dy))
                 {
-                    canvas.Set(x, y, KingdomBorderColour);
+                    canvas.Set(x, y, KingdomBorderColor);
                     continue;
                 }
                 if (showCounties && (here.County != left.County || here.County != up.County))
@@ -267,7 +267,7 @@ public static partial class MapRenderer
                     var p = lake.OutlinePoint(k);
                     points[k] = (view.ToPixelX(p.X), view.ToPixelY(p.Y));
                 }
-                canvas.FillPolygon(points, WaterColour);
+                canvas.FillPolygon(points, WaterColor);
             }
 
         if (!layers.Rivers) return;
@@ -282,7 +282,7 @@ public static partial class MapRenderer
             canvas.Line(
                 view.ToPixelX(n.Position.X), view.ToPixelY(n.Position.Y),
                 view.ToPixelX(parent.Position.X), view.ToPixelY(parent.Position.Y),
-                width, WaterColour);
+                width, WaterColor);
         }
     }
 }

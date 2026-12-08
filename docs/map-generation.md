@@ -150,7 +150,8 @@ toUnit(h) = h / 2³²                  # uniform in [0, 1)
 
 - **Seed text → number**: a string of 1–9 digits is used as a number, anything else is
   hashed to a uint32 (xmur3). The default seed text is `cellgen`.
-- **Per-cell values** use `toUnit(hash4(seed, purpose, i, j))`. Each purpose has its own
+- **Per-cell values** use `toUnit(hash4(seed, purpose, i, j))`. No purpose number is used by
+  two rules: Appendix A lists them all. Each purpose has its own
   constant so the streams are independent.
 - **Sequences** (for example "pick 3 of this kingdom's county cells", or the river growth of one
   kingdom) use a small sequential generator, sfc32, seeded with `hash4(seed, purpose, i, j)`
@@ -505,7 +506,7 @@ Every land county is one of four types, chosen by weight from a hash of the grid
 h = hash4(seed, 0x0c01, i, j) mod 13
 ```
 
-| Type | Weight | Share of land | Map colour (RGB) |
+| Type | Weight | Share of land | Map color (RGB) |
 |---|---|---|---|
 | Ocean | – | – | 38, 84, 132 |
 | Flat Land | 5 | 38 % | 143, 174, 93 |
@@ -1240,7 +1241,7 @@ and mangrove 2 %. The shares follow from the distributions of the two climate fi
 (9.1), the cooling curve and the river-poor factor. Mangrove is the smallest because it
 is bound to warm low coasts. Volcano is not in the list: it is 0.07 % of the land.
 
-### 13.3 Colours
+### 13.3 Colors
 
 | Biome | RGB | Biome | RGB |
 |---|---|---|---|
@@ -1397,7 +1398,7 @@ index (Appendix D), so the rules of the first 24 keep their hashes.
   `P`, aridity, thermal belt, moisture class, biome, elevation type, coastal flag, sparse flag.
 - **Bedrock** of the county (Sited per county cell; a county has the bedrock of its root cell),
   hashed by weight from the elevation type: take
-  `h = hash4(seed, 0x5e01, county i, county j) mod (sum of the type's column)` and walk the
+  `h = hash4(seed, 0x0c02, county i, county j) mod (sum of the type's column)` and walk the
   table from the top, subtracting each weight, to the first row where `h` goes negative:
 
   | Bedrock | Flat Land | Lowland | Hills | Mountains |
@@ -1930,22 +1931,22 @@ Prospects under travel cost, one for roads and one for water.
 ## 17. Drawing the map
 
 The map is drawn per pixel: classify
-the pixel's world position with `cellAt` and colour it.
+the pixel's world position with `cellAt` and color it.
 
-- **Base colour** ("Map" mode): the elevation type colour (section 8), with the lightness
-  varied by ±8 % per hamlet from a hash so the hamlets read. Ocean: its colour varied ±7 %
-  per county and ±3 % per hamlet. "Biomes" mode: the exact biome colour (13.3), not
+- **Base color** ("Map" mode): the elevation type color (section 8), with the lightness
+  varied by ±8 % per hamlet from a hash so the hamlets read. Ocean: its color varied ±7 %
+  per county and ±3 % per hamlet. "Biomes" mode: the exact biome color (13.3), not
   varied, so a hamlet can be matched against a legend. "None" mode: white (255, 255, 255),
   land and sea alike, for looking at the layers alone.
 - **Fields** (optional on any mode, one layer per field of section 9): on land pixels the
-  field is sampled at the pixel itself, not at the site of its hamlet, and the colour of
-  the band the value falls in is multiplied onto the base colour, channel by channel
-  (`base · band / 255`). On the None mode the result is exactly the band colour; several
+  field is sampled at the pixel itself, not at the site of its hamlet, and the color of
+  the band the value falls in is multiplied onto the base color, channel by channel
+  (`base · band / 255`). On the None mode the result is exactly the band color; several
   field layers at once mix like inks. The sea is not tinted. A band holds the values from
   its lower bound up to, not including, its upper bound; the bounds are fixed values, so
   a band means the same under every Parameter Set.
 
-  | Field | Bounds | Band colours, lowest band first |
+  | Field | Bounds | Band colors, lowest band first |
   |---|---|---|
   | Initial Temperature (°C) | −5, 0, 5, 10, 15, 20, 25 | (69, 117, 180), (116, 173, 209), (171, 217, 233), (224, 243, 248), (254, 224, 144), (253, 174, 97), (244, 109, 67), (215, 48, 39) |
   | Precipitation (mm/yr) | 250, 500, 1000, 2000, 4000, 8000 | (140, 81, 10), (191, 129, 45), (223, 194, 125), (199, 220, 120), (127, 198, 78), (49, 163, 60), (0, 109, 44) |
@@ -1971,7 +1972,7 @@ the pixel's world position with `cellAt` and colour it.
   rivers widen with about the square root of discharge (`b = 0.5`).
 - **Lakes**: their polygons, filled, drawn together with the rivers.
 - **Prospects**: only the ones on show (15.6). A diamond for a city Prospect, a dot for
-  a town Prospect and a smaller dot for a village Prospect, with a dark edge, coloured by class: Rich in gold (244, 196, 48),
+  a town Prospect and a smaller dot for a village Prospect, with a dark edge, colored by class: Rich in gold (244, 196, 48),
   Average in silver (228, 231, 236), Poor in bronze (170, 104, 50). The capital of a
   kingdom, the seat of its ruling faction, is a larger diamond with a light ring
   (250, 247, 238) inside its dark edge, whatever its Prospect is for: the capital is a
@@ -1989,7 +1990,7 @@ the pixel's world position with `cellAt` and colour it.
    same outputs on every run.
 2. One level: sites, `query`, Gabriel neighbours (section 3). Draw it; try jitter 0
    (squares) and warp on and off.
-3. Three levels with ownership and nesting (section 4). Draw hamlet cells coloured by their
+3. Three levels with ownership and nesting (section 4). Draw hamlet cells colored by their
    county and check that county borders follow hamlet borders.
 4. Oceans (section 5). Draw ocean seeds, links and expansion separately; expect roughly a fifth of
    the map as sea at the defaults.
@@ -2162,6 +2163,53 @@ sin(x), cos(x):
           cosP(r) = t    with t = 1;  for n = 18, 16, …, 2:  t = 1 − r²/(n(n − 1)) · t
           q mod 4 = 0, 1, 2, 3 →  sin = sinP, cosP, −sinP, −cosP;  cos = cosP, −sinP, −cosP, sinP
 ```
+
+### Purpose numbers
+
+Every purpose number of the generation. Each belongs to one rule only, also where two rules
+hash cells of different levels. A new rule takes a number that is not in this list and is
+added to it. "sfc32" marks a number whose hash seeds a sequence; the others give one value
+per cell. The last five rows are the numbers of society-generation.md.
+
+| Purpose | Rule | Hashed over | Section |
+|---|---|---|---|
+| 0x3a01, 0x3a02 | The x and the y of the site of a cell, with the seed of its level | a cell of the level | 3 |
+| 0x0c01 | The elevation type of a county cell | county cell | 8 |
+| 0x0c02 | The bedrock of a county cell | county cell | 14.1 |
+| 0x5e01 | The ocean seeds of a kingdom (sfc32) | kingdom | 5.1 |
+| 0x5e03 | One link of an ocean seed | county cell | 5.2 |
+| 0x5e05 | Two links of an ocean seed | county cell | 5.2 |
+| 0x5e10 + p | The neighbours an ocean county cell converts in pass p | county cell | 5.3 |
+| 0x5e02 | The county mergers of a kingdom (sfc32) | kingdom | 6.1 |
+| 0x5e04 | The hamlet mergers of a county cell (sfc32) | county cell | 6.3 |
+| 0x7e01 | The attractors of a kingdom (sfc32) | kingdom | 10.1 |
+| 0x7e04 | The attractors of a hamlet cell in a river-poor flat county | hamlet cell | 10.1 |
+| 0x7e02 | The growth of the rivers of a kingdom (sfc32) | kingdom | 10.3 |
+| 0x1a01 | The placement of the lakes of a kingdom (sfc32) | kingdom | 11 |
+| 0x1a02 | The shape of a lake (sfc32) | hamlet and lake number | 11 |
+| 0x7e11 | The relief seed | (0, 0) | 12.1 |
+| 0x7e12 | The noise seed of the detail | (0, 0) | 12.5 |
+| 0xb101 | A volcano | hamlet | 13.2 |
+| 0xf10a, 0xfa0a | How many kinds of flora, of fauna | hamlet | 13.4 |
+| 0xf10000 + k, 0xfa0000 + k | The key of kind k of the flora, of the fauna | hamlet | 13.4 |
+| 0x5e100 + n | The gate of crop n | county | 14.2, Appendix B |
+| 0x5e200 + resource index | The pick of a variant name | hamlet | Appendix D |
+| 0x5e301, 0x5e302 | The county gate of the playa salt, of the rock salt | county | Appendix D.2 |
+| 0x5e303, 0x5e304 | The fur gate of a county in the tropical belt, elsewhere | county | Appendix D.1 |
+| 0x5e305 | The fur gate of an ocean hamlet | hamlet | Appendix D.3 |
+| 0x5e400 + kind, 0x5e800 + kind | A deposit kind is present, its richness | hamlet | 14.4 |
+| 0x10c1 | Ties among the Prospects for cities and towns | hamlet | 15.5 |
+| 0x10c2 | Ties among the Prospects for villages | hamlet | 15.7 |
+| 0x4a01 to 0x4a03 | The races of a kingdom and of a settlement | | society 3.3, 5.1 |
+| 0x4b01 to 0x4b08 | The factions, their colors and the name of a kingdom | | society 4 |
+| 0x4c01 | The name of a settlement | | society 5.3 |
+| 0x4d01 to 0x4d03 | The households | | society 6 |
+| 0x4e01 to 0x4e04 | The persons and their looks | | society 7, 9.7 |
+
+Until 2026-12-08 the bedrock, the two salt gates, the two fur gates, the fur gate of an ocean
+hamlet and the pick of a variant name used the numbers of the ocean and merger steps (0x5e01
+to 0x5e05 and 0x5e10 + resource index). They have numbers of their own since, so the land of
+a seed is what it was and its bedrock and resources are not.
 
 ---
 
@@ -2360,7 +2408,7 @@ Notation: `zt` = elevation type; *low* = flat or lowland, *high* = hills or moun
 after cooling, `T₀` = at sea level; `m` = aridity; *humid* = `m ≥ 2`; belts in the order
 polar, subpolar, boreal, temperate, tropical. `put(resource, amount, variant)` keeps the
 larger amount. `pick[a, b, …]` chooses one name by
-`hash4(seed, 0x5e10 + resource index, hamlet i, hamlet j) mod count`, where the resource
+`hash4(seed, 0x5e200 + resource index, hamlet i, hamlet j) mod count`, where the resource
 index is its position in this list (from 0): grain, produce, orchard, livestock, fish, wild
 food, timber, stone, clay, crystal, fibre, fuel, salt, iron ore, copper ore, tin,
 silver & lead, gold, gems, spices, stimulants, furs, dyes, horses, reagents, herbs, arcane
@@ -2438,8 +2486,8 @@ dung fuel `0.35 · livestock` when livestock ≥ 0.15.
 **Honey.** `put(stimulants, honey, "honey and beeswax")`.
 
 **Furs & ivory.** Amount = `fur`. It counts only where the county passes its gate: in the
-tropical belt `toUnit(hash4(seed, 0x5e04, county i, county j)) < 0.3 · boost`, elsewhere
-`toUnit(hash4(seed, 0x5e05, county i, county j)) < 0.5 · boost`. Variant by biome: boreal forest →
+tropical belt `toUnit(hash4(seed, 0x5e303, county i, county j)) < 0.3 · boost`, elsewhere
+`toUnit(hash4(seed, 0x5e304, county i, county j)) < 0.5 · boost`. Variant by biome: boreal forest →
 pick[beaver, sable and marten] if `river ≥ 1`, else pick[sable and marten, squirrel,
 ermine]; tundra → fox and Arctic fox, or on the coast pick[walrus, seals, fox and Arctic
 fox] with + 0.15; ice → pick[walrus, seals, narwhal tusk] with amount 0.5 on the coast and
@@ -2487,9 +2535,9 @@ power for arcane materials (14.1). "Rich" is the richness factor (1 when blank).
 | 6 | Fuel | lignite | clastic; low | 0.04 | 0.7 |
 | 7 | Fuel | oil and naphtha seeps | clastic; low | 0.01 | 0.8 |
 | 8 | Salt | solar sea salt | coastal, low, `m < 1`, `T ≥ 12` | 0.25 | |
-| 9 | Salt | lake and playa salt | river-poor flat county, `m < 0.5`, county gate 8 % (purpose 0x5e02) | 0.3 | |
+| 9 | Salt | lake and playa salt | river-poor flat county, `m < 0.5`, county gate 8 % (purpose 0x5e301) | 0.3 | |
 | 10 | Salt | natron and soda | as 9 | 0.05 | 0.8 |
-| 11 | Salt | rock salt | clastic, not mountains, county gate 5 % (purpose 0x5e03) | 0.12 | |
+| 11 | Salt | rock salt | clastic, not mountains, county gate 5 % (purpose 0x5e302) | 0.12 | |
 | 12 | Salt | brine springs | as 11 | 0.08 | 0.8 |
 | 13 | Iron | bog iron | low, humid, boreal forest / mixed / broadleaf / temperate rain forest | 0.1 with a river (`≥ 1`) or lake, else 0.05 | 0.7 |
 | 14 | Iron | lateritic iron and ironstone | not mountains; rain forest, dry forest or savanna | 0.1 | 0.8 |
@@ -2582,7 +2630,7 @@ neighbour. With `T₀` at its site:
 - Open water: fish 0.5 (cod banks below 8 °C, herring below 16, else tuna and large
   pelagics); furs 0.3 "whales" if `T₀ < 6` and the hamlet passes the fur gate.
 
-The fur gate of an ocean hamlet is `toUnit(hash4(seed, 0x5e05, hamlet i, hamlet j)) < 0.5 · boost`.
+The fur gate of an ocean hamlet is `toUnit(hash4(seed, 0x5e305, hamlet i, hamlet j)) < 0.5 · boost`.
 Kinds 50 and 51 use `chance · boost` and richness `0.35 + 0.65 · hash` as in 14.4.
 
 ---

@@ -3,7 +3,7 @@ using WorldGenerator.Basics;
 
 namespace WorldGenerator.Names;
 
-/// <summary>A Prospect as the name of a city or a town reads it.</summary>
+/// <summary>A Prospect as the name of a settlement reads it.</summary>
 /// <param name="Hamlet">The root cell of the hamlet of the Prospect: the identity the draws are seeded from.</param>
 /// <param name="Races">The ids of the races that can name the place: the races of the Prospect, or the lead race of the ruling faction alone for the capital. Empty where the Prospect holds no race.</param>
 /// <param name="Weights">The weight of each race of <paramref name="Races"/> in the draw for the race that names the place.</param>
@@ -11,14 +11,14 @@ namespace WorldGenerator.Names;
 public sealed record NamedProspect(
     GridCoord Hamlet, IReadOnlyList<Race> Races, IReadOnlyList<double> Weights, IReadOnlyList<SiteClass> Sites);
 
-/// <summary>The name of a city or a town on a Prospect, and what it was drawn from.</summary>
+/// <summary>The name of a settlement on a Prospect, and what it was drawn from.</summary>
 /// <param name="Name">The name.</param>
 /// <param name="Race">The id of the race that named the place; null where the Prospect holds no race.</param>
 /// <param name="Site">The site class of the place word of the name; null for a name without a place word.</param>
 public sealed record SettlementNaming(string Name, Race? Race, SiteClass? Site);
 
 /// <summary>
-/// The name of a city or a town (society-generation.md section 5.3): what the name generator
+/// The name of a settlement (society-generation.md section 5.3): what the name generator
 /// is given for the Prospects of a kingdom. The site classes come from the facts of a Prospect,
 /// its hamlet and the factions that sit on it. The race that names the place is drawn among the
 /// races of the Prospect by their weight there, and it picks the lexicon. No two Prospects of a
@@ -26,7 +26,7 @@ public sealed record SettlementNaming(string Name, Race? Race, SiteClass? Site);
 /// </summary>
 public sealed class SettlementNameRules
 {
-    /// <summary>Hash purpose of the draws for the name of a city or a town.</summary>
+    /// <summary>Hash purpose of the draws for the name of a settlement.</summary>
     public const uint NamePurpose = 0x4c01;
 
     /// <summary>How many names are drawn at most for one Prospect; the last one is kept.</summary>

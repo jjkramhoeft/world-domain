@@ -75,13 +75,13 @@ public sealed class SettlementRules
     }
 
     /// <summary>The cities, towns and villages of a kingdom.</summary>
-    /// <param name="kingdom">The kingdom: the parent of the identity of each city or town.</param>
+    /// <param name="kingdom">The kingdom: the parent of the identity of each settlement.</param>
     /// <param name="races">The races of the kingdom and its potential population.</param>
     /// <param name="sites">The Prospects on show of the kingdom, in the order of its Prospects.</param>
     /// <param name="capital">The hamlet of the seat of the ruling faction; null in a kingdom without one.</param>
     public KingdomSettlements Build(GridCoord kingdom, KingdomRaces races, IReadOnlyList<SettlementSite> sites, HamletId? capital)
     {
-        // The persons of the kingdom that are not yet placed in a city or a town, per race.
+        // The persons of the kingdom that are not yet placed in a settlement, per race.
         var left = races.Population.Races.Select(r => r.Persons).ToArray();
         var total = left.Sum();
 

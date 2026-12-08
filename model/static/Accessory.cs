@@ -11,7 +11,7 @@ public sealed class Accessory : StaticType<Accessory>
     public static readonly Accessory AmberAndGlassBeadString = new(
         "amberAndGlassBeadString", "Amber and glass bead string", AccessoryType.Necklace,
         new(Sex.Female, [Race.Northmen]),
-        description: "A single string of beads worn close under the collarbone: rough honey-coloured amber beads alternating with small glass beads in blue, green and yellow, on a linen thread.",
+        description: "A single string of beads worn close under the collarbone: rough honey-colored amber beads alternating with small glass beads in blue, green and yellow, on a linen thread.",
         lore: "A girl gets her first beads from her mother's kin and adds one for each great event of her life, so an old woman's string can be read like a tally. The amber is picked up on cold beaches after a storm, and it was among the first goods the ships carried south.");
 
     public static readonly Accessory HammerAmulet = new(
@@ -36,7 +36,7 @@ public sealed class Accessory : StaticType<Accessory>
         "blueGlazedBeadString", "Blue glazed bead string", AccessoryType.Necklace,
         new(races: [Race.SaltroadFolk], to: WealthLevel.Common),
         description: "Three short strings of small glazed pottery beads in bright blue and blue-green, worn together close around the neck, with one beetle-shaped bead at the centre.",
-        lore: "The beads come out of the same kilns as the pots and are sold by the handful in every river town. Blue is the colour of the flood that the old cities counted their years by. At a burial the string is broken and the beads are shared among the mourners.");
+        lore: "The beads come out of the same kilns as the pots and are sold by the handful in every river town. Blue is the color of the flood that the old cities counted their years by. At a burial the string is broken and the beads are shared among the mourners.");
 
     public static readonly Accessory CowrieShellString = new(
         "cowrieShellString", "Cowrie shell string", AccessoryType.Necklace,
@@ -54,7 +54,7 @@ public sealed class Accessory : StaticType<Accessory>
         "marriageThread", "Marriage thread", AccessoryType.Necklace,
         new(Sex.Female, [Race.Rainkeepers], married: true),
         description: "A cotton thread dyed yellow with turmeric, strung with small black beads and one gold pendant the size of a fingernail, tied close around the neck.",
-        lore: "The groom ties the thread at the wedding in front of both families, with three knots. The shape of the pendant tells the wife's community, as the colour of her cloth does. She wears it until one of the two dies.");
+        lore: "The groom ties the thread at the wedding in front of both families, with three knots. The shape of the pendant tells the wife's community, as the color of her cloth does. She wears it until one of the two dies.");
 
     public static readonly Accessory SilverAmuletCase = new(
         "silverAmuletCase", "Silver amulet case", AccessoryType.Necklace,
@@ -109,7 +109,7 @@ public sealed class Accessory : StaticType<Accessory>
     public static readonly Accessory StackedGlassBangles = new(
         "stackedGlassBangles", "Stacked glass bangles", AccessoryType.Bracelet,
         new(Sex.Female, [Race.SaltroadFolk, Race.Rainkeepers], married: true),
-        description: "A dozen thin bangles of coloured glass, red and green, stacked on each wrist from the hand to the middle of the forearm.",
+        description: "A dozen thin bangles of colored glass, red and green, stacked on each wrist from the hand to the middle of the forearm.",
         lore: "A bride is given her bangles by her mother's sisters and wears them day and night; a house knows by their sound where she is. They are broken on a stone on the day she is widowed.");
 
     public static readonly Accessory BeastHeadBangle = new(

@@ -32,7 +32,7 @@ household: name, sex, age, family links, vocation and looks.
 The tests hold the result of the generator as reference hashes for the default seed: the map, every later stage and
 rendered views. A reference test that fails means every world has changed.
 
-Not generated yet: the names of the factions, the counties and the hamlets, the colour of a kingdom, the villages on
+Not generated yet: the names of the factions, the counties and the hamlets, the color of a kingdom, the villages on
 the travel network, and the tools and the emblems of a person.
 
 ## Projects
@@ -97,7 +97,7 @@ It holds no lists: the bedrocks, the biomes, the flora and the other lists the r
 #### Reference data
 
 The lists of what the world is made of: the elevations, the bedrocks, the biomes, the flora, the fauna, 
-the resources and the crops, and for the society the races, the vocations, the tools, the colours and the looks. 
+the resources and the crops, and for the society the races, the vocations, the tools, the colors and the looks. 
 Each list is a type in `model/static` with one value per entry, written out in code: `Biome.Tundra`, `Resource.Grain`. 
 Every type has `All`, the values in the order they are written, and `FromId`. A value has an `Id`, a `Name` and an
 `Index`, its place in `All`.
@@ -224,7 +224,8 @@ and the reasons behind them in [docs/map-generation-research.md](docs/map-genera
 #### Kingdom
 
 The top level of the map, the size of a Middle Ages European kingdom (approximately 100-200 km by 100-200 km, 128 km by
-default). A kingdom is divided into counties.
+default). A kingdom is divided into counties. That is the size of its land: its persons are scaled down, see
+[Population scale](#population-scale).
 
 The kingdom is the generation unit: rivers, lakes and the height map are calculated one kingdom at a time, and the
 kingdom is what moves through the stages. It is not fully self contained: ocean links and ocean expansion convert
@@ -376,7 +377,7 @@ rules are in [docs/society-generation.md](docs/society-generation.md).
 
 A people that can live in the world: the 28 values of `Race`. Seven are human peoples; there is no plain human race. A
 race has a frequency in each biome, sometimes a height it lives above or below, a leaning to each type of faction, the
-races it appreciates and hates, a name style and its colours.
+races it appreciates and hates, a name style and its colors.
 
 #### Main race and minority race
 
@@ -390,12 +391,31 @@ How many persons the land of a kingdom can feed, by its food resources and the P
 races of the kingdom by their frequency in the biome of each hamlet and their height modifier at its height. It is an
 estimate of what the land can carry, not a count of people that exist.
 
+#### Population scale
+
+The persons of the world are scaled down: a kingdom has the land of a real kingdom, and not its population. The
+default density is 0.3 persons per km² on land with a full food supply. A density of 60 gives the median kingdom about
+350,000 persons, which is what a temperate kingdom of that size is expected to hold
+([docs/map-generation-research.md](docs/map-generation-research.md), "The density"). So the world holds one person
+for every 200, and the median kingdom about 1,700.
+
+A city, a town and a village keep their rank and not their size. In the median kingdom the capital holds about 310
+persons, another city 125, a town 56 and a village 22 ([docs/plans/villages.md](docs/plans/villages.md)). A city is
+the largest kind of place of its kingdom, not a place of thousands.
+
+At this scale every person of a kingdom is generated as an individual, with a household, a vocation and looks. The map
+is not scaled down: the distances and the areas are those of a land of 128 km by 128 km.
+
+The scale is one parameter, `PersonsPerKm2` in the Parameter Set. The parameters that are counted in persons are set
+for this density: the persons an opposition needs, the persons per lesser faction, the persons per Prospect for a
+village and the others. Change them with it.
+
 #### Faction
 
 An organized group of people of one kingdom with a common purpose. A faction has a type, which says what binds its
 members: Family, Race, Vocation, Belief, Magic or Place. It has a role: Ruling, Opposition or Lesser. The form is the
 name of a type in a role: a crown, a horde, a guild, a sect. A faction has a lead race, a seat on a Prospect on show
-for a city or a town, a grip from 0 to 1, and a main and a secondary colour.
+for a city or a town, a grip from 0 to 1, and a main and a secondary color.
 
 #### Ruling faction, opposition and lesser faction
 
@@ -447,9 +467,9 @@ of its faction. A tool lists the vocations that work with it; no person is given
 
 #### Looks
 
-What a portrait of a person is to show: its skin, eye and hair colour, its hairstyle, its outfit with a main and an
-accent colour, and up to three accessories. The head, its siblings and its children take each colour from their father
-or their mother; everybody else has the colours of the race. The hair greys with age. A hairstyle, an outfit and an
+What a portrait of a person is to show: its skin, eye and hair color, its hairstyle, its outfit with a main and an
+accent color, and up to three accessories. The head, its siblings and its children take each color from their father
+or their mother; everybody else has the colors of the race. The hair greys with age. A hairstyle, an outfit and an
 accessory say who wears them: the sex, the races, the wealth, the vocations, the ages and whether married.
 
 ## Documentation

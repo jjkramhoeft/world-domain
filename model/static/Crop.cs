@@ -4,7 +4,7 @@ namespace model;
 /// A crop: a variant of a resource that is sown or planted, with the growing conditions it needs
 /// (map-generation.md Appendix B). 108 crops over seven resources, declared in the listed order,
 /// grain first and dyes last. The order gives the crop number, which is part of the hash purpose
-/// of the zone gate, so a new crop goes last. The numbers are transcribed from Appendix B row by
+/// of the county gate, so a new crop goes last. The numbers are transcribed from Appendix B row by
 /// row: temperature in °C, water in mm, farmland flat / lowland / hills / mountains.
 /// </summary>
 public sealed class Crop : StaticType<Crop>
@@ -256,10 +256,10 @@ public sealed class Crop : StaticType<Crop>
     /// <summary>A tree crop reads tree ground instead of season · soil.</summary>
     public bool Tree { get; }
 
-    /// <summary>What the crop requires of its patch.</summary>
+    /// <summary>What the crop requires of its hamlet.</summary>
     public CropNeed Needs { get; }
 
-    /// <summary>The share of zones where the crop grows at all; 0 when it is not gated.</summary>
+    /// <summary>The share of counties where the crop grows at all; 0 when it is not gated.</summary>
     public double Gate { get; }
 
     /// <summary>The yield factor: 1 when the table leaves it blank.</summary>

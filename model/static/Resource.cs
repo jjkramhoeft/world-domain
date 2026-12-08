@@ -1,7 +1,7 @@
 namespace model;
 
 /// <summary>
-/// A raw resource: what the land of a patch yields or holds, such as grain, timber or iron ore
+/// A raw resource: what the land of a hamlet yields or holds, such as grain, timber or iron ore
 /// (map-generation.md Appendix G.3, §14). The 27 resources are declared in the order of the
 /// resource index of map-generation.md Appendix D: a new resource goes last, so the picks of the
 /// others keep their hashes. Each has every variant the generation can give it: the crops of
@@ -16,7 +16,7 @@ public sealed class Resource : StaticType<Resource>
         lore: "Every calendar is a grain calendar, and every tax began as a share of the threshing floor. A people is known by its bread: the Catfolk, who cannot eat grain, are trusted to guard it.",
         variants:
         [
-            new("bread wheat", "Tall golden wheat with plump beardless ears, grown on good ploughland. Its flour makes the white loaf that rises.", "White bread is for the lord's table. Midlanders reckon a man's standing by the colour of his loaf."),
+            new("bread wheat", "Tall golden wheat with plump beardless ears, grown on good ploughland. Its flour makes the white loaf that rises.", "White bread is for the lord's table. Midlanders reckon a man's standing by the color of his loaf."),
             new("durum wheat", "Hard wheat of dry sunny land, with long dark beards on the ear and amber, glassy grains. Ground for flat bread, groats and paste.", "The Saltroad folk roll it into grains by hand and steam it, and carry it dried across the desert."),
             new("barley", "A low pale-gold grain with long silky beards that nod in the wind. It takes cold, drought and poor soil, and is malted for ale and boiled for porridge.", "The first grain to be sown and the first to be brewed. Dwarves keep seven years of it behind the gate."),
             new("rye", "A tall, thin, grey-green grain of cold and sandy land, with slender bearded ears. It gives a dark, heavy, sour bread.", "The bread of the north and of the poor. In a wet year a black spur grows in the ear, and a village that eats it burns and dances."),
@@ -50,7 +50,7 @@ public sealed class Resource : StaticType<Resource>
             new("pea", "A climbing plant with curling tendrils, grown on sticks in fields and gardens of cool lands. The peas are dried and boiled to pottage.", "Pease pottage is the daily dish of the Midlander poor, hot or cold, and nine days old in the rhyme."),
             new("lentil", "A low, fine-leaved plant of dry lands, with small pods that hold two flat round seeds each: brown, green or red.", "The food of mourners, and of a birthright sold for a bowl of it. The Saltroad folk eat it every day."),
             new("chickpea", "A low bushy plant of dry warm land with feathery leaves and puffed pods, each with one or two round beaked seeds.", "Roasted and sold in paper twists at every market of the dry south. Caravans carry it because it does not spoil."),
-            new("common bean", "A bean of warm lands, bushy or climbing up poles and maize stalks, with long pods of kidney-shaped seeds in many colours.", "Planted with maize and squash as three sisters: the maize holds the bean up, and the bean feeds the soil."),
+            new("common bean", "A bean of warm lands, bushy or climbing up poles and maize stalks, with long pods of kidney-shaped seeds in many colors.", "Planted with maize and squash as three sisters: the maize holds the bean up, and the bean feeds the soil."),
             new("cowpea", "A trailing bean of hot dry land with long thin pods and small pale seeds with a black eye.", "The Sunlanders eat the black-eyed bean at the new year, for luck, and plant it between the millet."),
             new("cabbage and kale", "Leafy plants of cool gardens: round heads of cabbage and tall curled kale, blue-green and standing through the winter.", "The winter green of the north. Northmen ferment it in barrels and take it to sea against the sailors' sickness."),
             new("onion and alliums", "Onions, leeks and garlic in neat garden rows: hollow green leaves above, bulbs below, hung in plaits to dry.", "Garlic keeps off the evil eye and things that walk at night. The builders of the Old Realms were paid in onions."),
@@ -103,7 +103,7 @@ public sealed class Resource : StaticType<Resource>
         variants:
         [
             new("yak", "A shaggy, long-haired ox of high cold plateaus, black or brown, with wide horns and a bushy tail. It gives milk, wool, meat and dung for the fire.", "Hearthbloods live on its butter, stirred into salt tea, and burn its dung. A herd is a hall's whole wealth."),
-            new("goats", "Lean, agile animals with horns and beards, in every colour, that browse thorn and rock where nothing else can live.", "The poor man's cow. Dwarves keep them on the high pastures above the hold, and the goat is the devil's beast in the lowlands."),
+            new("goats", "Lean, agile animals with horns and beards, in every color, that browse thorn and rock where nothing else can live.", "The poor man's cow. Dwarves keep them on the high pastures above the hold, and the goat is the devil's beast in the lowlands."),
             new("alpine summer pasture", "High green meadows above the tree line, grazed by cattle and sheep in the summer months only, with stone huts where the cheese is made.", "The herds go up with bells and garlands in spring and come down with the cheese in autumn. The right to the high grass is the oldest law of a valley."),
             new("herded reindeer", "Half-tame reindeer kept in great herds on tundra and in northern forest, followed by their herders through the year.", "The herd is the people. A child is given a calf at birth, and its descendants are the child's dowry."),
             new("sheep", "Woolly flocks, white, grey and black, on hill pasture, heath and stubble. Kept for wool first, and for milk and mutton.", "Wool built the Midlander towns, and the great lords evict their tenants to make room for it. The sheep, it is said, eat men."),
@@ -122,7 +122,7 @@ public sealed class Resource : StaticType<Resource>
             new("cod banks", "Shallow banks in cold seas where great grey-green cod gather in their thousands. They are caught on long lines and dried on racks until hard as wood.", "The Northmen found the banks and told no one for a century. Dried cod is the only coin some coasts have ever used."),
             new("herring", "Vast silver shoals of small fish in cold seas, netted from fleets of open boats and packed in barrels of salt.", "The silver of the sea. Whole leagues of towns have risen on the shoals, and fallen when the shoals moved away."),
             new("sardine and anchovy", "Small silver fish of warm seas that shoal near the surface, netted at night by the light of torches.", "The Old Realms rotted them into a sauce and shipped it in jars to every province. The shards still smell."),
-            new("reef fish and shellfish", "Bright-coloured fish, clams and conches from coral reefs and warm lagoons, taken with spears, traps and by hand.", "The reef is the Shoalfolk's field, parcelled by family. A reef may be closed for a season by planting a marked pole on it."),
+            new("reef fish and shellfish", "Bright-colored fish, clams and conches from coral reefs and warm lagoons, taken with spears, traps and by hand.", "The reef is the Shoalfolk's field, parcelled by family. A reef may be closed for a season by planting a marked pole on it."),
             new("tuna and large pelagics", "Great, fast, blue-backed fish of the open sea, as heavy as a person, taken in trap nets on their yearly run past the headlands.", "A whole village rows out for the kill and the sea turns red. The chief of the trap is called by a king's title."),
             new("crabs, lobsters and shrimp", "Armoured, clawed creatures of rocky and muddy shores, caught in baited wicker pots and push nets.", "Fed to servants and prisoners on the cold coasts, who have it written into their terms that it shall not be every day."),
             new("salmon runs", "Big silver fish that swim up cold rivers from the sea each year and leap the falls. They are speared and trapped at weirs.", "The salmon of knowledge swims in every tale of the west. The first fish of the run is put back, with thanks."),
@@ -199,7 +199,7 @@ public sealed class Resource : StaticType<Resource>
     public static readonly Resource Stone = new(
         "stone", "Stone", ResourceGroup.Materials, "Stn",
         description: "Stone to build and carve with, broken from quarries and cliffs or gathered from the fields: grey, white, red or black, by the rock under the land.",
-        lore: "Wood is for the living and stone for the gods, the dead and the lord. A city is the colour of its nearest quarry.",
+        lore: "Wood is for the living and stone for the gods, the dead and the lord. A city is the color of its nearest quarry.",
         variants:
         [
             new("granite", "A hard, speckled stone, grey or pink, with glittering grains. It lies in rounded tors and great blocks, is slow to cut and lasts for ever.", "Dwarves cut their halls in it and call the softer stones summer rock. A granite cross outlasts the faith that raised it."),
@@ -312,7 +312,7 @@ public sealed class Resource : StaticType<Resource>
         variants:
         [
             new("porphyry copper", "Speckled mountain rock stained green and rusty at the surface, with fine grains of brassy ore through a whole hillside.", "A whole mountain of poor ore. The Dwarves take a hill down from the top, over ten generations, and call it one working."),
-            new("malachite and azurite", "Bright green and deep blue crusts and bands in the rock: copper ore that is also ground for paint and cut for ornament.", "Ground for the green of painted eyes and the blue of painted skies. The miners knew copper by these colours before they knew how to smelt it."),
+            new("malachite and azurite", "Bright green and deep blue crusts and bands in the rock: copper ore that is also ground for paint and cut for ornament.", "Ground for the green of painted eyes and the blue of painted skies. The miners knew copper by these colors before they knew how to smelt it."),
             new("red-bed copper", "Green and blue stains and nodules in beds of red sandstone and shale. A thin ore that spreads wide.", "The works of the Midlander shale lands made a banking family rich enough to buy an emperor."),
             new("massive-sulfide copper", "Heavy, brassy-yellow bodies of ore in dark green rock, under a cap of rusty red and yellow earth.", "An island of the middle sea gave the metal its name. The red caps of the hills there were mined before the Old Realms."),
             new("native copper", "Pure red metal found as lumps and sheets in dark lava rock, green on the outside. It can be hammered without smelting.", "The lake peoples hammered it cold before anyone had a furnace. A lump too big to move was left with offerings on it."),
@@ -364,12 +364,12 @@ public sealed class Resource : StaticType<Resource>
             new("topaz, beryl and tourmaline", "Clear, six-sided crystals in pockets of granite: golden topaz, sea-green beryl, pink and green tourmaline.", "Gnomes ground the first reading lenses from clear beryl, and the word for spectacles remembers it."),
             new("garnet", "Deep red, many-sided crystals the size of a pea or a nut, studded in grey mountain rock.", "The red stones in the sword hilts of the Northmen kings came half across the world. A garnet lights the way of a traveller at night."),
             new("emerald", "A six-sided crystal of deep, clear green, rare and often flawed, in veins of dark mountain rock.", "A serpent that looks on it goes blind. A queen of the south owned the only mines and gave the stones carved with her face."),
-            new("amethyst and agate", "The gems of old lava: hollow stones lined with purple amethyst crystals, and agates banded in rings of many colours.", "The amethyst keeps its wearer sober, and so is set in a bishop's ring and a drinking cup."),
+            new("amethyst and agate", "The gems of old lava: hollow stones lined with purple amethyst crystals, and agates banded in rings of many colors.", "The amethyst keeps its wearer sober, and so is set in a bishop's ring and a drinking cup."),
             new("ruby and sapphire", "The hardest gems but one: blood-red ruby and deep blue sapphire, found as small barrel-shaped crystals in marble and in the gravels below it.", "Rainkeeper kings take the title lord of the rubies and keep every large stone by law. A sapphire is the stone of an oath."),
             new("jade", "A tough, smooth stone, green to white, found as boulders in mountain rivers. Carved into blades, ornaments and ritual things.", "The Canal folk hold it above gold: it is virtue made visible. A prince is buried in a suit of it, to keep the body whole."),
             new("lapis lazuli", "A deep blue stone flecked with gold, from a few high mountain mines. Cut for inlay and ground for the costliest blue paint.", "It comes from one valley at the roof of the world. The painter's contract says how much of it the patron will pay for."),
             new("turquoise", "An opaque, sky-blue to green stone in thin veins in desert rock, often webbed with brown.", "The Saltroad folk set it on the bridle against a fall. It pales when its owner sickens, and they watch it."),
-            new("opal", "A milky stone that flashes with moving fire in every colour as it is turned, in seams in desert sandstone.", "Every stone in one, and so the luck of all of them, or the ill luck. Thieves prize it: it is said to hide the wearer."),
+            new("opal", "A milky stone that flashes with moving fire in every color as it is turned, in seams in desert sandstone.", "Every stone in one, and so the luck of all of them, or the ill luck. Thieves prize it: it is said to hide the wearer."),
             new("amber", "Golden, clear, warm, light lumps of ancient resin, washed up on cold shores, sometimes with an insect inside.", "The tears of sisters who wept for a brother and became trees. The Amberbloods say it is the blood of their oldest dead, and buy back what they can."),
             new("jet", "A black, light stone of fossil wood from sea cliffs, that polishes to a deep shine. For beads and mourning jewels.", "The stone of mourning. Burnt, it drives off snakes, and it is the one black thing a widow may wear."),
             new("freshwater pearl mussel", "Dark, long-lived mussels in the gravel of cold, clean rivers. One in a thousand holds a small pearl.", "The pearl fishers open a thousand shells for one pearl. The best of a river goes to the crown by old right."),
@@ -392,7 +392,7 @@ public sealed class Resource : StaticType<Resource>
             new("chili pepper", "A small bush of warm lands hung with glossy pods, green, red and yellow, that burn the mouth.", "Burnt in the fire, its smoke was a punishment for children and a weapon of war."),
             new("myrrh", "A low, thorny tree of hot, stony desert. Cuts in its bark bleed a red-brown, bitter, scented gum, for incense, medicine and the dead.", "The Brinefolk embalm with it. It is the gift for a death, as frankincense is the gift for a god."),
             new("frankincense", "A small, gnarled tree with papery bark on bare desert cliffs. Its milky sap dries into pale tears that are burnt in temples.", "The trees belong to families and may be cut only by those who are clean. Winged serpents guard them, the Saltroad merchants insist."),
-            new("gum arabic", "A thorny acacia of dry savanna. Its bark oozes amber balls of clear gum, for ink, paint, sweets and medicine.", "Every scribe's ink and every illuminator's colour is bound with it. The caravans bring it north in goatskins."),
+            new("gum arabic", "A thorny acacia of dry savanna. Its bark oozes amber balls of clear gum, for ink, paint, sweets and medicine.", "Every scribe's ink and every illuminator's color is bound with it. The caravans bring it north in goatskins."),
             new("sandalwood", "A small tree of dry tropical forest that grows on the roots of others. Its yellow heartwood keeps a sweet scent for decades.", "The Rainkeepers burn their dead on it if they can afford to, and mark the forehead with its paste. Every tree belongs to the king."),
             new("rubber latex", "A tall tree of the rain forest that bleeds a white milk when cut. The milk is smoked into dark, springy, waterproof balls.", "The forest peoples make a ball of it for a game that is played for the players' lives. Nobody else has found a use for it."),
         ]);
@@ -440,22 +440,22 @@ public sealed class Resource : StaticType<Resource>
 
     public static readonly Resource Dyes = new(
         "dyes", "Dyes", ResourceGroup.Luxuries, "Dye",
-        description: "The plants, insects and shells that colour cloth: blue, red, yellow and purple, steeped in vats that stain the dyer's arms.",
-        lore: "Colour is rank: the law keeps purple for the ruler and scarlet for the great. A dye town guards its vats as a mint guards its dies.",
+        description: "The plants, insects and shells that color cloth: blue, red, yellow and purple, steeped in vats that stain the dyer's arms.",
+        lore: "Color is rank: the law keeps purple for the ruler and scarlet for the great. A dye town guards its vats as a mint guards its dies.",
         variants:
         [
             new("woad", "A plant with yellow flowers and blue-green leaves, which are crushed, balled and fermented into a blue dye. The vats stink.", "The old Midlander tribes painted themselves blue with it to fight. No woad vat is allowed within a mile of a palace, for the smell."),
             new("madder", "A sprawling, scratchy plant with whorled leaves. Its long red roots are dug in the third year, dried and ground for a strong red.", "The red of soldiers' coats. Fed on it, an animal's bones turn red, and the dyers' own do too."),
-            new("weld", "A tall, slender plant with a spike of pale yellow-green flowers. Boiled whole, it gives the clearest yellow.", "Over woad it gives the green of the greenwood, the outlaw's colour."),
+            new("weld", "A tall, slender plant with a spike of pale yellow-green flowers. Boiled whole, it gives the clearest yellow.", "Over woad it gives the green of the greenwood, the outlaw's color."),
             new("indigo", "A bushy tropical plant with small leaves and pink flowers. The leaves are steeped and beaten in vats until a deep blue mud settles, and that is dried into cakes.", "Sunlander dyers are women, and the pits are theirs. The blue rubs off on the skin, and the desert riders wear that as a mark of wealth."),
             new("safflower", "A thistle-like plant with orange-yellow flowers. The petals give a yellow and a pink-red dye, and the seeds an oil.", "The red of the cords that tie the Canal folk's documents. Sold to the unwary as saffron."),
             new("henna", "A shrub of hot dry lands with small leaves that are dried and ground to a green powder. It stains hair, skin and nails red-brown.", "The night of the henna comes before the wedding. A bride does no work until the pattern has worn from her hands."),
-            new("annatto", "A tropical shrub with spiky red pods full of seeds coated in an orange-red paste, used to colour food, cloth and skin.", "The forest peoples paint the body with it against insects, spirits and the sun. Strangers took them for a red-skinned race."),
+            new("annatto", "A tropical shrub with spiky red pods full of seeds coated in an orange-red paste, used to color food, cloth and skin.", "The forest peoples paint the body with it against insects, spirits and the sun. Strangers took them for a red-skinned race."),
             new("red dyewoods", "Tropical trees whose dense heartwood is deep red. It is shipped in logs and rasped to chips that give reds and purples.", "A country across the ocean is named after the wood. The logs come as ballast and are rasped by prisoners."),
             new("lac", "The crust that tiny insects leave on the twigs of certain trees in the monsoon lands. It is scraped off for a crimson dye and a hard, clear lacquer.", "The seals on a Rainkeeper letter are lac, and so is the shine on the wood. It is counted by the hundred thousand insects."),
             new("cochineal", "A small scale insect that lives on prickly-pear cactus under a white fluff. Dried and crushed, it gives the richest crimson.", "The traders swore it was a seed, and guarded the cactus fields for two centuries. Seventy thousand insects make a pound."),
             new("lichen dyes", "Grey and orange crusts scraped from rock and bark in cold wet lands, and steeped for weeks to give purple, red and brown.", "The island weavers scrape the rocks and steep the crust in stale urine. The cloth keeps the smell for life, and they miss it abroad."),
-            new("murex", "Spiny sea snails gathered from rocky shores. Each gives one drop of a dye that turns purple in the sun: the colour of rulers.", "The purple of rulers, worth its weight in silver. A dye town can be smelt across the bay, and its shell heaps are hills."),
+            new("murex", "Spiny sea snails gathered from rocky shores. Each gives one drop of a dye that turns purple in the sun: the color of rulers.", "The purple of rulers, worth its weight in silver. A dye town can be smelt across the bay, and its shell heaps are hills."),
             new("kermes", "Small red-brown scale insects, like berries, on the twigs of a low evergreen oak of dry hills. Dried, they give the scarlet of fine cloth.", "The scarlet of a cardinal and a judge. It was long taken for a berry, and it gave its name to crimson."),
         ]);
 
@@ -468,9 +468,9 @@ public sealed class Resource : StaticType<Resource>
             new("sled dogs", "Thick-coated, wolf-like dogs with curled tails, that pull sleds over snow and ice in teams and sleep in the open.", "A Hoarkin driver owes the lead dog a share of every kill. In a famine the dogs are eaten last, and the lead dog never."),
             new("reindeer", "Tame reindeer of the far north, broken to pull a sled and carry a pack or a rider. Both sexes bear antlers.", "The only deer that can be ridden. The herders geld the sled animals with their teeth, and will not use a knife."),
             new("donkeys and mules", "Small, long-eared, patient beasts, grey and brown, that carry a pack over stony tracks where no cart can go.", "The mule has no pride of ancestry and no hope of posterity, and carries the world's goods regardless. A priest rides one for humility."),
-            new("dromedary camel", "The one-humped, long-legged, sand-coloured camel of hot deserts. It carries a heavy load for days without water.", "The Saltroad folk say it knows the hundredth name of the god and will not tell, which is why it looks as it does."),
+            new("dromedary camel", "The one-humped, long-legged, sand-colored camel of hot deserts. It carries a heavy load for days without water.", "The Saltroad folk say it knows the hundredth name of the god and will not tell, which is why it looks as it does."),
             new("Bactrian camel", "The two-humped, shaggy, dark brown camel of cold deserts and high steppe. It bears frost and thirst alike.", "It smells a sandstorm before it comes and buries its nose. The caravans of the cold deserts stop when the old camels kneel."),
-            new("llama and alpaca-like camelids", "Woolly, long-necked, humpless beasts of high mountains, in many colours. They carry small loads in long trains and give fine wool.", "It lies down under an unfair load and spits at the one who loaded it. The mountain roads were built to its step, with stairs."),
+            new("llama and alpaca-like camelids", "Woolly, long-necked, humpless beasts of high mountains, in many colors. They carry small loads in long trains and give fine wool.", "It lies down under an unfair load and spits at the one who loaded it. The mountain roads were built to its step, with stairs."),
             new("elephants", "Tamed elephants, grey and huge, with a driver on the neck. They haul timber, carry a tower of fighters and bear kings in procession.", "The Rainkeepers give a driver to one elephant for life. A white one is too holy to work, and its keep can ruin the courtier it is given to."),
             new("horses", "Riding, war and draught horses, from shaggy steppe ponies to tall chargers. The wealth of every lord and rider.", "The Grass riders are in the saddle before they walk, and a man on foot is no man. The Midlander knight is named for his horse."),
         ]);

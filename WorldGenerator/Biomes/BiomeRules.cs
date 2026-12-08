@@ -145,11 +145,11 @@ public sealed class BiomeRules
         };
     }
 
-    /// <summary>The map colour of a biome (section 13.3).</summary>
-    public static (byte R, byte G, byte B) Colour(Biome biome) =>
-        Colours.TryGetValue(biome, out var colour) ? colour : ((byte)38, (byte)84, (byte)132);
+    /// <summary>The map color of a biome (section 13.3).</summary>
+    public static (byte R, byte G, byte B) Color(Biome biome) =>
+        Colors.TryGetValue(biome, out var color) ? color : ((byte)38, (byte)84, (byte)132);
 
-    private static readonly Dictionary<Biome, (byte R, byte G, byte B)> Colours = new()
+    private static readonly Dictionary<Biome, (byte R, byte G, byte B)> Colors = new()
     {
         [Biome.IceAndSnow] = (242, 246, 250),
         [Biome.Tundra] = (168, 160, 208),

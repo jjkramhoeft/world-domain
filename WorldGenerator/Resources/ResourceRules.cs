@@ -72,7 +72,7 @@ public static class ResourceRules
 
     /// <summary>The fur gate of an ocean hamlet (D.3): hashed on the hamlet, not the county.</summary>
     private static bool OceanFurGate(in OceanResourceInput input, double boost) =>
-        Hashing.Unit(input.Seed, 0x5e05, input.Hamlet.I, input.Hamlet.J) < 0.5 * boost;
+        Hashing.Unit(input.Seed, 0x5e305, input.Hamlet.I, input.Hamlet.J) < 0.5 * boost;
 }
 
 /// <summary>
@@ -96,10 +96,10 @@ internal sealed class ResourceLedger(uint seed, GridCoord hamlet, double boost, 
             _amounts[resource.Index] = new ResourceAmount(amount, variant, origin ?? ResourceOrigin.Potential);
     }
 
-    /// <summary>pick (Appendix D): one name by hash4(seed, 0x5e10 + resource index, hamlet) mod count.</summary>
+    /// <summary>pick (Appendix D): one name by hash4(seed, 0x5e200 + resource index, hamlet) mod count.</summary>
     public string Pick(Resource resource, params ReadOnlySpan<string> names)
     {
-        var h = Hashing.Hash4(seed, 0x5e10u + (uint)resource.Index, hamlet.I, hamlet.J);
+        var h = Hashing.Hash4(seed, 0x5e200u + (uint)resource.Index, hamlet.I, hamlet.J);
         return names[(int)(h % (uint)names.Length)];
     }
 
@@ -272,7 +272,7 @@ internal sealed class LandRules
         _mountains ? mountains : _hills ? hills : _lowland ? lowland : flat;
 
     /// <summary>A dry river-poor flat county that passes the gate of the playa salt (deposit 9).</summary>
-    private bool PlayaCounty() => _riverPoor && _m < 0.5 && CountyGate(0x5e02, 0.08);
+    private bool PlayaCounty() => _riverPoor && _m < 0.5 && CountyGate(0x5e301, 0.08);
 
     private bool CountyGate(uint purpose, double share) =>
         Hashing.Unit(_seed, purpose, _county.I, _county.J) < share;
@@ -590,7 +590,7 @@ internal sealed class LandRules
             _out.Deposit(10, r, "natron and soda", 0.05, 0.8);
         }
 
-        if (_clastic && !_mountains && CountyGate(0x5e03, 0.05))
+        if (_clastic && !_mountains && CountyGate(0x5e302, 0.05))
         {
             _out.Deposit(11, r, "rock salt", 0.12);
             _out.Deposit(12, r, "brine springs", 0.08, 0.8);
@@ -700,8 +700,8 @@ internal sealed class LandRules
 
         // The county gate is read as covering every potential of this rule, the coast seals included; musk deer is a deposit and rolls on its own.
         var gate = _belt == ThermalBelt.Tropical
-            ? CountyGate(0x5e04, 0.3 * _boost)
-            : CountyGate(0x5e05, 0.5 * _boost);
+            ? CountyGate(0x5e303, 0.3 * _boost)
+            : CountyGate(0x5e304, 0.5 * _boost);
 
         if (gate)
         {

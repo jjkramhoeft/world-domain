@@ -48,20 +48,20 @@ app.MapGet("/api/tiles/{version:int}/{z:int}/{x:int}/{y:int}.png",
         return Results.Bytes(png, "image/png");
     });
 
-// The legends: every elevation and biome with the colour the renderer draws it in, and the bands of every field layer.
+// The legends: every elevation and biome with the color the renderer draws it in, and the bands of every field layer.
 app.MapGet("/api/legend", () => Results.Json(new
 {
-    Elevations = Elevation.All.Select(e => new { e.Name, Colour = WorldHost.Hex(MapRenderer.ElevationColour(e)) }),
-    Biomes = Biome.All.Select(b => new { b.Name, Colour = WorldHost.Hex(BiomeColour(b)) }),
+    Elevations = Elevation.All.Select(e => new { e.Name, Color = WorldHost.Hex(MapRenderer.ElevationColor(e)) }),
+    Biomes = Biome.All.Select(b => new { b.Name, Color = WorldHost.Hex(BiomeColor(b)) }),
     Fields = WorldHost.FieldLayers.Select(f => new
     {
         f.Layer,
         f.Name,
         f.Unit,
-        Bands = MapRenderer.FieldBands(f.Kind).Select(b => new { b.From, b.To, Colour = WorldHost.Hex(b.Colour) }),
+        Bands = MapRenderer.FieldBands(f.Kind).Select(b => new { b.From, b.To, Color = WorldHost.Hex(b.Color) }),
     }),
-    Prospects = ProspectClass.All.Reverse().Select(c => new { c.Name, Colour = WorldHost.Hex(MapRenderer.ProspectColour(c)) }),
-    Travel = TravelLink.All.Select(t => new { t.Name, Colour = WorldHost.Hex(MapRenderer.TravelColour(t)) }),
+    Prospects = ProspectClass.All.Reverse().Select(c => new { c.Name, Color = WorldHost.Hex(MapRenderer.ProspectColor(c)) }),
+    Travel = TravelLink.All.Select(t => new { t.Name, Color = WorldHost.Hex(MapRenderer.TravelColor(t)) }),
 }, WorldHost.Json));
 
 // The kingdom, county and hamlet at a point. Looking takes the kingdom to Detailed; with final=true to Elevated,
@@ -82,9 +82,9 @@ app.MapGet("/api/places", (double left, double top, double width, double height,
 
 app.Run();
 
-static Rgb BiomeColour(Biome biome)
+static Rgb BiomeColor(Biome biome)
 {
-    var (r, g, b) = WorldGenerator.Biomes.BiomeRules.Colour(biome);
+    var (r, g, b) = WorldGenerator.Biomes.BiomeRules.Color(biome);
     return new Rgb(r, g, b);
 }
 
@@ -120,7 +120,7 @@ namespace MapDemo
 
         public static double MetresPerPixel(int zoom) => BaseMetresPerPixel / (1 << zoom);
 
-        public static string Hex(Rgb colour) => $"#{colour.R:x2}{colour.G:x2}{colour.B:x2}";
+        public static string Hex(Rgb color) => $"#{color.R:x2}{color.G:x2}{color.B:x2}";
 
         /// <summary>The seed can be changed. All derived data is then discarded.</summary>
         public void Replace(string seedText)
@@ -212,7 +212,7 @@ namespace MapDemo
                 looks.HairColor?.Description,
                 looks.Hairstyle is { } hairstyle ? "hair: " + hairstyle.Name.ToLowerInvariant() : null,
                 looks.Outfit is { } outfit
-                    ? $"{outfit.Name.ToLowerInvariant()} in {(outfit.MainColour ?? looks.OutfitMainColor)?.Name.ToLowerInvariant() ?? "undyed"} and {(outfit.AccentColour ?? looks.OutfitAccentColor)?.Name.ToLowerInvariant() ?? "undyed"}"
+                    ? $"{outfit.Name.ToLowerInvariant()} in {(outfit.MainColor ?? looks.OutfitMainColor)?.Name.ToLowerInvariant() ?? "undyed"} and {(outfit.AccentColor ?? looks.OutfitAccentColor)?.Name.ToLowerInvariant() ?? "undyed"}"
                     : null,
                 looks.Accessories.Count > 0 ? string.Join(", ", looks.Accessories.Select(a => a.Name.ToLowerInvariant())) : null,
             };

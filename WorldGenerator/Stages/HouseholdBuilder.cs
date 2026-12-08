@@ -7,29 +7,29 @@ namespace WorldGenerator.Stages;
 /// <summary>
 /// The households of a Settled kingdom (society-generation.md section 6): the Housed stage. It
 /// reads the kingdom's own Planned and Settled data only: its factions, the surname of its
-/// ruling house and its cities and towns.
+/// ruling house and its cities, towns and villages.
 /// </summary>
 public static class HouseholdBuilder
 {
-    /// <param name="settlements">The cities and towns of the kingdom, by rank.</param>
+    /// <param name="settlements">The cities, towns and villages of the kingdom, by rank.</param>
     public static List<Household> Build(World world, PlanWork plan, IReadOnlyList<Settlement> settlements) =>
         world.HouseholdRules.Build(plan.Kingdom, plan.Factions.Factions, settlements, plan.Naming?.RulingHouse);
 }
 
 /// <summary>
 /// The persons of a Housed kingdom (society-generation.md section 7): the Peopled stage. It
-/// reads the kingdom's own households, factions, cities and towns, and of the Prospect of each
-/// city or town whether it is on water.
+/// reads the kingdom's own households, factions and settlements, and of the Prospect of each
+/// settlement whether it is on water.
 /// </summary>
 public static class PeopleBuilder
 {
-    /// <param name="settlements">The cities and towns of the kingdom, by rank.</param>
+    /// <param name="settlements">The cities, towns and villages of the kingdom, by rank.</param>
     /// <returns>The persons of each household, in the order of the households.</returns>
     public static IReadOnlyList<IReadOnlyList<Person>> Build(
         World world, PlanWork plan, IReadOnlyList<Settlement> settlements, IReadOnlyList<Household> households) =>
         world.PersonRules.Build(households, plan.Factions.Factions, PlacesOf(plan, settlements));
 
-    /// <summary>What the persons read of each city or town of the kingdom.</summary>
+    /// <summary>What the persons read of each settlement of the kingdom.</summary>
     public static IReadOnlyDictionary<SettlementId, HouseholdPlace> PlacesOf(PlanWork plan, IReadOnlyList<Settlement> settlements) =>
         settlements.ToDictionary(
             s => s.Id,

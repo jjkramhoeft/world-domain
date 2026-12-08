@@ -13,7 +13,7 @@ public sealed class FactionForm : StaticType<FactionForm>
     public static readonly FactionForm House = new(
         "house", "House",
         description: "A rival house in opposition, or a great house under the ruler.",
-        lore: "A great house keeps its own hall, its own colours and its own list of wrongs. It serves the crown until the day it sees a better claim, which is often its own.");
+        lore: "A great house keeps its own hall, its own colors and its own list of wrongs. It serves the crown until the day it sees a better claim, which is often its own.");
 
     public static readonly FactionForm Horde = new(
         "horde", "Horde",

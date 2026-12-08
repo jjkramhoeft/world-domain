@@ -9,7 +9,7 @@ public readonly record struct FactionHamlet(
     double AreaKm2, Biome Biome, Elevation CountyElevation, HamletResources Resources, double Supernatural);
 
 /// <summary>A Prospect as the factions read it.</summary>
-/// <param name="Races">The races of a city or a town on the Prospect, as indexes into <see cref="PopulationRules.Races"/>.</param>
+/// <param name="Races">The races of a settlement on the Prospect, as indexes into <see cref="PopulationRules.Races"/>.</param>
 /// <param name="Around">The hamlet of the Prospect and its neighbouring land hamlets of the kingdom, as indexes into the land hamlets.</param>
 /// <param name="LocalPersons">Per race of the kingdom, in the order of <see cref="KingdomRaces.Races"/>: the persons of the race on the hamlets around the Prospect.</param>
 public sealed record FactionProspect(Prospect Prospect, int[] Races, int[] Around, double[] LocalPersons);
@@ -102,8 +102,8 @@ public sealed class FactionRules
     public const uint LesserPurpose = 0x4b04;
     /// <summary>Hash purpose of the draws for the lead races of the lesser factions.</summary>
     public const uint LesserRacePurpose = 0x4b05;
-    /// <summary>Hash purpose of the draws for the colours of the factions.</summary>
-    public const uint ColourPurpose = 0x4b06;
+    /// <summary>Hash purpose of the draws for the colors of the factions.</summary>
+    public const uint ColorPurpose = 0x4b06;
 
     /// <summary>The id of the kind Enclave: its fit comes from the races, not from the land.</summary>
     public const string EnclaveKind = "enclave";
@@ -195,9 +195,9 @@ public sealed class FactionRules
     private readonly FactionParameters _parameters;
     private readonly double _minorityBoost;
     private readonly Race[] _races;
-    /// <summary>The colours, in the order of <see cref="Color.All"/>, with their lightness.</summary>
-    private readonly (Color Color, double Lightness)[] _colours;
-    /// <summary>Per race, per colour of <see cref="_colours"/>: the place of the colour among the favourite colours of the race from 1, or 0.</summary>
+    /// <summary>The colors, in the order of <see cref="Color.All"/>, with their lightness.</summary>
+    private readonly (Color Color, double Lightness)[] _colors;
+    /// <summary>Per race, per color of <see cref="_colors"/>: the place of the color among the favourite colors of the race from 1, or 0.</summary>
     private readonly int[][] _favourite;
     private readonly uint _seed;
 
@@ -207,8 +207,8 @@ public sealed class FactionRules
         _parameters = parameters.Planning.Factions;
         _minorityBoost = Math.Max(0, parameters.Planning.Population.MinorityBoost);
         _races = [.. Race.All];
-        // A colour whose hex is not #rrggbb has no lightness and is left out.
-        _colours = Color.All
+        // A color whose hex is not #rrggbb has no lightness and is left out.
+        _colors = Color.All
             .Select(c => (Color: c, Known: TryLightness(c.Hex, out var lightness), Lightness: lightness))
             .Where(c => c.Known)
             .Select(c => (c.Color, c.Lightness))
@@ -216,9 +216,9 @@ public sealed class FactionRules
         _favourite = _races
             .Select(r =>
             {
-                // The place of a colour that is listed twice is its first one.
-                var favourites = r.FavouriteColours.Where(f => Array.Exists(_colours, c => c.Color == f)).Distinct().ToArray();
-                return _colours.Select(c => Array.IndexOf(favourites, c.Color) + 1).ToArray();
+                // The place of a color that is listed twice is its first one.
+                var favourites = r.FavouriteColors.Where(f => Array.Exists(_colors, c => c.Color == f)).Distinct().ToArray();
+                return _colors.Select(c => Array.IndexOf(favourites, c.Color) + 1).ToArray();
             })
             .ToArray();
         _seed = seed;
@@ -579,53 +579,53 @@ public sealed class FactionRules
             });
         }
 
-        Colour(kingdom, factions);
+        GiveColors(kingdom, factions);
         return new FactionWork { Reading = reading, Fits = fits, Terms = terms, Tension = tension, Factions = factions };
     }
 
     /// <summary>
-    /// 4.9 The colours: every faction gets a main and a secondary colour, in the order of the
-    /// slots, mostly from the favourite colours of its lead race. Two numbers are drawn per faction.
+    /// 4.9 The colors: every faction gets a main and a secondary color, in the order of the
+    /// slots, mostly from the favourite colors of its lead race. Two numbers are drawn per faction.
     /// </summary>
-    private void Colour(GridCoord kingdom, List<Faction> factions)
+    private void GiveColors(GridCoord kingdom, List<Faction> factions)
     {
-        var rng = new Sfc32(Hashing.Hash4(_seed, ColourPurpose, kingdom.I, kingdom.J));
-        var taken = new bool[_colours.Length];
-        var weights = new double[_colours.Length];
+        var rng = new Sfc32(Hashing.Hash4(_seed, ColorPurpose, kingdom.I, kingdom.J));
+        var taken = new bool[_colors.Length];
+        var weights = new double[_colors.Length];
         for (var f = 0; f < factions.Count; f++)
         {
             double uMain = rng.Next(), uSecondary = rng.Next();
-            if (_colours.Length == 0) continue;
+            if (_colors.Length == 0) continue;
             var race = factions[f].LeadRace.Index;
             double Weight(int c)
             {
                 var place = race < 0 ? 0 : _favourite[race][c];
-                return place > 0 ? Math.Max(0, _parameters.FavouriteColourWeight) / place : Math.Max(0, _parameters.OtherColourWeight);
+                return place > 0 ? Math.Max(0, _parameters.FavouriteColorWeight) / place : Math.Max(0, _parameters.OtherColorWeight);
             }
 
-            // The main colour: a colour that a faction in a lower slot has taken is seldom taken again.
+            // The main color: a color that a faction in a lower slot has taken is seldom taken again.
             for (var c = 0; c < weights.Length; c++)
-                weights[c] = Weight(c) * (taken[c] ? Math.Clamp(_parameters.TakenColourFactor, 0, 1) : 1);
-            var main = DrawColour(weights, uMain, c => true);
+                weights[c] = Weight(c) * (taken[c] ? Math.Clamp(_parameters.TakenColorFactor, 0, 1) : 1);
+            var main = DrawColor(weights, uMain, c => true);
             taken[main] = true;
 
-            // The secondary colour: another colour, one that stands out against the main colour when there is one.
+            // The secondary color: another color, one that stands out against the main color when there is one.
             for (var c = 0; c < weights.Length; c++) weights[c] = Weight(c);
             bool Other(int c) => c != main;
-            bool StandsOut(int c) => Other(c) && Math.Abs(_colours[c].Lightness - _colours[main].Lightness) >= _parameters.ColourContrast;
-            var secondary = _colours.Length < 2 ? -1
-                : DrawColour(weights, uSecondary, Enumerable.Range(0, _colours.Length).Any(StandsOut) ? StandsOut : Other);
+            bool StandsOut(int c) => Other(c) && Math.Abs(_colors[c].Lightness - _colors[main].Lightness) >= _parameters.ColorContrast;
+            var secondary = _colors.Length < 2 ? -1
+                : DrawColor(weights, uSecondary, Enumerable.Range(0, _colors.Length).Any(StandsOut) ? StandsOut : Other);
 
-            factions[f].MainColor = _colours[main].Color;
-            factions[f].SecondaryColor = secondary < 0 ? null : _colours[secondary].Color;
+            factions[f].MainColor = _colors[main].Color;
+            factions[f].SecondaryColor = secondary < 0 ? null : _colors[secondary].Color;
         }
     }
 
     /// <summary>
-    /// One of the colours that are allowed, by weight. When none of them has a weight, they
-    /// weigh alike. At least one colour must be allowed.
+    /// One of the colors that are allowed, by weight. When none of them has a weight, they
+    /// weigh alike. At least one color must be allowed.
     /// </summary>
-    private static int DrawColour(double[] weights, double u, Func<int, bool> allowed)
+    private static int DrawColor(double[] weights, double u, Func<int, bool> allowed)
     {
         var total = 0.0;
         var count = 0;
@@ -700,7 +700,7 @@ public sealed class FactionRules
         throw new ArgumentOutOfRangeException(nameof(type), type, null);
     }
 
-    /// <summary>The lightness of a colour #rrggbb, 0 to 1: (0.299 R + 0.587 G + 0.114 B) / 255.</summary>
+    /// <summary>The lightness of a color #rrggbb, 0 to 1: (0.299 R + 0.587 G + 0.114 B) / 255.</summary>
     internal static bool TryLightness(string? hex, out double lightness)
     {
         lightness = 0;

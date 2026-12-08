@@ -3,7 +3,7 @@ namespace model;
 /// <summary>
 /// A hairstyle: how a person wears the hair, with the beard or the head covering where that is
 /// the point of it (society-generation.md section 9.3). 46 hairstyles; every race has one for
-/// each sex. The description names no hair colour: that is a component of its own. A picture of
+/// each sex. The description names no hair color: that is a component of its own. A picture of
 /// the person is drawn from it, word for word every time.
 /// </summary>
 public sealed class Hairstyle : StaticType<Hairstyle>
@@ -25,7 +25,7 @@ public sealed class Hairstyle : StaticType<Hairstyle>
         "twinLongPlaits", "Twin long plaits",
         new(Sex.Female, [Race.Midlanders, Race.Flinchless], from: WealthLevel.Comfortable, toAge: 35),
         description: "Hair parted in the centre and worn in two very long plaits that hang in front of the shoulders to the hip, each bound in crossed ribbon.",
-        lore: "The longer the plaits, the less their owner has ever had to carry, and a rich townsman's daughter is not above a little false hair to reach the hip. The ribbons are a suitor's gift. A girl who binds her plaits in a new colour has given the town something to talk about.");
+        lore: "The longer the plaits, the less their owner has ever had to carry, and a rich townsman's daughter is not above a little false hair to reach the hip. The ribbons are a suitor's gift. A girl who binds her plaits in a new color has given the town something to talk about.");
 
     public static readonly Hairstyle CrownBraid = new(
         "crownBraid", "Crown braid",
@@ -36,7 +36,7 @@ public sealed class Hairstyle : StaticType<Hairstyle>
     public static readonly Hairstyle KnottedTail = new(
         "knottedTail", "Knotted tail",
         new(Sex.Female, [Race.Northmen]),
-        description: "Long hair pulled back and tied in a single knot at the back of the head, the loose tail falling to the shoulder blades, with a strip of coloured woven tape worked into the knot.",
+        description: "Long hair pulled back and tied in a single knot at the back of the head, the loose tail falling to the shoulder blades, with a strip of colored woven tape worked into the knot.",
         lore: "The knot of the women of the cold coasts, tied the same way since before the Great Winter. The tape in it is woven at home on a small loom, and its pattern tells the farm. A woman reties the knot before she speaks at the assembly.");
 
     public static readonly Hairstyle VeilAndWimple = new(
@@ -79,7 +79,7 @@ public sealed class Hairstyle : StaticType<Hairstyle>
         "ochrePlaits", "Ochre plaits",
         new(Sex.Female, [Race.Sunlanders], fromAge: 13),
         description: "Long hair in thick plaits coated in a paste of red ochre and butterfat, matte brick-red from root to tip and lengthened with goat hair; the skin of the neck and shoulders carries the same red sheen.",
-        lore: "A herder girl is given her first ochre when she comes of age, and renews it every morning with butterfat. The red is the colour of earth and of cattle, and it keeps off sun and flies. A woman without it is in mourning or far from her own herds.");
+        lore: "A herder girl is given her first ochre when she comes of age, and renews it every morning with butterfat. The red is the color of earth and of cattle, and it keeps off sun and flies. A woman without it is in mourning or far from her own herds.");
 
     public static readonly Hairstyle ShavedHead = new(
         "shavedHead", "Shaved head",
@@ -181,7 +181,7 @@ public sealed class Hairstyle : StaticType<Hairstyle>
     public static readonly Hairstyle WarriorBraids = new(
         "warriorBraids", "Warrior braids",
         new(Sex.Male, [Race.Sunlanders], toAge: 35),
-        description: "Shoulder-length hair woven into many thin braids, coloured red with ochre and drawn back from the face.",
+        description: "Shoulder-length hair woven into many thin braids, colored red with ochre and drawn back from the face.",
         lore: "A young Sunlander herder grows his hair when he joins the warriors of his age set, and reddens it with ochre. His mother shaves it off on the day the set become elders, and he is expected to weep. Until then no blade but hers may touch it.");
 
     public static readonly Hairstyle OiledRinglets = new(
@@ -206,7 +206,7 @@ public sealed class Hairstyle : StaticType<Hairstyle>
     public static readonly Hairstyle ClayAndBeadCrown = new(
         "clayAndBeadCrown", "Clay and bead crown",
         new(races: [Race.Sunlanders], from: WealthLevel.Comfortable),
-        description: "Tightly coiled hair worked with clay into a smooth, matte, raised mass on the crown of the head, set with rows of coloured beads.",
+        description: "Tightly coiled hair worked with clay into a smooth, matte, raised mass on the crown of the head, set with rows of colored beads.",
         lore: "The clay is worked in over many days and worn for a season. It belongs to elders and title-holders, who sleep on a wooden neck rest to keep it whole. The beads are added one at a time, each for a thing done, and the oldest heads are heavy with them.");
 
     public static readonly Hairstyle OiledLongHair = new(
@@ -243,7 +243,7 @@ public sealed class Hairstyle : StaticType<Hairstyle>
         "pointedCap", "Pointed cap",
         new(races: [Race.Gnome]),
         description: "Hair hidden under a soft pointed cap of felt pulled down to the tops of the ears, a few tufts showing at the temples.",
-        lore: "The cap keeps the hair out of the lens and the lamp flame, and a Gnome at the bench is never without it. Its colour is the workshop's. A master gives a new cap with the first paid commission, and the old one is kept in a drawer for life.");
+        lore: "The cap keeps the hair out of the lens and the lamp flame, and a Gnome at the bench is never without it. Its color is the workshop's. A master gives a new cap with the first paid commission, and the old one is kept in a drawer for life.");
 
     public static readonly Hairstyle CoarseCrest = new(
         "coarseCrest", "Coarse crest",

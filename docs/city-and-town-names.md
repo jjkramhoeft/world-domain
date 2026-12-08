@@ -117,9 +117,9 @@ cattle), Djelikoro (djeli, praise-singer).
 
 ## 5. Grass riders (`GrassRiders`)
 
-Camp and pasture names. A place is a colour, an animal or a number, with a land word: ordu
+Camp and pasture names. A place is a color, an animal or a number, with a land word: ordu
 camp, khot town, balgas walled city (built by a khan's heirs), tal steppe, bulag spring,
-gol river, tolgoi hill, khoshuu banner, khural assembly. The colours are khar and kara
+gol river, tolgoi hill, khoshuu banner, khural assembly. The colors are khar and kara
 black, tsagaan white, ulaan red, khokh and kok blue, shar yellow, altan golden. The
 animals are chono wolf, burged eagle, morin horse, khulan wild ass, arslan lion. The
 numbers echo the army of tens: gurvan three, dorvon four, mingghan a thousand, tumen ten
@@ -453,8 +453,8 @@ Brokenchain.
 
 Canopy names, thirty paces up: fork, bough, vine, rope, span, crown, hang and weave;
 fruit, honey, egg and shoot. Mothertree and Mothermark recall that the trees pass down
-through the mother, and Treemap the map that is a family's title. Highcolour and
-Pastviolet name the colour no one else can see, and Floor-Year and Rootmarket the ground
+through the mother, and Treemap the map that is a family's title. Highcolor and
+Pastviolet name the color no one else can see, and Floor-Year and Rootmarket the ground
 below.
 
 | 1-10 | 11-20 | 21-30 | 31-40 | 41-50 |
@@ -464,7 +464,7 @@ below.
 | Ropeway | Ripewatch | Highroad | Wovenroof | Leafhall |
 | Fruitcrown | Floorless | Floor-Year | Seedfall | Bloomreach |
 | Rootmarket | Bird's Fork | Breezeholm | Topsway | Mothermark |
-| Highcolour | Hanging Weave | Gripvine | Cloudleaf | Sapling Span |
+| Highcolor | Hanging Weave | Gripvine | Cloudleaf | Sapling Span |
 | Dyehang | Greencrown | Nestlight | Riggerhang | Shadeswing |
 | Thirtypaces | Mistbough | Thousandgreens | Fig Crown | Rainroof |
 | Swinghouse | Honeyhang | Spanbridge | Branchhold | Skyweave |
@@ -581,7 +581,7 @@ Silence.
 Each Twofold is both, and their god has two faces, so their names in their own tongue read
 the same both ways: Elanale, Okamako, Tolemelot. The first thirty names are of that kind.
 The trade names are about the two halves of life and the Turning between them:
-Turninghouse, Goldthroat and Indigo Hall (the two colours of the throat patch),
+Turninghouse, Goldthroat and Indigo Hall (the two colors of the throat patch),
 Stayingfield, Goingroad, Chainhouse, Twofaces, Bothways.
 
 | 1-10 | 11-20 | 21-30 | 31-40 | 41-50 |

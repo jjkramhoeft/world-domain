@@ -48,7 +48,7 @@ public sealed class Fauna : StaticType<Fauna>
 
     public static readonly Fauna BobakMarmot = new(
         "bobakMarmot", "Bobak marmot", FaunaType.Critter, [Biome.ColdSteppe, Biome.TemperateGrassland],
-        description: "Stocky straw-coloured burrowing rodent, about half a metre long, of open steppe. Sentinels whistle the alarm. The pelts made hats and coats, and it was eaten in famines.",
+        description: "Stocky straw-colored burrowing rodent, about half a metre long, of open steppe. Sentinels whistle the alarm. The pelts made hats and coats, and it was eaten in famines.",
         lore: "An editor's note to Herodotus suggests that the gold-digging ants were marmots. Steppe prospectors sift marmot spoil for gold dust.");
 
     public static readonly Fauna Jerboa = new(
@@ -220,7 +220,7 @@ public sealed class Fauna : StaticType<Fauna>
         "murex", "Murex", FaunaType.Critter, [Biome.WoodlandAndShrubland],
         sea: true,
         description: "Sea snails whose dye, Tyrian purple, was highly valued in antiquity. Pliny says the dye lies in a small vein in the neck, the fishing is best after the dog star rises, and the finest purple wool cost five times the common kind.",
-        lore: "Purple was the colour of the sorcerer-kings. In some realms it is still death to wear it without leave.");
+        lore: "Purple was the color of the sorcerer-kings. In some realms it is still death to wear it without leave.");
 
     public static readonly Fauna PearlOyster = new(
         "pearlOyster", "Pearl oyster", FaunaType.Critter, [Biome.Mangrove],
@@ -418,7 +418,7 @@ public sealed class Fauna : StaticType<Fauna>
 
     public static readonly Fauna HornedViper = new(
         "hornedViper", "Horned viper", FaunaType.Animal, [Biome.HotDesert, Biome.ThornScrub],
-        description: "Snake of 30 to 60 cm, sand-coloured, with a scale \"horn\" over each eye. It buries itself in sand with only eyes and nostrils showing. Its bite causes swelling and bleeding. Kept by snake charmers and milked for venom. Herodotus knew small horned snakes that were buried in a temple.",
+        description: "Snake of 30 to 60 cm, sand-colored, with a scale \"horn\" over each eye. It buries itself in sand with only eyes and nostrils showing. Its bite causes swelling and bleeding. Kept by snake charmers and milked for venom. Herodotus knew small horned snakes that were buried in a temple.",
         lore: "The Duskreaders see them as warm commas on the cold sand and walk around them.");
 
     public static readonly Fauna Cobra = new(
@@ -785,7 +785,7 @@ public sealed class Fauna : StaticType<Fauna>
     public static readonly Fauna WingedSerpent = new(
         "wingedSerpent", "Winged serpent", FaunaType.Monster, [Biome.HotDesert, Biome.ThornScrub],
         minSupernatural: 60,
-        description: "Small snakes of many colours with bat-like wings that guard the frankincense trees and are driven off only with the smoke of storax. They fly towards the river land in spring and are killed by the ibis. The bestiary's kind outruns horses and kills before the bite is felt.",
+        description: "Small snakes of many colors with bat-like wings that guard the frankincense trees and are driven off only with the smoke of storax. They fly towards the river land in spring and are killed by the ibis. The bestiary's kind outruns horses and kills before the bite is felt.",
         lore: "The price of incense is the price of the smoke that buys a day among the trees.");
 
     public static readonly Fauna CactusCat = new(
@@ -851,8 +851,8 @@ public sealed class Fauna : StaticType<Fauna>
     public static readonly Fauna Scitalis = new(
         "scitalis", "Scitalis", FaunaType.Monster, [Biome.TropicalDryForest, Biome.TropicalRainForest],
         minSupernatural: 60,
-        description: "A serpent whose back glitters with so many colours that the onlooker stands dazed. It is slow and takes those it has stunned. It runs so hot that it sheds its skin even in winter.",
-        lore: "Boughwalker painters grind the shed skin for a colour that only they can see.");
+        description: "A serpent whose back glitters with so many colors that the onlooker stands dazed. It is slow and takes those it has stunned. It runs so hot that it sheds its skin even in winter.",
+        lore: "Boughwalker painters grind the shed skin for a color that only they can see.");
 
     public static readonly Fauna JavelinSnake = new(
         "javelinSnake", "Javelin snake", FaunaType.Monster, [Biome.Savanna, Biome.TropicalDryForest, Biome.TropicalRainForest, Biome.Mangrove],
@@ -898,16 +898,16 @@ public sealed class Fauna : StaticType<Fauna>
 
     public FaunaType Type { get; }
 
-    /// <summary>The biomes the kind is found in. A land patch can only get a kind that lists its biome (§13.4).</summary>
+    /// <summary>The biomes the kind is found in. A land hamlet can only get a kind that lists its biome (§13.4).</summary>
     public IReadOnlyList<Biome> Biomes { get; }
 
-    /// <summary>Whether the kind is of the sea: an ocean patch can only get a kind that is of the sea (§13.4).</summary>
+    /// <summary>Whether the kind is of the sea: an ocean hamlet can only get a kind that is of the sea (§13.4).</summary>
     public bool Sea { get; }
 
-    /// <summary>How frequent the kind is, relative to the other kinds that fit a patch. 0 or below means never (§13.4).</summary>
+    /// <summary>How frequent the kind is, relative to the other kinds that fit a hamlet. 0 or below means never (§13.4).</summary>
     public double Frequency { get; }
 
-    /// <summary>The Supernatural (0 to 100) a patch needs for the kind. 0 means anywhere (§13.4).</summary>
+    /// <summary>The Supernatural (0 to 100) a hamlet needs for the kind. 0 means anywhere (§13.4).</summary>
     public double MinSupernatural { get; }
 
     public string Description { get; }

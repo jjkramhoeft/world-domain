@@ -40,7 +40,7 @@ public sealed class PlanWork
     /// <summary>The potential population of the kingdom, per race.</summary>
     public PotentialPopulation Population => Races.Population;
 
-    /// <summary>For each Prospect, in the order of <see cref="Prospects"/>: the races of a city or a town on it.</summary>
+    /// <summary>For each Prospect, in the order of <see cref="Prospects"/>: the races of a settlement on it.</summary>
     public required Race[][] ProspectRaces { get; init; }
 
     /// <summary>
@@ -55,7 +55,7 @@ public sealed class PlanWork
     /// <summary>The name of the kingdom and what it was drawn from; null in a kingdom without a ruling faction.</summary>
     public required KingdomNaming? Naming { get; init; }
 
-    /// <summary>For each Prospect, in the order of <see cref="Prospects"/>: the name of a city or a town on it, and what it was drawn from.</summary>
+    /// <summary>For each Prospect, in the order of <see cref="Prospects"/>: the name of a settlement on it, and what it was drawn from.</summary>
     public required SettlementNaming[] Names { get; init; }
 
     /// <summary>
@@ -327,10 +327,10 @@ internal static class PlanBuilder
         var ruling = factions.Ruling;
         var naming = world.KingdomNameRules.Name(kingdom, ruling, races.Population.Total);
 
-        // society-generation.md 5.3 The name of a city or a town on each Prospect: from the site
+        // society-generation.md 5.3 The name of a settlement on each Prospect: from the site
         // of the Prospect, the factions that sit on it and the race that names it. The capital
         // is named by the lead race of the ruling faction, any other place by one of its races,
-        // drawn by their weight in a city or a town on the Prospect.
+        // drawn by their weight in a settlement on the Prospect.
         var names = world.SettlementNameRules.Name(prospects.Select((prospect, i) =>
         {
             var hamlet = scores[index[prospect.Hamlet.Coord.Key]].Hamlet;

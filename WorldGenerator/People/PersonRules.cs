@@ -5,8 +5,8 @@ using WorldGenerator.Names;
 
 namespace WorldGenerator.People;
 
-/// <summary>What the persons of a household read of its city or town.</summary>
-/// <param name="Tier">The tier of the place: Town, City or Capital.</param>
+/// <summary>What the persons of a household read of its settlement.</summary>
+/// <param name="Tier">The tier of the place: Countryside for a village, Town, City or Capital.</param>
 /// <param name="OnWater">The place is on water: a harbour, a river mouth or a navigable river.</param>
 public readonly record struct HouseholdPlace(SettlementTier Tier, bool OnWater);
 
@@ -14,7 +14,7 @@ public readonly record struct HouseholdPlace(SettlementTier Tier, bool OnWater);
 /// The persons of the households of a kingdom (society-generation.md section 7): for every
 /// household its head, the family around the head and the servants, each with a name, a sex, an
 /// age, a position in the household, family links, a vocation and looks. A pure function of the
-/// kingdom's own households, factions, cities and towns; a household is drawn from a stream of
+/// kingdom's own households, factions and settlements; a household is drawn from a stream of
 /// its own, so no household depends on another.
 /// </summary>
 public sealed class PersonRules
@@ -97,7 +97,7 @@ public sealed class PersonRules
     /// <summary>The persons of the households of a kingdom.</summary>
     /// <param name="households">The households of the kingdom, by slot. The draws of each are seeded from its identity: its kingdom and its slot.</param>
     /// <param name="factions">The factions of the kingdom, by slot.</param>
-    /// <param name="places">What the persons read of each city or town.</param>
+    /// <param name="places">What the persons read of each settlement.</param>
     /// <returns>The persons of each household, in the order of the households.</returns>
     public IReadOnlyList<IReadOnlyList<Person>> Build(
         IReadOnlyList<Household> households,

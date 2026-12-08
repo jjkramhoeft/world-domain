@@ -29,13 +29,13 @@ public sealed record ParameterSet
     [Description("Elevated stage: the height map and the biomes (§12, §13).")]
     public ElevationParameters Elevation { get; init; } = new();
 
-    [Description("Planned stage: Prospects for cities and towns, which of them are on show (§15), the potential population (society §3) and the factions (society §4).")]
+    [Description("Planned stage: Prospects for cities, towns and villages, which of them are on show (§15), the potential population (society §3) and the factions (society §4).")]
     public PlanningParameters Planning { get; init; } = new();
 
-    [Description("Settled stage: the cities and towns of a kingdom, and how many of its persons live in them (society §5.2). The travel network of this stage has no parameters of its own: it connects the Prospects on show (§16).")]
+    [Description("Settled stage: the cities, towns and villages of a kingdom, and how many of its persons live in them (society §5.2). The travel network of this stage has no parameters of its own: it connects the Prospects on show (§16).")]
     public SettlementParameters Settlement { get; init; } = new();
 
-    [Description("Housed stage: the households of the cities and towns of a kingdom, those of the factions first (society §6).")]
+    [Description("Housed stage: the households of the cities, towns and villages of a kingdom, those of the factions first (society §6).")]
     public HousingParameters Housing { get; init; } = new();
 
     [Description("Peopled stage: the persons of every household, with their family relations and their vocations (society §7).")]
@@ -437,11 +437,11 @@ public sealed record PopulationParameters
     [Range(0, 0.9)]
     public double MinorityShare { get; init; } = 0.05;
 
-    [Description("The factor on a minority race of the kingdom in the draw for the last race of a city or a town. 1 gives it no advantage (society §5.1).")]
+    [Description("The factor on a minority race of the kingdom in the draw for the last race of a settlement. 1 gives it no advantage (society §5.1).")]
     [Range(0, double.PositiveInfinity)]
     public double MinorityBoost { get; init; } = 5;
 
-    [Description("How much of the potential population of the whole kingdom a city or a town draws on, beside the hamlet of its Prospect and the land hamlets around it, 0 to 1. It lets a race of the kingdom that does not live nearby into the city or town (society §5.1).")]
+    [Description("How much of the potential population of the whole kingdom a settlement draws on, beside the hamlet of its Prospect and the land hamlets around it, 0 to 1. It lets a race of the kingdom that does not live nearby into the settlement (society §5.1).")]
     [Range(0, 1)]
     public double HinterlandShare { get; init; } = 0.02;
 }
@@ -458,7 +458,7 @@ public sealed record KingdomNameParameters
     public double LargeKingdomPersons { get; init; } = 2500;
 }
 
-/// <summary>Parameters of the Settled stage: the cities and towns of a kingdom (society-generation.md section 5.2).</summary>
+/// <summary>Parameters of the Settled stage: the cities, towns and villages of a kingdom (society-generation.md section 5.2).</summary>
 public sealed record SettlementParameters
 {
     [Description("The share of the persons of a kingdom that live in its cities, 0 to 1: a third by default. A city stands on every Prospect on show for a city and on the capital of the kingdom, and the cities share these persons by their rank. A kingdom without a city leaves the share to its villages, and every city holds at least one person where the kingdom has one for it, so the share of a whole world lies near this number, not exactly on it. If the three shares sum to more than 1, all are scaled down (society §5.2).")]
@@ -478,14 +478,14 @@ public sealed record SettlementParameters
     public double RankExponent { get; init; } = 1;
 }
 
-/// <summary>Parameters of the Housed stage: the households of the cities and towns of a kingdom (society-generation.md section 6).</summary>
+/// <summary>Parameters of the Housed stage: the households of the cities, towns and villages of a kingdom (society-generation.md section 6).</summary>
 public sealed record HousingParameters
 {
-    [Description("How many households a faction gets where the cities and towns of its kingdom hold persons for them: at its seat first, then in the other cities and towns by rank. A faction has fewer where no fitting person is left (society §6).")]
+    [Description("How many households a faction gets where the settlements of its kingdom hold persons for them: at its seat first, then in the other settlements by rank. A faction has fewer where no fitting person is left (society §6).")]
     [Range(0, int.MaxValue)]
     public int FactionHouseholds { get; init; } = 2;
 
-    [Description("The relative weight of each family size: the first number is for a family of 1 person, the second for 2 and so on. A family is never larger than the persons of its race that are left in its city or town (society §6).")]
+    [Description("The relative weight of each family size: the first number is for a family of 1 person, the second for 2 and so on. A family is never larger than the persons of its race that are left in its settlement (society §6).")]
     public IReadOnlyList<double> FamilySizeWeights { get; init; } = [2, 3, 3, 3, 2, 1, 0.5, 0.25];
 
     [Description("The relative weight of each wealth level for a household of no faction in a village (society §6).")]
@@ -500,7 +500,7 @@ public sealed record HousingParameters
     [Description("The relative weight of each wealth level for a household of a faction. The first household of the ruling faction is always Rich (society §6).")]
     public PerWealthLevel<double> FactionWealth { get; init; } = new(0, 0, 1, 3, 2);
 
-    [Description("How many servants a household of each wealth level wants. It gets fewer where its city or town has too few persons left (society §6).")]
+    [Description("How many servants a household of each wealth level wants. It gets fewer where its settlement has too few persons left (society §6).")]
     public PerWealthLevel<IntRange> Servants { get; init; } = new(new(0, 0), new(0, 0), new(0, 0), new(0, 1), new(1, 3));
 
     [Description("The age of the head of a household, in years: drawn evenly from this range (society §6).")]
@@ -591,21 +591,21 @@ public sealed record FactionParameters
     [Range(0, double.PositiveInfinity)]
     public double LesserJitter { get; init; } = 0.1;
 
-    [Description("The weight of the first favourite colour of the lead race when a colour of a faction is drawn. The second favourite has half of it, the third a third and so on (society §4.9).")]
+    [Description("The weight of the first favourite color of the lead race when a color of a faction is drawn. The second favourite has half of it, the third a third and so on (society §4.9).")]
     [Range(0, double.PositiveInfinity)]
-    public double FavouriteColourWeight { get; init; } = 4;
+    public double FavouriteColorWeight { get; init; } = 4;
 
-    [Description("The weight of a colour that is not a favourite colour of the lead race when a colour of a faction is drawn. 0 keeps a faction to the favourite colours of its lead race; a higher number gives more factions a colour of their own (society §4.9).")]
+    [Description("The weight of a color that is not a favourite color of the lead race when a color of a faction is drawn. 0 keeps a faction to the favourite colors of its lead race; a higher number gives more factions a color of their own (society §4.9).")]
     [Range(0, double.PositiveInfinity)]
-    public double OtherColourWeight { get; init; } = 0.05;
+    public double OtherColorWeight { get; init; } = 0.05;
 
-    [Description("What the weight of a colour is multiplied by in the draw for the main colour when a faction in a lower slot of the kingdom already has it as its main colour. With the default 0 no two factions of a kingdom share a main colour while there are colours left, so a ruler and its opposition never fly the same banner. 1 lets them share a main colour freely (society §4.9).")]
+    [Description("What the weight of a color is multiplied by in the draw for the main color when a faction in a lower slot of the kingdom already has it as its main color. With the default 0 no two factions of a kingdom share a main color while there are colors left, so a ruler and its opposition never fly the same banner. 1 lets them share a main color freely (society §4.9).")]
     [Range(0, 1)]
-    public double TakenColourFactor { get; init; } = 0;
+    public double TakenColorFactor { get; init; } = 0;
 
-    [Description("How much the lightness of the secondary colour must differ from that of the main colour, 0 to 1, so that the one stands out on the other. The lightness of a colour is (0.299 R + 0.587 G + 0.114 B) / 255. When no colour differs that much, the secondary colour is drawn from every other colour (society §4.9).")]
+    [Description("How much the lightness of the secondary color must differ from that of the main color, 0 to 1, so that the one stands out on the other. The lightness of a color is (0.299 R + 0.587 G + 0.114 B) / 255. When no color differs that much, the secondary color is drawn from every other color (society §4.9).")]
     [Range(0, 1)]
-    public double ColourContrast { get; init; } = 0.25;
+    public double ColorContrast { get; init; } = 0.25;
 
     [Description("The ranges the indices of a kingdom are read through: each index runs from 0 at Low to 1 at High. The defaults are about the 10th and the 90th percentile of generated kingdoms, so a change to the map parameters can call for new ranges (society §4.3).")]
     public FactionIndexRanges Indices { get; init; } = new();

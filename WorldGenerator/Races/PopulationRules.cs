@@ -40,9 +40,9 @@ public sealed class KingdomRaces
 
 /// <summary>
 /// The potential population of the land and how the races share it (society-generation.md
-/// section 3), and the races of a city or a town (section 5.1). The capacity and the plain
+/// section 3), and the races of a settlement (section 5.1). The capacity and the plain
 /// shares are a plain function of the Parameter Set, the races and the biome, the height, the
-/// resources and the Prosperity of a hamlet. Which races a kingdom, a city or a town holds also
+/// resources and the Prosperity of a hamlet. Which races a kingdom or a settlement holds also
 /// depends on the seed: the turns of the minority races and the draws.
 /// </summary>
 public sealed class PopulationRules
@@ -51,7 +51,7 @@ public sealed class PopulationRules
     public const uint TurnPurpose = 0x4a01;
     /// <summary>Hash purpose of the draws for the minority places of a kingdom.</summary>
     public const uint MinorityDrawPurpose = 0x4a02;
-    /// <summary>Hash purpose of the draw for the last race of a city or a town.</summary>
+    /// <summary>Hash purpose of the draw for the last race of a settlement.</summary>
     public const uint SettlementDrawPurpose = 0x4a03;
 
     /// <summary>How much the fish of a hamlet adds to its food supply.</summary>
@@ -363,7 +363,7 @@ public sealed class PopulationRules
     }
 
     /// <summary>
-    /// 5.1 The weight of each race of a kingdom in a city or a town on a Prospect, in the order of
+    /// 5.1 The weight of each race of a kingdom in a settlement on a Prospect, in the order of
     /// <see cref="KingdomRaces.Races"/>: its persons on the hamlets around the Prospect, and a
     /// share of its persons in the whole kingdom.
     /// </summary>

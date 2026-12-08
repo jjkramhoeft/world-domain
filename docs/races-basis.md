@@ -105,7 +105,7 @@ The histories share four ages, so that they fit together.
 
 # Human races
 
-Plain humans. They differ in homeland, way of life, build and colouring, and in nothing
+Plain humans. They differ in homeland, way of life, build and coloring, and in nothing
 else: any two can have children, and a child raised by another people grows up as one of
 them. Each is built on a real historical people, but none is that people. Every
 description gives a range of looks, not a type.
@@ -187,8 +187,8 @@ its own law. A sworn guard in the pay of a foreign court.
 | **Looks** | The most varied of the human races: fair to olive, any hair |
 | **Lifespan** | About 60 years |
 
-**Appearance.** Middling in height and build, and mixed in colouring: skin from fair to
-olive, hair from blond to black, straight or curled, eyes of any colour. A crowd of
+**Appearance.** Middling in height and build, and mixed in coloring: skin from fair to
+olive, hair from blond to black, straight or curled, eyes of any color. A crowd of
 Midlanders looks like several peoples, which it once was. Rank shows in the clothes.
 Peasants wear undyed wool and wooden shoes. Townsfolk wear dyed cloth cut to the fashion
 of their guild. The nobility wear fur trim, long sleeves and a coat of arms.
@@ -472,8 +472,8 @@ kingdoms. A band of landless riders for hire.
 light wheat-brown to very dark brown, often within one town. Hair is black, straight or
 wavy, oiled, and worn long by both sexes. Eyes are large and dark. Dress is unsewn
 cotton: a length of cloth wrapped and pleated at the waist for a man, a longer one drawn
-over the shoulder for a woman, in colours that tell the wearer's community. A mark of
-coloured paste on the brow shows which god the wearer follows.
+over the shoulder for a woman, in colors that tell the wearer's community. A mark of
+colored paste on the brow shows which god the wearer follows.
 
 **History and lore.** The monsoon lands get a year's rain in three months and none in
 the other nine. The Rainkeepers became a people when they learned to hold on to it.
@@ -542,7 +542,7 @@ An elephant corps. A village council of five.
 skin runs from pale tan to golden-brown. Hair is straight and black, never cut, and
 worn in a topknot under a cap. Eyes are dark and narrow-lidded. Dress is a robe crossed
 left over right and tied with a sash. Farmers wear hemp or cotton and a wide straw
-hat. Officials wear silk in the colour of their grade, with a square badge on the chest
+hat. Officials wear silk in the color of their grade, with a square badge on the chest
 that shows their rank to anyone who can read it.
 
 **History and lore.** The Canal folk live on river plains that flood. Their first hero
@@ -624,7 +624,7 @@ of the earlier default list. The lore is written for this world.
 **Appearance.** A head taller than most humans and lighter in build, with long hands
 and a way of standing entirely still. The ears rise to a point. The face is fine-boned
 and shows no age after the thirtieth year: an Elf of four hundred has a smooth brow and
-old eyes. Colouring follows the forest. Elves of the cold woods are pale and
+old eyes. Coloring follows the forest. Elves of the cold woods are pale and
 silver-haired, those of the oak woods brown-haired and green-eyed, those of the warm
 forests dark and gold-eyed. They dress in greens, greys and browns that are hard to see
 between trees.
@@ -1145,7 +1145,7 @@ hold. A raiding band of a famine winter.
 | **Hidden trait** | Sight almost all the way round, and the smallest movement caught at great range. Close up, poor judgement of depth |
 | **Lifespan** | About 60 years |
 
-**Appearance.** Tall, lean and long-necked, with tawny skin and sand-coloured or brown
+**Appearance.** Tall, lean and long-necked, with tawny skin and sand-colored or brown
 hair tied back hard, so that it never crosses the eyes. The eyes are set wide, almost
 at the corners of the face. The iris is pale gold, and the pupil is a dark bar that
 stays level with the ground however the head is tilted. A Widegaze never seems to look
@@ -1219,7 +1219,7 @@ star watchers.
 | **Lifespan** | About 110 years walking, then centuries standing |
 
 **Appearance.** Sturdy and broad-handed, with brown-gold skin scattered with freckles
-the colour of clear resin. The eyes are amber and catch the light like a bead held to
+the color of clear resin. The eyes are amber and catch the light like a bead held to
 the sun. Hair is chestnut, copper or bark-brown. A faint grain, like that of planed
 wood, runs along the backs of the hands and down the spine, and deepens with age. A
 cut does not bleed. It wells one golden bead, which hardens in a breath. The old move
@@ -1361,7 +1361,7 @@ for the sea.
 | **Group** | New |
 | **Origin** | Divergent evolution |
 | **Visible marker** | Eyes that are black from lid to lid |
-| **Hidden trait** | They see heat. Colour means little to them, and full daylight dazzles |
+| **Hidden trait** | They see heat. Color means little to them, and full daylight dazzles |
 | **Lifespan** | About 65 years |
 
 **Appearance.** Slight and narrow-built, with deep brown skin that has a grey
@@ -1506,14 +1506,14 @@ sealed granary. Those who have kept the Vigil. An estate where Noonfolk are stil
 
 ## 20. Boughwalkers (`Boughwalkers`)
 
-> Long-armed people of the forest canopy, who see a colour nobody else can and write in it.
+> Long-armed people of the forest canopy, who see a color nobody else can and write in it.
 
 | | |
 |---|---|
 | **Group** | New |
 | **Origin** | Divergent evolution |
 | **Visible marker** | Long arms, and fingers and toes a joint longer than a human's |
-| **Hidden trait** | They see one more colour than other peoples, beyond violet |
+| **Hidden trait** | They see one more color than other peoples, beyond violet |
 | **Lifespan** | About 65 years |
 
 **Appearance.** Slender and very light, with arms that reach the knee, long hands, and
@@ -1529,7 +1529,7 @@ is dark, flooded half the year, and full of fever and things with teeth. Countle
 generations aloft gave them their reach and grip. It also gave them eyes for the work
 that matters most up there: telling ripe fruit from unripe, and wholesome from
 poisonous, among a thousand shades of green. Flowers, fruit, feathers and some poisons
-show a colour beyond violet. Boughwalkers see it. They call it the high colour and
+show a color beyond violet. Boughwalkers see it. They call it the high color and
 cannot describe it to anyone else.
 
 The Old Realms never reached them. The Ashen Years did. The canopy thinned, the fruit
@@ -1549,7 +1549,7 @@ farm. They tend the forest as an orchard that is spread over miles. Each fruit t
 belongs to a family and is inherited through the mother. A family's map of its trees is
 its title to wealth.
 
-Their great craft is dye. They make colours in the high range, so that a cloth, a
+Their great craft is dye. They make colors in the high range, so that a cloth, a
 seal or a line of script can carry a pattern nobody else can see. A Boughwalker mark
 on a document cannot be forged by a forger who cannot see it, and merchants and kings
 far away pay to have contracts and coin dies marked. They also grade gems, pick out
@@ -1563,7 +1563,7 @@ cities trade with them at the root markets. Bitterbloods live on the floor benea
 them, and the two leave each other alone. Shoalfolk and sea merchants hire them as
 riggers, and many ships of the warm seas have a Boughwalker in the top. Midlander
 temple builders send for them to work at the top of the towers. Humans find their
-cloth drab, and they find human towns ugly: everything in a town clashes in a colour
+cloth drab, and they find human towns ugly: everything in a town clashes in a color
 its builders cannot see.
 
 **Biomes.** Native (3): Tropical rain forest. Good (2): Tropical dry forest. Tolerated
@@ -1818,7 +1818,7 @@ another race. A fellowship of the made races.
 | **Lifespan** | About 70 years |
 
 **Appearance.** Slight and very pale, with skin so thin that it seems almost clear,
-and fine hair the colour of ash. The eyes are a light grey-blue. In daylight a
+and fine hair the color of ash. The eyes are a light grey-blue. In daylight a
 Lanternkin looks only sickly. In shadow a blue-green tracery shows at the wrists, the
 throat and the temples, and it brightens and dims with the heartbeat. The sun burns
 them quickly, so out of doors they wear a hood, long sleeves and gloves.
@@ -2045,7 +2045,7 @@ war band under one of the long Going.
 | **Lifespan** | About 55 years |
 
 **Appearance.** Lean and smooth-skinned, with a dark olive-brown skin broken by
-patches of bright colour: sky blue, sulphur yellow, sometimes orange, across the
+patches of bright color: sky blue, sulphur yellow, sometimes orange, across the
 throat, the shoulders and the outer arms. The patches are brightest in those whose
 blood is strongest, and are worn uncovered with pride at home. Hair is black and
 slicked back with oil. The eyes are dark with a yellow ring. Among other peoples a
@@ -2061,8 +2061,8 @@ passed to the children.
 
 They did it too well. The tasters became proof against poison, and then they became
 poison. A king died of a cup that a taster had sipped from first. A prince died of a
-kiss. The makers had given the caste its colours so that anyone at court could tell a
-taster at sight, as a livery worn in the skin. The court now read those colours as a
+kiss. The makers had given the caste its colors so that anyone at court could tell a
+taster at sight, as a livery worn in the skin. The court now read those colors as a
 threat, and ordered the caste destroyed.
 
 The tasters fled into the swamp forest and the mangroves, where the fevers killed the
@@ -2132,7 +2132,7 @@ has no other ears, and the sides of the head are smooth under the hair. The ears
 toward a sound. The tail is as long as the leg, furred all over, and never quite still.
 Ears and tail show what the person feels, and a Catfolk cannot stop them.
 
-The colouring follows the cat. The skin runs through the colours of a cat's coat: cream,
+The coloring follows the cat. The skin runs through the colors of a cat's coat: cream,
 sand, tawny gold, russet, warm brown, smoke grey and near black. The hair is human hair,
 worn at any length, in black, brown, sand, ginger, grey or white, and often in two of
 them, streaked or patched. The fur of the ears and the tail matches the hair, sometimes

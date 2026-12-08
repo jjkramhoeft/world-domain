@@ -158,7 +158,7 @@ public sealed class Flora : StaticType<Flora>
 
     public static readonly Flora DragonsBloodTree = new(
         "dragonsBloodTree", "Dragon's blood tree", FloraType.Tree, [Biome.HotDesert, Biome.ThornScrub],
-        description: "Evergreen tree of about 9 m with a dense umbrella crown, on rock and limestone. Its red resin is used in medicine, varnish, pottery colour and cosmetics.",
+        description: "Evergreen tree of about 9 m with a dense umbrella crown, on rock and limestone. Its red resin is used in medicine, varnish, pottery color and cosmetics.",
         lore: "Pliny's tale that the red is the blood of a dragon crushed by an elephant is told of this resin too. Apothecaries sell it by the tear.");
 
     public static readonly Flora Baobab = new(
@@ -374,7 +374,7 @@ public sealed class Flora : StaticType<Flora>
     public static readonly Flora Fireweed = new(
         "fireweed", "Fireweed", FloraType.Flower, [Biome.Tundra, Biome.BorealForest, Biome.TemperateMixedForest, Biome.Volcano],
         description: "Fast perennial of about 1.7 m on rocky and waste ground and woodland edges. Shoots, leaves and pith are eaten. The stems give cordage and the seed hairs tinder. An astringent for the gut and for burns.",
-        lore: "The first colour on burnt ground. Charcoal burners' camps are found by it the year after.");
+        lore: "The first color on burnt ground. Charcoal burners' camps are found by it the year after.");
 
     public static readonly Flora Tulip = new(
         "tulip", "Tulip", FloraType.Flower, [Biome.ColdSteppe, Biome.ColdDesert, Biome.TemperateGrassland],
@@ -403,7 +403,7 @@ public sealed class Flora : StaticType<Flora>
 
     public static readonly Flora SaffronCrocus = new(
         "saffronCrocus", "Saffron crocus", FloraType.Flower, [Biome.ColdSteppe, Biome.WoodlandAndShrubland],
-        description: "Small corm about 0.1 m high, not known wild. The dried styles flavour and colour food and give a yellow dye. A sedative. Five to ten grams can kill.",
+        description: "Small corm about 0.1 m high, not known wild. The dried styles flavour and color food and give a yellow dye. A sedative. Five to ten grams can kill.",
         lore: "Picked before sunrise by the Swiftborn. A pound is a hundred thousand flowers and a month of fingers.");
 
     public static readonly Flora DogRose = new(
@@ -1069,19 +1069,19 @@ public sealed class Flora : StaticType<Flora>
 
     public FloraType Type { get; }
 
-    /// <summary>The biomes the kind is found in. A land patch can only get a kind that lists its biome (§13.4).</summary>
+    /// <summary>The biomes the kind is found in. A land hamlet can only get a kind that lists its biome (§13.4).</summary>
     public IReadOnlyList<Biome> Biomes { get; }
 
-    /// <summary>Whether the kind is of the sea: an ocean patch can only get a kind that is of the sea (§13.4).</summary>
+    /// <summary>Whether the kind is of the sea: an ocean hamlet can only get a kind that is of the sea (§13.4).</summary>
     public bool Sea { get; }
 
-    /// <summary>How frequent the kind is, relative to the other kinds that fit a patch. 0 or below means never (§13.4).</summary>
+    /// <summary>How frequent the kind is, relative to the other kinds that fit a hamlet. 0 or below means never (§13.4).</summary>
     public double Frequency { get; }
 
-    /// <summary>The Supernatural (0 to 100) a patch needs for the kind. 0 means anywhere (§13.4).</summary>
+    /// <summary>The Supernatural (0 to 100) a hamlet needs for the kind. 0 means anywhere (§13.4).</summary>
     public double MinSupernatural { get; }
 
-    /// <summary>The type of flora the kind stands in for: a patch that gets the kind gets no kind of that type (§13.4).</summary>
+    /// <summary>The type of flora the kind stands in for: a hamlet that gets the kind gets no kind of that type (§13.4).</summary>
     public FloraType? StandsInFor { get; }
 
     public string Description { get; }

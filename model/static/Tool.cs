@@ -227,7 +227,7 @@ public sealed class Tool : StaticType<Tool>
     public static readonly Tool CorrackAndLongShovel = new(
         "corrackAndLongShovel", "Corrack and long shovel", emblemWeight: 1, [Vocation.CharcoalBurner],
         description: "The charcoal burner's rake, known as a corrack, is used to rake out the clamp at the end of the burn. A long-handled shovel is used to tend the dome of the clamp. Other kit includes an axe, a water barrel with buckets and a yoke, a basket for the charcoal and sacks. The evidence is from the Wyre Forest in Worcestershire and undated.",
-        lore: "The long shovel patches the turf where the clamp breathes, and the collier reads the colour of the smoke to know where. Duskreaders see the heat through the cover itself and are hired as kiln readers for the largest burns.");
+        lore: "The long shovel patches the turf where the clamp breathes, and the collier reads the color of the smoke to know where. Duskreaders see the heat through the cover itself and are hired as kiln readers for the largest burns.");
 
     public static readonly Tool LimeKiln = new(
         "limeKiln", "Lime kiln", emblemWeight: 0, [Vocation.CharcoalBurner, Vocation.Mason],
@@ -275,7 +275,7 @@ public sealed class Tool : StaticType<Tool>
     public static readonly Tool Loom = new(
         "loom", "Loom", emblemWeight: 1, [Vocation.Weaver],
         description: "The warp-weighted loom has two uprights about 2.2 m high carrying a beam, with a shed rod and one to three heddle rods. The warp is held taut by loom weights, in Norway mostly of soapstone. It was the common loom for everyday cloth in Iceland and Norway. The horizontal loom with treadles is documented in 11th-century France and seems to have reached Sweden around 1200.",
-        lore: "The upright loom stands in the farmhouse and the treadle loom in the town workshop: the first makes a household's cloth, the second a guild's. The Rainkeepers weave cotton, the Canal folk silk, and the Boughwalkers paint finished cloth in a colour nobody else can see.");
+        lore: "The upright loom stands in the farmhouse and the treadle loom in the town workshop: the first makes a household's cloth, the second a guild's. The Rainkeepers weave cotton, the Canal folk silk, and the Boughwalkers paint finished cloth in a color nobody else can see.");
 
     public static readonly Tool CroppingShearsAndTeasels = new(
         "croppingShearsAndTeasels", "Cropping shears and teasels", emblemWeight: 2, [Vocation.Weaver],
@@ -391,7 +391,7 @@ public sealed class Tool : StaticType<Tool>
     public static readonly Tool GrozingIron = new(
         "grozingIron", "Grozing iron", emblemWeight: 2, [Vocation.Glassmaker],
         description: "A metal slot or hook into which the edge of a piece of glass is slipped and chipped to shape. In medieval stained glass the sheet was first divided by laying a heated iron on the surface, then the rough pieces were shaped with the grozing iron and fitted into H-shaped strips of lead. From the 16th century diamond cutters spread and left cleaner edges.",
-        lore: "The glazier travels to the temple or the hall with his glass in straw, and the nibbled edge his iron leaves is hidden in the lead. A coloured window is the costliest wall a patron can buy.");
+        lore: "The glazier travels to the temple or the hall with his glass in straw, and the nibbled edge his iron leaves is hidden in the lead. A colored window is the costliest wall a patron can buy.");
 
     // Leatherworker
     public static readonly Tool RoundKnife = new(
@@ -445,17 +445,17 @@ public sealed class Tool : StaticType<Tool>
     public static readonly Tool GrindingSlabAndMuller = new(
         "grindingSlabAndMuller", "Grinding slab and muller", emblemWeight: 0, [Vocation.Artist],
         description: "Cennini tells the painter to take a slab of red porphyry, a strong and solid stone, a foot or more across and not highly polished: serpentine and marble are too soft. The stone held in the hand is also porphyry, flat underneath and rounded on top. The pigment is crushed on the slab and ground with water for half an hour, an hour or longer.",
-        lore: "An apprentice painter grinds colour for years before he is given a brush. Lapis for blue, malachite and azurite from the copper lands for green and blue, kermes and madder for red: the slab is where the Luxuries of half a world end up.");
+        lore: "An apprentice painter grinds color for years before he is given a brush. Lapis for blue, malachite and azurite from the copper lands for green and blue, kermes and madder for red: the slab is where the Luxuries of half a world end up.");
 
     public static readonly Tool MineverAndBristleBrushes = new(
         "mineverAndBristleBrushes", "Minever and bristle brushes", emblemWeight: 1, [Vocation.Artist],
         description: "Minever brushes are made from squirrel tails: the hairs are tied in bunches, pushed into the quill of a vulture or a goose and fitted on a tapered stick of maple or chestnut. Bristle brushes use the bristles of a white domestic hog, tied with waxed thread to a small stick, and are broken in by whitewashing walls.",
-        lore: "Squirrel is one of the furs of the boreal forest, and the trapper sells the tails to the painter separately. The Boughwalkers paint a second picture over the first in the colour only they see, and sell the secret of it to nobody.");
+        lore: "Squirrel is one of the furs of the boreal forest, and the trapper sells the tails to the painter separately. The Boughwalkers paint a second picture over the first in the color only they see, and sell the secret of it to nobody.");
 
     public static readonly Tool SilverStyle = new(
         "silverStyle", "Silver style", emblemWeight: 0, [Vocation.Artist],
         description: "A slender, smooth style of silver, or of brass or anything else with a tip of silver. It draws on a small boxwood panel coated with finely ground burnt bone mixed with saliva. The strokes are laid in very lightly and built up by going over them for the shadows.",
-        lore: "A line of silver cannot be rubbed out, so a drawing in it is a proof of the hand, and masters set it as the test for an apprentice. The illuminators of a temple scriptorium lay out a page with it before any colour goes on.");
+        lore: "A line of silver cannot be rubbed out, so a drawing in it is a proof of the hand, and masters set it as the test for an apprentice. The illuminators of a temple scriptorium lay out a page with it before any color goes on.");
 
     // Artificer
     public static readonly Tool TurnsAndBow = new(
@@ -551,7 +551,7 @@ public sealed class Tool : StaticType<Tool>
 
     public static readonly Tool UroscopyFlask = new(
         "uroscopyFlask", "Uroscopy flask", emblemWeight: 2, [Vocation.Healer],
-        description: "A glass flask in which a patient's urine is held up and inspected. Physicians judged its colour, consistency, clarity and sediment as signs of imbalance in the four humours, with the help of charts (urine wheels) that show rows of flasks. Urine was examined in ancient Greece, medieval Europe and the Islamic world, and a urine wheel was printed in Venice in 1491.",
+        description: "A glass flask in which a patient's urine is held up and inspected. Physicians judged its color, consistency, clarity and sediment as signs of imbalance in the four humours, with the help of charts (urine wheels) that show rows of flasks. Urine was examined in ancient Greece, medieval Europe and the Islamic world, and a urine wheel was printed in Venice in 1491.",
         lore: "The flask is the sign of the learned physician as the peel is the baker's. The Stillfaces skip it: their diagnosticians read a sickness from the scent of the skin and are consulted, quietly, by physicians of every race.");
 
     public static readonly Tool MortarAndPestle = new(

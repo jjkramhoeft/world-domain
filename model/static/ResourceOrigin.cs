@@ -1,6 +1,6 @@
 namespace model;
 
-/// <summary>Where the amount of a resource in a patch comes from.</summary>
+/// <summary>Where the amount of a resource in a hamlet comes from.</summary>
 public sealed class ResourceOrigin : StaticType<ResourceOrigin>
 {
     public static readonly ResourceOrigin Potential = new("potential", "Potential", "What the land can yield.");

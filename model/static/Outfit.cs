@@ -3,8 +3,8 @@ namespace model;
 /// <summary>
 /// An outfit: what a person wears, from the head covering to the shoes (society-generation.md
 /// section 9.4). 72 outfits; every race has one for each sex at each wealth. The outfit of a
-/// person has a main and an accent colour: an outfit either fixes them or leaves them to the
-/// person. In the description the marks {main} and {accent} stand for those two colours.
+/// person has a main and an accent color: an outfit either fixes them or leaves them to the
+/// person. In the description the marks {main} and {accent} stand for those two colors.
 /// </summary>
 public sealed class Outfit : StaticType<Outfit>
 {
@@ -109,7 +109,7 @@ public sealed class Outfit : StaticType<Outfit>
         "drapedSari", "Draped sari",
         new(Sex.Female, [Race.Rainkeepers]),
         description: "One unsewn {main} cloth, wrapped and pleated at the waist, its decorated end carried across the chest and over the left shoulder, with a border in {accent}, over a short fitted bodice. Below: the pleats fall to the feet.",
-        lore: "A Rainkeeper woman of every rank wears one unsewn cloth, and its colours tell her community as surely as a name. It is cotton for most and silk with a gold-thread border for the rich. A bride's is red, and she keeps it for life.");
+        lore: "A Rainkeeper woman of every rank wears one unsewn cloth, and its colors tell her community as surely as a name. It is cotton for most and silk with a gold-thread border for the rich. A bride's is red, and she keeps it for life.");
 
     public static readonly Outfit JacketAndHighSkirt = new(
         "jacketAndHighSkirt", "Jacket and high skirt",
@@ -120,8 +120,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit LayeredCourtRobes = new(
         "layeredCourtRobes", "Layered court robes",
         new(Sex.Female, [Race.CanalFolk], from: WealthLevel.Rich),
-        description: "Many unlined silk robes worn one over another, each a different shade, so that bands of colour show in steps at the neck and at the wide sleeve openings, with a short patterned {main} silk jacket on top. Below: long {accent} pleated trousers and a white train trailing behind.",
-        lore: "A lady of a great house chooses the colours of her layers by the season and the day, and is judged on the choice. A set that is one shade wrong is remembered for years. The whole weighs as much as armour, and its wearer does no work of any kind.");
+        description: "Many unlined silk robes worn one over another, each a different shade, so that bands of color show in steps at the neck and at the wide sleeve openings, with a short patterned {main} silk jacket on top. Below: long {accent} pleated trousers and a white train trailing behind.",
+        lore: "A lady of a great house chooses the colors of her layers by the season and the day, and is judged on the choice. A set that is one shade wrong is remembered for years. The whole weighs as much as armour, and its wearer does no work of any kind.");
 
     public static readonly Outfit FieldJacketAndStrawHat = new(
         "fieldJacketAndStrawHat", "Field jacket and straw hat",
@@ -152,8 +152,8 @@ public sealed class Outfit : StaticType<Outfit>
         "redHerderCloth", "Red herder cloth",
         new(races: [Race.Sunlanders], to: WealthLevel.Common),
         main: Color.Red,
-        description: "A sheet of red cloth, or of softened hide rubbed red, wrapped around the body and knotted over one shoulder, a second sheet worn as a cape, stacked flat collars of coloured beads around the neck and metal hoops in stretched earlobes.",
-        lore: "The cattle herders of the open grass wear red, the colour that lions are said to fear. The bead collars are made by the women, and their colours give the age set and whether the wearer is married. Before cloth came up the trade roads the sheet was hide.");
+        description: "A sheet of red cloth, or of softened hide rubbed red, wrapped around the body and knotted over one shoulder, a second sheet worn as a cape, stacked flat collars of colored beads around the neck and metal hoops in stretched earlobes.",
+        lore: "The cattle herders of the open grass wear red, the color that lions are said to fear. The bead collars are made by the women, and their colors give the age set and whether the wearer is married. Before cloth came up the trade roads the sheet was hide.");
 
     public static readonly Outfit HealersGownAndSatchel = new(
         "healersGownAndSatchel", "Healer's gown and satchel",
@@ -167,13 +167,13 @@ public sealed class Outfit : StaticType<Outfit>
         new(races: RaceGroups.Trades, vocations: [Vocation.Hunter, Vocation.Forester]),
         main: Color.Olive, accent: Color.Brown,
         description: "Deep hood with a short shoulder cape of olive-green wool, a sleeveless jerkin of brown leather laced at the front over a rough linen shirt, a quiver strap across the chest and a leather bracer on the left forearm. Below: a belt with a long knife, wool hose and soft high boots.",
-        lore: "The dress of those who live by the forest: hunters, trappers and a lord's foresters. The green is boiled from weld and woad until it is the colour of nothing in particular. A forester's hood is his warrant, and a poacher caught in one pays double.");
+        lore: "The dress of those who live by the forest: hunters, trappers and a lord's foresters. The green is boiled from weld and woad until it is the color of nothing in particular. A forester's hood is his warrant, and a poacher caught in one pays double.");
 
     public static readonly Outfit SorceressRobe = new(
         "sorceressRobe", "Sorceress robe",
         new(Sex.Female, RaceGroups.Trades, from: WealthLevel.Common, vocations: [Vocation.Mage, Vocation.Seer]),
         description: "Floor-length robe of {main} wool with wide sleeves and a deep hood, clasped at the throat with a silver brooch, the hems embroidered with small symbols in {accent}, an amulet on a long chain and a girdle hung with pouches.",
-        lore: "A woman who works the arcane dresses so that she is known before she speaks: half of the craft is being believed. The symbols on the hem are her own and are stitched by nobody else. A hedge witch wears the same cut in undyed cloth and says the colour makes no difference.");
+        lore: "A woman who works the arcane dresses so that she is known before she speaks: half of the craft is being believed. The symbols on the hem are her own and are stitched by nobody else. A hedge witch wears the same cut in undyed cloth and says the color makes no difference.");
 
     public static readonly Outfit PaddedCoatAndMailShirt = new(
         "paddedCoatAndMailShirt", "Padded coat and mail shirt",
@@ -192,8 +192,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit PlayersMotley = new(
         "playersMotley", "Player's motley",
         new(races: RaceGroups.Trades, vocations: [Vocation.Entertainer]),
-        description: "Close-fitting bodice and tunic split down the middle into two bright colours, one half {main} and the other {accent}, the edges cut into points, small brass bells at the collar and sleeves, ribbons in the hair, and a small drum or pipe in hand.",
-        lore: "The dress of those who are paid to be looked at: tumblers, minstrels, jugglers and fools. The two colours say that the wearer belongs to no lord and to no guild. A fool in motley may say to a king what would hang anyone else, and the bells give warning that it is coming.");
+        description: "Close-fitting bodice and tunic split down the middle into two bright colors, one half {main} and the other {accent}, the edges cut into points, small brass bells at the collar and sleeves, ribbons in the hair, and a small drum or pipe in hand.",
+        lore: "The dress of those who are paid to be looked at: tumblers, minstrels, jugglers and fools. The two colors say that the wearer belongs to no lord and to no guild. A fool in motley may say to a king what would hang anyone else, and the bells give warning that it is coming.");
 
     // Men
     public static readonly Outfit FieldTunicAndHood = new(
@@ -227,7 +227,7 @@ public sealed class Outfit : StaticType<Outfit>
         "doubletAndHose", "Doublet and hose",
         new(Sex.Male, RaceGroups.Midland, from: WealthLevel.Comfortable, toAge: 40),
         description: "Short close-fitting padded jacket of {main} wool laced down the front, with puffed upper sleeves, over a white linen shirt that shows at the neck. Below: tight hose tied to the jacket with laces, one leg {main} and the other {accent}.",
-        lore: "The dress of the young men of a court or a great household: squires, pages and retainers, who wear the colours of the house on their legs. Old men call it indecent and remember wearing it. The laces are the first gift a girl gives.");
+        lore: "The dress of the young men of a court or a great household: squires, pages and retainers, who wear the colors of the house on their legs. Old men call it indecent and remember wearing it. The laces are the first gift a girl gives.");
 
     public static readonly Outfit KingsMantleAndCrown = new(
         "kingsMantleAndCrown", "King's mantle and crown",
@@ -259,7 +259,7 @@ public sealed class Outfit : StaticType<Outfit>
         "lamellarCoat", "Lamellar coat",
         new(Sex.Male, [Race.GrassRiders, Race.CanalFolk], vocations: [Vocation.Soldier, Vocation.Guard]),
         description: "Sleeveless coat of small rectangular plates of iron or lacquered leather laced together with {accent} cord in overlapping horizontal rows, worn over a long wrapped {main} coat, with a pointed iron helmet.",
-        lore: "The armour of the horse archers of the steppe and of the guards of the river-plain realms. It is laced at home through the winter, a row at a time, and a cut lace can be mended in the saddle. The colour of the cord tells the company.");
+        lore: "The armour of the horse archers of the steppe and of the guards of the river-plain realms. It is laced at home through the winter, a row at a time, and a cut lace can be mended in the saddle. The color of the cord tells the company.");
 
     public static readonly Outfit ShoulderPinnedCloakAndTunic = new(
         "shoulderPinnedCloakAndTunic", "Shoulder-pinned cloak and tunic",
@@ -299,13 +299,13 @@ public sealed class Outfit : StaticType<Outfit>
         "waistClothAndShoulderCloth", "Waist cloth and shoulder cloth",
         new(Sex.Male, [Race.Rainkeepers]),
         description: "Bare chest with a loose {accent} cloth laid over one shoulder, a large wound turban and bracelets. Below: a long unsewn {main} cotton cloth wrapped around the waist, pleated at the front, passed between the legs and tucked at the back, falling to the ankle.",
-        lore: "A Rainkeeper man wears unsewn cloth, as his gods are said to. The colours tell his community, and the turban is wound in its way. A farmer wears it short and plain, and it is yellow silk for a feast day.");
+        lore: "A Rainkeeper man wears unsewn cloth, as his gods are said to. The colors tell his community, and the turban is wound in its way. A farmer wears it short and plain, and it is yellow silk for a feast day.");
 
     public static readonly Outfit OfficialsBadgeRobe = new(
         "officialsBadgeRobe", "Official's badge robe",
         new(Sex.Male, [Race.CanalFolk], from: WealthLevel.Comfortable, vocations: [Vocation.Official, Vocation.Scribe]),
         description: "Full-cut round-collared robe of {main} silk with wide sleeves, a large embroidered square on the chest showing a bird for a civil official or a beast for a military one, a stiff hooped belt and a black gauze cap.",
-        lore: "An official of the Canal folk wears silk in the colour of his grade, and the creature on the badge gives the grade itself to anyone who can read it. The robe is handed in with the seal when the post ends. A clerk can recite all the grades of birds before he can shave.");
+        lore: "An official of the Canal folk wears silk in the color of his grade, and the creature on the badge gives the grade itself to anyone who can read it. The robe is handed in with the seal when the post ends. A clerk can recite all the grades of birds before he can shave.");
 
     public static readonly Outfit WideSleevedGrandRobe = new(
         "wideSleevedGrandRobe", "Wide-sleeved grand robe",
@@ -344,7 +344,7 @@ public sealed class Outfit : StaticType<Outfit>
         "woodlandGreysAndGreens", "Woodland greys and greens",
         new(races: [Race.Elf]),
         main: Color.ForestGreen, accent: Color.Grey,
-        description: "Long-sleeved tunic of soft wool in dull green under a hooded cloak mottled in grey and brown, closed at the throat with a plain leaf-shaped clasp, with no bright metal or colour anywhere. Below: a narrow belt, close hose and soft boots in the same dull colours.",
+        description: "Long-sleeved tunic of soft wool in dull green under a hooded cloak mottled in grey and brown, closed at the throat with a plain leaf-shaped clasp, with no bright metal or color anywhere. Below: a narrow belt, close hose and soft boots in the same dull colors.",
         lore: "Elves dress to be hard to see between trees. The mottled cloaks are dyed with bark and lichen by a method they do not explain, and no two are alike. A human who is given one has been paid a great compliment, and is usually lost in it by evening.");
 
     public static readonly Outfit ThickWoolAndToolBelt = new(
@@ -477,11 +477,11 @@ public sealed class Outfit : StaticType<Outfit>
         description: "A long plain {main} coat tied at the waist with a broad {accent} cloth sash, the tail wound around the waist and hidden under the sash, and a deep hood drawn up over the head so that it covers the ears.",
         lore: "A Catfolk who deals with outsiders, in a court or a merchant house, binds the tail under a sash and wears a hood. This is called going wrapped. It hides what the ears and the tail would give away in a bargain, and the old say it hides the person as well.");
 
-    /// <summary>What stands for the main colour of the outfit of the person in a description.</summary>
-    public const string MainColourMark = "{main}";
+    /// <summary>What stands for the main color of the outfit of the person in a description.</summary>
+    public const string MainColorMark = "{main}";
 
-    /// <summary>What stands for the accent colour of the outfit of the person in a description.</summary>
-    public const string AccentColourMark = "{accent}";
+    /// <summary>What stands for the accent color of the outfit of the person in a description.</summary>
+    public const string AccentColorMark = "{accent}";
 
     /// <summary>
     /// Who wears it: the sex, the races, the wealth, the vocations, the ages and whether married
@@ -493,27 +493,27 @@ public sealed class Outfit : StaticType<Outfit>
     public string Lore { get; }
 
     /// <summary>
-    /// The main colour, where the outfit decides it: the black of a habit, the undyed grey of a
+    /// The main color, where the outfit decides it: the black of a habit, the undyed grey of a
     /// peasant gown. Null when it is drawn for the person (society §9.4 and §9.7).
     /// </summary>
-    public Color? MainColour { get; }
+    public Color? MainColor { get; }
 
     /// <summary>
-    /// The accent colour, where the outfit decides it: the colour of its trim, its sash or its
+    /// The accent color, where the outfit decides it: the color of its trim, its sash or its
     /// lining. Null when it is drawn for the person (society §9.4 and §9.7).
     /// </summary>
-    public Color? AccentColour { get; }
+    public Color? AccentColor { get; }
 
     /// <summary>
-    /// The description with the names of the two colours of the outfit of a person in place of
-    /// the marks. A colour that is not given is written as "undyed".
+    /// The description with the names of the two colors of the outfit of a person in place of
+    /// the marks. A color that is not given is written as "undyed".
     /// </summary>
     public string DescriptionIn(Color? main, Color? accent) => Description
-        .Replace(MainColourMark, Word(main), StringComparison.Ordinal)
-        .Replace(AccentColourMark, Word(accent), StringComparison.Ordinal);
+        .Replace(MainColorMark, Word(main), StringComparison.Ordinal)
+        .Replace(AccentColorMark, Word(accent), StringComparison.Ordinal);
 
-    private static string Word(Color? colour) => colour is null ? "undyed" : colour.Name.ToLowerInvariant();
+    private static string Word(Color? color) => color is null ? "undyed" : color.Name.ToLowerInvariant();
 
     private Outfit(string id, string name, WornBy wornBy, string description, string lore, Color? main = null, Color? accent = null) : base(id, name) =>
-        (WornBy, Description, Lore, MainColour, AccentColour) = (wornBy, description, lore, main, accent);
+        (WornBy, Description, Lore, MainColor, AccentColor) = (wornBy, description, lore, main, accent);
 }

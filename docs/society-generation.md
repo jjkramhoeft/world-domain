@@ -63,7 +63,7 @@ and the travel network are its inputs.
 | Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation and looks |
 | Vocations | Peopled | The list is in the reference data. Every person gets a vocation by the rule of section 7, in a village with the work of the land at its full share. The rules of a place are decided in part and not specified (section 8) |
 | Tools | none: a list in the reference data | Specified (section 8.1): the tools of each vocation and their emblem weights. Nothing draws a tool yet |
-| Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the six lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colours of its father or its mother |
+| Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the six lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colors of its father or its mother |
 
 ### 1.1 What holds for every step
 
@@ -153,14 +153,14 @@ expected to change late in phase 2, and a race is added or changed by editing th
   race does not list itself, and no race stands in both lists of one race. A race without the lists appreciates and hates no
   race in particular. No rule reads the lists yet: they are meant for the factions of a
   kingdom (section 4).
-- A list of **favourite colours**, the dearest first: the ids of colours of the colour
-  list (section 9.1). They are the colours of its dress, its banners and its goods. The
-  colours of a faction are drawn mostly from the favourite colours of its lead race
-  (section 4.9). Every id is a colour of the reference data. A race without the list has no favourite colour.
-- Three lists of the **colours of its persons**: the ids of the skin colours, the eye
-  colours and the hair colours a person of the race can have, the commonest first
+- A list of **favourite colors**, the dearest first: the ids of colors of the color
+  list (section 9.1). They are the colors of its dress, its banners and its goods. The
+  colors of a faction are drawn mostly from the favourite colors of its lead race
+  (section 4.9). Every id is a color of the reference data. A race without the list has no favourite color.
+- Three lists of the **colors of its persons**: the ids of the skin colors, the eye
+  colors and the hair colors a person of the race can have, the commonest first
   (section 9.2). A race that lists none of a kind has persons without that component: the
-  Noonfolk list no hair colour, since they have no hair. No rule reads the lists yet.
+  Noonfolk list no hair color, since they have no hair. No rule reads the lists yet.
 - A **description** and a **lore**. The description says what a person of the race looks
   like: build, skin, hair, eyes, dress and the marks that tell the race apart. The lore
   says where the race comes from and what it tells about itself. A portrait is drawn from
@@ -179,7 +179,7 @@ expected to change late in phase 2, and a race is added or changed by editing th
 | Height modifiers | Elves, Dwarves, Hearthbloods, Widegaze and Shoalfolk (Appendix A) |
 | Leanings to the types of faction | One row per race (Appendix A) |
 | Appreciated and hated races | Two lists per race (Appendix A) |
-| Favourite colours | Three or four per race (Appendix A) |
+| Favourite colors | Three or four per race (Appendix A) |
 
 The default list was decided on 2026-11-15. It holds:
 
@@ -454,19 +454,19 @@ what was weighed. Its fits, weights and tables are starting values for phase 1.
 | Most lesser factions | 4 |
 | Lowest fit of a lesser faction | 0.75 |
 | Lesser jitter | 0.1 |
-| Favourite colour weight | 4 |
-| Other colour weight | 0.05 |
-| Taken colour factor | 0 |
-| Colour contrast | 0.25 |
+| Favourite color weight | 4 |
+| Other color weight | 0.05 |
+| Taken color factor | 0 |
+| Color contrast | 0.25 |
 | Cleavage and favour | the tables of section 4.6 |
 | Index ranges | the table of section 4.3 |
 | Leaning of each race to each type | Appendix A |
-| Favourite colours of each race | Appendix A |
-| Colours | the list of section 9.1 |
+| Favourite colors of each race | Appendix A |
+| Colors | the list of section 9.1 |
 
 The parameters are `Planning.Factions` in the Parameter Set. The leaning is
-`FactionLeaning` on each race, and its favourite colours are `FavouriteColours`. The
-colours are `Colours` of the reference data. The draws use the hash purposes
+`FactionLeaning` on each race, and its favourite colors are `FavouriteColors`. The
+colors are `Colors` of the reference data. The draws use the hash purposes
 0x4b01 to 0x4b06.
 
 ### 4.1 The types
@@ -534,8 +534,8 @@ The Stub of a faction holds:
 | Vocations | The vocations a guild, an order and a circle gather |
 | Ground | What an opposition stands on (section 4.6) |
 | Grip | 0 to 1. The ruling faction: 1 − the tension. The opposition: the tension. A lesser faction: its fit |
-| Main colour | The id of a colour (section 4.9): the field of its banner and the cloth of its livery |
-| Secondary colour | The id of another colour (section 4.9): the device on the banner and the trim of the livery |
+| Main color | The id of a color (section 4.9): the field of its banner and the cloth of its livery |
+| Secondary color | The id of another color (section 4.9): the device on the banner and the trim of the livery |
 
 The seat of the ruling faction is the capital of the kingdom. The capital is a city,
 whatever its Prospect is for (section 5.2).
@@ -846,51 +846,51 @@ games compute the kind of ruler of a land, and what decides a ruler, an oppositi
 guilds in the scholarship. Every entry of [races-basis.md](races-basis.md) lists the kinds
 of group the race forms.
 
-### 4.9 The colours
+### 4.9 The colors
 
-Every faction has a **main colour** and a **secondary colour** from the colour list
-(section 9.1). The main colour is the field of its banner and the cloth of its livery, and
-the secondary colour is the device on the banner and the trim. They are facts of the Stub
+Every faction has a **main color** and a **secondary color** from the color list
+(section 9.1). The main color is the field of its banner and the cloth of its livery, and
+the secondary color is the device on the banner and the trim. They are facts of the Stub
 and material for the looks (section 9): no other rule reads them.
 
-The colours come mostly from the favourite colours of the lead race, so the factions of
+The colors come mostly from the favourite colors of the lead race, so the factions of
 the Northmen run to red, blue and silver. The factions of a kingdom are told apart by their
-main colour, and the secondary colour stands out against the main one. With the default
-taken colour factor of 0, no two factions of a kingdom share a main colour while there are
-colours left, so a ruler and its opposition never fly the same banner. Two factions of one
-race can still fly each other's colours the other way round: red on gold and gold on red.
+main color, and the secondary color stands out against the main one. With the default
+taken color factor of 0, no two factions of a kingdom share a main color while there are
+colors left, so a ruler and its opposition never fly the same banner. Two factions of one
+race can still fly each other's colors the other way round: red on gold and gold on red.
 
 ```
-weight(c) = favourite colour weight / k    when c is the k-th favourite colour of the lead race, k from 1
-          = other colour weight            for every other colour
+weight(c) = favourite color weight / k    when c is the k-th favourite color of the lead race, k from 1
+          = other color weight            for every other color
 lightness(c) = (0.299 · R + 0.587 · G + 0.114 · B) / 255
 
 for the factions of the kingdom in the order of their slots:
-    main      = one draw by weight over all colours, with
-                weight(c) · taken colour factor   when a faction in a lower slot has c as its main colour
-    secondary = one draw by weight(c) over the colours other than main
-                with |lightness(c) − lightness(main)| ≥ colour contrast
+    main      = one draw by weight over all colors, with
+                weight(c) · taken color factor   when a faction in a lower slot has c as its main color
+    secondary = one draw by weight(c) over the colors other than main
+                with |lightness(c) − lightness(main)| ≥ color contrast
 ```
 
-- When no colour stands out that much against the main colour, the secondary colour is
-  drawn from all colours other than the main one.
-- When no colour that is allowed has a weight above 0, the colours that are allowed weigh
+- When no color stands out that much against the main color, the secondary color is
+  drawn from all colors other than the main one.
+- When no color that is allowed has a weight above 0, the colors that are allowed weigh
   alike.
-- The colours are walked in the order of the reference data, and a draw falls on the first
-  colour where the running sum of the weights passes `u` times the total.
+- The colors are walked in the order of the reference data, and a draw falls on the first
+  color where the running sum of the weights passes `u` times the total.
 - The draws use one sfc32 generator per kingdom, seeded with `hash4(seed, 0x4b06, i, j)`. It
-  gives two numbers per faction in the order of the slots: one for the main colour, then
-  one for the secondary colour.
-- A lead race without favourite colours draws from every colour alike.
-- With no colours in the reference data a faction has no colours, and with one colour it
-  has a main colour only.
+  gives two numbers per faction in the order of the slots: one for the main color, then
+  one for the secondary color.
+- A lead race without favourite colors draws from every color alike.
+- With no colors in the reference data a faction has no colors, and with one color it
+  has a main color only.
 
 The lightness rule is the old rule of the heralds in a plain form: a light device on a
 dark field or a dark one on a light field, never red on blue. With the default list and a
-lead race with three favourite colours, the main colour of the first faction of that race
-in a kingdom is a favourite colour about seven times in eight: 4 + 2 + 1.33 against
-21 · 0.05. A race that leads more factions in a kingdom than it has favourite colours gives
-the later ones another colour.
+lead race with three favourite colors, the main color of the first faction of that race
+in a kingdom is a favourite color about seven times in eight: 4 + 2 + 1.33 against
+21 · 0.05. A race that leads more factions in a kingdom than it has favourite colors gives
+the later ones another color.
 
 Open:
 
@@ -1440,7 +1440,7 @@ The default races, with the first parts of their tongues and names the generator
 | Midlanders | One: 99 listed first parts (the land, its powers and its founders), joined place words and a few of their own (Abbey, Cross, Pont, Castel, Chipping) | Priorshythe, Temple Abbey, Pont Aure |
 | Saltroad folk | One, worn: the place word stands in front. Three first parts in four are coined, the others are among 33 listed. 35 % of the coined ones stand alone | Qasr Mehret, Bir Sallah, Ifazelt |
 | Sunlanders | One, worn: every first part is coined, a first syllable and one or two more. 40 % stand alone | Mandasakro, Ile-Kingora, Kibidu |
-| Grass riders | One: 56 listed first parts (colours, animals, numbers) and a place word as a word of its own | Khar Nuur, Doloon Khot |
+| Grass riders | One: 56 listed first parts (colors, animals, numbers) and a place word as a word of its own | Khar Nuur, Doloon Khot |
 | Rainkeepers | One, worn: 57 listed first parts and joined place words | Padmagarh, Shvetasangam |
 | Canal folk | One: every first part is coined, of two syllables, and the kind of place is joined to it. 30 % stand alone | Jiangmingcheng, Mingkaoqiao, Tianhai |
 | Elves | One, worn: every first part is coined, a root and a linking syllable | Melrenne, Valovel |
@@ -2277,29 +2277,29 @@ no component by name:
 
 | List | Entries | What an entry is | Section |
 |---|---|---|---|
-| `SkinColours` | 32 | A tone of skin, with the marking of the skin where that is the mark of a race | 9.2 |
-| `EyeColours` | 27 | A colour of the eyes, with the pupil where that is the mark of a race | 9.2 |
-| `HairColours` | 23 | A colour of the hair, and the colour it turns into with age | 9.2 |
+| `SkinColors` | 32 | A tone of skin, with the marking of the skin where that is the mark of a race | 9.2 |
+| `EyeColors` | 27 | A color of the eyes, with the pupil where that is the mark of a race | 9.2 |
+| `HairColors` | 23 | A color of the hair, and the color it turns into with age | 9.2 |
 | `Hairstyles` | 46 | How the hair is worn, with the beard or the head covering where that is the point | 9.3 |
 | `Outfits` | 72 | What is worn, from the head covering to the shoes | 9.4 |
 | `Accessories` | 51 | A piece of jewellery, of one of eight kinds | 9.5 |
 
-The colours of an outfit are not a list of their own: they are two colours of the
-`Colours` list of section 9.1.
+The colors of an outfit are not a list of their own: they are two colors of the
+`Colors` list of section 9.1.
 
 **The looks of a person.** `Looks` on the Stub of a person holds the id of one entry of
-each list, the hair colour before it greyed, and the two colours of the outfit:
+each list, the hair color before it greyed, and the two colors of the outfit:
 
 | Value | Meaning |
 |---|---|
-| `SkinColour` | The id of a skin colour. None when the race of the person lists none |
-| `EyeColour` | The id of an eye colour. None when the race lists none |
-| `HairColour` | The id of the hair colour a picture shows: the natural colour, or the colour it has turned into at the age of the person (section 9.7). None when the race lists none: a race without hair |
-| `NaturalHairColour` | The id of the hair colour before it greys: a colour of the race, and the one a child shares with its father or its mother. None when the race lists none |
+| `SkinColor` | The id of a skin color. None when the race of the person lists none |
+| `EyeColor` | The id of an eye color. None when the race lists none |
+| `HairColor` | The id of the hair color a picture shows: the natural color, or the color it has turned into at the age of the person (section 9.7). None when the race lists none: a race without hair |
+| `NaturalHairColor` | The id of the hair color before it greys: a color of the race, and the one a child shares with its father or its mother. None when the race lists none |
 | `Hairstyle` | The id of a hairstyle. None when no hairstyle fits the person |
 | `Outfit` | The id of an outfit. None when no outfit fits the person |
-| `OutfitMainColour` | The id of a colour of the `Colours` list: the body of the outfit. None without an outfit |
-| `OutfitAccentColour` | The id of a colour of the `Colours` list: the trim, the sash or the lining. None without an outfit |
+| `OutfitMainColor` | The id of a color of the `Colors` list: the body of the outfit. None without an outfit |
+| `OutfitAccentColor` | The id of a color of the `Colors` list: the trim, the sash or the lining. None without an outfit |
 | `Accessories` | The ids of the accessories the person wears: none, one or several, at most one of a kind |
 
 The looks are drawn with the person in the Peopled stage (section 9.7), so every generated
@@ -2312,11 +2312,11 @@ from person to person. A prompt is to hold both: the age and the sex of the Stub
 description of the race, and the description of each component of the looks.
 
 **Texts.** Every hairstyle, outfit and accessory has a `Description` and a `Lore`, like a
-tool (section 8.1). A skin, eye or hair colour has a `Description` and no lore: it is a
-colour. The description of a colour is a part of a sentence, such as "golden-tan skin with
+tool (section 8.1). A skin, eye or hair color has a `Description` and no lore: it is a
+color. The description of a color is a part of a sentence, such as "golden-tan skin with
 a warm yellow-gold undertone", so that the descriptions of a person can be set one after
 the other. No rule reads the texts. The default texts are in
-`model/static/Hairstyle.cs`, `Outfit.cs` and `Accessory.cs`, and those of the colours in
+`model/static/Hairstyle.cs`, `Outfit.cs` and `Accessory.cs`, and those of the colors in
 `SkinColor.cs`, `EyeColor.cs` and `HairColor.cs`.
 
 A component has an id of its own in its list, and the lists keep the rules of sections 9.2
@@ -2329,25 +2329,25 @@ between pictures. Section 9.6 says what the defaults take from it and what they 
 Appearance part of every entry of [races-basis.md](races-basis.md) says what a portrait of
 the race must show.
 
-### 9.1 Colours
+### 9.1 Colors
 
-A colour is a named colour of cloth, paint and banners. The colours are a list in the
-reference data, like the races, and a colour is added or changed by editing the list. Each
-colour has:
+A color is a named color of cloth, paint and banners. The colors are a list in the
+reference data, like the races, and a color is added or changed by editing the list. Each
+color has:
 
-- An **id** and a **name**. Generated data points at a colour by its id. The ids must be
+- An **id** and a **name**. Generated data points at a color by its id. The ids must be
   given and unique.
 - A **value** as `#RRGGBB`: what a picture shows. Its lightness decides which secondary
-  colour stands out against a main colour (section 4.9).
+  color stands out against a main color (section 4.9).
 
-A colour has an id of its own and a value as `#RRGGBB`.
+A color has an id of its own and a value as `#RRGGBB`.
 
-Four things point at the list: the favourite colours of a race (section 2), the main and
-the secondary colour of a faction (section 4.9), the colours an outfit decides and the two
-colours of the outfit of a person (section 9.4). The list holds the colours of things that
-are made: the colours of skin, eyes and hair are three lists of their own (section 9.2).
+Four things point at the list: the favourite colors of a race (section 2), the main and
+the secondary color of a faction (section 4.9), the colors an outfit decides and the two
+colors of the outfit of a person (section 9.4). The list holds the colors of things that
+are made: the colors of skin, eyes and hair are three lists of their own (section 9.2).
 
-The default list holds 24 colours, from undyed cloth to the costly dyes. The values are
+The default list holds 24 colors, from undyed cloth to the costly dyes. The values are
 starting values.
 
 | Id | Name | Value | Lightness | What it is |
@@ -2379,51 +2379,51 @@ starting values.
 
 Open:
 
-- A cost per colour, so that crimson and purple are the colours of the rich.
+- A cost per color, so that crimson and purple are the colors of the rich.
 
-### 9.2 Skin, eye and hair colours
+### 9.2 Skin, eye and hair colors
 
-Stage: none, three lists in the reference data. The colours of a person are drawn in the
+Stage: none, three lists in the reference data. The colors of a person are drawn in the
 Peopled stage (section 9.7).
 
-The colour of the skin, the eyes and the hair of a person is one of the colours of its
-race. The three lists are `SkinColours`, `EyeColours` and `HairColours`. A colour holds:
+The color of the skin, the eyes and the hair of a person is one of the colors of its
+race. The three lists are `SkinColors`, `EyeColors` and `HairColors`. A color holds:
 
 | Value | Meaning |
 |---|---|
-| `Id` | What the generated data knows the colour by, in camelCase. Unique in its list |
+| `Id` | What the generated data knows the color by, in camelCase. Unique in its list |
 | `Name` | The name shown |
 | `Description` | What a picture shows, as a part of a sentence: "pale grey eyes with a dark rim around the iris" |
-| `Greying` | Hair colours only. The id of the hair colour this one turns into as the person greys. By default, the colour does not change with age |
+| `Greying` | Hair colors only. The id of the hair color this one turns into as the person greys. By default, the color does not change with age |
 
-A colour is more than a hue where the mark of a race lies in the skin, the eye or the hair
-itself: the blue-grey lips of the Hoarkin are in their skin colour, the bar pupil of the
-Widegaze and the slit pupil of the Catfolk in their eye colours, and the rings of the hair
-of the Swiftborn in their hair colour. So a colour has no value as `#RRGGBB`, and the
-three lists are not the `Colours` list of section 9.1.
+A color is more than a hue where the mark of a race lies in the skin, the eye or the hair
+itself: the blue-grey lips of the Hoarkin are in their skin color, the bar pupil of the
+Widegaze and the slit pupil of the Catfolk in their eye colors, and the rings of the hair
+of the Swiftborn in their hair color. So a color has no value as `#RRGGBB`, and the
+three lists are not the `Colors` list of section 9.1.
 
-**The colours of a race.** A race lists the ids of its colours in `SkinColours`,
-`EyeColours` and `HairColours`, the commonest first (section 2). The lists live on the
-race, because the colours of a people are a fact of the people, and a new race names its
-colours in its own entry. A race that lists none of a kind has persons without that
+**The colors of a race.** A race lists the ids of its colors in `SkinColors`,
+`EyeColors` and `HairColors`, the commonest first (section 2). The lists live on the
+race, because the colors of a people are a fact of the people, and a new race names its
+colors in its own entry. A race that lists none of a kind has persons without that
 component.
 
-**Greying.** A race lists the colours of the hair before it greys. `Greying` chains them to
-the colours of age: black turns to greying dark, greying dark to iron grey, iron grey to
-white, and the fair and the red colours to greying fair and then to white. The colours
+**Greying.** A race lists the colors of the hair before it greys. `Greying` chains them to
+the colors of age: black turns to greying dark, greying dark to iron grey, iron grey to
+white, and the fair and the red colors to greying fair and then to white. The colors
 that are the mark of a race and not of an age, such as the silver-white of the Elves of
 the cold woods, do not grey. Section 9.7 says at what age the hair of a person turns.
 
-A race lists colours of its three lists, a hair colour greys into a colour of the list,
+A race lists colors of its three lists, a hair color greys into a color of the list,
 and a chain of greying ends. Tests hold the lists to this.
 
-**The default lists** hold 32 skin colours, 27 eye colours and 23 hair colours. Twelve of
-the skin colours, eight of the eye colours and ten of the hair colours are those of human
-peoples, four hair colours are those of age, and the rest belong to one or two races each.
-Every default race has at least one skin colour and one eye colour, and every race but the
-Noonfolk a hair colour:
+**The default lists** hold 32 skin colors, 27 eye colors and 23 hair colors. Twelve of
+the skin colors, eight of the eye colors and ten of the hair colors are those of human
+peoples, four hair colors are those of age, and the rest belong to one or two races each.
+Every default race has at least one skin color and one eye color, and every race but the
+Noonfolk a hair color:
 
-| Race | Skin colours | Eye colours | Hair colours |
+| Race | Skin colors | Eye colors | Hair colors |
 |---|---|---|---|
 | Northmen | `fairNeutral`, `ruddyFair`, `veryFairCool` | `blue`, `grey`, `green` | `flaxen`, `goldenBlond`, `sandy`, `lightBrown`, `copperRed`, `auburn` |
 | Midlanders | `fairNeutral`, `lightBeigeWarm`, `ruddyFair`, `olive`, `veryFairCool` | `earthBrown`, `clearBrown`, `blue`, `grey`, `hazelGreen`, `green`, `amber`, `jet` | `darkBrown`, `lightBrown`, `chestnut`, `sandy`, `black`, `goldenBlond`, `softBlack`, `auburn`, `copperRed`, `flaxen` |
@@ -2452,12 +2452,12 @@ Noonfolk a hair colour:
 | Stillfaces | `tawnyGrey` | `earthBrown`, `jet` | `brindledBrownGrey` |
 | Twofold | `mediumBrownNeutral`, `darkBrownWarm` | `earthBrown`, `jet` | `black` |
 | Bitterbloods | `oliveBrownBrightPatched` | `yellowRingedDark` | `black` |
-| Catfolk | `lightBeigeWarm`, `tawny`, `fairNeutral`, `redBrown`, `lightBrownGolden`, `darkBrownWarm`, `smokeGrey`, `deepBrownCool` | `slitPupilAmber`, `slitPupilGold`, `slitPupilGreen`, `slitPupilCopper`, `slitPupilPaleBlue`, `oddSlitPupilEyes` | `black`, `darkBrown`, `sandy`, `copperRed`, `patchedTwoColour`, `ashGrey`, `snowWhite` |
+| Catfolk | `lightBeigeWarm`, `tawny`, `fairNeutral`, `redBrown`, `lightBrownGolden`, `darkBrownWarm`, `smokeGrey`, `deepBrownCool` | `slitPupilAmber`, `slitPupilGold`, `slitPupilGreen`, `slitPupilCopper`, `slitPupilPaleBlue`, `oddSlitPupilEyes` | `black`, `darkBrown`, `sandy`, `copperRed`, `patchedTwoColor`, `ashGrey`, `snowWhite` |
 
 The Appearance part of races-basis.md names no skin for the Halflings and the Gnomes, no
 eyes for the Sunlanders, the Dwarves, the Halflings, the Swiftborn, the Twofold and the
-Elves of the cold woods, and no hair colour for the Dwarves and the Duskreaders. Their
-colours in the table are a first assignment of this section.
+Elves of the cold woods, and no hair color for the Dwarves and the Duskreaders. Their
+colors in the table are a first assignment of this section.
 
 ### 9.3 Hairstyles, and who wears what
 
@@ -2466,7 +2466,7 @@ stage (section 9.7).
 
 A hairstyle is how a person wears the hair. It carries the beard where the beard is the
 point (the ringed beard braids of the Dwarves) and the head covering where the hair is
-hidden under one (the veil and wimple of a Midlander wife). It names no hair colour. The
+hidden under one (the veil and wimple of a Midlander wife). It names no hair color. The
 list is `Hairstyles`. A hairstyle holds:
 
 | Value | Meaning |
@@ -2512,47 +2512,47 @@ section and starting values.
 
 ### 9.4 Outfits
 
-Stage: none, a list in the reference data. The outfit of a person and its two colours are
+Stage: none, a list in the reference data. The outfit of a person and its two colors are
 drawn in the Peopled stage (section 9.7).
 
 An outfit is what a person wears, from the head covering to the shoes. The list is
-`Outfits`. An outfit holds what a hairstyle holds, and its colours:
+`Outfits`. An outfit holds what a hairstyle holds, and its colors:
 
 | Value | Meaning |
 |---|---|
 | `Id`, `Name`, `WornBy`, `Lore` | As for a hairstyle (section 9.3) |
-| `MainColour` | The id of the main colour, where the outfit decides it. A colour of the `Colours` list. By default, the colour is picked for the person |
-| `AccentColour` | The id of the accent colour, where the outfit decides it. By default, the colour is picked for the person |
-| `Description` | What it looks like. What a head-and-shoulders picture shows comes first, and the rest after "Below:". The marks `{main}` and `{accent}` stand for the two colours |
+| `MainColor` | The id of the main color, where the outfit decides it. A color of the `Colors` list. By default, the color is picked for the person |
+| `AccentColor` | The id of the accent color, where the outfit decides it. By default, the color is picked for the person |
+| `Description` | What it looks like. What a head-and-shoulders picture shows comes first, and the rest after "Below:". The marks `{main}` and `{accent}` stand for the two colors |
 
-**The two colours.** The outfit of a person has a main colour and an accent colour, both
-colours of the `Colours` list of section 9.1. The main colour is that of the body of the
-outfit: the gown, the coat, the wrap. The accent colour is that of what is set against it:
+**The two colors.** The outfit of a person has a main color and an accent color, both
+colors of the `Colors` list of section 9.1. The main color is that of the body of the
+outfit: the gown, the coat, the wrap. The accent color is that of what is set against it:
 the trim, the sash, the lining, the border or the second garment.
 
-An outfit either decides a colour or leaves it to the person:
+An outfit either decides a color or leaves it to the person:
 
 - **Decided.** The habit of a nun is black and white, the gown of a peasant undyed grey,
-  the robe of a desert clansman indigo. Such an outfit names the colour in `MainColour` or
-  `AccentColour`, and its description writes the colour out.
-- **Left to the person.** A dyed coat can be any colour. Such an outfit leaves the value
-  out, and its description holds the mark `{main}` or `{accent}` where the colour stands:
+  the robe of a desert clansman indigo. Such an outfit names the color in `MainColor` or
+  `AccentColor`, and its description writes the color out.
+- **Left to the person.** A dyed coat can be any color. Such an outfit leaves the value
+  out, and its description holds the mark `{main}` or `{accent}` where the color stands:
   "Long coat of wool or cotton in {main}, ..., bound at the waist with a broad {accent}
-  silk sash". The colour is then a fact of the person, in `OutfitMainColour` and
-  `OutfitAccentColour` of its looks.
+  silk sash". The color is then a fact of the person, in `OutfitMainColor` and
+  `OutfitAccentColor` of its looks.
 
-A picture is drawn from the description with the names of the two colours in the place of
-the marks, in small letters: "in sky blue". The colour an outfit decides is used before
-the colour of the person, so `OutfitMainColour` of a person in a habit is black. An outfit
-can decide one colour and leave the other, and it can leave the accent colour unused.
+A picture is drawn from the description with the names of the two colors in the place of
+the marks, in small letters: "in sky blue". The color an outfit decides is used before
+the color of the person, so `OutfitMainColor` of a person in a habit is black. An outfit
+can decide one color and leave the other, and it can leave the accent color unused.
 
-The colours that are left to the person come from both the favourite colours of its race
-and the colours of the faction of its household (section 9.7).
+The colors that are left to the person come from both the favourite colors of its race
+and the colors of the faction of its household (section 9.7).
 
-A colour an outfit names is a colour of the `Colours` list.
+A color an outfit names is a color of the `Colors` list.
 
 **The default list** holds 72 outfits: 19 worn by women only, 16 by men only and
-37 by both sexes. 33 of them decide their main colour and 39 leave it to the person. Every
+37 by both sexes. 33 of them decide their main color and 39 leave it to the person. Every
 default race has an outfit for each sex at each of the five levels of wealth. Twenty
 outfits are the dress of a vocation, among them the apron of the smith, the habit of the
 priest and the mail of the soldier.
@@ -2602,8 +2602,8 @@ holds the names against the tables of the note. What differs:
 
 - **Entries that are left out.** The note was written for 32 races, and five of them are
   not in the default list (Tinefolk, Hushfolk, Longsleepers, Eyrie folk and Lineminds).
-  The entries written for them alone are left out: three skin colours, two hair colours,
-  four eye colours, one hairstyle, four outfits and two accessories. So are one outfit and
+  The entries written for them alone are left out: three skin colors, two hair colors,
+  four eye colors, one hairstyle, four outfits and two accessories. So are one outfit and
   one accessory of the high valleys, the pinned mountain dress and the gold ear spools,
   which no race of the list wears. The lore of one accessory lost a sentence about the
   Hushfolk.
@@ -2612,11 +2612,11 @@ holds the names against the tables of the note. What differs:
   the description of the race (section 2).
 - **One list for both sexes.** The note has a list for women, one for men and one for the
   races. Here each kind is one list, and the sex is a limit of `WornBy`.
-- **The colours of the outfits.** The descriptions of the note name the colours of a dyed
-  outfit. Here they hold the marks `{main}` and `{accent}`, or the one colour the outfit
+- **The colors of the outfits.** The descriptions of the note name the colors of a dyed
+  outfit. Here they hold the marks `{main}` and `{accent}`, or the one color the outfit
   decides (section 9.4).
 - **Who wears what is data.** The columns "Worn by" and the tables by race of the note are
-  free text and a suggestion. `WornBy` and the colours of each race are their reading as
+  free text and a suggestion. `WornBy` and the colors of each race are their reading as
   data. Where the note gives a people no race, the reading is of this section: the warm
   coast dress goes to the Swiftborn, the fur parka and the herder tunic to the Northmen,
   the breast cloth and sarong to the Rainkeepers. The Flinchless, the Stillfaces and the
@@ -2679,36 +2679,36 @@ Open:
 ### 9.7 The draw
 
 Stage: Peopled. The looks of a person are drawn with the person (section 7), after its
-name. The draw reads the Stub of the person, the Stub of its household and the colours of
+name. The draw reads the Stub of the person, the Stub of its household and the colors of
 the faction of the household, and changes none of them. It was adopted on 2026-11-22.
 
-The draws use the hash purposes 0x4e03 (the looks of a person) and 0x4e04 (the colours of a
+The draws use the hash purposes 0x4e03 (the looks of a person) and 0x4e04 (the colors of a
 father or a mother who does not live in the household), keyed as in section 6:
 `key(0x4e03, household slot, person slot)` gives the stream of one person and
 `key(0x4e04, household slot, couple)` the stream of a couple. The stream of a person gives
 thirteen numbers, and every person takes all of them, in this order: skin, eyes, hair,
-greying age, hairstyle, outfit, livery, main colour, accent colour, one more accessory, and
+greying age, hairstyle, outfit, livery, main color, accent color, one more accessory, and
 three for the accessories. So the name, the age and the vocation of a person do not move
 when a list of portrait components changes, and a change to one list moves only the
 component that is drawn from it.
 
 | Fixed number | Value |
 |---|---|
-| The weight of the k-th colour of a list of a race | 1 / k |
+| The weight of the k-th color of a list of a race | 1 / k |
 | The hair starts to grey at an age of | 35 to 55 |
 | The hair takes a further step of its greying every | 12 years |
 | The weight of an entry that is the dress or the mark of the vocation of the person | 4. Any other entry weighs 1 |
-| The weight of the k-th favourite colour of the race, and of any other colour | 4 / k and 0.2 |
-| The lightness of the accent colour differs from that of the main colour by at least | 0.25 |
-| The chance that a person of a household of a faction wears the colours of the faction | 0.5 |
+| The weight of the k-th favourite color of the race, and of any other color | 4 / k and 0.2 |
+| The lightness of the accent color differs from that of the main color by at least | 0.25 |
+| The chance that a person of a household of a faction wears the colors of the faction | 0.5 |
 | The accessories of a Destitute, Poor, Common, Comfortable and Rich person | 0, 0, 0, 1 and 2 |
 | The chance of one more accessory, by the same wealth | 0.1, 0.3, 0.5, 0.5 and 0.5 |
 
-**Skin, eyes and hair.** A child has the colours of its father and its mother.
+**Skin, eyes and hair.** A child has the colors of its father and its mother.
 
 ```
 of the race(race) = for each of the three lists of the race (section 9.2):
-                    one colour by weight, the k-th colour of the list weighs 1 / k
+                    one color by weight, the k-th color of the list weighs 1 / k
                     none where the race lists none
 
 the couples of a household:
@@ -2726,33 +2726,33 @@ the husband or wife of the head, a parent of the head and a servant:
     of the race(its race), on its three numbers
 ```
 
-- So every colour of a person whose father and mother live in the household is the colour
-  of one of the two, with even chance. The three colours are picked apart, so a child can
+- So every color of a person whose father and mother live in the household is the color
+  of one of the two, with even chance. The three colors are picked apart, so a child can
   have the skin of its mother and the eyes of its father.
 - A father or a mother who does not live in the household is one person all the same: the
-  colours are drawn once for the couple. So brothers and sisters share them, and the
+  colors are drawn once for the couple. So brothers and sisters share them, and the
   children of a head who is alone take after the head and after one other parent.
 - A head with no parent in the household is the child of two such parents. That gives it
-  the colours of its race as a plain draw would, and gives its brothers and sisters the
+  the colors of its race as a plain draw would, and gives its brothers and sisters the
   same two parents.
 - The husband or the wife of the head marries in, the parents of the head have no parents
-  in the household, and a servant is of no family here: they have the colours of their race.
-- What is passed on is the colour of the hair before it greys. The child of a white-haired
+  in the household, and a servant is of no family here: they have the colors of their race.
+- What is passed on is the color of the hair before it greys. The child of a white-haired
   father has the black his hair was.
 
-**Greying.** The natural hair colour is `NaturalHairColour`, and `HairColour` is what a
+**Greying.** The natural hair color is `NaturalHairColor`, and `HairColor` is what a
 picture shows at the age of the person.
 
 ```
 greying age = even in [35, 55]
 steps       = 0                                        if age < greying age
               1 + floor((age − greying age) / 12)      otherwise
-hair colour = the natural hair colour, taken that many steps along its greying (section 9.2),
+hair color = the natural hair color, taken that many steps along its greying (section 9.2),
               to the end of the chain
 ```
 
 Black hair that starts to turn at 40 is greying dark from 40, iron grey from 52 and white
-from 64. A colour that does not grey stays.
+from 64. A color that does not grey stays.
 
 **The hairstyle and the outfit.**
 
@@ -2769,29 +2769,29 @@ the running sum of the weights passes `u` times the total. A person with a vocat
 not always take the dress of the vocation: a smith wears the apron four times as often as
 each of the other outfits he can wear.
 
-**The colours of the outfit.** They come from the favourite colours of the race (section 2)
-and from the colours of the faction of the household (section 4.9).
+**The colors of the outfit.** They come from the favourite colors of the race (section 2)
+and from the colors of the faction of the household (section 4.9).
 
 ```
-weight(c) = 4 / k    when c is the k-th favourite colour of the race of the person, k from 1
-          = 0.2      for every other colour
-livery    = the household is of a faction with a main colour, and the number for the livery < 0.5
+weight(c) = 4 / k    when c is the k-th favourite color of the race of the person, k from 1
+          = 0.2      for every other color
+livery    = the household is of a faction with a main color, and the number for the livery < 0.5
 
-main   = the colour the outfit decides                        where it decides one (section 9.4)
-         the main colour of the faction                       in livery
-         one draw by weight(c) over all colours               otherwise
-accent = the colour the outfit decides                        where it decides one
-         the secondary colour of the faction                  in livery, unless it is the main colour of the person
-         one draw by weight(c) over the colours other than main
+main   = the color the outfit decides                        where it decides one (section 9.4)
+         the main color of the faction                       in livery
+         one draw by weight(c) over all colors               otherwise
+accent = the color the outfit decides                        where it decides one
+         the secondary color of the faction                  in livery, unless it is the main color of the person
+         one draw by weight(c) over the colors other than main
          with |lightness(c) − lightness(main)| ≥ 0.25         otherwise
 ```
 
-- When no colour stands out that much against the main colour, the accent colour is drawn
-  from all colours other than the main one. The lightness is that of section 4.9.
+- When no color stands out that much against the main color, the accent color is drawn
+  from all colors other than the main one. The lightness is that of section 4.9.
 - The livery holds for the family and the servants alike, each on a number of its own.
-- A person has an accent colour also where the description of its outfit does not use it.
-- A person without an outfit has no colours. With no colours in the reference data the
-  outfit of a person has none, and with one colour it has a main colour only.
+- A person has an accent color also where the description of its outfit does not use it.
+- A person without an outfit has no colors. With no colors in the reference data the
+  outfit of a person has none, and with one color it has a main color only.
 
 **The accessories.**
 
@@ -2811,12 +2811,12 @@ The looks hold the accessories in the order they were drawn.
 |---|---|
 | Persons without a hairstyle or without an outfit | None |
 | Persons whose hair has greyed, of those with hair | 31.2 % |
-| Children with their father and their mother in the household | 48,755. Every colour of each is one of the two |
-| Of them, like neither the father nor the mother in all three colours | 27.5 % |
-| Persons with one of the two in the household | 40,053. 44.9 % have all three colours of that one |
-| Outfits that decide their main colour | 46.9 % of the persons |
-| A main colour that is left to the person and is a favourite colour of its race | 65.7 % |
-| Persons of a household of a faction, where the main colour is left to the person, in the main colour of the faction | 59.4 % |
+| Children with their father and their mother in the household | 48,755. Every color of each is one of the two |
+| Of them, like neither the father nor the mother in all three colors | 27.5 % |
+| Persons with one of the two in the household | 40,053. 44.9 % have all three colors of that one |
+| Outfits that decide their main color | 46.9 % of the persons |
+| A main color that is left to the person and is a favourite color of its race | 65.7 % |
+| Persons of a household of a faction, where the main color is left to the person, in the main color of the faction | 59.4 % |
 | Accessories of a Destitute, Poor, Common, Comfortable and Rich person, mean | 0.10, 0.29, 0.49, 1.47 and 2.34 |
 | Persons with no, one, two and three accessories | 42.7 %, 36.0 %, 17.2 % and 4.1 % |
 | The most worn hairstyles | Topknot 12.9 %, Pinned high knot 11.3 %, Short crop 6.7 %, Single back braid 6.7 % |
@@ -2831,14 +2831,14 @@ Open:
 - **The ages of the races.** Every race greys as the human races do (section 7). A
   Swiftborn of twenty-five is old, and an Elf shows no age.
 - **Kin in another household.** The head of a branch of a house is a child or a sibling of
-  the head of the first household (section 6). It does not take its colours from there: a
+  the head of the first household (section 6). It does not take its colors from there: a
   household is drawn on its own.
 - **A person of two races.** A family has one race. A child of a father and a mother of two
   races has no rule.
-- **A colour that neither the father nor the mother has.** A child never has one. Real
+- **A color that neither the father nor the mother has.** A child never has one. Real
   children do: two dark-haired parents can have a fair child.
-- **The cost of a colour** (section 9.1): a beggar can be drawn crimson.
-- **One livery for a household.** Each person wears the colours of the faction on its own
+- **The cost of a color** (section 9.1): a beggar can be drawn crimson.
+- **One livery for a household.** Each person wears the colors of the faction on its own
   number. Whether a household dresses alike, and its servants more than its family, is open.
 - The fixed numbers are first values.
 
@@ -2984,41 +2984,41 @@ appreciated by the most (8).
 | Bitterbloods | Noonfolk, Swiftborn, Flinchless | Stillfaces | The other made races are kin. Stillfaces shun them and are the poison finders of the courts (judgement) |
 | Catfolk | Halflings, Noonfolk, Sunlanders, Stillfaces, Midlanders | Orcs, Duskreaders | Wards and night watch of those who grow grain and herd. Orcs compete for game and contracts, and a people behind masks to one that has no use for a straight face (judgement) |
 
-**Favourite colours.** The favourite colours of each race, the dearest first (section 2).
+**Favourite colors.** The favourite colors of each race, the dearest first (section 2).
 They are read from the "Appearance" and "Way of life" parts of each entry of
-races-basis.md, and they are a first assignment. Where the lore names no colour, the
+races-basis.md, and they are a first assignment. Where the lore names no color, the
 reading is marked as judgement.
 
-| Race | Favourite colours | Read from |
+| Race | Favourite colors | Read from |
 |---|---|---|
 | Northmen | Red, Blue, Silver | Madder and woad on wool, and wealth worn as silver arm-rings |
 | Midlanders | Blue, Red, Gold, Green | Dyed cloth cut to the fashion of a guild, and coats of arms (judgement) |
 | Saltroad folk | Indigo, White, Ochre | The wound cloth and veil of the desert clans, loose pale robes, sand and mud brick (judgement) |
 | Sunlanders | Indigo, Gold, Red, Orange | Wrapped cotton in strong dyes, indigo first among them, and gold |
 | Grass riders | Sky blue, Red, Gold | They worship the Sky. Red and gold are judgement |
-| Rainkeepers | Saffron, Crimson, Green, Rose | Cotton in colours that tell the community, and a mark of coloured paste on the brow (judgement) |
-| Canal folk | Red, Yellow, Teal | Silk in the colour of a grade, lacquer, jade (judgement) |
+| Rainkeepers | Saffron, Crimson, Green, Rose | Cotton in colors that tell the community, and a mark of colored paste on the brow (judgement) |
+| Canal folk | Red, Yellow, Teal | Silk in the color of a grade, lacquer, jade (judgement) |
 | Elves | Forest green, Grey, Brown, Silver | They dress in greens, greys and browns that are hard to see between trees. Silver for the silver-haired of the cold woods |
 | Dwarves | Gold, Russet, Black | Gold and gems, leather, the forge (judgement) |
 | Halflings | Yellow, Green, Red | Bright waistcoats, garden and orchard (judgement) |
-| Gnomes | Purple, Gold, Teal | The lore names no colour: fine work for those who pay for the costly dyes (judgement) |
+| Gnomes | Purple, Gold, Teal | The lore names no color: fine work for those who pay for the costly dyes (judgement) |
 | Orcs | Black, Crimson, Tan | Scars rubbed with ash, hide and leather, the standard of a legion (judgement) |
 | Hoarkin | White, Sky blue, Grey | Skin as pale as skimmed milk shading to blue-grey, snow and sea ice |
 | Hearthbloods | Orange, Red, Black | The fire inside them, flushed copper skin, the last coals |
 | Widegaze | Gold, Tan, Black | Pale gold eyes with a dark bar, tawny skin, bold striped weaving |
 | Amberbloods | Ochre, Forest green, Brown | Amber eyes and resin, the old forest, bark-brown hair |
 | Brinefolk | White, Rose, Russet | Pale wrapped linen, and pans in squares of white, pink and rust |
-| Duskreaders | Black, Grey, Indigo | Colour means little to them: eyes black from lid to lid, dark gauze, the night |
+| Duskreaders | Black, Grey, Indigo | Color means little to them: eyes black from lid to lid, dark gauze, the night |
 | Noonfolk | Yellow, Olive, Cream | The sun, the green-bronze veining, a plain wrap at the hips |
-| Boughwalkers | Brown, White, Purple | Cloth that looks plain brown or white to everyone else. Purple stands for the high colour beyond violet |
+| Boughwalkers | Brown, White, Purple | Cloth that looks plain brown or white to everyone else. Purple stands for the high color beyond violet |
 | Shoalfolk | Teal, Cream, Rose | The shallows, pearl and shell, coral |
 | Swiftborn | Purple, Olive, Orange | The vineyards and the olive harvest of the province they were made to fill, and a festival every month (judgement) |
 | Flinchless | Silver, White, Crimson | Pale silver eyes, a lattice of white scars, the legion (judgement) |
-| Lanternkin | Teal, Silver, Black | The blue-green light in the veins, ash-coloured hair, the shadow it shows in |
+| Lanternkin | Teal, Silver, Black | The blue-green light in the veins, ash-colored hair, the shadow it shows in |
 | Stillfaces | Grey, Brown, Olive | Tawny-grey skin, hair brindled in brown and grey, the mixed forest |
 | Twofold | Saffron, Indigo, Gold | The sash: saffron before the Turning, indigo after it. The hamlet at the throat is pale gold, then indigo |
 | Bitterbloods | Sky blue, Yellow, Orange | The mottling worn with pride: sky blue, sulphur yellow, sometimes orange |
-| Catfolk | Tan, Russet, Cream, Gold | The colours of a cat's coat: sand, russet, cream, tawny gold |
+| Catfolk | Tan, Russet, Cream, Gold | The colors of a cat's coat: sand, russet, cream, tawny gold |
 
 **Name styles.** The name style of each race (section 2). They are a first assignment, by
 judgement from the entries of races-basis.md: Common for the human races and the races
@@ -3075,7 +3075,7 @@ when it stands in sections 1 to 9.
 | [research/vocations.md](research/vocations.md) | 51 vocations with their lore, resources, biomes, races and factions, the proposals for new resources, and a design note | Section 8 |
 | [research/heraldry-coat-of-arms-generation.md](research/heraldry-coat-of-arms-generation.md) | How coats of arms could be generated for factions, cities, towns and families: the parts of a coat, its rules, where the charges come from, and a proposal | Sections 4.9, 8.1 |
 | [tools-basis.md](tools-basis.md) | 146 real tools for the 51 vocations, each with a sourced description, lore and the fitting vocations. The default tool list is built from it: its names, its order and its fitting vocations | Sections 8.1, 9 |
-| [research/portrait-components.md](research/portrait-components.md) | Lists of hairstyles, outfits, colours, race markers and accessories for portraits, each with its sources. The six default lists of the portrait components are built from it (section 9.6). Written for the 32 races of the first version of races-basis.md and extended for the Catfolk: it still covers the five that were left out | Section 9 |
+| [research/portrait-components.md](research/portrait-components.md) | Lists of hairstyles, outfits, colors, race markers and accessories for portraits, each with its sources. The six default lists of the portrait components are built from it (section 9.6). Written for the 32 races of the first version of races-basis.md and extended for the Catfolk: it still covers the five that were left out | Section 9 |
 | [NameGenerator-Reuse.md](NameGenerator-Reuse.md) | The person-name generator, ported from an earlier project | Section 7 |
 | [city-and-town-names.md](city-and-town-names.md) | 50 invented city and town names for each of the 28 default races, with what the names of each race are built from. Material: no rule reads it, and the word lists of section 5.3 are built from its notes | Section 5.3 |
 | [research/city-and-town-naming.md](research/city-and-town-naming.md) | How settlement names are built in real place-names, in fantasy literature and in generators and games, and the rule it proposed for this generator | Section 5.3 |
