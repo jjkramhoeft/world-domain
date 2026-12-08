@@ -2,12 +2,17 @@
 
 This document describes every step that turns a foundation seed into the map: the cell
 hierarchy, oceans, elevation types, fields, rivers, lakes, the height map, biomes, flora
-and fauna and resources. It is the specification of the map generation algorithms. The
-[readme](../README.md) defines the concepts around them (foundation, Parameter Set,
-identity, kingdom generation stages), and the names in this document follow the readme.
-Default parameter values are given in parentheses or in tables. The parameters and their
-defaults are collected in default-parameter-set.json, grouped
-by kingdom generation stage.
+and fauna, resources, Prospects for cities, towns and villages and the travel network. It is
+the specification of the map generation algorithms. The [readme](../README.md) defines the
+concepts around them (foundation, Parameter Set, identity, kingdom generation stages), and
+the names in this document follow the readme. Default parameter values are given in
+parentheses or in tables. The parameters and their defaults are collected in
+[default-parameter-set.json](default-parameter-set.json), grouped by kingdom generation stage.
+
+The society that lives on the map (races, the potential population, factions, cities and
+towns, families and persons) is specified in [society-generation.md](society-generation.md).
+The races and the potential population were section 19 and Appendix E of this document
+until 2026-11-15.
 
 Each section states the kingdom generation stage that its result belongs to. The reasons
 behind the algorithms are in [map-generation-research.md](map-generation-research.md).
@@ -15,14 +20,9 @@ The algorithms were first worked out in an earlier prototype called Sandbox 4.
 
 **Where this document comes from.** It was brought over from the gameworld repo on
 2026-12-08, with the names of this repo: a kingdom was a region there, a county a zone and
-a hamlet a patch. The generator of this repo holds the map as far as the Elevated stage.
-Two layers of the map are not brought over yet, and their sections are placeholders that
-keep their numbers: the Prospects for cities, towns and villages (section 15) and the
-travel network (section 16). The rules that read them say so where they do. The society
-that lives on the map (races, the potential population, factions, cities and towns,
-families and persons) is specified in society-generation.md of the gameworld repo, and is
-not brought over either. That document, races-basis.md and the notes under research/ are
-named here without a link: they are in the gameworld repo.
+a hamlet a patch. The generator of this repo holds every layer this document describes.
+races-basis.md and the notes under research/ are named here without a link: they are in
+the gameworld repo.
 
 ## Contents
 
@@ -40,17 +40,17 @@ named here without a link: they are in the gameworld repo.
 12. [Height map](#12-height-map)
 13. [Biomes](#13-biomes)
 14. [Resources](#14-resources)
-15. [Prospects for cities, towns and villages](#15-prospects-for-cities-towns-and-villages) (not in the generator yet)
-16. [Travel network](#16-travel-network) (not in the generator yet)
+15. [Prospects for cities, towns and villages](#15-prospects-for-cities-towns-and-villages)
+16. [Travel network](#16-travel-network)
 17. [Drawing the map](#17-drawing-the-map)
 18. [Order of work and pitfalls](#18-order-of-work-and-pitfalls)
-19. [Races and potential population](#19-races-and-potential-population) (not in the generator yet)
+19. [Races and potential population](#19-races-and-potential-population) (moved to society-generation.md)
 
 Appendices: [A. Exact generators](#appendix-a-exact-generators) ·
 [B. Crop tables](#appendix-b-crop-tables) ·
 [C. Factors by biome](#appendix-c-factors-by-biome) ·
 [D. Resource rules in full](#appendix-d-resource-rules-in-full) ·
-[E. The default races](#appendix-e-the-default-races) (not in the generator yet) ·
+[E. The default races](#appendix-e-the-default-races) (moved to society-generation.md) ·
 [F. Bedrock types](#appendix-f-bedrock-types) ·
 [G. Resource groups and catalogue](#appendix-g-resource-groups-and-catalogue)
 
@@ -86,8 +86,8 @@ seed ──► fields (initial temperature, precipitation, prosperity, supernatu
           ├─► biomes      per hamlet: fields + height
           ├─► flora, fauna per hamlet: biome + supernatural
           ├─► resources   per hamlet: biome, water, elevation type, bedrock, prosperity
-          ├─► Prospects   per kingdom: scored hamlets → Prospects for cities and towns (not in the generator yet)
-          └─► travel      roads, river routes, sea lanes between the Prospects (not in the generator yet)
+          ├─► Prospects   per kingdom: scored hamlets → Prospects for cities and towns; peopled hamlets → Prospects for villages
+          └─► travel      roads, river routes, sea lanes between the Prospects for cities and towns
 ```
 
 The first block (hierarchy, oceans, mergers) is "the map" in the narrow sense: it decides
@@ -97,10 +97,11 @@ the rivers**, not the other way round: rivers are drawn first as branching trees
 height map is then built so that those rivers run downhill.
 
 The society is one more layer on top: the potential population of a kingdom is what its
-land can feed, shared between the races of the kingdom by biome and height. It reads the
-height map and the final biomes and resources. It is not in the generator yet.
+land can feed, shared between the races of the kingdom by biome and height. It reads the height map and
+the final biomes and resources, and it is specified in
+[society-generation.md](society-generation.md).
 
-A **kingdom** is the unit of work for most layers: rivers, lakes and the height
+A **kingdom** is the unit of work for most layers: rivers, lakes, Prospects and the height
 map are computed one kingdom at a time, and rivers never cross from one kingdom's land into
 another's. Kingdom borders therefore become watersheds, and the height map puts a ridge on
 them.
@@ -572,8 +573,8 @@ climate fields have their own warp noises, so their belts do not line up. A warp
 gives the plain fBm.
 
 Uses: initial temperature and precipitation feed the biomes; precipitation also thins the rivers
-of dry flat counties (next section); prosperity feeds the resources, and later the Prospect scores
-and the potential population; the
+of dry flat counties (next section); prosperity feeds resources, Prospect scores and the
+potential population ([society-generation.md](society-generation.md) section 3); the
 supernatural field feeds the arcane materials of the resources (14.1).
 
 ### 9.1 Distribution
@@ -1227,9 +1228,10 @@ A kingdom has 14.6 hamlets in mountains counties on average, so the default chan
 volcano in nine kingdoms: 181 volcanoes in 1 600 kingdoms, one in 8.8 (16 seeds of 10 × 10
 kingdoms). A chance of 0 gives a world without volcanoes. A volcano is one hamlet, and it
 differs from the mountains around it in four ways: its rock is volcanic (14.1), it has
-its own few kinds of flora and fauna (13.4), it is hard to build on and to cross
-(Appendix C), and of the default races only the Dwarves live on it (`Race.Habitat`), so it
-will hold Dwarves where they are a race of the kingdom and nobody elsewhere.
+its own few kinds of flora and fauna (13.4), it is hard to build on and to cross (15.3,
+Appendix C), and of the default races only the Dwarves live on it
+([society-generation.md](society-generation.md) Appendix A), so it holds Dwarves where they
+are a race of the kingdom and nobody elsewhere.
 
 The same classification with `T₀` in place of `T` gives the hamlet's **sea-level biome**,
 which the lakes use to rule out deserts without needing the height map.
@@ -1382,15 +1384,16 @@ three-letter abbreviation (Appendix G.3).
 the texts, and which resource and which variant a hamlet gets is decided by the rules
 alone. The texts are what a picture of a resource is drawn from, so that an invented one
 such as star metal looks the same every time. The list holds every variant the rules can
-give: the crops of Appendix B in table order (each is a value of `Crop`, in
-`model/static/Crop.cs`), then the variants of Appendix D in the order of the rules. Every
-resource and every variant has a description: what it is and looks like where it is won.
-Each has a lore too: what the peoples of the world make of it. Five variants are a kind of
-flora and take both texts of that kind: frost-lotus, glowcap fungi, elderwood, sap of
-Elanor and dreamleaf. A new variant in the rules needs an entry in
+give (a test checks it): the crops of Appendix B in table order (each is a value of
+`Crop`, in `model/static/Crop.cs`), then the variants of Appendix D in the order of the
+rules. Every resource and every variant has a description: what it is and looks like where
+it is won. Each has a lore too: what the peoples of the world make of it. Five variants
+are a kind of flora and take both texts of that kind: frost-lotus, glowcap fungi,
+elderwood, sap of Elanor and dreamleaf. A new variant in the rules needs an entry in
 `model/static/Resource.cs`.
 
-Reagents, herbs and arcane materials were added on 2026-11-15, for the vocations. They are last in the resource
+Reagents, herbs and arcane materials were added on 2026-11-15, for the vocations of
+[society-generation.md](society-generation.md) section 8. They are last in the resource
 index (Appendix D), so the rules of the first 24 keep their hashes.
 
 ### 14.1 Inputs per hamlet
@@ -1556,7 +1559,7 @@ They have no reagents, herbs or arcane materials.
 
 ### 14.5 Summaries
 
-Two summary numbers per hamlet. The Prospect scores will read them:
+Two summary numbers per hamlet feed the Prospect scores:
 
 ```
 food   = clamp(0.75 · max(grain, 0.8 · produce) + 0.2 · livestock + 0.1 · orchard + 0.05 · wildFood, 0, 1)
@@ -1570,23 +1573,362 @@ tradeValue: gold 1, tin 0.9, silver 0.9, arcane materials 0.9, gems 0.8, salt 0.
 
 ## 15. Prospects for cities, towns and villages
 
-Stage: Planned. It is not in the generator yet.
+Stage: Planned.
 
-A Prospect is a potential location for a settlement: every land hamlet of a kingdom is
-scored, and the best ones become the Prospects for cities and towns of the kingdom. The
-rule is section 15 of map-generation.md in the gameworld repo, and it comes over with the
-Planned stage. Until then nothing reads the Veg column of Appendix C or the two summaries
-of section 14.5.
+Per kingdom, every land hamlet is scored as a place
+to settle, and the best hamlets become the kingdom's Prospects for cities and towns
+(15.1 to 15.6). The Prospects for villages are found another way: they stand where the
+persons of the kingdom live, biome by biome (15.7).
+
+| Parameter | Default |
+|---|---|
+| Prospects for cities and towns per kingdom | 20 |
+| Of these, Prospects for cities | 4 |
+| Spacing | 20 km |
+| Weights: resources / geography / trade / climate / prosperity | 0.3 / 0.15 / 0.25 / 0.15 / 0.15 |
+| Score sum of a kingdom at which 1 Prospect is on show / all are | 700 / 1,500 |
+| Score from which a Prospect is Rich / below which it is Poor | 75 / 62 |
+| Persons per Prospect for a village | 75 |
+| Persons of a biome from which it gets a Prospect for a village | 20 |
+| Village spacing | 10 km |
+
+The Prospects for cities and towns use the estimated biomes and resources for all their
+inputs, so they never depend on the height map. The Prospects for villages read the
+potential population (society-generation.md section 3), which is calculated with the final
+biomes and resources, so they do.
+
+A Prospect is **for** a city, a town or a village. In the list of the Prospects of a
+kingdom the ones for cities come first, then the ones for towns, then the ones for
+villages, each in the order taken. "Prospects per kingdom" and the score sum below count
+the Prospects for cities and towns only.
+
+### 15.1 Facts per hamlet
+
+- **Neighbours** (via the member hamlet cells' Gabriel neighbours): own-kingdom land
+  hamlets, ocean hamlets, other kingdoms' land hamlets. From these: `coast` (any ocean
+  neighbour), `oceanFrac` (share of ocean neighbours), `harbour` (borders a bay, section
+  14.1), `border` (touches another kingdom's land).
+- **Depth**: hamlet steps to the nearest border hamlet (breadth-first over own land; 99 for
+  hamlets with no land connection to a border hamlet, such as a kingdom without a land
+  border).
+- **Lake**: area of the largest lake in the hamlet.
+- **River** facts from the kingdom's river nodes on the hamlet: `river` and `mouth` as in
+  14.1; `confluence` = the second-largest child flow at any node in the hamlet (the smaller
+  branch of its biggest junction), in hamlets drained; `head` = the hamlet holds the
+  upstream end of navigation (a navigable node none of whose children is navigable). Only
+  children on the kingdom's own land count for both.
+- **Spot**: where the Prospect is placed. Choose one river node of the hamlet among those
+  not inside a lake: a mouth node beats any other node; within the same kind the larger
+  flow wins, then the lower index. If that node carries a flow of at least 3 (attractors,
+  not hamlets drained), the spot is on it. Otherwise the spot is the hamlet's site.
+  If the site lies outside its own hamlet (warp) or in a lake, try instead the sites of the
+  hamlet's member hamlet cells, then, ring by ring (`ring = 1 … 4`), points around each member site
+  at `ring · hamletSize / 4` in the 8 directions E, S, W, N, SE, SW, NW, NE (diagonals as
+  `(±0.7, ±0.7)`); the first point inside the hamlet and outside any lake wins.
+
+### 15.2 Central places
+
+How much of the kingdom's food lies within reach of each hamlet. Build a graph over the
+kingdom's land hamlets:
+
+- land edge between neighbouring hamlets: `km · ½(rough_i + rough_j) · ½(veg_i + veg_j)`
+  with `rough` = 1, 1, 1.3, 2 for flat … mountains and `veg` = 1 for open land, 1.3 for
+  forest, 2 for rain forest and mangrove (and similar);
+- river edge between consecutive hamlets along a navigable river: `km · 0.4`.
+
+`km` is the straight distance between the two hamlets' sites. All edges work in
+both directions; river edges are added on top of the land edges. Neighbouring hamlets
+here are land hamlets of this kingdom only.
+
+For each hamlet `s`, run Dijkstra over this graph and sum
+
+```
+acc(s) = Σ_u  food(u) · area(u) / (1 + d(s, u) / 35 km)²
+centrality(s) = clamp(acc(s) / (0.55 · ideal), 0, 1)
+```
+
+where `area(u)` is the number of hamlet cells in the hamlet × the hamlet size squared
+(km²), and `ideal` is the same sum for the centre of a disc of full farmland with the area of
+one kingdom: with `R = kingdomSize / √π / 35 km`,
+`ideal = 2π · 35² · (ln(1 + R) + 1/(1 + R) − 1)` km².
+
+### 15.3 The five factors
+
+```
+resources = 0.45·food + 0.2·water + 0.15·materials + 0.1·fish + 0.1·goods
+    food      = (2·food(here) + Σ food(land neighbours)) / (2 + land neighbours + ocean neighbours)
+    water     = max(clamp(river/2), ramp(aridity, 0.5, 1.5), coast ? 0.5 : 0, lake ? 1 : 0)
+    materials = ½·max(timber, stone, clay here; 0.7 × best neighbour's timber or stone)
+              + ½·max(fuel here, 0.7 × best neighbour's fuel, 1 − fuelNeed(belt))
+                fuelNeed = 1, 1, 0.8, 0.5, 0.1 for polar … tropical
+    goods     = clamp((wealth(here) + 0.5 · best neighbour's wealth) / 1.2)
+
+geography = buildable · (0.5 + 0.3·waterside + 0.2·defence) · (0.75 + 0.25·clamp(depth/3))
+    buildable = 1, 0.9, 0.55, 0.25 for flat … mountains; × 0.5 in mangrove, × 0.2 on a volcano
+    waterside = max(river: 1 navigable, 0.7 from 2, 0.4 any; harbour 1, coast 0.7; lake 0.8)
+    defence   = max(0, 0.1, 0.6, 0.7 by elevation type; 0.5 if oceanFrac ≥ 0.5; 0.4 if confluence ≥ 4)
+
+trade = clamp(max(gateway, centrality) + 0.25·min(gateway, centrality))
+    items   = [ clamp(mouth/80), harbour ? 0.6 : coast ? 0.24 : 0, 0.5·ramp(river, 8, 80),
+                head ? 0.6 : 0, 0.4·clamp(confluence/8), lake ? 0.15 : 0 ]
+    gateway = clamp((largest item + 0.25 · sum of the others) / 1.5)
+
+climate = comfort · (0.4 + 0.6·ramp(aridity, 0.2, 1)) · (aridity > 6 ? 0.85 : 1)
+    comfort = trap(T, −8, 4, 24, 34)
+
+prosperity = the prosperity field at the spot, rescaled to 0–1
+```
+
+In these formulas "land neighbours" are neighbouring land hamlets of the same kingdom
+(land of other kingdoms is counted nowhere), "ocean neighbours" are neighbouring
+ocean hamlets, `fish` is the hamlet's own fish amount (section 14), and `river`, `mouth`
+and `confluence` are in hamlets drained.
+
+### 15.4 Score
+
+```
+need  = clamp(2 · min(water, comfort))          # no fresh water or unlivable cold/heat → 0
+score = 100 · need · weighted mean of the five factors
+        # negative weights count as 0; if all weights are 0 the plain mean is used
+```
+
+### 15.5 Selection of the Prospects for cities and towns
+
+Eligible candidates have `score > 0` and `depth ≥ 1` (they do not touch another kingdom's
+land, which keeps Prospects apart across borders without looking at the neighbour). Sort
+by score, best first; ties by `hash4(seed, 0x10c1, hamlet i, hamlet j)`, then by hamlet key.
+Distances are measured between spots.
+
+1. **Prospects for cities**: walk the list and take up to 4 candidates (never more than
+   the Prospects per kingdom) with `depth ≥ 2` that are at least `2.5 × spacing` from every
+   city Prospect already taken. They are chosen once and kept.
+2. **Prospects for towns**: walk the list again and take candidates at least `spacing`
+   from every Prospect taken so far, until the kingdom has 20.
+3. If the kingdom ends up with fewer than 20, multiply the spacing by 0.85 (not below one
+   hamlet size), discard the town Prospects and redo step 2. Repeat until there are 20 or the
+   spacing has reached one hamlet size.
+
+Kingdoms with little habitable land end up with fewer Prospects.
+
+### 15.6 On show and class
+
+Not every Prospect for a city or a town is shown. The sum of the scores of a kingdom's
+Prospects for cities and towns decides how many of them are **on show**: a map draws only
+these, and the travel network (section 16) connects only these. Every Prospect for a
+village is on show (15.7): a map draws it, and the travel network does not reach it.
+
+```
+sum    = Σ score   over the kingdom's Prospects for cities and towns
+t      = clamp((sum − 700) / (1500 − 700), 0, 1)
+onShow = min(number of Prospects, floor(1 + (20 − 1) · t + ½))
+```
+
+A kingdom with a sum of 700 or less has 1 Prospect on show, a kingdom with 1,500 or more has
+all 20 (the Prospects per kingdom), and the number grows evenly between. If the two sums
+are set equal, the number steps from 1 to all at that sum. A kingdom without Prospects
+shows none. The Prospects on show are the best by score, in the order of 15.5 (ties
+included), whether they are for a city or a town.
+
+In the Settled stage a settlement is made on every Prospect on show, and on no other: a
+city, a town or a village (society-generation.md section 5.2).
+
+With the defaults about 1 kingdom in 20 has a single Prospect on show, about 1 in 10 has
+all 20, and the median is 13 (measured on 600 kingdoms of six seeds).
+
+Every Prospect has a **class** by its score: **Rich** from 75, **Poor** below 62 and
+**Average** between. About a quarter of the Prospects for cities and towns on show are
+Rich and a fifth are Poor.
+
+### 15.7 Prospects for villages
+
+A village stands where persons live, whatever the score of the place. So the Prospects for
+villages are not the next-best hamlets by score: a kingdom gets as many as its persons
+need, and its biomes share them by the persons that live in each. A desert, a tundra or a
+mountain forest with persons gets its villages, and the grain land gets many.
+
+The inputs are the potential population of the kingdom per land hamlet
+(society-generation.md section 3.4, all races together and not rounded), the final biome
+of each land hamlet, and the Prospects for cities and towns of 15.5.
+
+```
+persons(u) = Σ_r persons of race r on land hamlet u
+P          = Σ_u persons(u)
+local(u)   = persons(u) + Σ persons of the neighbouring land hamlets of the kingdom
+
+count      = max(1, ⌊P / persons per Prospect for a village + ½⌋)        # none when P = 0
+
+persons(b) = Σ persons(u) over the land hamlets of final biome b
+quota(b)   = count · persons(b) / P
+want(b)    = ⌊quota(b)⌋, and one more to the largest remainders quota(b) − ⌊quota(b)⌋ until
+             the sum is count; ties in the order of the biomes
+then: a biome with want(b) = 0 and persons(b) ≥ the persons of a biome for a village
+      (and persons(b) > 0) gets want(b) = 1
+```
+
+- With the defaults a kingdom gets one Prospect for a village for every 75 persons. A third
+  of the persons live in villages (society-generation.md section 5.2), so a village holds
+  25 persons on average.
+- The last line is why no peopled biome is without a village. It can lift the number of
+  Prospects above `count`, by one for each such biome.
+
+The biomes then take their hamlets, the biome with the most persons first (ties in the
+order of the biomes):
+
+```
+candidates(b) = the land hamlets of final biome b with persons(u) > 0 that hold no Prospect yet,
+                sorted by local(u), largest first; ties by hash4(seed, 0x10c2, hamlet i, hamlet j), then by hamlet key
+
+pass 1: walk the list and take a candidate with depth ≥ 1 whose spot is at least the village spacing
+        from the spot of every Prospect taken so far, until the biome has want(b)
+pass 2: the same with half the village spacing
+pass 3: the same with half the village spacing, and the border hamlets (depth 0) too
+```
+
+- "Every Prospect taken so far" is the Prospects for cities and towns and the Prospects for
+  villages of the biomes before this one. A hamlet holds at most one Prospect.
+- A biome that cannot fit its Prospects after the three passes has fewer. Its persons then
+  live in the other villages that are open to them (society-generation.md section 5.2).
+- A Prospect for a village can touch the land of another kingdom. Only pass 3 allows it,
+  and it does not matter to the travel network, which does not connect villages.
+- The spot, the score, the class, the factors and the facts of a Prospect for a village are
+  those of its hamlet (15.1 to 15.4 and 15.6). Its score can be 0: persons live in places
+  without fresh water of their own.
+- Every Prospect for a village is on show.
+
+With the defaults a kingdom has 25.5 Prospects for villages on average: 9 to 47 for nine
+kingdoms in ten, and at most 62 (measured on 196 kingdoms: the 7 × 7 kingdoms around (0, 0)
+of the seeds `cellgen`, `atlas`, `ember` and `tide`, with 5,006 Prospects for villages).
+5.2 % of them stand on a border hamlet and 3.9 % have a score of 0. A village stands
+10.5 km from the nearest other settlement in the median case, and never closer than 5 km.
+Half the spacing as the floor costs about 1 % of the Prospects (measured on 50 kingdoms).
+The biomes hold the villages as they hold the persons:
+
+| Biome | Share of the persons | Share of the Prospects for villages |
+|---|---|---|
+| Ice & snow | 0.2 % | 0.2 % |
+| Tundra | 1.5 % | 2.0 % |
+| Cold steppe | 2.1 % | 2.4 % |
+| Boreal forest | 5.7 % | 5.9 % |
+| Cold desert | 3.6 % | 3.9 % |
+| Temperate grassland | 5.0 % | 5.3 % |
+| Woodland & shrubland | 13.1 % | 12.5 % |
+| Temperate mixed forest | 9.5 % | 9.0 % |
+| Temperate broadleaf forest | 12.3 % | 11.9 % |
+| Temperate rain forest | 5.2 % | 5.5 % |
+| Hot desert | 7.5 % | 7.5 % |
+| Thorn scrub | 7.8 % | 7.8 % |
+| Savanna | 10.5 % | 10.2 % |
+| Tropical dry forest | 10.6 % | 10.2 % |
+| Tropical rain forest | 3.4 % | 3.6 % |
+| Mangrove | 2.0 % | 2.3 % |
+
+A biome of a kingdom with 20 persons or more has a Prospect for a village in 2,180 of
+2,233 cases. In the other 53 (2.4 %) no hamlet of the biome is free and far enough from
+the Prospects around it: such a biome is small, and a city, a town or a village of another
+biome stands on it or beside it. Nobody lives on a volcano in the sample, so the
+Volcano has no row.
 
 ---
 
 ## 16. Travel network
 
-Stage: Settled. It is not in the generator yet.
+Stage: Settled.
 
-Roads, river routes and sea lanes that connect the Prospects for cities and towns. The
-rule is section 16 of map-generation.md in the gameworld repo, and it comes over with the
-Settled stage. Until then nothing reads the road cost column of Appendix C.
+Roads, river routes and sea lanes connect the Prospects for cities and towns on
+show (15.6). The network of a kingdom is computed from those Prospects and the cost grids of
+the 3 × 3 kingdoms around it. A Prospect for a village is not on the network: wherever this
+section says Prospect, it is one for a city or a town.
+
+### 16.1 Cost grid (per kingdom, 2 km cells)
+
+For every cell of the kingdom (classified at its centre):
+
+- **Sea cells**: cost 0.3 per km (0.6 right at the shore, so lanes keep off capes).
+- **Land cells**: road cost per km relative to open flat land =
+  county factor (1, 1.15, 1.8, 4 for flat … mountains) × biome factor (1 for grassland; 1.3
+  forests; 2–2.2 rain forests; 3 mangrove; 3.5–4 deserts; 5 ice and volcano) × 8 if the cell centre is
+  in a lake.
+- **Estimated height** (no height raster needed). The hillslope here is the **unblurred**
+  one: the elevation type's hillslope × the hillslope multiplier × the relief at the point.
+  River beds get the simple rise of 12.2 with that hillslope (no levelling, no caps) and
+  seed the cells containing river nodes (the lowest bed per cell); land cells with an
+  ocean cell among their 8 neighbours are seeded with `hillslope · 1 km`; then spread with
+  Dijkstra over the kingdom's own land cells, 8 neighbours, step cost
+  `length · mean hillslope of the two cells`. Land that nothing reaches gets 150 m.
+- **Navigable river links**: for every river node with flow ≥ 8 × attractors per hamlet,
+  walk its segment to the parent in quarter-cell steps and record a link between each cell
+  and the next cell the segment enters, remembering the river node. Links are used in
+  both directions. A link between two sea cells is dropped (boats need no river there).
+
+### 16.2 Shortest-path forests
+
+Put the nine kingdoms' cells on one raster. Land cost is multiplied by
+`1 + height / 1500 m`.
+
+**Seeds.** Searches are square windows of cells around the Prospect's own cell, and the
+nearest matching cell centre wins.
+
+- Road forest: the nearest land cell within ±2 cells that is not already another
+  Prospect's seed, at cost 0. A Prospect with no such cell has no roads.
+- Water forest, river landing: the nearest cell holding a river link within ±2 cells, at
+  cost `6 + distance to the cell centre in km`.
+- Water forest, port (coastal Prospects only): the nearest sea cell within
+  `±⌈1.5 · hamlet size / 2 km⌉` cells (6 at the defaults), at cost `12 + distance in km`.
+- A water seed is set only where it is cheaper than a seed already on that cell.
+
+**Road forest.** Multi-source Dijkstra over land cells with 16 moves (the 8 neighbours and
+the 8 knight moves, which need the two cells they pass between to be land):
+
+```
+step cost = length (km) · c · (1 + min(12, (slope / 0.05)²))
+          + 1.5 if exactly one of the two cells holds a navigable river   # half a bridge or ferry
+slope = climb / length
+
+neighbour move:  c = mean cost of the two cells;  climb = |h(to) − h(from)|
+knight move:     c = mean cost of four cells (both ends and the two passed between)
+                 climb = |hm − h(from)| + |h(to) − hm|,  hm = mean height of the two passed cells
+```
+
+**Water forest.** Multi-source Dijkstra with 8 moves: along a river link (either
+direction) `length · 0.4`; between two sea cells `length · mean sea cost`. A diagonal sea
+move is not allowed when both cells it squeezes between are not sea.
+
+Each cell ends up with its cheapest Prospect and the path to it: a Voronoi diagram of the
+Prospects under travel cost, one for roads and one for water.
+
+### 16.3 Links
+
+- **Candidates.** Wherever two cells of different Prospects are one move apart (for
+  roads any of the 16 moves, for water the 8 neighbours), the two Prospects can be linked
+  through that crossing at cost `dist(cell a) + step + dist(cell b)`. Keep the cheapest
+  crossing per pair of Prospects, separately for road and water.
+- **Pruning.** Drop a link if the same two places are connected by a path of *cheaper*
+  links costing at most 1.6 × the link. For a road, count other roads only at 1.6 ×; a
+  route that uses water replaces a road only if it costs at most 0.35 × the road.
+  "Cheaper" is a strict order: lower cost, then road before water, then the lower Prospect
+  indices. The test is made once per link against **all candidate links**, not against
+  the links that survive, so it is a single pass with no iteration. Because only cheaper
+  links can replace a link, the dearest link of a cycle goes and the network stays
+  connected.
+- **Ownership.** A link between Prospects of two kingdoms `(ia, ja)` and `(ib, jb)` is
+  decided by one kingdom: that kingdom itself if they are the same; the smaller key if they
+  are neighbours (8 neighbours); the kingdom `(⌊(ia + ib)/2⌋, ⌊(ja + jb)/2⌋)` if they are
+  two apart; no link if they are further apart. This keeps the result independent of the
+  order kingdoms are computed in.
+
+### 16.4 Routes
+
+- **Road**: the cells along the path from one Prospect through the crossing to the other,
+  with the end points moved to the Prospect spots, smoothed with two passes of a ¼ ½ ¼
+  filter. Links out of one place share their first stretch, like real roads.
+- **Water**: one water link can mix river and sea stretches. Split its cell path wherever
+  the steps change between sea-to-sea and anything else.
+  - **River stretch**: the river's own nodes between the two ends (the cell centres if
+    the two ends are not on the same river tree).
+  - **Sea stretch**: the cell path, pulled straight wherever the line of sight is open
+    water (sampled every 1 km).
+
+  The link is called a river route or a sea lane after its longer part.
 
 ---
 
@@ -1633,6 +1975,14 @@ the pixel's world position with `cellAt` and colour it.
   `scale = 0.8`, and `zoom` = (2 km on screen in px) / 7 clamped to [0.45, 2.2]. Real
   rivers widen with about the square root of discharge (`b = 0.5`).
 - **Lakes**: their polygons, filled, drawn together with the rivers.
+- **Prospects**: only the ones on show (15.6). A diamond for a city Prospect, a dot for
+  a town Prospect and a smaller dot for a village Prospect, with a dark edge, coloured by class: Rich in gold (244, 196, 48),
+  Average in silver (228, 231, 236), Poor in bronze (170, 104, 50). The capital of a
+  kingdom, the seat of its ruling faction, is a larger diamond with a light ring
+  (250, 247, 238) inside its dark edge, whatever its Prospect is for: the capital is a
+  city (society-generation.md section 5.2).
+- **Travel**: roads, river routes and sea lanes as lines; stretches shared by several
+  links are drawn once.
 
 ---
 
@@ -1656,8 +2006,9 @@ the pixel's world position with `cellAt` and colour it.
 8. Height map (section 12). Start with the simple bed rise and steps 1, 3, 4, 5. Add the
    ridges, then levelling and the bed caps.
 9. Biomes (section 13), lakes (section 11).
-10. Resources (section 14).
-11. Prospects, travel and the potential population, in that order. They are not in the generator yet.
+10. Resources, Prospects, travel (sections 14–16), in that order.
+11. Potential population ([society-generation.md](society-generation.md) section 3). It
+    only needs the height map and the final biomes and resources.
 
 ### 18.2 What gives the map its look
 
@@ -1703,9 +2054,9 @@ the pixel's world position with `cellAt` and colour it.
 
 ## 19. Races and potential population
 
-The races and the potential population are not in the generator yet. Their rules are sections 2 and 3
-of society-generation.md in the gameworld repo. The races themselves are here already, as
-the values of `Race` (`model/static/Race.cs`).
+Moved to [society-generation.md](society-generation.md): the races are its section 2 and
+the potential population its section 3. The numbers 19.1 and 19.2 are 3.1 and 3.2 there,
+and 19.3 is 3.4.
 
 ---
 
@@ -2243,8 +2594,7 @@ Kinds 50 and 51 use `chance · boost` and richness `0.35 + 0.65 · hash` as in 1
 
 ## Appendix E. The default races
 
-The default races are the values of `Race` (`model/static/Race.cs`). Their table is Appendix A of
-society-generation.md in the gameworld repo.
+Moved to [society-generation.md](society-generation.md) Appendix A.
 
 ---
 

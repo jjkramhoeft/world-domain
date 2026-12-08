@@ -5,6 +5,12 @@ namespace WorldGenerator.Rendering;
 
 public static partial class MapRenderer
 {
+    private static readonly Rgb RoadColour = new(112, 62, 30);
+    private static readonly Rgb RiverRouteColour = new(206, 236, 255);
+    private static readonly Rgb SeaLaneColour = new(238, 242, 250);
+    private static readonly Rgb MarkerEdge = new(24, 20, 20);
+    private static readonly Rgb CapitalRing = new(250, 247, 238);
+
     private static readonly (double HeightM, Rgb Colour)[] HypsometricStops =
     [
         (0, new Rgb(72, 128, 76)),
@@ -77,4 +83,81 @@ public static partial class MapRenderer
         var shade = (0.5 * dzdx + 0.5 * dzdy + 0.7071067811865476) / length;
         return Math.Clamp(1 + 1.25 * (shade - 0.7071067811865476), 0.35, 1.45);
     }
+
+    /// <summary>Roads, river routes and sea lanes as lines, stretch by stretch, from the kingdom that decides each route.</summary>
+    private static void DrawTravel(World world, Canvas canvas, MapView view, HashSet<GridCoord> kingdoms)
+    {
+        var zoom = Math.Clamp(2000 / view.MetresPerPixel / 7, 0.6, 2.2);
+        foreach (var kingdom in kingdoms.OrderBy(r => r.Key))
+            foreach (var link in world.SettlementOf(new KingdomId(kingdom)).Links)
+                foreach (var stretch in link.Stretches)
+                {
+                    var (colour, width) = TravelStyle(stretch.Kind, zoom);
+                    for (var i = 1; i < stretch.Points.Count; i++)
+                    {
+                        var a = stretch.Points[i - 1];
+                        var b = stretch.Points[i];
+                        canvas.Line(view.ToPixelX(a.X), view.ToPixelY(a.Y), view.ToPixelX(b.X), view.ToPixelY(b.Y),
+                            width, colour, stretch.Kind == TravelLink.Road ? 1 : 0.85);
+                    }
+                }
+    }
+
+    private static (Rgb Colour, double Width) TravelStyle(TravelLink kind, double zoom) =>
+        kind == TravelLink.Road ? (RoadColour, 1.5 * zoom)
+        : kind == TravelLink.RiverRoute ? (RiverRouteColour, 1.1 * zoom)
+        : (SeaLaneColour, 1.1 * zoom);
+
+    /// <summary>The colour a kind of route is drawn in.</summary>
+    public static Rgb TravelColour(TravelLink kind) => TravelStyle(kind, 1).Colour;
+
+    /// <summary>
+    /// A diamond for a city Prospect, a dot for a town Prospect and a small dot for a village
+    /// Prospect, coloured by class. Only Prospects on show are drawn. The capital of the kingdom, the seat of its ruling faction, is
+    /// a larger diamond with a light ring, whatever its Prospect is for: the capital is a city.
+    /// </summary>
+    private static void DrawProspects(World world, Canvas canvas, MapView view, HashSet<GridCoord> kingdoms)
+    {
+        var zoom = Math.Clamp(2000 / view.MetresPerPixel / 7, 0.7, 1.8);
+        foreach (var kingdom in kingdoms.OrderBy(r => r.Key))
+        {
+            var plan = world.PlanOf(new KingdomId(kingdom));
+            var capital = plan.Factions.Ruling?.Seat;
+            foreach (var prospect in plan.Prospects)
+            {
+                if (!prospect.OnShow) continue;
+                var x = view.ToPixelX(prospect.Spot.X);
+                var y = view.ToPixelY(prospect.Spot.Y);
+                var colour = ProspectColour(prospect.Class);
+                if (prospect.Hamlet == capital)
+                {
+                    canvas.Diamond(x, y, 10.5 * zoom, MarkerEdge);
+                    canvas.Diamond(x, y, 8.8 * zoom, CapitalRing);
+                    canvas.Diamond(x, y, 7 * zoom, MarkerEdge);
+                    canvas.Diamond(x, y, 5.5 * zoom, colour);
+                }
+                else if (prospect.ForCity)
+                {
+                    canvas.Diamond(x, y, 7.5 * zoom, MarkerEdge);
+                    canvas.Diamond(x, y, 5.5 * zoom, colour);
+                }
+                else if (prospect.ForVillage)
+                {
+                    canvas.Disc(x, y, 2.6 * zoom, MarkerEdge);
+                    canvas.Disc(x, y, 1.6 * zoom, colour);
+                }
+                else
+                {
+                    canvas.Disc(x, y, 4.2 * zoom, MarkerEdge);
+                    canvas.Disc(x, y, 2.9 * zoom, colour);
+                }
+            }
+        }
+    }
+
+    /// <summary>Gold for a Rich Prospect, silver for an Average one and bronze for a Poor one.</summary>
+    public static Rgb ProspectColour(ProspectClass prospectClass) =>
+        prospectClass == ProspectClass.Rich ? new Rgb(244, 196, 48)
+        : prospectClass == ProspectClass.Average ? new Rgb(228, 231, 236)
+        : new Rgb(170, 104, 50);
 }

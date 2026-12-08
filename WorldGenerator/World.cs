@@ -1,8 +1,15 @@
 using model;
 using WorldGenerator.Biomes;
 using WorldGenerator.Cells;
+using WorldGenerator.Factions;
 using WorldGenerator.Heights;
+using WorldGenerator.Households;
+using WorldGenerator.Names;
+using WorldGenerator.People;
+using WorldGenerator.Races;
+using WorldGenerator.Settlements;
 using WorldGenerator.Stages;
+using WorldGenerator.Travel;
 
 namespace WorldGenerator;
 
@@ -19,6 +26,9 @@ public sealed class World
     private readonly Dictionary<KingdomId, Kingdom> _kingdoms = new();
     private readonly Dictionary<KingdomId, DetailWork> _detail = new();
     private readonly Dictionary<KingdomId, ElevationWork> _elevation = new();
+    private readonly Dictionary<KingdomId, PlanWork> _plan = new();
+    private readonly Dictionary<KingdomId, SettlementWork> _settlement = new();
+    private readonly Dictionary<KingdomId, CostGrid> _costGrids = new();
     private readonly Dictionary<long, bool> _riverPoor = new();
 
     public World(Foundation foundation)
@@ -32,6 +42,14 @@ public sealed class World
         Fields = new Fields(foundation);
         BiomeRules = new BiomeRules(foundation.Parameters.Elevation.Biomes);
         FloraFaunaRules = new FloraFaunaRules(foundation.Parameters);
+        PopulationRules = new PopulationRules(foundation.Parameters, foundation.Seed.Value);
+        FactionRules = new FactionRules(foundation.Parameters, foundation.Seed.Value);
+        KingdomNameRules = new KingdomNameRules(foundation.Parameters, foundation.Seed.Value);
+        SettlementNameRules = new SettlementNameRules(foundation.Seed.Value);
+        SettlementRules = new SettlementRules(foundation.Parameters, PopulationRules);
+        HouseholdRules = new HouseholdRules(foundation.Parameters, foundation.Seed.Value);
+        LooksRules = new LooksRules(foundation.Seed.Value);
+        PersonRules = new PersonRules(foundation.Parameters, LooksRules, foundation.Seed.Value);
         RiverBeds = new RiverBeds(this);
     }
 
@@ -46,6 +64,14 @@ public sealed class World
     public Fields Fields { get; }
     public BiomeRules BiomeRules { get; }
     public FloraFaunaRules FloraFaunaRules { get; }
+    public PopulationRules PopulationRules { get; }
+    public FactionRules FactionRules { get; }
+    public KingdomNameRules KingdomNameRules { get; }
+    public SettlementNameRules SettlementNameRules { get; }
+    public SettlementRules SettlementRules { get; }
+    public HouseholdRules HouseholdRules { get; }
+    public PersonRules PersonRules { get; }
+    public LooksRules LooksRules { get; }
 
     /// <summary>
     /// The river bed profiles of the height maps (map-generation.md section 12.2), cached per
@@ -137,6 +163,44 @@ public sealed class World
     public ElevationWork? FindElevation(KingdomId id) => _elevation.GetValueOrDefault(id);
 
     /// <summary>
+    /// The Planned working data of a kingdom: its Prospects, its races, its factions and its names.
+    /// The kingdom is taken to the Planned stage first, through Elevated.
+    /// </summary>
+    public PlanWork PlanOf(KingdomId id)
+    {
+        Advance(id, KingdomStage.Planned);
+        return _plan[id];
+    }
+
+    /// <summary>The Planned working data of a kingdom if the kingdom is Planned or later; null otherwise.</summary>
+    public PlanWork? FindPlan(KingdomId id) => _plan.GetValueOrDefault(id);
+
+    /// <summary>
+    /// The Settled working data of a kingdom: the routes the kingdom decides and its cities,
+    /// towns and villages. The kingdom is taken to the Settled stage first, which takes the
+    /// kingdoms around it to Planned.
+    /// </summary>
+    public SettlementWork SettlementOf(KingdomId id)
+    {
+        Advance(id, KingdomStage.Settled);
+        return _settlement[id];
+    }
+
+    /// <summary>The Settled working data of a kingdom if the kingdom is Settled or later; null otherwise.</summary>
+    public SettlementWork? FindSettlement(KingdomId id) => _settlement.GetValueOrDefault(id);
+
+    /// <summary>The travel cost grid of a kingdom. It reads the kingdom's Detailed data only.</summary>
+    internal CostGrid CostGridOf(KingdomId id)
+    {
+        if (!_costGrids.TryGetValue(id, out var grid))
+        {
+            grid = CostGrid.Build(this, DetailOf(id));
+            _costGrids[id] = grid;
+        }
+        return grid;
+    }
+
+    /// <summary>
     /// Whether two ocean counties are on the same sea: a sea is a connected set of ocean counties. This
     /// is not stored as a kingdom fact, because the world is unbounded; it is answered by a search
     /// over the kingdoms that are Outlined (stored) now, so a sea that connects only through
@@ -181,6 +245,26 @@ public sealed class World
                 var elevation = ElevationBuilder.Build(this, _detail[id]);
                 _elevation[id] = elevation;
                 elevation.ApplyTo(kingdom);
+                break;
+            case KingdomStage.Planned:
+                var plan = PlanBuilder.Build(this, _detail[id], _elevation[id]);
+                _plan[id] = plan;
+                plan.ApplyTo(kingdom);
+                break;
+            case KingdomStage.Settled:
+                var places = SettlementBuilder.Build(this, _plan[id]);
+                var settlement = TravelBuilder.Build(this, id.Coord, places);
+                _settlement[id] = settlement;
+                settlement.ApplyTo(kingdom);
+                break;
+            case KingdomStage.Housed:
+                kingdom.Households = HouseholdBuilder.Build(this, _plan[id], kingdom.Settlements);
+                kingdom.Stage = KingdomStage.Housed;
+                break;
+            case KingdomStage.Peopled:
+                var people = PeopleBuilder.Build(this, _plan[id], kingdom.Settlements, kingdom.Households);
+                for (var h = 0; h < people.Count; h++) kingdom.Households[h].Persons = [.. people[h]];
+                kingdom.Stage = KingdomStage.Peopled;
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(next), next, null);

@@ -27,6 +27,10 @@ public sealed record MapLayers
     public bool OtherBorders { get; init; } = true;
     public bool Rivers { get; init; } = true;
     public bool Lakes { get; init; } = true;
+    /// <summary>The Prospects on show (section 15). They take every kingdom in view to the Planned stage.</summary>
+    public bool Prospects { get; init; } = false;
+    /// <summary>The travel network (section 16). It takes every kingdom in view and the kingdoms around them to the Settled stage.</summary>
+    public bool Travel { get; init; } = false;
     public bool Hillshade { get; init; } = false;
     /// <summary>Biomes mode shows the final biomes (Elevated) instead of the estimated ones (Detailed).</summary>
     public bool FinalBiomes { get; init; } = false;
@@ -57,7 +61,7 @@ public readonly record struct MapView(double Left, double Top, double MetresPerP
 
 /// <summary>
 /// Drawing the map (map-generation.md section 17): per pixel, classify the pixel's world
-/// position and colour it; then the borders, rivers and lakes on top.
+/// position and colour it; then the borders, rivers, lakes, travel and Prospects on top.
 /// Rendering advances the kingdoms in view as far as the requested mode and layers need.
 /// </summary>
 public static partial class MapRenderer
@@ -139,6 +143,12 @@ public static partial class MapRenderer
             DrawBorders(canvas, view, cells, info, bw, margin, layers.MainBorders, layers.OtherBorders);
 
         // Rivers of a landlocked kingdom can cross its neighbours, so look one ring further.
+        // Travel needs the same ring: a link is drawn from the kingdom that decides it, and its
+        // route can run anywhere on that kingdom's 3 × 3 raster. This is exact, not cheap: the
+        // kingdoms in view include those whose warped land just reaches the view, so a 3 × 3 view
+        // settles about 45 kingdoms, and their neighbours must be Planned. A square-based set
+        // (25) was measured on 2026-11-21 and drops roads that do reach the view on some seeds
+        // (and would cut roads at tile seams in the demo), so it was not taken.
         var around = new HashSet<GridCoord>();
         foreach (var r in kingdomsInView)
             for (var dj = -1; dj <= 1; dj++)
@@ -148,6 +158,8 @@ public static partial class MapRenderer
         if (layers.Rivers || layers.Lakes)
             foreach (var r in around.OrderBy(r => r.Key))
                 DrawWater(world, canvas, view, r, layers);
+        if (layers.Travel) DrawTravel(world, canvas, view, around);
+        if (layers.Prospects) DrawProspects(world, canvas, view, kingdomsInView);
         return canvas;
     }
 

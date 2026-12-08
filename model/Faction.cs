@@ -1,20 +1,70 @@
 namespace model;
 
 /// <summary>
-/// A stub for a Faction. An organized group of people with a common purpose, typically in a political context.
+/// A Faction: an organized group of people with a common purpose, a political grouping of one
+/// kingdom (society-generation.md section 4). Its identity is the kingdom and the slot.
+/// Everything in it is derived data.
 /// </summary>
 public class Faction
 {
+    /// <summary>The slot of the ruling faction.</summary>
+    public const int RulingSlot = 0;
+    /// <summary>The slot of the opposition.</summary>
+    public const int OppositionSlot = 1;
+    /// <summary>The slot of the first lesser faction.</summary>
+    public const int FirstLesserSlot = 2;
+
+    /// <summary>
+    /// The identity: the kingdom and the slot in it. Slot 0 is the ruling faction, 1 the
+    /// opposition, 2 and up the lesser factions. Slot 1 is empty in a kingdom without an opposition.
+    /// </summary>
+    public FactionId Id { get; set; }
+
+    /// <summary>Not generated yet.</summary>
     public string? Name { get; set; }
-    public FactionForm? Form { get; set; }
-    public FactionType? Type { get; set; }
-    public FactionRole? Role { get; set; }
+
+    /// <summary>How the faction stands in its kingdom: ruling, opposition or lesser.</summary>
+    public required FactionRole Role { get; set; }
+
+    /// <summary>What binds its members.</summary>
+    public required FactionType Type { get; set; }
+
+    /// <summary>The name of its type in its role: a crown, a guild, a sect. No rule reads it.</summary>
+    public required FactionForm Form { get; set; }
+
+    /// <summary>
+    /// The race of its leaders. A faction of the type Race holds that race only; any other faction
+    /// is open to the races of its seat.
+    /// </summary>
+    public required Race LeadRace { get; set; }
+
+    /// <summary>The hamlet of the Prospect the faction sits on. Null in a kingdom without a Prospect on show.</summary>
+    public HamletId? Seat { get; set; }
+
+    /// <summary>The id of the kind of a lesser faction, and of the trade of a guild in opposition. Null otherwise.</summary>
+    public string? Kind { get; set; }
+
+    /// <summary>The vocations the faction gathers, for a guild, an order and a circle. Empty otherwise.</summary>
+    public List<Vocation> Vocations { get; set; }
+
+    /// <summary>What an opposition stands on. Null for the other roles.</summary>
+    public OppositionGround? Ground { get; set; }
+
+    /// <summary>0 to 1. The ruling faction: 1 − the tension of the kingdom. The opposition: the tension. A lesser faction: its fit.</summary>
+    public double Grip { get; set; }
+
+    /// <summary>Its main colour: the field of its banner and the cloth of its livery.</summary>
+    public Color? MainColor { get; set; }
+
+    /// <summary>Its secondary colour: the device on the banner and the trim of the livery. Never the main colour.</summary>
+    public Color? SecondaryColor { get; set; }
 
     public Faction()
     {
         Name = null;
-        Form = null;
-        Type = null;
-        Role = null;
+        Vocations = [];
     }
+
+    /// <summary>The slot of the faction in its kingdom.</summary>
+    public int Slot => Id.Slot;
 }

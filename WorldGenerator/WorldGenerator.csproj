@@ -10,4 +10,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- The name models of Names/NameGenerator.cs. The resource name is the file name with the namespace in front. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Names\Data\*_names_sets.json"
+                      LogicalName="WorldGenerator.Names.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

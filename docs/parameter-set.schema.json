@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "World Parameter Set",
-  "description": "The set of all map and world parameters of a foundation, grouped by kingdom generation stage. A parameter that is left out keeps its default. Section numbers refer to docs/map-generation.md.",
+  "description": "The set of all map and world parameters of a foundation, grouped by kingdom generation stage. A parameter that is left out keeps its default. Section numbers refer to docs/map-generation.md, and those marked society to docs/society-generation.md.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -607,6 +607,1729 @@
       },
       "additionalProperties": false
     },
+    "Planning": {
+      "description": "Planned stage: Prospects for cities and towns, which of them are on show (§15), the potential population (society §3) and the factions (society §4).",
+      "type": "object",
+      "properties": {
+        "ProspectsPerKingdom": {
+          "description": "Prospects per kingdom. Kingdoms with little habitable land end up with fewer (§15.5).",
+          "type": "integer",
+          "minimum": 0,
+          "default": 20
+        },
+        "CityProspectsPerKingdom": {
+          "description": "How many of a kingdom's Prospects are for cities, at most. The rest are for towns (§15.5).",
+          "type": "integer",
+          "minimum": 0,
+          "default": 4
+        },
+        "SpacingKm": {
+          "description": "Smallest distance between two Prospects, in km. Prospects for cities keep 2.5 × this from each other. When a kingdom cannot fit its Prospects the spacing is relaxed by 15 % at a time, down to one hamlet size (§15.5).",
+          "type": "number",
+          "default": 20
+        },
+        "Weights": {
+          "description": "Weights of the five factors in the score of a hamlet. Only their proportions matter. A negative weight counts as 0; if all are 0 the plain mean is used (§15.4).",
+          "type": "object",
+          "properties": {
+            "Resources": {
+              "description": "Weight of the resources factor: food, fresh water, building materials and fuel, fish and trade goods on and around the hamlet (§15.3).",
+              "type": "number",
+              "default": 0.3
+            },
+            "Geography": {
+              "description": "Weight of the geography factor: buildable ground, waterside and defence (§15.3).",
+              "type": "number",
+              "default": 0.15
+            },
+            "Trade": {
+              "description": "Weight of the trade factor: gateways (river mouths, harbours, heads of navigation, confluences) and how much of the kingdom's food is within reach (§15.3).",
+              "type": "number",
+              "default": 0.25
+            },
+            "Climate": {
+              "description": "Weight of the climate factor: a comfortable temperature and enough moisture (§15.3).",
+              "type": "number",
+              "default": 0.15
+            },
+            "Prosperity": {
+              "description": "Weight of the prosperity factor: the Prosperity field at the spot (§15.3).",
+              "type": "number",
+              "default": 0.15
+            }
+          },
+          "additionalProperties": false
+        },
+        "OneOnShowScoreSum": {
+          "description": "The sum of the scores of a kingdom's Prospects at or below which only 1 of them is on show. The number on show grows evenly with the sum from here to AllOnShowScoreSum. Prospects on show are drawn on a map and connected by roads, river routes and sea lanes. With the defaults about 1 kingdom in 20 shows a single Prospect and the median kingdom shows 13 of its 20 (§15.6, §16).",
+          "type": "number",
+          "minimum": 0,
+          "default": 700
+        },
+        "AllOnShowScoreSum": {
+          "description": "The sum of the scores of a kingdom's Prospects at or above which all of them are on show. With the defaults about 1 kingdom in 10 shows all 20 (§15.6).",
+          "type": "number",
+          "minimum": 0,
+          "default": 1500
+        },
+        "RichScore": {
+          "description": "A Prospect with at least this score (0 to 100) is Rich: a map draws it in gold. With the defaults about a quarter of the Prospects on show are Rich (§15.6, §17).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 75
+        },
+        "PersonsPerVillageProspect": {
+          "description": "A kingdom gets one Prospect for a village for every this many persons of its potential population, and at least one where it has a person. The biomes of the kingdom share these Prospects by the persons that live in each, so the villages stand where the persons are. With a third of the persons in villages a village holds a third of this number on average (§15.7).",
+          "type": "number",
+          "minimum": 1,
+          "default": 75
+        },
+        "BiomePersonsForVillage": {
+          "description": "A biome of the kingdom whose land feeds at least this many persons of the potential population gets at least one Prospect for a village, so that no peopled biome is without a village (§15.7).",
+          "type": "number",
+          "minimum": 0,
+          "default": 20
+        },
+        "VillageSpacingKm": {
+          "description": "Smallest distance between a Prospect for a village and any other Prospect, in km. It is halved where a biome cannot fit its villages otherwise, and a biome that still cannot fit them has fewer (§15.7).",
+          "type": "number",
+          "minimum": 0,
+          "default": 10
+        },
+        "PoorScore": {
+          "description": "A Prospect with a score (0 to 100) below this is Poor: a map draws it in bronze. The ones between are Average, in silver. With the defaults about a fifth of the Prospects on show are Poor (§15.6, §17).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 62
+        },
+        "Population": {
+          "description": "The potential population of a kingdom: how many persons its land can feed. The races share it (society §3).",
+          "type": "object",
+          "properties": {
+            "PersonsPerKm2": {
+              "description": "Persons per km² on land with a food supply of 1 at a middling Prosperity. The potential population of a hamlet is its area × this × its food supply × its Prosperity factor (society §3.1).",
+              "type": "number",
+              "minimum": 0,
+              "default": 0.3
+            },
+            "ProsperityEffect": {
+              "description": "How much the Prosperity field moves the potential population of a hamlet: the factor runs from 1 − this at the lowest Prosperity to 1 + this at the highest. 0 turns the effect of Prosperity off (society §3.1).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.5
+            },
+            "RacesPerKingdom": {
+              "description": "The most races a kingdom holds: its main races and its minority races. Only they share the potential population of the kingdom. A number at or above the number of races, with no minority races, gives every race its plain share (society §3.3).",
+              "type": "integer",
+              "minimum": 0,
+              "default": 6
+            },
+            "MinorityRacesPerKingdom": {
+              "description": "How many of the races of a kingdom are minority races: the last places, which go to the race whose turn it is in the kingdom. The other places go to the main races, the largest by their plain shares. Every race has one turn per place in every 6 × 5 block of kingdoms with the default 28 races (society §3.3).",
+              "type": "integer",
+              "minimum": 0,
+              "default": 2
+            },
+            "RacesPerCity": {
+              "description": "The most races a city holds. They are races of its kingdom: the largest around the Prospect, and a last one drawn with the minority races weighted up (society §5.1).",
+              "type": "integer",
+              "minimum": 0,
+              "default": 5
+            },
+            "RacesPerTown": {
+              "description": "The most races a town holds. They are races of its kingdom: the largest around the Prospect, and a last one drawn with the minority races weighted up (society §5.1).",
+              "type": "integer",
+              "minimum": 0,
+              "default": 4
+            },
+            "RacesPerVillage": {
+              "description": "The most races a village is open to. They are races of its kingdom: the largest around the Prospect, and a last one drawn with the minority races weighted up. A village lists those of them that live in it (society §5.1 and §5.2).",
+              "type": "integer",
+              "minimum": 0,
+              "default": 3
+            },
+            "MinorityMinPersons": {
+              "description": "How many persons of a race the land of a kingdom must feed by the plain shares for the race to take a minority place there (society §3.3).",
+              "type": "number",
+              "minimum": 0,
+              "default": 0.5
+            },
+            "MinorityShare": {
+              "description": "The share of the potential population of a kingdom that a minority race is lifted towards, 0 to 0.9. A minority race that already holds more keeps its share, and one that lives on a few hamlets only stays below it. 0 turns the lift off (society §3.4).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.9,
+              "default": 0.05
+            },
+            "MinorityBoost": {
+              "description": "The factor on a minority race of the kingdom in the draw for the last race of a city or a town. 1 gives it no advantage (society §5.1).",
+              "type": "number",
+              "minimum": 0,
+              "default": 5
+            },
+            "HinterlandShare": {
+              "description": "How much of the potential population of the whole kingdom a city or a town draws on, beside the hamlet of its Prospect and the land hamlets around it, 0 to 1. It lets a race of the kingdom that does not live nearby into the city or town (society §5.1).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.02
+            }
+          },
+          "additionalProperties": false
+        },
+        "Factions": {
+          "description": "The factions of a kingdom: its ruling faction, its opposition and its lesser factions, from the races, the biomes, the resources and the wealth of the kingdom (society §4).",
+          "type": "object",
+          "properties": {
+            "RacePower": {
+              "description": "How much the size of a race counts when the lead race of the ruling faction is drawn: the share of the race in the persons of the kingdom is raised to this power. With the default the largest race leads in about 6 kingdoms in 10 and a minority race in 1 in 100. A higher number makes the largest race lead more often (society §4.4).",
+              "type": "number",
+              "minimum": 0,
+              "default": 5
+            },
+            "Sharpness": {
+              "description": "How much the land decides the type of the ruling faction: the fit of each type is raised to this power. 1 lets the leaning of the races decide more; a high number makes the type with the best fit rule nearly always (society §4.4).",
+              "type": "number",
+              "minimum": 0,
+              "default": 2
+            },
+            "BaseFit": {
+              "description": "The fit of each type as the ruler in a land that says nothing for it, 0 to 1. The land moves the fit from here up to 1. A higher base makes the type rule more kingdoms (society §4.4).",
+              "type": "object",
+              "properties": {
+                "Family": {
+                  "description": "Value for the type Family: a house and its household.",
+                  "type": "number",
+                  "default": 0.35
+                },
+                "Race": {
+                  "description": "Value for the type Race: a people.",
+                  "type": "number",
+                  "default": 0.12
+                },
+                "Vocation": {
+                  "description": "Value for the type Vocation: a trade.",
+                  "type": "number",
+                  "default": 0.05
+                },
+                "Belief": {
+                  "description": "Value for the type Belief: a faith.",
+                  "type": "number",
+                  "default": 0.05
+                },
+                "Magic": {
+                  "description": "Value for the type Magic: the arcane.",
+                  "type": "number",
+                  "default": 0
+                },
+                "Place": {
+                  "description": "Value for the type Place: a town or a valley that rules itself.",
+                  "type": "number",
+                  "default": 0.1
+                }
+              },
+              "required": [
+                "Family",
+                "Race",
+                "Vocation",
+                "Belief",
+                "Magic",
+                "Place"
+              ],
+              "additionalProperties": false
+            },
+            "Tension": {
+              "description": "The weights of the five terms of the tension of a kingdom. The tension runs from 0 to their sum, 1 with the defaults (society §4.5).",
+              "type": "object",
+              "properties": {
+                "Contest": {
+                  "description": "Weight of the contest: the land and the races would as well carry another kind of ruler (society §4.5).",
+                  "type": "number",
+                  "minimum": 0,
+                  "default": 0.25
+                },
+                "RoughLand": {
+                  "description": "Weight of rough land: hills and mountains shelter those who do not obey (society §4.5).",
+                  "type": "number",
+                  "minimum": 0,
+                  "default": 0.2
+                },
+                "RivalSeat": {
+                  "description": "Weight of a rival seat: a second Prospect on show nearly as good as the best, and far from it (society §4.5).",
+                  "type": "number",
+                  "minimum": 0,
+                  "default": 0.2
+                },
+                "PreciousFinds": {
+                  "description": "Weight of precious finds: silver and lead, gold, gems and pearls (society §4.5).",
+                  "type": "number",
+                  "minimum": 0,
+                  "default": 0.15
+                },
+                "PoorLand": {
+                  "description": "Weight of poor land: Poor Prospects, and rich and poor Prospects side by side (society §4.5).",
+                  "type": "number",
+                  "minimum": 0,
+                  "default": 0.2
+                }
+              },
+              "additionalProperties": false
+            },
+            "OppositionTension": {
+              "description": "The tension from which a kingdom has an opposition. With the default about 4 kingdoms in 10 have an opposition; 0.4 gives 6 in 10 and 0.6 gives 2 in 10 (society §4.5).",
+              "type": "number",
+              "minimum": 0,
+              "default": 0.5
+            },
+            "TensionJitter": {
+              "description": "The width of the random part of the tension: a number from minus half this to plus half this is added, drawn per kingdom. 0 makes the tension alone decide (society §4.5).",
+              "type": "number",
+              "minimum": 0,
+              "default": 0.2
+            },
+            "OppositionMinPersons": {
+              "description": "The persons a kingdom needs to hold an opposition (society §4.5).",
+              "type": "number",
+              "minimum": 0,
+              "default": 400
+            },
+            "Cleavage": {
+              "description": "Which type opposes which ruler: for each type of the ruling faction, the weight of each type as its opposition. A crown is opposed by a rival house first, a people by another people, a guild by a rival guild, a faith by a sect or by the mages, a free town by a lord who wants it (society §4.6).",
+              "type": "object",
+              "properties": {
+                "Family": {
+                  "description": "Value for the type Family: a house and its household.",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 3
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 2
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                },
+                "Race": {
+                  "description": "Value for the type Race: a people.",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 3
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 1
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                },
+                "Vocation": {
+                  "description": "Value for the type Vocation: a trade.",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 3
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 2
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                },
+                "Belief": {
+                  "description": "Value for the type Belief: a faith.",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 3
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 3
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 1
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                },
+                "Magic": {
+                  "description": "Value for the type Magic: the arcane.",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 3
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 2
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                },
+                "Place": {
+                  "description": "Value for the type Place: a town or a valley that rules itself.",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 3
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 1
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "Family",
+                "Race",
+                "Vocation",
+                "Belief",
+                "Magic",
+                "Place"
+              ],
+              "additionalProperties": false
+            },
+            "Favour": {
+              "description": "Which type of opposition each term of the tension feeds, 0 to 2. The contest has no entry: it feeds every type by its fit (society §4.6).",
+              "type": "object",
+              "properties": {
+                "RoughLand": {
+                  "description": "Rough land feeds a people and a commune first, then a hill lord and a faith (society §4.6).",
+                  "type": "object",
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 2
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                },
+                "RivalSeat": {
+                  "description": "A rival seat feeds a rival house, the guilds of the second city and its council (society §4.6).",
+                  "type": "object",
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 2
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                },
+                "PreciousFinds": {
+                  "description": "Precious finds feed a rival house and a guild (society §4.6).",
+                  "type": "object",
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 0
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                },
+                "PoorLand": {
+                  "description": "Poor land feeds a sect and a commune first, then a subject people (society §4.6).",
+                  "type": "object",
+                  "properties": {
+                    "Family": {
+                      "description": "Value for the type Family: a house and its household.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Race": {
+                      "description": "Value for the type Race: a people.",
+                      "type": "number",
+                      "default": 1
+                    },
+                    "Vocation": {
+                      "description": "Value for the type Vocation: a trade.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Belief": {
+                      "description": "Value for the type Belief: a faith.",
+                      "type": "number",
+                      "default": 2
+                    },
+                    "Magic": {
+                      "description": "Value for the type Magic: the arcane.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "Place": {
+                      "description": "Value for the type Place: a town or a valley that rules itself.",
+                      "type": "number",
+                      "default": 2
+                    }
+                  },
+                  "required": [
+                    "Family",
+                    "Race",
+                    "Vocation",
+                    "Belief",
+                    "Magic",
+                    "Place"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "PersonsPerLesserFaction": {
+              "description": "The persons a kingdom needs for each lesser faction: a kingdom holds at most its persons divided by this, rounded down (society §4.7).",
+              "type": "number",
+              "minimum": 1,
+              "default": 750
+            },
+            "MaxLesserFactions": {
+              "description": "The most lesser factions a kingdom holds (society §4.7).",
+              "type": "integer",
+              "minimum": 0,
+              "default": 4
+            },
+            "LesserFit": {
+              "description": "The lowest fit, 0 to 1, with which a kind of lesser faction is taken. A lower number gives more lesser factions (society §4.7).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.75
+            },
+            "LesserJitter": {
+              "description": "The width of the random part of the fit of a kind of lesser faction: a number from minus half this to plus half this is added, drawn per kingdom and kind (society §4.7).",
+              "type": "number",
+              "minimum": 0,
+              "default": 0.1
+            },
+            "FavouriteColourWeight": {
+              "description": "The weight of the first favourite colour of the lead race when a colour of a faction is drawn. The second favourite has half of it, the third a third and so on (society §4.9).",
+              "type": "number",
+              "minimum": 0,
+              "default": 4
+            },
+            "OtherColourWeight": {
+              "description": "The weight of a colour that is not a favourite colour of the lead race when a colour of a faction is drawn. 0 keeps a faction to the favourite colours of its lead race; a higher number gives more factions a colour of their own (society §4.9).",
+              "type": "number",
+              "minimum": 0,
+              "default": 0.05
+            },
+            "TakenColourFactor": {
+              "description": "What the weight of a colour is multiplied by in the draw for the main colour when a faction in a lower slot of the kingdom already has it as its main colour. With the default 0 no two factions of a kingdom share a main colour while there are colours left, so a ruler and its opposition never fly the same banner. 1 lets them share a main colour freely (society §4.9).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0
+            },
+            "ColourContrast": {
+              "description": "How much the lightness of the secondary colour must differ from that of the main colour, 0 to 1, so that the one stands out on the other. The lightness of a colour is (0.299 R + 0.587 G + 0.114 B) / 255. When no colour differs that much, the secondary colour is drawn from every other colour (society §4.9).",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.25
+            },
+            "Indices": {
+              "description": "The ranges the indices of a kingdom are read through: each index runs from 0 at Low to 1 at High. The defaults are about the 10th and the 90th percentile of generated kingdoms, so a change to the map parameters can call for new ranges (society §4.3).",
+              "type": "object",
+              "properties": {
+                "Grain": {
+                  "description": "Grain: the mean amount of grain on the land of the kingdom (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.17
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.45
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "Livestock": {
+                  "description": "Half of the index herd: the mean amount of livestock (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.33
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.53
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "Horses": {
+                  "description": "Half of the index herd: the mean amount of horses and pack animals (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.22
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.4
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "OpenLand": {
+                  "description": "Open: the share of the land in Cold steppe, Temperate grassland, Savanna, Cold desert, Hot desert, Thorn scrub and Tundra (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.25
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.66
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "Forest": {
+                  "description": "Forest: the share of the land in the six forest biomes, Mangrove and Woodland & shrubland (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.29
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.69
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "ColdLand": {
+                  "description": "Cold: the share of the land in Ice & snow, Tundra and Boreal forest (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.1
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.6
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "DryLand": {
+                  "description": "Dry: the share of the land in Hot desert, Cold desert, Cold steppe and Thorn scrub (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.1
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.6
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "RoughLand": {
+                  "description": "Rough: the share of the land in Hills counties plus 1.5 times the share in Mountains counties (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.45
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "TradeFactor": {
+                  "description": "Half of the index trade: the best Trade factor of a Prospect on show (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.5
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 1
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "Harbours": {
+                  "description": "Half of the index trade: the number of Prospects on show with a harbour or a navigable river mouth (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 4
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "Prosperity": {
+                  "description": "Half of the index wealth: the mean Prosperity factor of the Prospects of the kingdom (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.33
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.69
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "RichProspects": {
+                  "description": "Half of the index wealth: the number of Rich Prospects on show (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 9
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "ProspectsOnShow": {
+                  "description": "Urban: the number of Prospects on show (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 6
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 19
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "Ore": {
+                  "description": "Ore: the shares of the land with a listed amount of iron ore, copper ore, tin, silver and lead, gold, gems and pearls and salt, added (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.03
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.18
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "Precious": {
+                  "description": "Precious: the shares of the land with a listed amount of silver and lead, gold and gems and pearls, added (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.06
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "Supernatural": {
+                  "description": "Arcane: the mean over the land of how far the Supernatural field lies above 60, from 0 at 60 to 1 at 100 (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.014
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.032
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "Persons": {
+                  "description": "People: the persons of the kingdom (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 800
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 3000
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "SmallKingdom": {
+                  "description": "Small: the persons of the kingdom, read the other way round: the index is 1 at Low and below and 0 at High and above (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 300
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 1300
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "LargestRace": {
+                  "description": "Mixed: the share of the largest race in the persons of the kingdom, read the other way round: the index is 1 at Low and below and 0 at High and above (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.24
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.32
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "PoorProspects": {
+                  "description": "Poor: the share of the Prospects on show that are Poor (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.5
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                },
+                "UnevenProsperity": {
+                  "description": "Uneven: the highest Prosperity factor of a Prospect on show minus the lowest (society §4.3).",
+                  "type": "object",
+                  "properties": {
+                    "Low": {
+                      "description": "The value at and below which the index is 0.",
+                      "type": "number",
+                      "default": 0.1
+                    },
+                    "High": {
+                      "description": "The value at and above which the index is 1.",
+                      "type": "number",
+                      "default": 0.5
+                    }
+                  },
+                  "required": [
+                    "Low",
+                    "High"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "Names": {
+          "description": "The name of a kingdom: when a kingdom is small or large to the kingdom-name generator (society §4.10).",
+          "type": "object",
+          "properties": {
+            "SmallKingdomPersons": {
+              "description": "A kingdom with fewer persons than this is small. When the lead race of its ruling faction is human, its name can end in Duchy, Province, Len or County. With the defaults about 1 kingdom in 4 is small (society §4.10).",
+              "type": "number",
+              "minimum": 0,
+              "default": 1250
+            },
+            "LargeKingdomPersons": {
+              "description": "A kingdom with more persons than this is large. When the lead race of its ruling faction is human, its name can start with Gran, Grand or Great. With the defaults about 1 kingdom in 5 is large (society §4.10).",
+              "type": "number",
+              "minimum": 0,
+              "default": 2500
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Settlement": {
+      "description": "Settled stage: the cities and towns of a kingdom, and how many of its persons live in them (society §5.2). The travel network of this stage has no parameters of its own: it connects the Prospects on show (§16).",
+      "type": "object",
+      "properties": {
+        "CityShare": {
+          "description": "The share of the persons of a kingdom that live in its cities, 0 to 1: a third by default. A city stands on every Prospect on show for a city and on the capital of the kingdom, and the cities share these persons by their rank. A kingdom without a city leaves the share to its villages, and every city holds at least one person where the kingdom has one for it, so the share of a whole world lies near this number, not exactly on it. If the three shares sum to more than 1, all are scaled down (society §5.2).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.3333333333333333
+        },
+        "TownShare": {
+          "description": "The share of the persons of a kingdom that live in its towns, 0 to 1: a third by default. A town stands on every other Prospect on show for a city or a town, and the towns share these persons by their rank. A kingdom without a town leaves the share to its villages, and every town holds at least one person where the kingdom has one for it (society §5.2).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.3333333333333333
+        },
+        "VillageShare": {
+          "description": "The share of the persons of a kingdom that live in its villages, 0 to 1: a third by default. A village stands on every Prospect for a village. The villages also take the persons of a share that has no city or no town to go to, and where the three shares sum to 1 they take every person the cities and towns leave, so that nobody lives outside a settlement. A village holds the persons of the races that live around it (society §5.2).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.3333333333333333
+        },
+        "RankExponent": {
+          "description": "How unequal the cities and towns of a kingdom are: the weight of a city or a town is its rank in the kingdom raised to minus this. The capital has rank 1, then come the other cities, then the towns. With 1 the second city holds half the persons of the capital and the third a third; 0 gives all cities the same size and all towns the same size. The villages do not share by rank: each holds the persons around it (society §5.2).",
+          "type": "number",
+          "minimum": 0,
+          "default": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "Housing": {
+      "description": "Housed stage: the households of the cities and towns of a kingdom, those of the factions first (society §6).",
+      "type": "object",
+      "properties": {
+        "FactionHouseholds": {
+          "description": "How many households a faction gets where the cities and towns of its kingdom hold persons for them: at its seat first, then in the other cities and towns by rank. A faction has fewer where no fitting person is left (society §6).",
+          "type": "integer",
+          "minimum": 0,
+          "default": 2
+        },
+        "FamilySizeWeights": {
+          "description": "The relative weight of each family size: the first number is for a family of 1 person, the second for 2 and so on. A family is never larger than the persons of its race that are left in its city or town (society §6).",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "default": [
+            2,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0.5,
+            0.25
+          ]
+        },
+        "VillageWealth": {
+          "description": "The relative weight of each wealth level for a household of no faction in a village (society §6).",
+          "type": "object",
+          "properties": {
+            "Destitute": {
+              "description": "Value for a Destitute household: it lives on alms or outside the law.",
+              "type": "number",
+              "default": 0.2
+            },
+            "Poor": {
+              "description": "Value for a Poor household: unskilled labour.",
+              "type": "number",
+              "default": 3
+            },
+            "Common": {
+              "description": "Value for a Common household: land or a simple trade.",
+              "type": "number",
+              "default": 5
+            },
+            "Comfortable": {
+              "description": "Value for a Comfortable household: a skilled trade, a shop or a small office.",
+              "type": "number",
+              "default": 1
+            },
+            "Rich": {
+              "description": "Value for a Rich household: capital, learning, high office or rule.",
+              "type": "number",
+              "default": 0.1
+            }
+          },
+          "required": [
+            "Destitute",
+            "Poor",
+            "Common",
+            "Comfortable",
+            "Rich"
+          ],
+          "additionalProperties": false
+        },
+        "TownWealth": {
+          "description": "The relative weight of each wealth level for a household of no faction in a town (society §6).",
+          "type": "object",
+          "properties": {
+            "Destitute": {
+              "description": "Value for a Destitute household: it lives on alms or outside the law.",
+              "type": "number",
+              "default": 1
+            },
+            "Poor": {
+              "description": "Value for a Poor household: unskilled labour.",
+              "type": "number",
+              "default": 3
+            },
+            "Common": {
+              "description": "Value for a Common household: land or a simple trade.",
+              "type": "number",
+              "default": 4
+            },
+            "Comfortable": {
+              "description": "Value for a Comfortable household: a skilled trade, a shop or a small office.",
+              "type": "number",
+              "default": 2
+            },
+            "Rich": {
+              "description": "Value for a Rich household: capital, learning, high office or rule.",
+              "type": "number",
+              "default": 0.3
+            }
+          },
+          "required": [
+            "Destitute",
+            "Poor",
+            "Common",
+            "Comfortable",
+            "Rich"
+          ],
+          "additionalProperties": false
+        },
+        "CityWealth": {
+          "description": "The relative weight of each wealth level for a household of no faction in a city (society §6).",
+          "type": "object",
+          "properties": {
+            "Destitute": {
+              "description": "Value for a Destitute household: it lives on alms or outside the law.",
+              "type": "number",
+              "default": 1.5
+            },
+            "Poor": {
+              "description": "Value for a Poor household: unskilled labour.",
+              "type": "number",
+              "default": 3
+            },
+            "Common": {
+              "description": "Value for a Common household: land or a simple trade.",
+              "type": "number",
+              "default": 3.5
+            },
+            "Comfortable": {
+              "description": "Value for a Comfortable household: a skilled trade, a shop or a small office.",
+              "type": "number",
+              "default": 2.5
+            },
+            "Rich": {
+              "description": "Value for a Rich household: capital, learning, high office or rule.",
+              "type": "number",
+              "default": 0.8
+            }
+          },
+          "required": [
+            "Destitute",
+            "Poor",
+            "Common",
+            "Comfortable",
+            "Rich"
+          ],
+          "additionalProperties": false
+        },
+        "FactionWealth": {
+          "description": "The relative weight of each wealth level for a household of a faction. The first household of the ruling faction is always Rich (society §6).",
+          "type": "object",
+          "properties": {
+            "Destitute": {
+              "description": "Value for a Destitute household: it lives on alms or outside the law.",
+              "type": "number",
+              "default": 0
+            },
+            "Poor": {
+              "description": "Value for a Poor household: unskilled labour.",
+              "type": "number",
+              "default": 0
+            },
+            "Common": {
+              "description": "Value for a Common household: land or a simple trade.",
+              "type": "number",
+              "default": 1
+            },
+            "Comfortable": {
+              "description": "Value for a Comfortable household: a skilled trade, a shop or a small office.",
+              "type": "number",
+              "default": 3
+            },
+            "Rich": {
+              "description": "Value for a Rich household: capital, learning, high office or rule.",
+              "type": "number",
+              "default": 2
+            }
+          },
+          "required": [
+            "Destitute",
+            "Poor",
+            "Common",
+            "Comfortable",
+            "Rich"
+          ],
+          "additionalProperties": false
+        },
+        "Servants": {
+          "description": "How many servants a household of each wealth level wants. It gets fewer where its city or town has too few persons left (society §6).",
+          "type": "object",
+          "properties": {
+            "Destitute": {
+              "description": "Value for a Destitute household: it lives on alms or outside the law.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "Min": {
+                  "description": "Smallest count, inclusive.",
+                  "type": "integer",
+                  "default": 0
+                },
+                "Max": {
+                  "description": "Largest count, inclusive.",
+                  "type": "integer",
+                  "default": 0
+                }
+              },
+              "required": [
+                "Min",
+                "Max"
+              ],
+              "additionalProperties": false
+            },
+            "Poor": {
+              "description": "Value for a Poor household: unskilled labour.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "Min": {
+                  "description": "Smallest count, inclusive.",
+                  "type": "integer",
+                  "default": 0
+                },
+                "Max": {
+                  "description": "Largest count, inclusive.",
+                  "type": "integer",
+                  "default": 0
+                }
+              },
+              "required": [
+                "Min",
+                "Max"
+              ],
+              "additionalProperties": false
+            },
+            "Common": {
+              "description": "Value for a Common household: land or a simple trade.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "Min": {
+                  "description": "Smallest count, inclusive.",
+                  "type": "integer",
+                  "default": 0
+                },
+                "Max": {
+                  "description": "Largest count, inclusive.",
+                  "type": "integer",
+                  "default": 0
+                }
+              },
+              "required": [
+                "Min",
+                "Max"
+              ],
+              "additionalProperties": false
+            },
+            "Comfortable": {
+              "description": "Value for a Comfortable household: a skilled trade, a shop or a small office.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "Min": {
+                  "description": "Smallest count, inclusive.",
+                  "type": "integer",
+                  "default": 0
+                },
+                "Max": {
+                  "description": "Largest count, inclusive.",
+                  "type": "integer",
+                  "default": 1
+                }
+              },
+              "required": [
+                "Min",
+                "Max"
+              ],
+              "additionalProperties": false
+            },
+            "Rich": {
+              "description": "Value for a Rich household: capital, learning, high office or rule.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "Min": {
+                  "description": "Smallest count, inclusive.",
+                  "type": "integer",
+                  "default": 1
+                },
+                "Max": {
+                  "description": "Largest count, inclusive.",
+                  "type": "integer",
+                  "default": 3
+                }
+              },
+              "required": [
+                "Min",
+                "Max"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "Destitute",
+            "Poor",
+            "Common",
+            "Comfortable",
+            "Rich"
+          ],
+          "additionalProperties": false
+        },
+        "HeadAge": {
+          "description": "The age of the head of a household, in years: drawn evenly from this range (society §6).",
+          "type": "object",
+          "properties": {
+            "Min": {
+              "description": "Smallest count, inclusive.",
+              "type": "integer",
+              "default": 20
+            },
+            "Max": {
+              "description": "Largest count, inclusive.",
+              "type": "integer",
+              "default": 65
+            }
+          },
+          "required": [
+            "Min",
+            "Max"
+          ],
+          "additionalProperties": false
+        },
+        "MaleHeadChance": {
+          "description": "The chance that the head of a family of two or more persons is a man, 0 to 1. A person who is alone in its family is a man or a woman with even chance (society §6).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.8
+        }
+      },
+      "additionalProperties": false
+    },
+    "People": {
+      "description": "Peopled stage: the persons of every household, with their family relations and their vocations (society §7).",
+      "type": "object",
+      "properties": {
+        "SpouseChance": {
+          "description": "The chance that the head of a family of two or more persons has a husband or a wife in the household, 0 to 1 (society §7).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.75
+        },
+        "WorkingAge": {
+          "description": "The age from which a person holds a vocation, in years. A younger person has none (society §7).",
+          "type": "integer",
+          "minimum": 0,
+          "default": 14
+        },
+        "LandWorkFactor": {
+          "description": "The factor on the share of a vocation of the sector Land and water inside a city or a town: farmers, herders and fishers mostly live in the villages, where their share counts in full. 1 gives them their full share in a city or a town too, 0 keeps them out (society §7).",
+          "type": "number",
+          "minimum": 0,
+          "default": 0.1
+        },
+        "SameVocationChance": {
+          "description": "The chance that a person of the family other than the head holds the vocation of the head, 0 to 1. Otherwise the person gets a vocation of its own that fits the wealth of the household (society §7).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.6
+        },
+        "ServantVocation": {
+          "description": "The id of the vocation of a servant of a household. A servant has no vocation when no vocation has that id (society §7).",
+          "type": "string",
+          "default": "servant"
+        }
+      },
+      "additionalProperties": false
+    },
     "Fields": {
       "description": "The four Fields: noise maps that drive climate, biomes and resources. They have no stage (§9).",
       "type": "object",
@@ -772,7 +2495,7 @@
           "additionalProperties": false
         },
         "Prosperity": {
-          "description": "Prosperity index, on a linear scale. Feeds the resources: it boosts the valuable ones (§9).",
+          "description": "Prosperity index, on a linear scale. Feeds the resources (it boosts the valuable ones), the Prospect scores and the potential population (§9, society §3.1).",
           "type": "object",
           "properties": {
             "FeatureSizeKm": {

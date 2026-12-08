@@ -7,8 +7,7 @@ namespace model;
 /// <remarks>
 /// Sited is not a state a stored kingdom is in: it needs only the foundation, so it is a pure
 /// function that can be calculated for any kingdom at any time, and it is never persisted.
-/// Stored kingdoms start at <see cref="Outlined"/>. The stages after Elevated (Planned, Settled,
-/// Housed and Peopled) are not in the generator yet.
+/// Stored kingdoms start at <see cref="Outlined"/>.
 /// </remarks>
 public enum KingdomStage
 {
@@ -20,6 +19,14 @@ public enum KingdomStage
     Detailed,
     /// <summary>Height map. Final biomes and resources.</summary>
     Elevated,
+    /// <summary>Prospects for cities, towns and villages, the potential population, the factions and the name of the kingdom.</summary>
+    Planned,
+    /// <summary>Travel network. Actual cities, towns and villages.</summary>
+    Settled,
+    /// <summary>The households of the settlements: those of the factions first, then the others.</summary>
+    Housed,
+    /// <summary>The persons of every household: name, sex, age, vocation, family relations and looks.</summary>
+    Peopled,
 }
 
 /// <summary>
@@ -45,7 +52,7 @@ public static class KingdomStageRules
     public const int BorderingRings = 1;
 
     /// <summary>The last stage: a kingdom that has reached it advances no further.</summary>
-    public const KingdomStage Last = KingdomStage.Elevated;
+    public const KingdomStage Last = KingdomStage.Peopled;
 
     /// <summary>The stage that follows, or null after the last stage.</summary>
     public static KingdomStage? Next(KingdomStage stage) =>
@@ -64,6 +71,14 @@ public static class KingdomStageRules
         KingdomStage.Detailed => new StageNeed(KingdomStage.Outlined, BorderingRings),
         // All bordering kingdoms Detailed.
         KingdomStage.Elevated => new StageNeed(KingdomStage.Detailed, BorderingRings),
+        // The kingdom Elevated. (The Prospects for cities and towns read the Detailed data only, but the stages are linear.)
+        KingdomStage.Planned => new StageNeed(KingdomStage.Elevated, 0),
+        // The kingdom and all bordering kingdoms Planned.
+        KingdomStage.Settled => new StageNeed(KingdomStage.Planned, BorderingRings),
+        // The kingdom Settled: the households read its own factions and settlements only.
+        KingdomStage.Housed => new StageNeed(KingdomStage.Settled, 0),
+        // The kingdom Housed: the persons read its own households only.
+        KingdomStage.Peopled => new StageNeed(KingdomStage.Housed, 0),
         _ => throw new ArgumentOutOfRangeException(nameof(stage)),
     };
 

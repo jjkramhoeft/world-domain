@@ -150,6 +150,323 @@
       }
     }
   },
+  "Planning": {
+    "ProspectsPerKingdom": 20,
+    "CityProspectsPerKingdom": 4,
+    "SpacingKm": 20,
+    "Weights": {
+      "Resources": 0.3,
+      "Geography": 0.15,
+      "Trade": 0.25,
+      "Climate": 0.15,
+      "Prosperity": 0.15
+    },
+    "OneOnShowScoreSum": 700,
+    "AllOnShowScoreSum": 1500,
+    "RichScore": 75,
+    "PersonsPerVillageProspect": 75,
+    "BiomePersonsForVillage": 20,
+    "VillageSpacingKm": 10,
+    "PoorScore": 62,
+    "Population": {
+      "PersonsPerKm2": 0.3,
+      "ProsperityEffect": 0.5,
+      "RacesPerKingdom": 6,
+      "MinorityRacesPerKingdom": 2,
+      "RacesPerCity": 5,
+      "RacesPerTown": 4,
+      "RacesPerVillage": 3,
+      "MinorityMinPersons": 0.5,
+      "MinorityShare": 0.05,
+      "MinorityBoost": 5,
+      "HinterlandShare": 0.02
+    },
+    "Factions": {
+      "RacePower": 5,
+      "Sharpness": 2,
+      "BaseFit": {
+        "Family": 0.35,
+        "Race": 0.12,
+        "Vocation": 0.05,
+        "Belief": 0.05,
+        "Magic": 0,
+        "Place": 0.1
+      },
+      "Tension": {
+        "Contest": 0.25,
+        "RoughLand": 0.2,
+        "RivalSeat": 0.2,
+        "PreciousFinds": 0.15,
+        "PoorLand": 0.2
+      },
+      "OppositionTension": 0.5,
+      "TensionJitter": 0.2,
+      "OppositionMinPersons": 400,
+      "Cleavage": {
+        "Family": {
+          "Family": 3,
+          "Race": 2,
+          "Vocation": 2,
+          "Belief": 2,
+          "Magic": 1,
+          "Place": 2
+        },
+        "Race": {
+          "Family": 2,
+          "Race": 3,
+          "Vocation": 1,
+          "Belief": 1,
+          "Magic": 1,
+          "Place": 1
+        },
+        "Vocation": {
+          "Family": 2,
+          "Race": 1,
+          "Vocation": 3,
+          "Belief": 1,
+          "Magic": 1,
+          "Place": 2
+        },
+        "Belief": {
+          "Family": 2,
+          "Race": 1,
+          "Vocation": 1,
+          "Belief": 3,
+          "Magic": 3,
+          "Place": 1
+        },
+        "Magic": {
+          "Family": 2,
+          "Race": 1,
+          "Vocation": 1,
+          "Belief": 3,
+          "Magic": 2,
+          "Place": 2
+        },
+        "Place": {
+          "Family": 3,
+          "Race": 2,
+          "Vocation": 2,
+          "Belief": 1,
+          "Magic": 1,
+          "Place": 1
+        }
+      },
+      "Favour": {
+        "RoughLand": {
+          "Family": 1,
+          "Race": 2,
+          "Vocation": 0,
+          "Belief": 1,
+          "Magic": 0,
+          "Place": 2
+        },
+        "RivalSeat": {
+          "Family": 2,
+          "Race": 0,
+          "Vocation": 2,
+          "Belief": 0,
+          "Magic": 0,
+          "Place": 2
+        },
+        "PreciousFinds": {
+          "Family": 2,
+          "Race": 0,
+          "Vocation": 2,
+          "Belief": 0,
+          "Magic": 0,
+          "Place": 0
+        },
+        "PoorLand": {
+          "Family": 0,
+          "Race": 1,
+          "Vocation": 0,
+          "Belief": 2,
+          "Magic": 0,
+          "Place": 2
+        }
+      },
+      "PersonsPerLesserFaction": 750,
+      "MaxLesserFactions": 4,
+      "LesserFit": 0.75,
+      "LesserJitter": 0.1,
+      "FavouriteColourWeight": 4,
+      "OtherColourWeight": 0.05,
+      "TakenColourFactor": 0,
+      "ColourContrast": 0.25,
+      "Indices": {
+        "Grain": {
+          "Low": 0.17,
+          "High": 0.45
+        },
+        "Livestock": {
+          "Low": 0.33,
+          "High": 0.53
+        },
+        "Horses": {
+          "Low": 0.22,
+          "High": 0.4
+        },
+        "OpenLand": {
+          "Low": 0.25,
+          "High": 0.66
+        },
+        "Forest": {
+          "Low": 0.29,
+          "High": 0.69
+        },
+        "ColdLand": {
+          "Low": 0.1,
+          "High": 0.6
+        },
+        "DryLand": {
+          "Low": 0.1,
+          "High": 0.6
+        },
+        "RoughLand": {
+          "Low": 0,
+          "High": 0.45
+        },
+        "TradeFactor": {
+          "Low": 0.5,
+          "High": 1
+        },
+        "Harbours": {
+          "Low": 0,
+          "High": 4
+        },
+        "Prosperity": {
+          "Low": 0.33,
+          "High": 0.69
+        },
+        "RichProspects": {
+          "Low": 0,
+          "High": 9
+        },
+        "ProspectsOnShow": {
+          "Low": 6,
+          "High": 19
+        },
+        "Ore": {
+          "Low": 0.03,
+          "High": 0.18
+        },
+        "Precious": {
+          "Low": 0,
+          "High": 0.06
+        },
+        "Supernatural": {
+          "Low": 0.014,
+          "High": 0.032
+        },
+        "Persons": {
+          "Low": 800,
+          "High": 3000
+        },
+        "SmallKingdom": {
+          "Low": 300,
+          "High": 1300
+        },
+        "LargestRace": {
+          "Low": 0.24,
+          "High": 0.32
+        },
+        "PoorProspects": {
+          "Low": 0,
+          "High": 0.5
+        },
+        "UnevenProsperity": {
+          "Low": 0.1,
+          "High": 0.5
+        }
+      }
+    },
+    "Names": {
+      "SmallKingdomPersons": 1250,
+      "LargeKingdomPersons": 2500
+    }
+  },
+  "Settlement": {
+    "CityShare": 0.3333333333333333,
+    "TownShare": 0.3333333333333333,
+    "VillageShare": 0.3333333333333333,
+    "RankExponent": 1
+  },
+  "Housing": {
+    "FactionHouseholds": 2,
+    "FamilySizeWeights": [
+      2,
+      3,
+      3,
+      3,
+      2,
+      1,
+      0.5,
+      0.25
+    ],
+    "VillageWealth": {
+      "Destitute": 0.2,
+      "Poor": 3,
+      "Common": 5,
+      "Comfortable": 1,
+      "Rich": 0.1
+    },
+    "TownWealth": {
+      "Destitute": 1,
+      "Poor": 3,
+      "Common": 4,
+      "Comfortable": 2,
+      "Rich": 0.3
+    },
+    "CityWealth": {
+      "Destitute": 1.5,
+      "Poor": 3,
+      "Common": 3.5,
+      "Comfortable": 2.5,
+      "Rich": 0.8
+    },
+    "FactionWealth": {
+      "Destitute": 0,
+      "Poor": 0,
+      "Common": 1,
+      "Comfortable": 3,
+      "Rich": 2
+    },
+    "Servants": {
+      "Destitute": {
+        "Min": 0,
+        "Max": 0
+      },
+      "Poor": {
+        "Min": 0,
+        "Max": 0
+      },
+      "Common": {
+        "Min": 0,
+        "Max": 0
+      },
+      "Comfortable": {
+        "Min": 0,
+        "Max": 1
+      },
+      "Rich": {
+        "Min": 1,
+        "Max": 3
+      }
+    },
+    "HeadAge": {
+      "Min": 20,
+      "Max": 65
+    },
+    "MaleHeadChance": 0.8
+  },
+  "People": {
+    "SpouseChance": 0.75,
+    "WorkingAge": 14,
+    "LandWorkFactor": 0.1,
+    "SameVocationChance": 0.6,
+    "ServantVocation": "servant"
+  },
   "Fields": {
     "Precipitation": {
       "FeatureSizeKm": 80,

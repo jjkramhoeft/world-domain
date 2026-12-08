@@ -74,13 +74,25 @@ app.MapGet("/api/legend", () => Results.Json(new
         f.Unit,
         Bands = MapRenderer.FieldBands(f.Kind).Select(b => new { b.From, b.To, Colour = WorldHost.Hex(b.Colour) }),
     }),
+    Prospects = ProspectClass.All.Reverse().Select(c => new { c.Name, Colour = WorldHost.Hex(MapRenderer.ProspectColour(c)) }),
+    Travel = TravelLink.All.Select(t => new { t.Name, Colour = WorldHost.Hex(MapRenderer.TravelColour(t)) }),
 }, WorldHost.Json));
 
-// The kingdom, county and hamlet at a point. Looking takes the kingdom to Detailed; with final=true to Elevated.
-app.MapGet("/api/inspect", (double x, double y, bool? final, WorldHost host) =>
+// The kingdom, county and hamlet at a point. Looking takes the kingdom to Detailed; with final=true to Elevated,
+// with plan=true to Planned, with settle=true to Settled and with people=true to Peopled.
+app.MapGet("/api/inspect", (double x, double y, bool? final, bool? plan, bool? settle, bool? people, WorldHost host) =>
     double.IsFinite(x + y)
-        ? Results.Json(host.Inspect(new WorldPoint(x, y), final ?? false), WorldHost.Json)
+        ? Results.Json(host.Inspect(new WorldPoint(x, y), final ?? false, plan ?? false, settle ?? false, people ?? false), WorldHost.Json)
         : Results.BadRequest());
+
+// The names of the Prospects on show in a rectangle of the world, which the browser sets to the current view.
+app.MapGet("/api/places", (double left, double top, double width, double height, WorldHost host) =>
+{
+    if (!(width > 0 && height > 0) || !double.IsFinite(left + top + width + height)) return Results.BadRequest();
+    return host.PlaceLabels(left, top, width, height) is { } labels
+        ? Results.Json(labels, WorldHost.Json)
+        : Results.BadRequest();
+});
 
 app.Run();
 
@@ -92,6 +104,11 @@ static Rgb BiomeColour(Biome biome)
 
 namespace MapDemo
 {
+    /// <summary>The label of a Prospect on show: where it is placed, the name of a settlement on it and what it is for.</summary>
+    /// <param name="Kind">Capital, City, Town or Village. The capital is the seat of the ruling faction, whatever its Prospect is for.</param>
+    /// <param name="Realm">On a capital: the name of the kingdom. Null elsewhere.</param>
+    public sealed record PlaceLabel(double X, double Y, string Name, string Kind, string? Realm);
+
     /// <summary>Holds the one foundation of the demo and its generated world. The world is not thread-safe, so every use is serialised.</summary>
     public sealed class WorldHost
     {
@@ -169,6 +186,8 @@ namespace MapDemo
                 OtherBorders = set.Contains("otherborders"),
                 Rivers = set.Contains("rivers"),
                 Lakes = set.Contains("lakes"),
+                Prospects = set.Contains("prospects"),
+                Travel = set.Contains("travel"),
                 Hillshade = set.Contains("hillshade"),
                 FinalBiomes = set.Contains("final"),
                 InitialTemperature = set.Contains("temperature"),
@@ -194,17 +213,82 @@ namespace MapDemo
             }
         }
 
+        /// <summary>The most households of a settlement the inspection lists.</summary>
+        public const int MaxHouseholdsShown = 25;
+
+        /// <summary>The looks of a person as one line: what a portrait is to show.</summary>
+        private static string DescribeLooks(Looks looks)
+        {
+            var parts = new List<string?>
+            {
+                looks.SkinColor?.Description,
+                looks.EyeColor?.Description,
+                looks.HairColor?.Description,
+                looks.Hairstyle is { } hairstyle ? "hair: " + hairstyle.Name.ToLowerInvariant() : null,
+                looks.Outfit is { } outfit
+                    ? $"{outfit.Name.ToLowerInvariant()} in {(outfit.MainColour ?? looks.OutfitMainColor)?.Name.ToLowerInvariant() ?? "undyed"} and {(outfit.AccentColour ?? looks.OutfitAccentColor)?.Name.ToLowerInvariant() ?? "undyed"}"
+                    : null,
+                looks.Accessories.Count > 0 ? string.Join(", ", looks.Accessories.Select(a => a.Name.ToLowerInvariant())) : null,
+            };
+            return string.Join("; ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+        }
+
+        /// <summary>
+        /// The names of the Prospects on show whose spot lies in a rectangle of the world, for the
+        /// labels of the map. The label of a capital also carries the name of the kingdom. It takes
+        /// the kingdoms in the rectangle to Planned, as the Prospects layer of the tiles does. Null
+        /// when the rectangle holds too many kingdoms: the labels are not for the widest view.
+        /// </summary>
+        public PlaceLabel[]? PlaceLabels(double left, double top, double width, double height)
+        {
+            const int MaxKingdoms = 240;
+            lock (_gate)
+            {
+                var cells = _world.Cells;
+
+                // The kingdoms with land or sea in the rectangle: kingdom borders follow the hamlets, so they are sampled.
+                var step = cells.KingdomSize / 8;
+                if ((width / step + 3) * (height / step + 3) > 40_000) return null;
+                var kingdoms = new HashSet<GridCoord>();
+                for (var y = top - step; y <= top + height + step; y += step)
+                    for (var x = left - step; x <= left + width + step; x += step)
+                        kingdoms.Add(cells.CellAt(new WorldPoint(x, y)).Kingdom);
+                if (kingdoms.Count > MaxKingdoms) return null;
+
+                var labels = new List<PlaceLabel>();
+                foreach (var coord in kingdoms.OrderBy(k => k.Key))
+                {
+                    var kingdom = _world.Advance(new KingdomId(coord), KingdomStage.Planned);
+                    var capital = kingdom.Seat;
+                    foreach (var prospect in kingdom.Prospects)
+                    {
+                        if (!prospect.OnShow || prospect.Name is null) continue;
+                        var spot = prospect.Spot;
+                        if (spot.X < left || spot.X > left + width || spot.Y < top || spot.Y > top + height) continue;
+                        var isCapital = ReferenceEquals(prospect, capital);
+                        labels.Add(new PlaceLabel(
+                            spot.X, spot.Y, prospect.Name,
+                            isCapital ? "Capital" : prospect.For.Name,
+                            isCapital ? kingdom.Name : null));
+                    }
+                }
+                return labels.ToArray();
+            }
+        }
+
         /// <summary>
         /// The kingdom, the county and the hamlet at a point, read off the domain model. The kingdom
-        /// is taken to Detailed, or to Elevated when the final form is asked for.
+        /// is taken to Detailed, to Elevated when the final form is asked for, to Planned when its
+        /// Prospects and factions are, to Settled when its settlements are, or to Peopled when
+        /// its households and persons are.
         /// </summary>
-        public object Inspect(WorldPoint point, bool final)
+        public object Inspect(WorldPoint point, bool final, bool plan, bool settle, bool people)
         {
             lock (_gate)
             {
                 var id = _world.KingdomAt(point);
                 var stage = _world.StageOf(id);
-                var wanted = final ? KingdomStage.Elevated : KingdomStage.Detailed;
+                var wanted = people ? KingdomStage.Peopled : settle ? KingdomStage.Settled : plan ? KingdomStage.Planned : final ? KingdomStage.Elevated : KingdomStage.Detailed;
                 var kingdom = _world.Advance(id, stage > wanted ? stage : wanted);
 
                 var cell = _world.Cells.CellAt(point);
@@ -212,6 +296,14 @@ namespace MapDemo
                 var hamlet = county.Hamlets.First(h => h.Id.Coord == cell.Hamlet);
                 var climate = hamlet.Climate;
                 double? height = kingdom.HeightMap is { } map && !hamlet.IsOcean ? Math.Round(map.Sample(point)) : null;
+                var planned = kingdom.Stage >= KingdomStage.Planned;
+                var prospect = kingdom.Prospects.FirstOrDefault(p => p.Hamlet == hamlet.Id);
+                var capital = kingdom.Seat;
+                var settled = kingdom.Stage >= KingdomStage.Settled;
+                var settlement = kingdom.Settlements.FirstOrDefault(s => s.Hamlet == hamlet.Id);
+                var households = settlement is null || kingdom.Stage < KingdomStage.Peopled
+                    ? null
+                    : kingdom.Households.Where(h => h.Settlement == settlement.Id).ToList();
 
                 return new
                 {
@@ -219,12 +311,55 @@ namespace MapDemo
                     Kingdom = new
                     {
                         Id = kingdom.Id.ToString(),
+                        kingdom.Name,
                         Stage = kingdom.Stage.ToString(),
                         kingdom.HasSeaAccess,
                         Counties = kingdom.Counties.Count,
                         LandCounties = kingdom.LandCounties.Count(),
                         Hamlets = kingdom.Hamlets.Count(),
                         Lakes = kingdom.Lakes.Count,
+                        Persons = kingdom.Population?.Total,
+                        Capital = capital?.Name,
+                        Races = kingdom.Population?.Races
+                            .Where(r => r.Standing != RaceStanding.Absent)
+                            .OrderByDescending(r => r.Persons)
+                            .Select(r => new { r.Race.Name, r.Persons, Minority = r.Standing == RaceStanding.Minority }),
+                        Prospects = planned
+                            ? new
+                            {
+                                // Once settled, the settlements are counted: the capital is a city whatever its Prospect is for.
+                                Cities = settled ? kingdom.Settlements.Count(s => s.IsCity) : kingdom.Prospects.Count(p => p.OnShow && p.ForCity),
+                                Towns = settled ? kingdom.Settlements.Count(s => s.IsTown) : kingdom.Prospects.Count(p => p.OnShow && p.ForTown),
+                                Villages = settled ? kingdom.Settlements.Count(s => s.IsVillage) : kingdom.Prospects.Count(p => p.OnShow && p.ForVillage),
+                                Hidden = kingdom.Prospects.Count(p => !p.OnShow),
+                            }
+                            : null,
+                        Living = settled
+                            ? new
+                            {
+                                Cities = kingdom.CityPersons,
+                                Towns = kingdom.TownPersons,
+                                Villages = kingdom.VillagePersons,
+                                Rural = kingdom.RuralPersons,
+                                Routes = kingdom.Routes.Count,
+                                Households = kingdom.Stage >= KingdomStage.Housed ? kingdom.Households.Count : (int?)null,
+                            }
+                            : null,
+                        Factions = planned
+                            ? kingdom.Factions.Select(f => new
+                            {
+                                Role = f.Role.Name,
+                                Form = f.Form.Name,
+                                Type = f.Type.Name,
+                                Kind = f.Kind is { } kind ? WorldGenerator.Factions.FactionRules.KindName(kind) : null,
+                                LeadRace = f.LeadRace.Name,
+                                Seat = f.Seat is { } seat ? kingdom.Prospects.FirstOrDefault(p => p.Hamlet == seat)?.Name : null,
+                                Ground = f.Ground?.Name,
+                                Grip = Math.Round(f.Grip, 2),
+                                MainColor = f.MainColor?.Hex,
+                                SecondaryColor = f.SecondaryColor?.Hex,
+                            })
+                            : null,
                     },
                     County = new
                     {
@@ -260,6 +395,53 @@ namespace MapDemo
                         Flora = hamlet.Flora.Select(f => f.Name),
                         Fauna = hamlet.Fauna.Select(f => f.Name),
                     },
+                    Prospect = prospect is null
+                        ? null
+                        : new
+                        {
+                            prospect.Name,
+                            For = ReferenceEquals(prospect, capital) ? "Capital" : prospect.For.Name,
+                            Class = prospect.Class.Name,
+                            Score = Math.Round(prospect.Score),
+                            prospect.OnShow,
+                            Races = prospect.Races.Select(r => r.Name),
+                        },
+                    Settlement = settlement is null
+                        ? null
+                        : new
+                        {
+                            settlement.Name,
+                            Kind = settlement.Capital ? "Capital" : settlement.Kind.Name,
+                            settlement.Rank,
+                            settlement.Persons,
+                            Races = settlement.Races.Where(r => r.Persons > 0).Select(r => new { r.Race.Name, r.Persons }),
+                        },
+                    // The households of the settlement, the first ones only: a city holds hundreds.
+                    Households = households is null
+                        ? null
+                        : new
+                        {
+                            households.Count,
+                            Shown = households.Take(MaxHouseholdsShown).Select(h => new
+                            {
+                                h.Surname,
+                                Race = h.Race.Name,
+                                Wealth = h.Wealth.Name,
+                                Faction = h.Faction is { } fid && kingdom.Factions.FirstOrDefault(f => f.Id == fid) is { } faction
+                                    ? faction.Kind is { } kind ? WorldGenerator.Factions.FactionRules.KindName(kind) : faction.Form.Name
+                                    : null,
+                                Persons = h.Persons.Select(p => new
+                                {
+                                    p.Name,
+                                    p.Age,
+                                    Sex = p.Sex.Name,
+                                    Role = p.Role.Name,
+                                    Race = p.Race.Name,
+                                    Vocation = p.Vocation?.Name,
+                                    Looks = p.Looks is null ? null : DescribeLooks(p.Looks),
+                                }),
+                            }),
+                        },
                 };
             }
         }

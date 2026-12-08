@@ -1,0 +1,73 @@
+namespace model;
+
+/// <summary>
+/// A Household: a family and its servants, living in one settlement
+/// (society-generation.md section 6). A household shares its wealth and its faction. Its identity
+/// is the kingdom and the slot. Everything in it is derived data.
+/// </summary>
+public class Household
+{
+    /// <summary>
+    /// The identity: the kingdom and the slot in it, the index among the households of the
+    /// kingdom. The households of the factions come first, by faction and round, then the others
+    /// by the rank of their settlement.
+    /// </summary>
+    public HouseholdId Id { get; set; }
+
+    /// <summary>The settlement the household lives in.</summary>
+    public SettlementId Settlement { get; set; }
+
+    /// <summary>The faction the household belongs to. Null for a household of no faction.</summary>
+    public FactionId? Faction { get; set; }
+
+    /// <summary>The race of the family.</summary>
+    public required Race Race { get; set; }
+
+    /// <summary>How well off the household is.</summary>
+    public required WealthLevel Wealth { get; set; }
+
+    /// <summary>The surname of the family. The households of one faction of the type Family are one house and share it.</summary>
+    public required string Surname { get; set; }
+
+    /// <summary>The sex of the head of the household.</summary>
+    public required Sex HeadSex { get; set; }
+
+    /// <summary>The age of the head of the household, in years at the start of play.</summary>
+    public int HeadAge { get; set; }
+
+    /// <summary>How many persons the family holds, the head included. At least 1.</summary>
+    public int Family { get; set; }
+
+    /// <summary>The servants of the household, per race, in the order of the races of the settlement. Empty without servants.</summary>
+    public List<RacePersons> Servants { get; set; }
+
+    /// <summary>
+    /// The household is a branch of a house: how its head is kin of the head of the first
+    /// household of the house. Null otherwise.
+    /// </summary>
+    public HouseholdKin? Kin { get; set; }
+
+    /// <summary>
+    /// The persons of the household, by slot: the head, then the family, then the servants. From
+    /// the Peopled stage of the kingdom on.
+    /// </summary>
+    public List<Person> Persons { get; set; }
+
+    public Household()
+    {
+        Servants = [];
+        Persons = [];
+    }
+
+    /// <summary>How many servants the household holds.</summary>
+    public long ServantCount => Servants.Sum(s => s.Persons);
+
+    /// <summary>How many persons the household holds: the family and the servants.</summary>
+    public long Size => Family + ServantCount;
+
+    /// <summary>The slot of the household in its kingdom.</summary>
+    public int Slot => Id.Slot;
+
+    /// <summary>The head of the household; null before the Peopled stage.</summary>
+    public Person? Head => Persons.FirstOrDefault();
+}

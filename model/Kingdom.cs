@@ -18,7 +18,10 @@ public class Kingdom
     /// <summary>How far the generation has taken the kingdom. A stored kingdom starts at Outlined.</summary>
     public KingdomStage Stage { get; set; }
 
-    /// <summary>Not generated yet.</summary>
+    /// <summary>
+    /// The name of the kingdom, from the kingdom-name generator (society-generation.md section
+    /// 4.10). From the Planned stage on; null in a kingdom without a ruling faction.
+    /// </summary>
     public string? Name { get; set; }
 
     /// <summary>Not generated yet.</summary>
@@ -45,6 +48,47 @@ public class Kingdom
     /// <summary>The height map of the kingdom. From the Elevated stage on.</summary>
     public HeightMap? HeightMap { get; set; }
 
+    /// <summary>
+    /// The Prospects of the kingdom: those for cities first, then those for towns, then those
+    /// for villages. From the Planned stage on.
+    /// </summary>
+    public List<Prospect> Prospects { get; set; }
+
+    /// <summary>The potential population of the kingdom, per race. From the Planned stage on.</summary>
+    public PotentialPopulation? Population { get; set; }
+
+    /// <summary>
+    /// The factions of the kingdom, by slot: the ruling faction, the opposition when there is
+    /// one, then the lesser factions. From the Planned stage on; empty in a kingdom without persons.
+    /// </summary>
+    public List<Faction> Factions { get; set; }
+
+    /// <summary>
+    /// The cities, towns and villages of the kingdom, by rank: one on every Prospect on show.
+    /// From the Settled stage on.
+    /// </summary>
+    public List<Settlement> Settlements { get; set; }
+
+    /// <summary>
+    /// The persons outside every settlement: one entry for every race, in the order of
+    /// <see cref="Race.All"/>. With the default shares nobody. From the Settled stage on.
+    /// </summary>
+    public List<RacePersons> Rural { get; set; }
+
+    /// <summary>
+    /// The routes of the travel network that this kingdom decides: roads, river routes and sea
+    /// lanes between the Prospects for cities and towns on show. A route can run to a Prospect
+    /// of another kingdom. From the Settled stage on.
+    /// </summary>
+    public List<TravelRoute> Routes { get; set; }
+
+    /// <summary>
+    /// The households of the settlements of the kingdom, by slot: those of the factions first,
+    /// then the others by the rank of their settlement. From the Housed stage on. A household
+    /// holds its persons from the Peopled stage on.
+    /// </summary>
+    public List<Household> Households { get; set; }
+
     public Kingdom()
     {
         Stage = KingdomStage.Outlined;
@@ -52,7 +96,44 @@ public class Kingdom
         Counties = [];
         Color = null;
         Lakes = [];
+        Prospects = [];
+        Population = null;
+        Factions = [];
+        Settlements = [];
+        Rural = [];
+        Routes = [];
+        Households = [];
     }
+
+    /// <summary>The persons of every household of the kingdom, by household and by slot in it. Empty before the Peopled stage.</summary>
+    public IEnumerable<Person> Persons => Households.SelectMany(h => h.Persons);
+
+    /// <summary>The capital of the kingdom; null in a kingdom without a ruling faction or without a Prospect on show.</summary>
+    public Settlement? Capital => Settlements.FirstOrDefault(s => s.Capital);
+
+    /// <summary>The persons that live in the cities of the kingdom.</summary>
+    public long CityPersons => Settlements.Where(s => s.IsCity).Sum(s => s.Persons);
+
+    /// <summary>The persons that live in the towns of the kingdom.</summary>
+    public long TownPersons => Settlements.Where(s => s.IsTown).Sum(s => s.Persons);
+
+    /// <summary>The persons that live in the villages of the kingdom.</summary>
+    public long VillagePersons => Settlements.Where(s => s.IsVillage).Sum(s => s.Persons);
+
+    /// <summary>The persons that live outside every settlement.</summary>
+    public long RuralPersons => Rural.Sum(r => r.Persons);
+
+    /// <summary>The ruling faction; null in a kingdom without persons.</summary>
+    public Faction? Ruling => Factions.FirstOrDefault(f => f.Role == FactionRole.Ruling);
+
+    /// <summary>The opposition; null when the kingdom has none.</summary>
+    public Faction? Opposition => Factions.FirstOrDefault(f => f.Role == FactionRole.Opposition);
+
+    /// <summary>The lesser factions, by slot.</summary>
+    public IEnumerable<Faction> Lesser => Factions.Where(f => f.Role == FactionRole.Lesser);
+
+    /// <summary>The capital-to-be: the Prospect the ruling faction sits on; null without one.</summary>
+    public Prospect? Seat => Ruling?.Seat is { } seat ? Prospects.FirstOrDefault(p => p.Hamlet == seat) : null;
 
     public IEnumerable<County> LandCounties => Counties.Where(c => !c.IsOcean);
     public IEnumerable<County> OceanCounties => Counties.Where(c => c.IsOcean);

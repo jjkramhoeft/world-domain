@@ -1,0 +1,49 @@
+namespace model;
+
+/// <summary>
+/// A Settlement: a city, a town or a village on a Prospect on show
+/// (society-generation.md section 5.2). Its identity is the kingdom and the slot. Everything in
+/// it is derived data.
+/// </summary>
+public class Settlement
+{
+    /// <summary>The identity: the kingdom and the slot in it, the index of its Prospect among the Prospects of the kingdom.</summary>
+    public SettlementId Id { get; set; }
+
+    /// <summary>Its name: the name of its Prospect (society-generation.md section 5.3). No other settlement of the kingdom has it.</summary>
+    public required string Name { get; set; }
+
+    /// <summary>A city, a town or a village. The capital is a city whatever its Prospect is for.</summary>
+    public required SettlementKind Kind { get; set; }
+
+    /// <summary>The city is the capital of the kingdom: the seat of its ruling faction.</summary>
+    public bool Capital { get; set; }
+
+    /// <summary>The hamlet of its Prospect.</summary>
+    public HamletId Hamlet { get; set; }
+
+    /// <summary>Its rank among the settlements of the kingdom, from 1: the capital, the other cities, the towns, then the villages.</summary>
+    public int Rank { get; set; }
+
+    /// <summary>How many persons live in it.</summary>
+    public long Persons { get; set; }
+
+    /// <summary>
+    /// The persons of each of its races, in the order of the races of the Prospect: the largest
+    /// around it first and the drawn one last. A race of the list can hold nobody in a small
+    /// place. A village lists the races that live in it only.
+    /// </summary>
+    public List<RacePersons> Races { get; set; }
+
+    public Settlement()
+    {
+        Races = [];
+    }
+
+    /// <summary>The slot of the settlement in its kingdom.</summary>
+    public int Slot => Id.Slot;
+
+    public bool IsCity => Kind == SettlementKind.City;
+    public bool IsTown => Kind == SettlementKind.Town;
+    public bool IsVillage => Kind == SettlementKind.Village;
+}

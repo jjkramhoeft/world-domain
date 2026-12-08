@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace model;
 
 // Every parameter carries a [Description]: what it does, its unit and the section of
-// docs/map-generation.md it belongs to. docs/parameter-set.schema.json is generated from these
+// docs/map-generation.md or docs/society-generation.md it belongs to. docs/parameter-set.schema.json is generated from these
 // (ParameterSetSchema), so a description is written once, here.
 
 /// <summary>
@@ -16,11 +16,7 @@ namespace model;
 /// bedrocks and the other lists the generation works with are not in it: they are the
 /// reference types of model/static, which are defined in code.
 /// </summary>
-/// <remarks>
-/// It holds the stages the generator has so far: Sited to Elevated. The parameters of the
-/// Prospects, the potential population, the factions and the settlements come with their stages.
-/// </remarks>
-[Description("The set of all map and world parameters of a foundation, grouped by kingdom generation stage. A parameter that is left out keeps its default. Section numbers refer to docs/map-generation.md.")]
+[Description("The set of all map and world parameters of a foundation, grouped by kingdom generation stage. A parameter that is left out keeps its default. Section numbers refer to docs/map-generation.md, and those marked society to docs/society-generation.md.")]
 public sealed record ParameterSet
 {
     [Description("Sited stage: the three levels of cells, the ocean seeds and the elevation types (§3, §4, §5.1, §8).")]
@@ -34,6 +30,18 @@ public sealed record ParameterSet
 
     [Description("Elevated stage: the height map and the biomes (§12, §13).")]
     public ElevationParameters Elevation { get; init; } = new();
+
+    [Description("Planned stage: Prospects for cities and towns, which of them are on show (§15), the potential population (society §3) and the factions (society §4).")]
+    public PlanningParameters Planning { get; init; } = new();
+
+    [Description("Settled stage: the cities and towns of a kingdom, and how many of its persons live in them (society §5.2). The travel network of this stage has no parameters of its own: it connects the Prospects on show (§16).")]
+    public SettlementParameters Settlement { get; init; } = new();
+
+    [Description("Housed stage: the households of the cities and towns of a kingdom, those of the factions first (society §6).")]
+    public HousingParameters Housing { get; init; } = new();
+
+    [Description("Peopled stage: the persons of every household, with their family relations and their vocations (society §7).")]
+    public PeopleParameters People { get; init; } = new();
 
     [Description("The four Fields: noise maps that drive climate, biomes and resources. They have no stage (§9).")]
     public FieldsParameters Fields { get; init; } = new();
@@ -362,6 +370,400 @@ public sealed record BiomeParameters
     public IntRange FaunaPerHamlet { get; init; } = new(3, 6);
 }
 
+/// <summary>Parameters of the Planned stage (map-generation.md section 15, society-generation.md sections 3 and 4).</summary>
+public sealed record PlanningParameters
+{
+    [Description("Prospects per kingdom. Kingdoms with little habitable land end up with fewer (§15.5).")]
+    [Range(0, int.MaxValue)]
+    public int ProspectsPerKingdom { get; init; } = 20;
+
+    [Description("How many of a kingdom's Prospects are for cities, at most. The rest are for towns (§15.5).")]
+    [Range(0, int.MaxValue)]
+    public int CityProspectsPerKingdom { get; init; } = 4;
+
+    [Description("Smallest distance between two Prospects, in km. Prospects for cities keep 2.5 × this from each other. When a kingdom cannot fit its Prospects the spacing is relaxed by 15 % at a time, down to one hamlet size (§15.5).")]
+    public double SpacingKm { get; init; } = 20;
+
+    [Description("Weights of the five factors in the score of a hamlet. Only their proportions matter. A negative weight counts as 0; if all are 0 the plain mean is used (§15.4).")]
+    public ProspectWeights Weights { get; init; } = new();
+
+    [Description("The sum of the scores of a kingdom's Prospects at or below which only 1 of them is on show. The number on show grows evenly with the sum from here to AllOnShowScoreSum. Prospects on show are drawn on a map and connected by roads, river routes and sea lanes. With the defaults about 1 kingdom in 20 shows a single Prospect and the median kingdom shows 13 of its 20 (§15.6, §16).")]
+    [Range(0, double.MaxValue)]
+    public double OneOnShowScoreSum { get; init; } = 700;
+
+    [Description("The sum of the scores of a kingdom's Prospects at or above which all of them are on show. With the defaults about 1 kingdom in 10 shows all 20 (§15.6).")]
+    [Range(0, double.MaxValue)]
+    public double AllOnShowScoreSum { get; init; } = 1500;
+
+    [Description("A Prospect with at least this score (0 to 100) is Rich: a map draws it in gold. With the defaults about a quarter of the Prospects on show are Rich (§15.6, §17).")]
+    [Range(0, 100)]
+    public double RichScore { get; init; } = 75;
+
+    [Description("A kingdom gets one Prospect for a village for every this many persons of its potential population, and at least one where it has a person. The biomes of the kingdom share these Prospects by the persons that live in each, so the villages stand where the persons are. With a third of the persons in villages a village holds a third of this number on average (§15.7).")]
+    [Range(1, double.MaxValue)]
+    public double PersonsPerVillageProspect { get; init; } = 75;
+
+    [Description("A biome of the kingdom whose land feeds at least this many persons of the potential population gets at least one Prospect for a village, so that no peopled biome is without a village (§15.7).")]
+    [Range(0, double.MaxValue)]
+    public double BiomePersonsForVillage { get; init; } = 20;
+
+    [Description("Smallest distance between a Prospect for a village and any other Prospect, in km. It is halved where a biome cannot fit its villages otherwise, and a biome that still cannot fit them has fewer (§15.7).")]
+    [Range(0, double.MaxValue)]
+    public double VillageSpacingKm { get; init; } = 10;
+
+    [Description("A Prospect with a score (0 to 100) below this is Poor: a map draws it in bronze. The ones between are Average, in silver. With the defaults about a fifth of the Prospects on show are Poor (§15.6, §17).")]
+    [Range(0, 100)]
+    public double PoorScore { get; init; } = 62;
+
+    [Description("The potential population of a kingdom: how many persons its land can feed. The races share it (society §3).")]
+    public PopulationParameters Population { get; init; } = new();
+
+    [Description("The factions of a kingdom: its ruling faction, its opposition and its lesser factions, from the races, the biomes, the resources and the wealth of the kingdom (society §4).")]
+    public FactionParameters Factions { get; init; } = new();
+
+    [Description("The name of a kingdom: when a kingdom is small or large to the kingdom-name generator (society §4.10).")]
+    public KingdomNameParameters Names { get; init; } = new();
+}
+
+public sealed record PopulationParameters
+{
+    [Description("Persons per km² on land with a food supply of 1 at a middling Prosperity. The potential population of a hamlet is its area × this × its food supply × its Prosperity factor (society §3.1).")]
+    [Range(0, double.PositiveInfinity)]
+    public double PersonsPerKm2 { get; init; } = 0.3;
+
+    [Description("How much the Prosperity field moves the potential population of a hamlet: the factor runs from 1 − this at the lowest Prosperity to 1 + this at the highest. 0 turns the effect of Prosperity off (society §3.1).")]
+    [Range(0, 1)]
+    public double ProsperityEffect { get; init; } = 0.5;
+
+    [Description("The most races a kingdom holds: its main races and its minority races. Only they share the potential population of the kingdom. A number at or above the number of races, with no minority races, gives every race its plain share (society §3.3).")]
+    [Range(0, int.MaxValue)]
+    public int RacesPerKingdom { get; init; } = 6;
+
+    [Description("How many of the races of a kingdom are minority races: the last places, which go to the race whose turn it is in the kingdom. The other places go to the main races, the largest by their plain shares. Every race has one turn per place in every 6 × 5 block of kingdoms with the default 28 races (society §3.3).")]
+    [Range(0, int.MaxValue)]
+    public int MinorityRacesPerKingdom { get; init; } = 2;
+
+    [Description("The most races a city holds. They are races of its kingdom: the largest around the Prospect, and a last one drawn with the minority races weighted up (society §5.1).")]
+    [Range(0, int.MaxValue)]
+    public int RacesPerCity { get; init; } = 5;
+
+    [Description("The most races a town holds. They are races of its kingdom: the largest around the Prospect, and a last one drawn with the minority races weighted up (society §5.1).")]
+    [Range(0, int.MaxValue)]
+    public int RacesPerTown { get; init; } = 4;
+
+    [Description("The most races a village is open to. They are races of its kingdom: the largest around the Prospect, and a last one drawn with the minority races weighted up. A village lists those of them that live in it (society §5.1 and §5.2).")]
+    [Range(0, int.MaxValue)]
+    public int RacesPerVillage { get; init; } = 3;
+
+    [Description("How many persons of a race the land of a kingdom must feed by the plain shares for the race to take a minority place there (society §3.3).")]
+    [Range(0, double.PositiveInfinity)]
+    public double MinorityMinPersons { get; init; } = 0.5;
+
+    [Description("The share of the potential population of a kingdom that a minority race is lifted towards, 0 to 0.9. A minority race that already holds more keeps its share, and one that lives on a few hamlets only stays below it. 0 turns the lift off (society §3.4).")]
+    [Range(0, 0.9)]
+    public double MinorityShare { get; init; } = 0.05;
+
+    [Description("The factor on a minority race of the kingdom in the draw for the last race of a city or a town. 1 gives it no advantage (society §5.1).")]
+    [Range(0, double.PositiveInfinity)]
+    public double MinorityBoost { get; init; } = 5;
+
+    [Description("How much of the potential population of the whole kingdom a city or a town draws on, beside the hamlet of its Prospect and the land hamlets around it, 0 to 1. It lets a race of the kingdom that does not live nearby into the city or town (society §5.1).")]
+    [Range(0, 1)]
+    public double HinterlandShare { get; init; } = 0.02;
+}
+
+/// <summary>Parameters of the name of a kingdom (society-generation.md section 4.10).</summary>
+public sealed record KingdomNameParameters
+{
+    [Description("A kingdom with fewer persons than this is small. When the lead race of its ruling faction is human, its name can end in Duchy, Province, Len or County. With the defaults about 1 kingdom in 4 is small (society §4.10).")]
+    [Range(0, double.PositiveInfinity)]
+    public double SmallKingdomPersons { get; init; } = 1250;
+
+    [Description("A kingdom with more persons than this is large. When the lead race of its ruling faction is human, its name can start with Gran, Grand or Great. With the defaults about 1 kingdom in 5 is large (society §4.10).")]
+    [Range(0, double.PositiveInfinity)]
+    public double LargeKingdomPersons { get; init; } = 2500;
+}
+
+/// <summary>Parameters of the Settled stage: the cities and towns of a kingdom (society-generation.md section 5.2).</summary>
+public sealed record SettlementParameters
+{
+    [Description("The share of the persons of a kingdom that live in its cities, 0 to 1: a third by default. A city stands on every Prospect on show for a city and on the capital of the kingdom, and the cities share these persons by their rank. A kingdom without a city leaves the share to its villages, and every city holds at least one person where the kingdom has one for it, so the share of a whole world lies near this number, not exactly on it. If the three shares sum to more than 1, all are scaled down (society §5.2).")]
+    [Range(0, 1)]
+    public double CityShare { get; init; } = 1.0 / 3;
+
+    [Description("The share of the persons of a kingdom that live in its towns, 0 to 1: a third by default. A town stands on every other Prospect on show for a city or a town, and the towns share these persons by their rank. A kingdom without a town leaves the share to its villages, and every town holds at least one person where the kingdom has one for it (society §5.2).")]
+    [Range(0, 1)]
+    public double TownShare { get; init; } = 1.0 / 3;
+
+    [Description("The share of the persons of a kingdom that live in its villages, 0 to 1: a third by default. A village stands on every Prospect for a village. The villages also take the persons of a share that has no city or no town to go to, and where the three shares sum to 1 they take every person the cities and towns leave, so that nobody lives outside a settlement. A village holds the persons of the races that live around it (society §5.2).")]
+    [Range(0, 1)]
+    public double VillageShare { get; init; } = 1.0 / 3;
+
+    [Description("How unequal the cities and towns of a kingdom are: the weight of a city or a town is its rank in the kingdom raised to minus this. The capital has rank 1, then come the other cities, then the towns. With 1 the second city holds half the persons of the capital and the third a third; 0 gives all cities the same size and all towns the same size. The villages do not share by rank: each holds the persons around it (society §5.2).")]
+    [Range(0, double.PositiveInfinity)]
+    public double RankExponent { get; init; } = 1;
+}
+
+/// <summary>Parameters of the Housed stage: the households of the cities and towns of a kingdom (society-generation.md section 6).</summary>
+public sealed record HousingParameters
+{
+    [Description("How many households a faction gets where the cities and towns of its kingdom hold persons for them: at its seat first, then in the other cities and towns by rank. A faction has fewer where no fitting person is left (society §6).")]
+    [Range(0, int.MaxValue)]
+    public int FactionHouseholds { get; init; } = 2;
+
+    [Description("The relative weight of each family size: the first number is for a family of 1 person, the second for 2 and so on. A family is never larger than the persons of its race that are left in its city or town (society §6).")]
+    public IReadOnlyList<double> FamilySizeWeights { get; init; } = [2, 3, 3, 3, 2, 1, 0.5, 0.25];
+
+    [Description("The relative weight of each wealth level for a household of no faction in a village (society §6).")]
+    public PerWealthLevel<double> VillageWealth { get; init; } = new(0.2, 3, 5, 1, 0.1);
+
+    [Description("The relative weight of each wealth level for a household of no faction in a town (society §6).")]
+    public PerWealthLevel<double> TownWealth { get; init; } = new(1, 3, 4, 2, 0.3);
+
+    [Description("The relative weight of each wealth level for a household of no faction in a city (society §6).")]
+    public PerWealthLevel<double> CityWealth { get; init; } = new(1.5, 3, 3.5, 2.5, 0.8);
+
+    [Description("The relative weight of each wealth level for a household of a faction. The first household of the ruling faction is always Rich (society §6).")]
+    public PerWealthLevel<double> FactionWealth { get; init; } = new(0, 0, 1, 3, 2);
+
+    [Description("How many servants a household of each wealth level wants. It gets fewer where its city or town has too few persons left (society §6).")]
+    public PerWealthLevel<IntRange> Servants { get; init; } = new(new(0, 0), new(0, 0), new(0, 0), new(0, 1), new(1, 3));
+
+    [Description("The age of the head of a household, in years: drawn evenly from this range (society §6).")]
+    public IntRange HeadAge { get; init; } = new(20, 65);
+
+    [Description("The chance that the head of a family of two or more persons is a man, 0 to 1. A person who is alone in its family is a man or a woman with even chance (society §6).")]
+    [Range(0, 1)]
+    public double MaleHeadChance { get; init; } = 0.8;
+}
+
+/// <summary>Parameters of the Peopled stage: the persons of the households of a kingdom (society-generation.md section 7).</summary>
+public sealed record PeopleParameters
+{
+    [Description("The chance that the head of a family of two or more persons has a husband or a wife in the household, 0 to 1 (society §7).")]
+    [Range(0, 1)]
+    public double SpouseChance { get; init; } = 0.75;
+
+    [Description("The age from which a person holds a vocation, in years. A younger person has none (society §7).")]
+    [Range(0, int.MaxValue)]
+    public int WorkingAge { get; init; } = 14;
+
+    [Description("The factor on the share of a vocation of the sector Land and water inside a city or a town: farmers, herders and fishers mostly live in the villages, where their share counts in full. 1 gives them their full share in a city or a town too, 0 keeps them out (society §7).")]
+    [Range(0, double.PositiveInfinity)]
+    public double LandWorkFactor { get; init; } = 0.1;
+
+    [Description("The chance that a person of the family other than the head holds the vocation of the head, 0 to 1. Otherwise the person gets a vocation of its own that fits the wealth of the household (society §7).")]
+    [Range(0, 1)]
+    public double SameVocationChance { get; init; } = 0.6;
+
+    [Description("The id of the vocation of a servant of a household. A servant has no vocation when no vocation has that id (society §7).")]
+    public string ServantVocation { get; init; } = "servant";
+}
+
+/// <summary>Parameters of the factions of a kingdom (society-generation.md section 4).</summary>
+public sealed record FactionParameters
+{
+    [Description("How much the size of a race counts when the lead race of the ruling faction is drawn: the share of the race in the persons of the kingdom is raised to this power. With the default the largest race leads in about 6 kingdoms in 10 and a minority race in 1 in 100. A higher number makes the largest race lead more often (society §4.4).")]
+    [Range(0, double.PositiveInfinity)]
+    public double RacePower { get; init; } = 5;
+
+    [Description("How much the land decides the type of the ruling faction: the fit of each type is raised to this power. 1 lets the leaning of the races decide more; a high number makes the type with the best fit rule nearly always (society §4.4).")]
+    [Range(0, double.PositiveInfinity)]
+    public double Sharpness { get; init; } = 2;
+
+    [Description("The fit of each type as the ruler in a land that says nothing for it, 0 to 1. The land moves the fit from here up to 1. A higher base makes the type rule more kingdoms (society §4.4).")]
+    public PerFactionType<double> BaseFit { get; init; } = new(0.35, 0.12, 0.05, 0.05, 0, 0.10);
+
+    [Description("The weights of the five terms of the tension of a kingdom. The tension runs from 0 to their sum, 1 with the defaults (society §4.5).")]
+    public TensionWeights Tension { get; init; } = new();
+
+    [Description("The tension from which a kingdom has an opposition. With the default about 4 kingdoms in 10 have an opposition; 0.4 gives 6 in 10 and 0.6 gives 2 in 10 (society §4.5).")]
+    [Range(0, double.PositiveInfinity)]
+    public double OppositionTension { get; init; } = 0.5;
+
+    [Description("The width of the random part of the tension: a number from minus half this to plus half this is added, drawn per kingdom. 0 makes the tension alone decide (society §4.5).")]
+    [Range(0, double.PositiveInfinity)]
+    public double TensionJitter { get; init; } = 0.2;
+
+    [Description("The persons a kingdom needs to hold an opposition (society §4.5).")]
+    [Range(0, double.PositiveInfinity)]
+    public double OppositionMinPersons { get; init; } = 400;
+
+    [Description("Which type opposes which ruler: for each type of the ruling faction, the weight of each type as its opposition. A crown is opposed by a rival house first, a people by another people, a guild by a rival guild, a faith by a sect or by the mages, a free town by a lord who wants it (society §4.6).")]
+    public PerFactionType<PerFactionType<double>> Cleavage { get; init; } = new(
+        Family: new(3, 2, 2, 2, 1, 2),
+        Race: new(2, 3, 1, 1, 1, 1),
+        Vocation: new(2, 1, 3, 1, 1, 2),
+        Belief: new(2, 1, 1, 3, 3, 1),
+        Magic: new(2, 1, 1, 3, 2, 2),
+        Place: new(3, 2, 2, 1, 1, 1));
+
+    [Description("Which type of opposition each term of the tension feeds, 0 to 2. The contest has no entry: it feeds every type by its fit (society §4.6).")]
+    public TensionFavour Favour { get; init; } = new();
+
+    [Description("The persons a kingdom needs for each lesser faction: a kingdom holds at most its persons divided by this, rounded down (society §4.7).")]
+    [Range(1, double.PositiveInfinity)]
+    public double PersonsPerLesserFaction { get; init; } = 750;
+
+    [Description("The most lesser factions a kingdom holds (society §4.7).")]
+    [Range(0, int.MaxValue)]
+    public int MaxLesserFactions { get; init; } = 4;
+
+    [Description("The lowest fit, 0 to 1, with which a kind of lesser faction is taken. A lower number gives more lesser factions (society §4.7).")]
+    [Range(0, 1)]
+    public double LesserFit { get; init; } = 0.75;
+
+    [Description("The width of the random part of the fit of a kind of lesser faction: a number from minus half this to plus half this is added, drawn per kingdom and kind (society §4.7).")]
+    [Range(0, double.PositiveInfinity)]
+    public double LesserJitter { get; init; } = 0.1;
+
+    [Description("The weight of the first favourite colour of the lead race when a colour of a faction is drawn. The second favourite has half of it, the third a third and so on (society §4.9).")]
+    [Range(0, double.PositiveInfinity)]
+    public double FavouriteColourWeight { get; init; } = 4;
+
+    [Description("The weight of a colour that is not a favourite colour of the lead race when a colour of a faction is drawn. 0 keeps a faction to the favourite colours of its lead race; a higher number gives more factions a colour of their own (society §4.9).")]
+    [Range(0, double.PositiveInfinity)]
+    public double OtherColourWeight { get; init; } = 0.05;
+
+    [Description("What the weight of a colour is multiplied by in the draw for the main colour when a faction in a lower slot of the kingdom already has it as its main colour. With the default 0 no two factions of a kingdom share a main colour while there are colours left, so a ruler and its opposition never fly the same banner. 1 lets them share a main colour freely (society §4.9).")]
+    [Range(0, 1)]
+    public double TakenColourFactor { get; init; } = 0;
+
+    [Description("How much the lightness of the secondary colour must differ from that of the main colour, 0 to 1, so that the one stands out on the other. The lightness of a colour is (0.299 R + 0.587 G + 0.114 B) / 255. When no colour differs that much, the secondary colour is drawn from every other colour (society §4.9).")]
+    [Range(0, 1)]
+    public double ColourContrast { get; init; } = 0.25;
+
+    [Description("The ranges the indices of a kingdom are read through: each index runs from 0 at Low to 1 at High. The defaults are about the 10th and the 90th percentile of generated kingdoms, so a change to the map parameters can call for new ranges (society §4.3).")]
+    public FactionIndexRanges Indices { get; init; } = new();
+}
+
+[Description("A range an index is read through: 0 at Low and below, 1 at High and above, a straight line between.")]
+public sealed record IndexRange(
+    [property: Description("The value at and below which the index is 0.")] double Low,
+    [property: Description("The value at and above which the index is 1.")] double High);
+
+public sealed record TensionWeights
+{
+    [Description("Weight of the contest: the land and the races would as well carry another kind of ruler (society §4.5).")]
+    [Range(0, double.PositiveInfinity)]
+    public double Contest { get; init; } = 0.25;
+
+    [Description("Weight of rough land: hills and mountains shelter those who do not obey (society §4.5).")]
+    [Range(0, double.PositiveInfinity)]
+    public double RoughLand { get; init; } = 0.20;
+
+    [Description("Weight of a rival seat: a second Prospect on show nearly as good as the best, and far from it (society §4.5).")]
+    [Range(0, double.PositiveInfinity)]
+    public double RivalSeat { get; init; } = 0.20;
+
+    [Description("Weight of precious finds: silver and lead, gold, gems and pearls (society §4.5).")]
+    [Range(0, double.PositiveInfinity)]
+    public double PreciousFinds { get; init; } = 0.15;
+
+    [Description("Weight of poor land: Poor Prospects, and rich and poor Prospects side by side (society §4.5).")]
+    [Range(0, double.PositiveInfinity)]
+    public double PoorLand { get; init; } = 0.20;
+}
+
+public sealed record TensionFavour
+{
+    [Description("Rough land feeds a people and a commune first, then a hill lord and a faith (society §4.6).")]
+    public PerFactionType<double> RoughLand { get; init; } = new(1, 2, 0, 1, 0, 2);
+
+    [Description("A rival seat feeds a rival house, the guilds of the second city and its council (society §4.6).")]
+    public PerFactionType<double> RivalSeat { get; init; } = new(2, 0, 2, 0, 0, 2);
+
+    [Description("Precious finds feed a rival house and a guild (society §4.6).")]
+    public PerFactionType<double> PreciousFinds { get; init; } = new(2, 0, 2, 0, 0, 0);
+
+    [Description("Poor land feeds a sect and a commune first, then a subject people (society §4.6).")]
+    public PerFactionType<double> PoorLand { get; init; } = new(0, 1, 0, 2, 0, 2);
+}
+
+public sealed record FactionIndexRanges
+{
+    [Description("Grain: the mean amount of grain on the land of the kingdom (society §4.3).")]
+    public IndexRange Grain { get; init; } = new(0.17, 0.45);
+
+    [Description("Half of the index herd: the mean amount of livestock (society §4.3).")]
+    public IndexRange Livestock { get; init; } = new(0.33, 0.53);
+
+    [Description("Half of the index herd: the mean amount of horses and pack animals (society §4.3).")]
+    public IndexRange Horses { get; init; } = new(0.22, 0.40);
+
+    [Description("Open: the share of the land in Cold steppe, Temperate grassland, Savanna, Cold desert, Hot desert, Thorn scrub and Tundra (society §4.3).")]
+    public IndexRange OpenLand { get; init; } = new(0.25, 0.66);
+
+    [Description("Forest: the share of the land in the six forest biomes, Mangrove and Woodland & shrubland (society §4.3).")]
+    public IndexRange Forest { get; init; } = new(0.29, 0.69);
+
+    [Description("Cold: the share of the land in Ice & snow, Tundra and Boreal forest (society §4.3).")]
+    public IndexRange ColdLand { get; init; } = new(0.1, 0.6);
+
+    [Description("Dry: the share of the land in Hot desert, Cold desert, Cold steppe and Thorn scrub (society §4.3).")]
+    public IndexRange DryLand { get; init; } = new(0.1, 0.6);
+
+    [Description("Rough: the share of the land in Hills counties plus 1.5 times the share in Mountains counties (society §4.3).")]
+    public IndexRange RoughLand { get; init; } = new(0, 0.45);
+
+    [Description("Half of the index trade: the best Trade factor of a Prospect on show (society §4.3).")]
+    public IndexRange TradeFactor { get; init; } = new(0.5, 1);
+
+    [Description("Half of the index trade: the number of Prospects on show with a harbour or a navigable river mouth (society §4.3).")]
+    public IndexRange Harbours { get; init; } = new(0, 4);
+
+    [Description("Half of the index wealth: the mean Prosperity factor of the Prospects of the kingdom (society §4.3).")]
+    public IndexRange Prosperity { get; init; } = new(0.33, 0.69);
+
+    [Description("Half of the index wealth: the number of Rich Prospects on show (society §4.3).")]
+    public IndexRange RichProspects { get; init; } = new(0, 9);
+
+    [Description("Urban: the number of Prospects on show (society §4.3).")]
+    public IndexRange ProspectsOnShow { get; init; } = new(6, 19);
+
+    [Description("Ore: the shares of the land with a listed amount of iron ore, copper ore, tin, silver and lead, gold, gems and pearls and salt, added (society §4.3).")]
+    public IndexRange Ore { get; init; } = new(0.03, 0.18);
+
+    [Description("Precious: the shares of the land with a listed amount of silver and lead, gold and gems and pearls, added (society §4.3).")]
+    public IndexRange Precious { get; init; } = new(0, 0.06);
+
+    [Description("Arcane: the mean over the land of how far the Supernatural field lies above 60, from 0 at 60 to 1 at 100 (society §4.3).")]
+    public IndexRange Supernatural { get; init; } = new(0.014, 0.032);
+
+    [Description("People: the persons of the kingdom (society §4.3).")]
+    public IndexRange Persons { get; init; } = new(800, 3000);
+
+    [Description("Small: the persons of the kingdom, read the other way round: the index is 1 at Low and below and 0 at High and above (society §4.3).")]
+    public IndexRange SmallKingdom { get; init; } = new(300, 1300);
+
+    [Description("Mixed: the share of the largest race in the persons of the kingdom, read the other way round: the index is 1 at Low and below and 0 at High and above (society §4.3).")]
+    public IndexRange LargestRace { get; init; } = new(0.24, 0.32);
+
+    [Description("Poor: the share of the Prospects on show that are Poor (society §4.3).")]
+    public IndexRange PoorProspects { get; init; } = new(0, 0.5);
+
+    [Description("Uneven: the highest Prosperity factor of a Prospect on show minus the lowest (society §4.3).")]
+    public IndexRange UnevenProsperity { get; init; } = new(0.1, 0.5);
+}
+
+public sealed record ProspectWeights
+{
+    [Description("Weight of the resources factor: food, fresh water, building materials and fuel, fish and trade goods on and around the hamlet (§15.3).")]
+    public double Resources { get; init; } = 0.3;
+
+    [Description("Weight of the geography factor: buildable ground, waterside and defence (§15.3).")]
+    public double Geography { get; init; } = 0.15;
+
+    [Description("Weight of the trade factor: gateways (river mouths, harbours, heads of navigation, confluences) and how much of the kingdom's food is within reach (§15.3).")]
+    public double Trade { get; init; } = 0.25;
+
+    [Description("Weight of the climate factor: a comfortable temperature and enough moisture (§15.3).")]
+    public double Climate { get; init; } = 0.15;
+
+    [Description("Weight of the prosperity factor: the Prosperity field at the spot (§15.3).")]
+    public double Prosperity { get; init; } = 0.15;
+}
+
 /// <summary>The four Fields. They have no generation stage.</summary>
 public sealed record FieldsParameters
 {
@@ -377,7 +779,7 @@ public sealed record FieldsParameters
         Distribution = [new(0.055, -10), new(0.09, -3), new(0.21, 3), new(0.59, 18)],
     };
 
-    [Description("Prosperity index, on a linear scale. Feeds the resources: it boosts the valuable ones (§9).")]
+    [Description("Prosperity index, on a linear scale. Feeds the resources (it boosts the valuable ones), the Prospect scores and the potential population (§9, society §3.1).")]
     public FieldParameters Prosperity { get; init; } = new(200, 3, 2, 0.5, 1, 100);
 
     [Description("Supernatural index, on a linear scale. Its Distribution keeps the supernatural rare: most of the map is low and 1 % lies above 80. It feeds the arcane materials of the resources, which lie only where it is above 60 (§14.1).")]
