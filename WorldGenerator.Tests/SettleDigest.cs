@@ -12,9 +12,8 @@ namespace WorldGenerator.Tests;
 /// every value.
 /// </summary>
 /// <remarks>
-/// The text has the form the generator of the gameworld repo was compared in when the Settled
-/// stage was brought over (2026-12-08), so the hashes in <see cref="ReferenceTests"/> are those
-/// of that generator. Changing the form changes every hash.
+/// The hashes in <see cref="SettleTests"/> are hashes of this text. Changing the form
+/// changes every hash.
 /// </remarks>
 public static class SettleDigest
 {

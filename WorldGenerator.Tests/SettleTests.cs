@@ -17,12 +17,12 @@ public class SettleTests(SettledWorld shared)
     private Kingdom[] Kingdoms =>
         new[] { (0, 0), (1, 0), (-2, 3) }.Select(c => SharedWorld.Advance(new KingdomId(c.Item1, c.Item2), KingdomStage.Settled)).ToArray();
 
-    /// <summary>The hashes are those of the generator of the gameworld repo: see <see cref="ReferenceTests"/>.</summary>
+    /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
     [InlineData(0, 0, "43FFD17B74BD6F58AB5FCA4164BB5A95AB88E59D23C40BF12D25D99B86B02CD1")]
     [InlineData(1, 0, "B6132E5B186F998E87FC40FE48B2AF512EB8F36BC08126F45B33206165C4FD72")]
     [InlineData(-2, 3, "1F3DE709C1E7FB8FFD8650B4682509FBFD17D37FF82742BED1B61E46A62EFCD3")]
-    public void A_settled_kingdom_is_what_the_gameworld_generator_made(int i, int j, string hash)
+    public void A_settled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, SettleDigest.Hash(SharedWorld, new KingdomId(i, j)));
     }
@@ -30,7 +30,7 @@ public class SettleTests(SettledWorld shared)
     [Theory]
     [InlineData(MapMode.Map, "7F86E6EA9E06980188E05F62883B7E3D460F8C61073C079D422FE964DB6F78EF")]
     [InlineData(MapMode.Biomes, "1AFA74087D297FFCC923494A56FBA6888DAD680F4AFB483AD7BD370ECCF254B0")]
-    public void The_travel_network_is_drawn_as_the_gameworld_generator_drew_it(MapMode mode, string hash)
+    public void The_travel_network_is_drawn_as_the_reference_holds(MapMode mode, string hash)
     {
         var view = new MapView(-150_000, -120_000, 1000, 512, 384);
 

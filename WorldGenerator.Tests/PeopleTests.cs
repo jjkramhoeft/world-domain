@@ -12,12 +12,12 @@ public class PeopleTests(SettledWorld shared)
     private Kingdom[] Kingdoms =>
         new[] { (0, 0), (1, 0), (-2, 3) }.Select(c => SharedWorld.Advance(new KingdomId(c.Item1, c.Item2), KingdomStage.Peopled)).ToArray();
 
-    /// <summary>The hashes are those of the generator of the gameworld repo: see <see cref="ReferenceTests"/>.</summary>
+    /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
     [InlineData(0, 0, "A8077F9D2F35C1F0C3DD2A3E23BF752D9BB5D995C6F46FD53A1A67F82A41AAB9")]
     [InlineData(1, 0, "2CB9B6DF21767BDA72121CB438B78602848B66CF572A160436E912F9581E0BFF")]
     [InlineData(-2, 3, "F317176F11B8ECFC059B36DDDBBB0E3CFD8FF829DCCE1EFE2ECD69AE1A218E4F")]
-    public void A_peopled_kingdom_is_what_the_gameworld_generator_made(int i, int j, string hash)
+    public void A_peopled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, PeopleDigest.Hash(SharedWorld, new KingdomId(i, j)));
     }

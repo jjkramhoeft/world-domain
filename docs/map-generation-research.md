@@ -1,14 +1,12 @@
 # Map generation research
 
-*Compiled 2026-11-14 from the ten research notes in research/ (research dates 2026-11-07 to 2026-11-12).*
-
-*Brought over from the gameworld repo on 2026-12-08, with the names of this repo: a kingdom was a region there, a county a zone and a hamlet a patch. The research notes under research/, society-generation.md and races-basis.md are in the gameworld repo and are named here without a link. The sections on Prospects, the races, the factions and travel (§10 and §11) are the research behind layers that the generator of this repo does not hold yet.*
+*Compiled 2026-11-14 from the ten research notes in [research/](research/) (research dates 2026-11-07 to 2026-11-12).*
 
 This document combines the ten research notes into one text, ordered the way the map is built: cells, oceans, rivers, height, fields, biomes, resources, Prospects for cities and towns, travel network. For each layer it gives what the research found, which alternatives were weighed, what the generation adopted, and what is still open.
 
 It is the companion of [map-generation.md](map-generation.md). That document says **how** the map is generated, step by step. This one says **why** it is generated that way and what else the research has in store. Topics in the notes that the generation does not use (cellular-automaton caves, Wave Function Collapse, hex grids, noise-line networks) are only summarised in [§4.6](#46-surveyed-but-not-used).
 
-The names in this document follow the [readme](../README.md). The notes themselves were written for an earlier prototype called Sandbox 4 and keep its names: "elevation zone" there is County here, "zone type" is elevation type, "lattice" is grid, and "location" is Prospect. Where the notes point at source files, they mean the files of that prototype.
+The names in this document follow the [readme](../README.md). The notes themselves were written for an earlier prototype called Sandbox 4 and keep its names: "elevation zone" there is County here, "zone type" is elevation type, "lattice" is grid, and "location" is Prospect. A region in the notes is a kingdom here, a zone a county and a patch a hamlet. Where the notes point at source files, they mean the files of that prototype.
 
 ## Contents
 
@@ -42,24 +40,24 @@ The names in this document follow the [readme](../README.md). The notes themselv
 
 | Key | Note | Date | Covers | Used in |
 |---|---|---|---|---|
-| CELLS | research/procedural-cell-generation.md | 2026-11-07 | First survey: Voronoi and Delaunay partitions, grids and chunks, hashing, cellular automata, Wave Function Collapse, noise, erosion, and a recommended architecture | §3, §4 |
-| GAPS | research/readme-topics-gaps.md | 2026-11-07 | Second pass: space colonization, distance functions, line networks from noise, deterministic noise in the browser, GitHub Pages delivery | §3, §4, §5 |
-| RIVERS | research/space-colonization-branch-variants.md | 2026-11-07 | 22 techniques that change the branching and look of space-colonization rivers, each with a hook in the river code | §5 |
-| HEIGHT | research/heightmap-from-biomes-and-rivers.md | 2026-11-07 | Methods that fit a height map to an existing map and river network; three pipelines (A, B, C) | §6 |
-| TILES | research/sandbox4-tiling.md | 2026-11-07 | Generating the map tile by tile; measurements; required changes | §7 |
-| BIOMES | research/biomes-and-climate.md | 2026-11-08 | Biome schemes (Whittaker, Holdridge, Köppen, WWF, IUCN), aridity, lapse rates, treeline, azonal biomes; a classifier design | §8 |
-| CHARTS | research/biome-climate-charts.md | 2026-11-12 | A catalogue of temperature × precipitation charts and rule tables, with data availability and licences | §8 |
-| RES | research/patch-resources.md | 2026-11-10 | A catalogue of about 370 natural resources and 28 fantasy resources keyed to the map's fields; missing map features; a bedrock attribute; generation rules | §9 |
-| TRADE | research/game-resources-and-trade.md | 2026-11-10 | How games choose, place and trade resources; trade theory; a 39-resource set; price and flow models | §9, §11 |
-| SITES | research/settlement-siting.md | 2026-11-10 | Where settlements form; suitability methods; how generators and games place cities; a siting design | §10, §11 |
+| CELLS | [procedural-cell-generation.md](research/procedural-cell-generation.md) | 2026-11-07 | First survey: Voronoi and Delaunay partitions, grids and chunks, hashing, cellular automata, Wave Function Collapse, noise, erosion, and a recommended architecture | §3, §4 |
+| GAPS | [readme-topics-gaps.md](research/readme-topics-gaps.md) | 2026-11-07 | Second pass: space colonization, distance functions, line networks from noise, deterministic noise in the browser, GitHub Pages delivery | §3, §4, §5 |
+| RIVERS | [space-colonization-branch-variants.md](research/space-colonization-branch-variants.md) | 2026-11-07 | 22 techniques that change the branching and look of space-colonization rivers, each with a hook in the river code | §5 |
+| HEIGHT | [heightmap-from-biomes-and-rivers.md](research/heightmap-from-biomes-and-rivers.md) | 2026-11-07 | Methods that fit a height map to an existing map and river network; three pipelines (A, B, C) | §6 |
+| TILES | [sandbox4-tiling.md](research/sandbox4-tiling.md) | 2026-11-07 | Generating the map tile by tile; measurements; required changes | §7 |
+| BIOMES | [biomes-and-climate.md](research/biomes-and-climate.md) | 2026-11-08 | Biome schemes (Whittaker, Holdridge, Köppen, WWF, IUCN), aridity, lapse rates, treeline, azonal biomes; a classifier design | §8 |
+| CHARTS | [biome-climate-charts.md](research/biome-climate-charts.md) | 2026-11-12 | A catalogue of temperature × precipitation charts and rule tables, with data availability and licences | §8 |
+| RES | [patch-resources.md](research/patch-resources.md) | 2026-11-10 | A catalogue of about 370 natural resources and 28 fantasy resources keyed to the map's fields; missing map features; a bedrock attribute; generation rules | §9 |
+| TRADE | [game-resources-and-trade.md](research/game-resources-and-trade.md) | 2026-11-10 | How games choose, place and trade resources; trade theory; a 39-resource set; price and flow models | §9, §11 |
+| SITES | [settlement-siting.md](research/settlement-siting.md) | 2026-11-10 | Where settlements form; suitability methods; how generators and games place cities; a siting design | §10, §11 |
 
 Three later notes are used in §10.7 and §10.8 only. They are not part of the compilation above, and they follow the names of the readme:
 
 | Key | Note | Date | Covers | Used in |
 |---|---|---|---|---|
-| RACES | research/races.md | 2026-11-14 | The peoples that RPGs, fantasy settings and strategy games use again and again, as 41 race archetypes; a race × biome and race × terrain matrix; what a generator needs per race | §10.7 |
-| FACTIONS | research/factions.md | 2026-11-14 | 48 faction archetypes from RPGs, strategy games, tabletop settings and history; the axes that tell them apart; their rivalries and alliances | §10.8 |
-| FACGEN | research/faction-generation.md | 2026-11-19 | How generators and games compute the kind of ruler of a land; the scholarship on what decides a ruler, an opposition and guilds | §10.8 |
+| RACES | [races.md](research/races.md) | 2026-11-14 | The peoples that RPGs, fantasy settings and strategy games use again and again, as 41 race archetypes; a race × biome and race × terrain matrix; what a generator needs per race | §10.7 |
+| FACTIONS | [factions.md](research/factions.md) | 2026-11-14 | 48 faction archetypes from RPGs, strategy games, tabletop settings and history; the axes that tell them apart; their rivalries and alliances | §10.8 |
+| FACGEN | [faction-generation.md](research/faction-generation.md) | 2026-11-19 | How generators and games compute the kind of ruler of a land; the scholarship on what decides a ruler, an opposition and guilds | §10.8 |
 
 ---
 
@@ -153,7 +151,7 @@ The first survey separates four things that are all called cells (CELLS §1):
 
 | Meaning | The cell is | Typical job |
 |---|---|---|
-| Space partition | A Voronoi polygon around an irregularly placed point | Organic map kingdoms |
+| Space partition | A Voronoi polygon around an irregularly placed point | Organic map regions |
 | Grid cell | A square, hex or triangle tile, often in chunks | Indexing, storage, on-demand generation |
 | Automaton cell | A grid cell updated by a local rule | Caves, smoothing, erosion |
 | Constraint cell | A slot holding the tiles still possible | Tile layouts that obey adjacency rules |
@@ -193,7 +191,7 @@ The generator needs adjacency, not a mesh. It uses the **Gabriel graph**: two ce
 
 - **`F2 − F1` is not a distance.** Thresholding it to draw cell borders gives uneven line widths, because the value stretches with the spacing of the two nearest points (GAPS §2.2, after Quilez).
 - **The exact border distance.** In coordinates relative to the query, `(|b|² − |a|²) / (2|b − a|)` is the exact distance to the bisector between the nearest point `a` and another point `b`. Quilez's two-pass form finds the nearest point in 3 × 3 cells and then takes the minimum bisector distance over 5 × 5 cells (GAPS §2.2).
-- **Metrics.** Manhattan distance gives "rigidly rectangular" kingdoms, Chebyshev blocky ones; squared Euclidean gives the same diagram as Euclidean without the root (GAPS §2.1).
+- **Metrics.** Manhattan distance gives "rigidly rectangular" regions, Chebyshev blocky ones; squared Euclidean gives the same diagram as Euclidean without the root (GAPS §2.1).
 - **Signed distance functions** turn a polygon or a set of capsules into a smooth field. The notes propose them for island masks (`e = fbm − α·sdf`), coastal bands and river corridors (GAPS §2.3).
 - **Domain warping** evaluates a pattern at a displaced position, `f(p + h(p))`, with `h` built from fBm. Quilez's canonical constants are a warp scale of 4 and the offsets (5.2, 1.3), (1.7, 9.2) and (8.3, 2.8) (GAPS §3.3).
 
@@ -525,7 +523,7 @@ Numbers worth keeping:
 - **Example.** At a biotemperature of 3 °C, Holdridge's PET is about 177 mm, and 500 mm of rain is perhumid. At 24 °C the PET is about 1,414 mm, and the same 500 mm is semiarid (BIOMES §3.1).
 - **Aridity index.** AI = precipitation ÷ potential evapotranspiration. Classes after UNEP: hyper-arid below 0.03, arid to 0.2, semi-arid to 0.5, dry sub-humid to 0.65, humid above (BIOMES §3.2). Holdridge's PET ratio is its reciprocal.
 - **Relative humidity is the wrong variable.** It is a state of the air, it swings daily, and no biome scheme uses it (BIOMES §3.4). The second climate field was documented as "relative humidity, %" when the note was written. **Design:** read it as a moisture index, or replace it with precipitation in mm/yr. **The generator replaced it:** the second field is precipitation, 100 to 12,000 mm/yr on a log scale.
-- **Seasonality.** Köppen's subtypes test the driest month against the wettest; Holdridge treats monsoon and Mediterranean regimes as associations inside a life county (BIOMES §3.3). The generator has no seasonality field, so it cannot tell a Mediterranean climate from a summer-wet one with the same totals.
+- **Seasonality.** Köppen's subtypes test the driest month against the wettest; Holdridge treats monsoon and Mediterranean regimes as associations inside a life zone (BIOMES §3.3). The generator has no seasonality field, so it cannot tell a Mediterranean climate from a summer-wet one with the same totals.
 
 ### 8.4 Elevation
 
@@ -537,7 +535,7 @@ Numbers worth keeping:
 | Treeline | Growing-season mean of 6.7 ± 0.8 °C in the soil; 6.4 °C in the air | Körner & Paulsen 2004; Paulsen & Körner 2014 [partially verified] |
 | Treeline in Holdridge | Biotemperature 3 °C | Holdridge 1967 |
 
-- **Belts mirror kingdoms.** At 6 °C/km the 3–6, 6–12 and 12–24 °C bands are 500, 1,000 and 2,000 m thick (BIOMES §4.2).
+- **Belts mirror regions.** At 6 °C/km the 3–6, 6–12 and 12–24 °C bands are 500, 1,000 and 2,000 m thick (BIOMES §4.2).
 - **Why the two treeline numbers differ.** Körner's isotherm is a growing-season mean; Holdridge's biotemperature averages the whole year. With one annual-mean field, a treeline rule needs a seasonality field or a proxy (BIOMES §4.3).
 - **Orographic rain.** Windward flanks get much more precipitation than leeward ones. The rain shadow is "one of the most confident expectations in atmospheric science" (Roe 2005). Simple upslope models match observations at scales of tens of kilometres (BIOMES §4.4).
 
@@ -770,7 +768,7 @@ Every hamlet gets an amount from 0 to 1 for each of the **27 raw resources**, wi
 | Metallogenic province noise | Open |
 
 **The three resources of 2026-11-15.** The vocation research
-(research/vocations.md §4) mapped 50 vocations onto the 24
+([research/vocations.md](research/vocations.md) §4) mapped 50 vocations onto the 24
 resources and found inputs the map could not show: the mordant of the dyer and the tawyer,
 the materials of the glassmaker and the alchemist, the herbs of the healer and the brewer,
 and anything for the mage. The user accepted three new resources and two sets of variants.
@@ -903,7 +901,7 @@ The generator uses Tier M "in a first, simpler form": a ranked list of scored si
 
 ### 10.7 Races and potential population
 
-This section rests on a later note, RACES (see §1). It was added on 2026-11-14 with the rule that is now society-generation.md sections 2 and 3 (it was map-generation.md section 19 until 2026-11-15).
+This section rests on a later note, RACES (see §1). It was added on 2026-11-14 with the rule that is now [society-generation.md](society-generation.md) sections 2 and 3 (it was map-generation.md section 19 until 2026-11-15).
 
 **What the note found.** The core roster is stable: humans are in all 20 surveyed rosters, elves and dwarves in 17, orcs in 12, goblins in 10 and halflings in 9 (RACES §1.3). The strategy games make habitat a rule: each race has terrain or climate it likes, dislikes or cannot live in (RACES §1.4). The note turns that into a table of habitat weights from 0 to 3 for 23 races and the 16 biomes (RACES §4.1). The weights are the note's own judgement, anchored on sourced claims.
 
@@ -911,9 +909,9 @@ This section rests on a later note, RACES (see §1). It was added on 2026-11-14 
 
 | Question | Adopted | Weighed against it |
 |---|---|---|
-| Where the races live | A list in the Catalogue, which is defined in code (changed by the user, 2026-12-06, see below). Each race has an id, a name, a frequency per biome and a height modifier. It had a toggle until 2026-12-06 (see below) | A list in the Parameter Set, like the bedrock types: adopted on 2026-11-14 and given up on 2026-12-06. A race file beside the Parameter Set: the foundation would reference two things |
+| Where the races live | A list in the reference data, which is defined in code (changed by the user, 2026-12-06, see below). Each race has an id, a name, a frequency per biome and a height modifier. It had a toggle until 2026-12-06 (see below) | A list in the Parameter Set, like the bedrock types: adopted on 2026-11-14 and given up on 2026-12-06. A race file beside the Parameter Set: the foundation would reference two things |
 | Tweaks after phase 1 | A changed list that changes derived data is a new generator version (2026-12-06) | A changed list as a new Parameter Set and a new foundation: the rule until 2026-12-06. Reopening the Parameter Set of an existing foundation: it would break "derived data is a pure function of the foundation" |
-| Which races | 28 races: seven human races, five classic races and sixteen new near-human races, described in races-basis.md. No plain human race and no sub-races (decided by the user, 2026-11-15) | The first list (2026-11-14): all 23 of RACES §4.1, with the six most common on (human, elf, dwarf, halfling, orc, goblin). Only those six in the list; all 23 on; humans only on. The 32 races of the first version of races-basis.md: the user left out five of them |
+| Which races | 28 races: seven human races, five classic races and sixteen new near-human races, described in [races-basis.md](races-basis.md). No plain human race and no sub-races (decided by the user, 2026-11-15) | The first list (2026-11-14): all 23 of RACES §4.1, with the six most common on (human, elf, dwarf, halfling, orc, goblin). Only those six in the list; all 23 on; humans only on. The 32 races of the first version of races-basis.md: the user left out five of them |
 | From frequency to persons | The land has one capacity per hamlet, and the races share it by their frequency in the biome | Each race on its own (frequency × food × Prosperity): the total of a kingdom would grow with every race that is toggled on, so the toggles would also tune the size of the world |
 | Capacity | Area × 0.06 persons per km² × food supply × a Prosperity factor of 0.5 to 1.5 | The calibrated density per biome and elevation type of SITES §6 (the K term): the resource layer already holds the food, as for the Prospect scores (§10.6) |
 | Height | A height modifier per race: control points from the height of a hamlet to a factor on the biome frequencies, with a step where two points share a height. Asked for by the user: dwarves only from 200 m and up, elves only below 200 m | A lowest and a highest height per race: it cannot fade a race in. The elevation type weights of RACES §4.2: the user asked for a limit in metres |
@@ -927,7 +925,7 @@ This section rests on a later note, RACES (see §1). It was added on 2026-11-14 
 
 **The default frequencies.** A frequency is a habitat weight from 0 to 3 times how common the race is. The five classic races and the Catfolk keep the habitat weights of RACES §4.1. The weights of the seven human races and of the other fifteen new races are those of races-basis.md. `common` is 3 to 5 for the human races (27 in all), 2 for Elves, Halflings and Orcs, 2.3 for Dwarves, 1 for Gnomes, and 1 or 0.5 for a new race. All of it is judgement, it is not sourced, and only the Dwarves have been tuned after the measurement: the user asked for about 10 % more of them (2026-11-20), and 2.3 for 2 gave 11 % more persons on the 1,080 measured kingdoms (races-basis.md, "Measured shares"). With the five height modifiers the plain shares of the list give 59 % to the human races, 20 % to the classic races and 21 % to the new races (races-basis.md, "Measured shares"). With six races per kingdom the persons are 83.5 %, 10.4 % and 6.1 %: the main races are human in most kingdoms. 39 % of the land hamlets lie at 200 m or higher. The Catfolk row was written for the first list. It has a weight in 13 biomes and makes the Catfolk the largest new race by the plain shares, with 3.4 %. The first list gave 66 % humans, 4.5 % elves and 2 % dwarves: its one human race had `common` 10 and the other five that were on had 2.
 
-**The lists moved to code** (decided by the user, 2026-12-06). The races, the vocations, the tools, the colours, the portrait components, the flora, the fauna, the bedrocks and the texts of the fixed sets were lists of the Parameter Set until then. The default Parameter Set file had grown to 894 KB, of which 7 KB were the numbers of the rules and the rest these lists, and it was a copy of what the code already defined. The user found it confusing that the lists seemed to be defined in that file, and gave up configuring them: they are now the Catalogue, defined in code (readme, "Catalogue"). The Parameter Set keeps the numbers. What was weighed: only dropping the json copy (it keeps the lists configurable, which nobody used), and moving the numbers to code too (it works against phase 1, where the numbers are tuned in the demo). What it costs: a list is no longer changed or a race switched off without a build, and two foundations can no longer differ in their lists. The nine bedrocks became an enum. So did the ids of the races and the vocations, `RaceId` and `VocationId`, once the user had said that those two lists are fixed (the same day): generated data, the tables of the Catalogue and the rules name a race or a vocation by a value the compiler knows, and the checks for an unknown or a missing id are gone. A test that needs races of its own borrows real ids and gives them its own values. The tools, the colours, the portrait components, the flora and the fauna keep text ids: no rule names one, and there are over 700 of them.
+**The lists moved to code** (decided by the user, 2026-12-06). The races, the vocations, the tools, the colours, the portrait components, the flora, the fauna, the bedrocks and the texts of the fixed sets were lists of the Parameter Set until then. The default Parameter Set file had grown to 894 KB, of which 7 KB were the numbers of the rules and the rest these lists, and it was a copy of what the code already defined. The user found it confusing that the lists seemed to be defined in that file, and gave up configuring them: they are now the reference data, defined in code (readme, "Reference data"). The Parameter Set keeps the numbers. What was weighed: only dropping the json copy (it keeps the lists configurable, which nobody used), and moving the numbers to code too (it works against phase 1, where the numbers are tuned in the demo). What it costs: a list is no longer changed or a race switched off without a build, and two foundations can no longer differ in their lists. Each list became a type with one value per entry (`Race.Northmen`, `Vocation.Smith`), once the user had said that the lists are fixed (the same day): generated data, the tables of the reference data and the rules name a race or a vocation by a value the compiler knows, and the checks for an unknown or a missing id are gone. The json file of the Parameter Set and its schema were dropped on 2026-12-08 (decided by the user): nothing loaded one, and the file in the docs was a copy of the defaults of the code. A Parameter Set is defined and changed in code only.
 
 **The toggles and the checks went with it** (decided by the user, 2026-12-06). Eight lists had a toggle per entry (the races, the vocations, the tools, the flora, the fauna, the hairstyles, the outfits and the accessories), and the rules refused a catalogue with a broken list when the world was created: an id twice, a colour that is not in its list, a race that lists itself. Both guarded a file written by hand. With the lists in code every entry was on, and only tests switched one off or built a broken list. An entry is now taken out of the game by taking it out of its list, and tests hold the lists to the same rules. What it costs: a kind of flora or fauna is drawn by its index in its list, so taking one out moves the draws of the kinds after it. The frequency 0 takes a kind out without that.
 
@@ -935,11 +933,11 @@ This section rests on a later note, RACES (see §1). It was added on 2026-11-14 
 
 | Topic | Status |
 |---|---|
-| A list of races | Adopted. In the Parameter Set until 2026-12-06, in the Catalogue since. Toggled per race until 2026-12-06 |
+| A list of races | Adopted. In the Parameter Set until 2026-12-06, in the reference data since. Toggled per race until 2026-12-06 |
 | Potential population per kingdom and race from biome frequency, food and Prosperity | Adopted |
 | A height modifier per race | Adopted, with defaults for five races: Elves, Dwarves, Hearthbloods, Widegaze and Shoalfolk |
 | Elevation type, bedrock, water and Supernatural weights per race (RACES §4.2, §5.2) | Open |
-| At most six races per kingdom, five per city and four per town, with the minority races by turn | Adopted (2026-11-15). The test is in plans/race-caps.md |
+| At most six races per kingdom, five per city and four per town, with the minority races by turn | Adopted (2026-11-15). The test is in [plans/race-caps.md](plans/race-caps.md) |
 | A presence field per race, so that a race clusters in some kingdoms and is absent from others (RACES §5.4) | Open. A race is absent from most kingdoms now, but the turns spread a minority race evenly: it does not cluster |
 | Variants of a race picked by the biome (RACES §5.3) | Rejected: a race has no sub-races (2026-11-15) |
 | The race of a faction (RACES §5.4) | Adopted (2026-11-19): a faction has a lead race, and a faction of the type Race holds that race only (§10.8) |
@@ -949,7 +947,7 @@ This section rests on a later note, RACES (see §1). It was added on 2026-11-14 
 
 ### 10.8 Factions
 
-This section rests on two later notes, FACTIONS and FACGEN (see §1). It was added on 2026-11-19 with the rule that is society-generation.md section 4. The test of the rule, with every number, is in plans/kingdom-factions.md.
+This section rests on two later notes, FACTIONS and FACGEN (see §1). It was added on 2026-11-19 with the rule that is [society-generation.md](society-generation.md) section 4. The test of the rule, with every number, is in [plans/kingdom-factions.md](plans/kingdom-factions.md).
 
 **What the notes found.** Nearly every fantasy faction is a medieval institution with one twist, and factions split cleanly by what binds their members (FACTIONS §1, §2.1). The one generator that publishes its weights draws a monarchy for 89 % of its inland states and a republic more often on the coast, and gives rule by a faith a roll of 10 %; resources, wealth and the peoples do not enter, and it has no opposition and no guilds (FACGEN §2.1). Dwarf Fortress lets the people decide how a polity is built (FACGEN §2.2). In the scholarship hierarchy follows grain, which can be seized, not fertile land as such (FACGEN §3.1); rough and marginal land is where states did not reach (§3.2); merchant republics are small and mercantile (§3.5); a mine gave its miners a charter, not the rule (§3.6); civil war follows rough terrain, poverty and numbers, and not diversity (§4.1); wealth that can be taken feeds a rising (§4.3); the lasting rivals are few (§4.4, §4.5); and guilds follow towns, with the merchants first and primary production rarely guilded (§5). The notes give directions, not sizes: every weight of the rule is this project's own judgement.
 
@@ -1214,7 +1212,7 @@ The notes hold the full citations with sections, lines and commit hashes, and sa
 - Cordonnier et al. 2016; Schott et al. 2023; `fastscapelib`.
 
 **Climate and biomes**
-- Holdridge, *Life County Ecology*, 1967.
+- Holdridge, *Life Zone Ecology*, 1967.
 - Peel, Finlayson & McMahon 2007; Beck et al. 2018 (Köppen–Geiger).
 - Ricklefs, *The Economy of Nature*, Fig. 5.5 (Whittaker's diagram); the `plotbiomes` digitisation.
 - Dinerstein et al. 2017 (WWF biomes); Keith et al. 2022 (IUCN typology).

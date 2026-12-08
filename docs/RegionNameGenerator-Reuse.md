@@ -1,6 +1,6 @@
 # Reusing GenerateRegionName in another repo
 
-*Brought over unchanged from the gameworld repo on 2026-12-08. It describes the generator of an earlier project and its port in the gameworld repo, so it keeps their names: a region there is a kingdom here, `Gameworld.Generation` is `WorldGenerator`, and the name models of `pregenerated-data/` are in `WorldGenerator/Names/Data/`. The port in this repo is `KingdomNameGenerator` and `KingdomNameRules` in `WorldGenerator/Names`.*
+*This guide describes the region-name generator of an earlier project, IdleGame, and keeps the names of that project: its links into that code do not resolve here, and a region there is a kingdom here. The port in this repo is `KingdomNameGenerator` and `KingdomNameRules` in `WorldGenerator/Names`, and its rule is society-generation.md section 4.10.*
 
 This guide covers lifting the region-name generator out of IdleGame: a self-contained version of the code, the inputs it needs, a serious limitation in the original that you should decide about before reusing it, and a description of IdleGame's races so the other repo can line its own race model up with what the generator expects.
 
@@ -573,4 +573,4 @@ public void Generates_the_reference_region_names()
 
 ## Not covered
 
-`GenerateCityName` ([NameGenerator.cs:134-166](../Generator/NameGenerator.cs#L134)) is an unfinished stub that always returns an empty string. It is the only place in the file that would use a race together with a location's height, biome and climate. Gameworld names its cities and towns by a rule of its own, which is not a port of this stub: [society-generation.md](society-generation.md) section 5.3.
+`GenerateCityName` ([NameGenerator.cs:134-166](../Generator/NameGenerator.cs#L134)) is an unfinished stub that always returns an empty string. It is the only place in the file that would use a race together with a location's height, biome and climate. This repo names its cities, towns and villages by a rule of its own, which is not a port of this stub: [society-generation.md](society-generation.md) section 5.3.

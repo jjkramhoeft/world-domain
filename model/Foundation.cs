@@ -62,18 +62,7 @@ public readonly record struct GeneratorVersion(int Number)
 /// All derived data is a pure function of these three.
 /// </summary>
 /// <remarks>
-/// A foundation is a value. While the generation is being developed, the parameters can be
-/// changed and reloaded with <see cref="WithParameters"/> or <see cref="ReloadParameters"/>; the
-/// result is a foundation whose derived data must be discarded and recomputed.
+/// A foundation is a value: another Parameter Set makes another foundation, whose derived data
+/// is computed anew.
 /// </remarks>
-public sealed record Foundation(Seed Seed, GeneratorVersion GeneratorVersion, ParameterSet Parameters)
-{
-    /// <summary>The same seed and generator version with another Parameter Set.</summary>
-    public Foundation WithParameters(ParameterSet parameters) => this with { Parameters = parameters };
-
-    /// <summary>Reload all parameters from a json file.</summary>
-    public Foundation ReloadParameters(string path) => WithParameters(ParameterSet.Load(path));
-
-    /// <summary>Save all parameters to a json file.</summary>
-    public void SaveParameters(string path) => Parameters.Save(path);
-}
+public sealed record Foundation(Seed Seed, GeneratorVersion GeneratorVersion, ParameterSet Parameters);

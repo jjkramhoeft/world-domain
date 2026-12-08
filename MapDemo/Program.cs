@@ -13,20 +13,6 @@ using WorldGenerator.Rendering;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
-// The two files of docs/ that are written from the code: `dotnet run --project MapDemo -- --export-parameters <path>`.
-if (args is ["--export-parameters", var parametersPath])
-{
-    ParameterSet.Default.Save(parametersPath);
-    Console.WriteLine($"Wrote the default Parameter Set to {parametersPath}");
-    return;
-}
-if (args is ["--export-schema", var schemaPath])
-{
-    ParameterSetSchema.Save(schemaPath);
-    Console.WriteLine($"Wrote the schema of the Parameter Set to {schemaPath}");
-    return;
-}
-
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<WorldHost>();
 var app = builder.Build();

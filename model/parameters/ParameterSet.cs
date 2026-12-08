@@ -1,22 +1,20 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace model;
 
 // Every parameter carries a [Description]: what it does, its unit and the section of
-// docs/map-generation.md or docs/society-generation.md it belongs to. docs/parameter-set.schema.json is generated from these
-// (ParameterSetSchema), so a description is written once, here.
+// docs/map-generation.md or docs/society-generation.md it belongs to. A parameter with a
+// limit carries a [Range]. No code reads the two: they are the documentation of a parameter.
 
 /// <summary>
 /// The set of all map and world parameters, grouped by kingdom generation stage. Referenced by
-/// a foundation. The defaults are the same as
-/// docs/default-parameter-set.json and the text of docs/map-generation.md. The races, the
+/// a foundation. The defaults here are the defaults: docs/map-generation.md and
+/// docs/society-generation.md quote them in their text. The races, the
 /// bedrocks and the other lists the generation works with are not in it: they are the
 /// reference types of model/static, which are defined in code.
 /// </summary>
-[Description("The set of all map and world parameters of a foundation, grouped by kingdom generation stage. A parameter that is left out keeps its default. Section numbers refer to docs/map-generation.md, and those marked society to docs/society-generation.md.")]
+[Description("The set of all map and world parameters of a foundation, grouped by kingdom generation stage. Section numbers refer to docs/map-generation.md, and those marked society to docs/society-generation.md.")]
 public sealed record ParameterSet
 {
     [Description("Sited stage: the three levels of cells, the ocean seeds and the elevation types (§3, §4, §5.1, §8).")]
@@ -47,30 +45,6 @@ public sealed record ParameterSet
     public FieldsParameters Fields { get; init; } = new();
 
     public static ParameterSet Default => new();
-
-    internal static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        IndentSize = 2,
-        NewLine = "\n",
-        ReadCommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-        // Write ', & and § as they are: the descriptions and the lore are read and written by people.
-        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        Converters = { new JsonStringEnumConverter() },
-    };
-
-    public string ToJson() => JsonSerializer.Serialize(this, JsonOptions);
-
-    public static ParameterSet FromJson(string json) =>
-        JsonSerializer.Deserialize<ParameterSet>(json, JsonOptions)
-        ?? throw new JsonException("The parameter set json is empty.");
-
-    /// <summary>Writes the set to a file that points at its schema, so an editor shows help for it.</summary>
-    public void Save(string path) =>
-        File.WriteAllText(path, "{\n  \"$schema\": \"./" + ParameterSetSchema.FileName + "\"," + ToJson()[1..] + "\n");
-
-    public static ParameterSet Load(string path) => FromJson(File.ReadAllText(path));
 }
 
 /// <summary>One value per land elevation.</summary>

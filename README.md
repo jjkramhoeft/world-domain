@@ -1,8 +1,9 @@
 # World domain
 
-The domain model of a map-based fantasy world, a generator that builds that world on demand, and a small web app that shows it. The world is unbounded: kingdoms with seas, rivers, heights, biomes, flora, fauna and resources come into existence as you look at them, each with its races, its factions, its name, its cities, towns and villages, the roads between them, and the households and persons that live there.
+The domain model of a map-based fantasy world, a generator that builds that world on demand, and a small web app that shows it.
+The world is unbounded: kingdoms with seas, rivers, heights, biomes, flora, fauna and resources are generated, each with its races, its factions, its name, its cities, towns and villages, the roads between them, and the households and persons that live there.
 
-The generation algorithms were brought over from the gameworld repo on 2026-12-08, onto the domain model of this repo. This readme defines the concepts and is the source of every name. The rules of the generation are in two documents:
+This readme defines the concepts and is the source of every name. The rules of the generation are in two documents:
 
 | Subject | Document | Covers |
 | --- | --- | --- |
@@ -13,11 +14,15 @@ Contents: [Status](#status) · [Projects](#projects) · [Concepts](#concepts) ·
 
 ## Status
 
-The map is generated from the cells to the resources: the kingdoms, counties and hamlets, the oceans, the rivers and lakes, the height map, and the biome, flora, fauna and resources of every hamlet. So are the Prospects for cities, towns and villages of each kingdom and the travel network between them. The society is generated through all its stages: the races of each kingdom and their potential population, its factions, its name, and its cities, towns and villages with their names, their persons and their races. A third of the persons of a kingdom live in its cities, a third in its towns and a third in its villages, so every person lives in a settlement. The households of every settlement are generated, those of the factions first, and so are the persons of every household: name, sex, age, family links, vocation and looks.
+The map is generated from the cells to the resources: the kingdoms, counties and hamlets, the oceans, the rivers and lakes, the height map, and the biome, flora, fauna and resources of every hamlet.
+So are the Prospects for cities, towns and villages of each kingdom and the travel network between them. The society is generated through all its stages: 
+the races of each kingdom and their potential population, its factions, its name, and its cities, towns and villages with their names, their persons and their races. 
+A third of the persons of a kingdom live in its cities, a third in its towns and a third in its villages, so every person lives in a settlement. 
+The households of every settlement are generated, those of the factions first, and so are the persons of every household: name, sex, age, family links, vocation and looks.
 
-The generator gives the same result as the generator of the gameworld repo for the same seed and parameters. The two were compared on the map of six kingdoms of two seeds, on every later stage of eighteen kingdoms of three seeds (31,000 persons) and on 44 rendered views, and every value and every pixel was the same.
+The tests hold the result of the generator as reference hashes for the default seed: the map, every later stage and rendered views. A reference test that fails means every world has changed.
 
-Everything the generator of the gameworld repo made is here. What neither has yet: the names of the factions, the counties and the hamlets, the colour of a kingdom, the villages on the travel network, and the tools and the emblems of a person.
+Not generated yet: the names of the factions, the counties and the hamlets, the colour of a kingdom, the villages on the travel network, and the tools and the emblems of a person.
 
 ## Projects
 
@@ -34,6 +39,7 @@ Each concept below says what the thing is, what it is called and how it relates 
 
 ```text
 Foundation = seed + generator version + Parameter Set
+├─ Playthrough                          the player and the played data: what has changed since the start of play
 └─ World, unbounded
    ├─ Map                               docs/map-generation.md
    │  ├─ Kingdom ▸ County ▸ Hamlet      three nested levels, each built from Cells
@@ -51,17 +57,20 @@ Foundation = seed + generator version + Parameter Set
       └─ Looks                          skin, eyes, hair, outfit and accessories of a person
 ```
 
-A kingdom, a county and a hamlet were a region, a zone and a patch in the gameworld repo.
-
 ### The world
 
 #### Foundation
 
-The root of a game world. It holds the seed for all the generation algorithms, the generator version and exactly one Parameter Set. The generator version versions the generation algorithms only, not the parameters. A foundation can load and save its parameters from and to a json file. The world of a foundation is unbounded: kingdoms are not fixed up front, they come into existence lazily.
+The root of a game world. It holds the seed for all the generation algorithms, the generator version and exactly one Parameter Set. 
+The generator version versions the generation algorithms only, not the parameters.
+
+During phase 1 the parameters of a foundation can be changed. All derived data of the foundation is then discarded and recomputed. After phase 1 a foundation is immutable: there can be different sets of parameters for different game modes or difficulty levels, but they do not change during gameplay.
+
+A playthrough references exactly one foundation, and the game is modelled as single-player per foundation. The world of a foundation is unbounded: kingdoms are not fixed up front, they come into existence lazily as play moves outward.
 
 #### Parameter Set
 
-The set of all map and world parameters: the numbers the generation rules work with. It is a json file, or is exported to and loaded from one. It holds no lists: the bedrocks, the biomes, the flora and the other lists the rules work with are the reference data.
+The set of all map and world parameters: the numbers the generation rules work with. It is immutable after phase 1, like the foundation. It is defined in code, `ParameterSet` in `model/parameters`, where every parameter has its default, its description and, where it has one, its range: no file holds a Parameter Set. It holds no lists: the bedrocks, the biomes, the flora and the other lists the rules work with are the reference data.
 
 #### Reference data
 
@@ -69,13 +78,31 @@ The lists of what the world is made of: the elevations, the bedrocks, the biomes
 
 The generation reads the index where a value is part of a hash or indexes a table, so a new value goes last in its list. Most values have a description and a lore: the texts a picture is to be drawn from. No generation rule reads them.
 
-#### Derived data
+The reference data belongs to the generator like the algorithms do: derived data depends on it, so after phase 1 a change to a list that changes derived data is a new generator version.
 
-Everything the generator makes is derived data: a pure function of the foundation (seed + Parameter Set + generator version). Kingdoms, counties, hamlets, rivers, lakes, heights, biomes, flora and fauna, resources, Prospects, the potential population, the factions, the settlements, the travel network, the households and the persons are derived. A store of it is only a cache: it can be evicted and recomputed with an identical result.
+#### Derived, authored and played data
+
+All data of a world belongs to one of three classes, each named by where it comes from:
+
+* **Derived data** is a pure function of the foundation (seed + Parameter Set + generator version). Kingdoms, counties, hamlets, rivers, lakes, heights, biomes, flora and fauna, resources, Prospects, the potential population, the travel network and all Stubs are derived: the factions, the settlements, the households and the persons as the generator makes them. A store of it is only a cache: it can be evicted and recomputed with an identical result.
+* **Authored data** comes from an LLM or a diffusion model. It costs to produce, so it is stored as the source of truth and is never regenerated or evicted.
+* **Played data** comes from play: what the player does, and what changes in the world as time passes. Where the player is, what it owns, a death, a move, a price, the progress of a quest. It belongs to a playthrough, it is stored as the source of truth, and it cannot be recomputed. Nothing of it exists yet: it comes with phase 2.
+
+Derived data describes the world at the start of play, and it never changes. Played data is laid over it: it points at derived data by identity and says what is different now. A person who has died is still in the derived data of its kingdom, and the played data says that it is dead. So a kingdom can be evicted and recomputed at any time during play, and nothing that has happened is lost.
+
+Authored data describes an entity as its Stub does: as it is at the start of play. How a text or a portrait follows a change in the played data is not decided.
+
+Everything the generator of this repo makes is derived data.
+
+#### Playthrough
+
+One game played on a foundation: the player, and everything that has changed since the start of play. A playthrough references exactly one foundation and owns its played data.
+
+The start of play is the moment the derived data describes: the age of a person is its age at the start of play. The world has no calendar yet. How time is counted from the start of play is not decided.
 
 #### Randomness
 
-There is no shared random stream. Every generation step seeds itself from a hash of (foundation seed, entity identity, purpose). A kingdom gets the same result whether it is generated first or thousandth, so generation is independent of the order the world is explored in.
+There is no shared random stream. Every generation step seeds itself from a hash of (foundation seed, entity identity, purpose). A kingdom gets the same result whether it is generated first or thousandth, so generation is independent of the order the player explores in.
 
 Where a step needs a sequence of random numbers (pick 3 of the county cells of a kingdom, say), a small generator is seeded from the hash of that one cell and consumed in a fixed order.
 
@@ -90,13 +117,15 @@ All structural identities are deterministic. No database generated ids appear in
 * Household = its kingdom + a slot index: the index among the households of the kingdom
 * Person = its household + a slot index: 0 the head, then the family, then the servants
 
-An identity says where an entity was generated, not where it is now. A person points at its husband or wife, its father and its mother by their identity.
+An identity says where an entity was generated, not where it is now. It never changes: a person who moves to another household keeps its identity, and the move is played data. A person points at its husband or wife, its father and its mother by their identity.
+
+This lets played data and authored data point at derived data that may be evicted and recomputed, and it makes a Stub addressable before it is Realised.
 
 A Prospect is a thing of the map and is pointed at by its hamlet: the seat of a faction is a hamlet, and so is the place of a settlement.
 
 #### Kingdom generation stage
 
-A kingdom moves through the stages below, in the order of the table and one stage at a time. Stages only advance, a kingdom never moves backwards.
+A kingdom moves through the stages below, in the order of the table and one stage at a time. Stages only advance, a kingdom never moves backwards. Evicting derived data from storage and recomputing it is not a stage change.
 
 | Stage | Contains | Needs |
 | --- | --- | --- |
@@ -112,6 +141,16 @@ A kingdom moves through the stages below, in the order of the table and one stag
 Sited is not a state a kingdom is in. It needs only the seed, so it is a pure function that can be calculated for any kingdom at any time. Stored kingdoms start at Outlined.
 
 Biomes and resources exist in two forms. The estimated form is calculated in the Detailed stage with a typical height per elevation, and the final form in the Elevated stage with the height from the height map. The flora and fauna of a hamlet follow its biome, so they exist in the same two forms. `Hamlet.IsFinal` says which form a hamlet holds. Lakes, the Prospects for cities and towns and the travel network only read the estimated form, so they never depend on the height map. The potential population reads the final form, and so do the Prospects for villages, which stand where the persons live.
+
+The policy for when a kingdom advances (Detailed within some distance of the player, say) is not part of the domain model. The model only knows the stage and its preconditions.
+
+#### Entity generation state
+
+Settlements, factions, households and persons each have their own generation state, independent of the kingdom generation stage: Stub → Pending → Realised.
+
+A Stub holds every gameplay-relevant fact of the entity at the start of play and is derived data. Pending means the authoring by LLM or diffusion model is in flight, and on failure the entity returns to Stub. Realised adds the authored presentation only, which must not contradict the Stub. Text and portrait are tracked separately. See [docs/society-generation.md](docs/society-generation.md) section 1.2.
+
+Every `Settlement`, `Faction`, `Household` and `Person` of the model is a Stub: nothing is authored yet, and the model has no field for the state.
 
 ### The map
 
@@ -210,7 +249,7 @@ Roads, river routes and sea lanes that connect the Prospects for cities and town
 
 ### The society
 
-Who lives on the map. The rules are in [docs/society-generation.md](docs/society-generation.md).
+Who lives on the map. The Stub of every entity in this group is derived data, and its presentation is authored. The rules are in [docs/society-generation.md](docs/society-generation.md).
 
 #### Race
 
@@ -266,21 +305,18 @@ What a portrait of a person is to show: its skin, eye and hair colour, its hairs
 | --- | --- |
 | [docs/map-generation.md](docs/map-generation.md) | The generation rules of the map, layer by layer |
 | [docs/society-generation.md](docs/society-generation.md) | The generation rules of the society, stage by stage |
-| [docs/NameGenerator-Reuse.md](docs/NameGenerator-Reuse.md) | The person-name generator: the names of the persons, the surnames of the houses and some place names come from it. Brought over unchanged |
-| [docs/RegionNameGenerator-Reuse.md](docs/RegionNameGenerator-Reuse.md) | The kingdom-name generator: the original, its defects and its corrected mode. Brought over unchanged |
-| [docs/map-generation-research.md](docs/map-generation-research.md) | Why a rule is as it is, what was weighed against it and what is still open |
-| [docs/default-parameter-set.json](docs/default-parameter-set.json) | The default Parameter Set. Written from the code, see below |
-| [docs/parameter-set.schema.json](docs/parameter-set.schema.json) | The JSON Schema of a Parameter Set file: the description, default and range of every parameter. Written from the code, do not edit |
-
-The two json files are written from the code. Run these after a parameter changes (the paths are relative to the `MapDemo` folder):
-
-```powershell
-dotnet run --project MapDemo -c Release -- --export-parameters ../docs/default-parameter-set.json
-```
-
-```powershell
-dotnet run --project MapDemo -c Release -- --export-schema ../docs/parameter-set.schema.json
-```
+| [docs/map-generation-research.md](docs/map-generation-research.md) | Why a rule of the map is as it is, what was weighed against it and what is still open |
+| [docs/NameGenerator-Reuse.md](docs/NameGenerator-Reuse.md) | The person-name generator: the names of the persons, the surnames of the houses and some place names come from it. It describes the generator of an earlier project, which the code here is a port of |
+| [docs/RegionNameGenerator-Reuse.md](docs/RegionNameGenerator-Reuse.md) | The kingdom-name generator of the same earlier project: the original, its defects and its corrected mode |
+| [docs/races-basis.md](docs/races-basis.md) | The 28 races: the looks, the history, the way of life, the vocations and the factions of each, and the measured shares. The descriptions and the lore of `Race` come from it |
+| [docs/tools-basis.md](docs/tools-basis.md) | The 146 tools of the 51 vocations, each with a sourced description, a lore and the vocations it fits. The list `Tool` is built from it |
+| [docs/city-and-town-names.md](docs/city-and-town-names.md) | 50 invented city and town names for each race, with a note on what the names of the race are built from. Material: no rule reads it |
+| [docs/adding-a-race.md](docs/adding-a-race.md) | The steps to add a race, and every place that changes with the list |
+| [docs/races-and-worldbuilding.md](docs/races-and-worldbuilding.md) | The framework the near-human races were built with |
+| [docs/plans/](docs/plans/) | One plan per change, with its status at the top. The implemented ones keep the measurements behind their rules |
+| [docs/research/](docs/research/) | 19 dated research notes with their sources: ten on the map, nine on the society |
+| [braindump.md](braindump.md) | Notes in progress. Nothing in it is decided |
+| [model/parameters/ParameterSet.cs](model/parameters/ParameterSet.cs) | The Parameter Set, grouped by kingdom generation stage: the default, the description and the range of every parameter |
 
 ## Build and run
 

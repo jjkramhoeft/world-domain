@@ -10,9 +10,8 @@ namespace WorldGenerator.Tests;
 /// the same digest are the same in every value.
 /// </summary>
 /// <remarks>
-/// The text has the form the generator of the gameworld repo was compared in when the two stages
-/// were brought over (2026-12-08), so the hashes in <see cref="PeopleTests"/> are those of that
-/// generator. Changing the form changes every hash.
+/// The hashes in <see cref="PeopleTests"/> are hashes of this text. Changing the form
+/// changes every hash.
 /// </remarks>
 public static class PeopleDigest
 {

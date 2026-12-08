@@ -6,8 +6,8 @@ and fauna, resources, Prospects for cities, towns and villages and the travel ne
 the specification of the map generation algorithms. The [readme](../README.md) defines the
 concepts around them (foundation, Parameter Set, identity, kingdom generation stages), and
 the names in this document follow the readme. Default parameter values are given in
-parentheses or in tables. The parameters and their defaults are collected in
-[default-parameter-set.json](default-parameter-set.json), grouped by kingdom generation stage.
+parentheses or in tables. The parameters and their defaults are defined in
+[ParameterSet.cs](../model/parameters/ParameterSet.cs), grouped by kingdom generation stage.
 
 The society that lives on the map (races, the potential population, factions, cities and
 towns, families and persons) is specified in [society-generation.md](society-generation.md).
@@ -18,11 +18,6 @@ Each section states the kingdom generation stage that its result belongs to. The
 behind the algorithms are in [map-generation-research.md](map-generation-research.md).
 The algorithms were first worked out in an earlier prototype called Sandbox 4.
 
-**Where this document comes from.** It was brought over from the gameworld repo on
-2026-12-08, with the names of this repo: a kingdom was a region there, a county a zone and
-a hamlet a patch. The generator of this repo holds every layer this document describes.
-races-basis.md and the notes under research/ are named here without a link: they are in
-the gameworld repo.
 
 ## Contents
 
@@ -1286,7 +1281,7 @@ A kind holds:
 | `Lore` | What the peoples of the world make of it and tell about it |
 
 The default lists hold 208 kinds of flora and 167 kinds of fauna: the entries of
-research/flora-and-fauna.md sections 4 and 5, with the
+[research/flora-and-fauna.md](research/flora-and-fauna.md) sections 4 and 5, with the
 biomes the note gives each entry, and one kind of flora the note does not hold, the giant
 mushrooms at the end of the list. The frequency is 1, except 0.5 for a beast and 0.25 for
 a monster and for an arcane plant. A monster and an arcane plant need a Supernatural of

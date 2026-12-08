@@ -6,9 +6,7 @@ their looks. It is the specification of the society generation, as
 [map-generation.md](map-generation.md) is of the map. The [readme](../README.md) defines
 the concepts and holds the names, and the names in this document follow the readme.
 
-**Where this document comes from.** It was brought over from the gameworld repo on
-2026-12-08, with the names of this repo: a kingdom was a region there, a county a zone and a
-hamlet a patch. Every section that is specified here is in the generator of this repo: the
+These steps are specified and implemented: the
 races (section 2), the races of a kingdom with their potential population (section 3), the
 factions of a kingdom (section 4) and its name (section 4.10), the races of a city, a town
 or a village (section 5.1), the cities, towns and villages of a kingdom with their persons
@@ -18,13 +16,15 @@ persons (section 9): the portrait components, which are the lists of the referen
 that the looks are picked from, and the draw of the looks of every person (section 9.7).
 The rest of sections 8 and 9 holds what is decided and what is still open.
 
-Where this document says "the reference data", the gameworld repo said "the Catalogue": the
-lists of `model/static`, each a type with one value per entry (`Race.All`). There a list
-could be given to a rule, and a text that was not written was `**missing description**`.
-Here the lists are fixed in code and every value has its texts. A statement that "a test
-checks" something holds for the tests of the gameworld repo; the tests of this repo are
-fewer. races-basis.md, tools-basis.md, the plans under plans/ and the notes under research/
-are named here without a link: they are in the gameworld repo.
+Where this document says "the reference data", it means the lists of `model/static`, each
+a type with one value per entry (`Race.All`). The lists are fixed in code, and every value
+has its texts. The tests hold the result of the generation as reference hashes; few rules
+have a test of their own.
+
+The plans under [plans/](plans/) and the notes under [research/](research/) are dated
+records and are kept as they were written. They use the names of their time: the plans
+have the names of this document, and in the notes a region is a kingdom, a zone a county
+and a patch a hamlet.
 
 Sections 2 and 3 and Appendix A were section 19 and Appendix E of map-generation.md until
 2026-11-15. The research notes cite them under those numbers.
@@ -122,10 +122,10 @@ are needed to generate factions, households and persons.
 The races are a list in the reference data: `Race.All` in `model/static/Race.cs`. The
 reference data is defined in code and no file loads it (readme, "Reference data"). The list is
 expected to change late in phase 2, and a race is added or changed by editing the list
-(see adding-a-race.md). Each race has:
+(see [adding-a-race.md](adding-a-race.md)). Each race has:
 
-- An **id** and a **name**. The id is a value of the enum `RaceId`, and generated data
-  points at a race by it. A race is in the list once, and every race of the list lives in
+- An **id** and a **name**. The race is a value of `Race`, and generated data
+  points at it. A race is in the list once, and every race of the list lives in
   the world: a race is taken out of the game by taking it out of the list.
 - Whether it is **human**: a human people or not. The name of a kingdom is drawn from other
   word lists when the lead race of its ruling faction is human (section 4.10). A race that
@@ -166,10 +166,8 @@ expected to change late in phase 2, and a race is added or changed by editing th
   says where the race comes from and what it tells about itself. A portrait is drawn from
   the description, so that a race that exists nowhere else looks the same every time. No
   rule reads the two texts. Those of the default races are the parts "Appearance" and
-  "History and lore" of races-basis.md
-  (`model/static/Race.cs`): change them together. A race without
-  them has the text `**missing description**` for each, which marks a text that is not
-  written yet. The vocations, the tools, the flora, the fauna and the resources carry the
+  "History and lore" of [races-basis.md](races-basis.md)
+  (`model/static/Race.cs`): change them together. The vocations, the tools, the flora, the fauna and the resources carry the
   same two texts (section 8, section 8.1 and
   [map-generation.md](map-generation.md) sections 13.4 and 14).
 
@@ -193,7 +191,7 @@ The default list was decided on 2026-11-15. It holds:
   Stillfaces, Twofold, Bitterbloods and Catfolk.
 
 All 28 are on. The height does not matter to the races without a height modifier.
-races-basis.md describes every race: its looks, its history, its way of
+[races-basis.md](races-basis.md) describes every race: its looks, its history, its way of
 life, its vocations and its factions.
 
 **Human peoples are separate races** (decided 2026-11-14). Race is the only term: there is
@@ -426,8 +424,8 @@ than their last digit and were not measured again.
 A cluster of 30 kingdoms holds all 28 races in 96 % of the cases and 27 in nearly all the
 others (the 30 kingdoms nearest a kingdom, 432 clusters). With one minority race per kingdom
 it is about a quarter, whether the kingdom holds five or six races. The shares per race are in
-races-basis.md, "Measured shares", and the test of the rule in
-plans/race-caps.md.
+[races-basis.md](races-basis.md), "Measured shares", and the test of the rule in
+[plans/race-caps.md](plans/race-caps.md).
 
 ---
 
@@ -440,7 +438,7 @@ another kingdom.
 A faction is a group of people in one kingdom: a political grouping. Every kingdom with
 persons has one **ruling faction**. Some have an **opposition**, and some have **lesser
 factions**: guilds mostly. The rule was adopted on 2026-11-19 as proposed in
-plans/kingdom-factions.md, which holds the test behind it and
+[plans/kingdom-factions.md](plans/kingdom-factions.md), which holds the test behind it and
 what was weighed. Its fits, weights and tables are starting values for phase 1.
 
 | Parameter | Default |
@@ -494,8 +492,7 @@ a place is made from. The default description of a type is its line "Bound by" a
 that of a form its one line in `model/static/FactionForm.cs` ("A ruling house" for
 the crown). The descriptions of the kinds of settlement and of the tiers are written in
 the defaults: what the place looks like and what life in the tier is like. The lore of
-every value is written there too. A value without a text has
-`**missing description**`, the text that marks one that is not written yet. The lists are in `model/static`.
+every value is written there too. The lists are in `model/static`.
 
 Arms and crime are not types: a free company and a thieves' guild are bound by work. A
 cause is not a type: it is a role, the opposition.
@@ -751,7 +748,7 @@ the kinds are taken by value, highest first, while value ≥ the lowest fit and 
 The merchants have a floor in a kingdom with a city, and the four trades of primary
 production (miners, salters, foresters, drovers) a factor of 0.9: merchant guilds came
 first and primary production was rarely guilded
-(research/faction-generation.md section 5). A vocation
+([research/faction-generation.md](research/faction-generation.md) section 5). A vocation
 that is not in the list is left out of what a kind gathers.
 
 **The lead race** of a lesser faction is drawn among the races of the kingdom, walked in the
@@ -842,11 +839,11 @@ Open:
 - A faction has the households of its leaders (section 6). Who else is a member of a
   faction is open.
 
-Material: research/factions.md holds 48 faction archetypes, the
+Material: [research/factions.md](research/factions.md) holds 48 faction archetypes, the
 axes that tell them apart and their relations.
-research/faction-generation.md holds how generators and
+[research/faction-generation.md](research/faction-generation.md) holds how generators and
 games compute the kind of ruler of a land, and what decides a ruler, an opposition and
-guilds in the scholarship. Every entry of races-basis.md lists the kinds
+guilds in the scholarship. Every entry of [races-basis.md](races-basis.md) lists the kinds
 of group the race forms.
 
 ### 4.9 The colours
@@ -898,7 +895,7 @@ the later ones another colour.
 Open:
 
 - A tint from the type of the faction: white and gold for a faith, purple for the mages.
-- A charge on the banner. research/heraldry-coat-of-arms-generation.md
+- A charge on the banner. [research/heraldry-coat-of-arms-generation.md](research/heraldry-coat-of-arms-generation.md)
   holds the material.
 - Whether the factions of neighbouring kingdoms should be told apart too. That would read
   another kingdom, which no rule of section 4 does.
@@ -1006,7 +1003,7 @@ The rules, in the order they are applied:
   Portugese, Selecuid and Xiognu, and Gran, which had no space after it. Portuguese,
   Seleucid and Xiongnu now stand twice in the list, as Seljuk did, and are twice as likely.
 
-A test holds the reference names of the reuse doc: the lists and the rules give the names
+The lists and the rules give the reference names of the reuse doc: the names
 of the Corrected mode for the same seeds, apart from the corrected words.
 
 **Measured.** The generator on 324 kingdoms (the 9 × 9 kingdoms around (0, 0) of the seeds
@@ -1056,7 +1053,7 @@ persons of a kingdom live in its cities, a third in its towns and a third in its
 so nobody lives outside a settlement.
 
 The villages were added on 2026-12-06, with the thirds, as planned in
-plans/villages.md. Until then a tenth of the persons lived in the
+[plans/villages.md](plans/villages.md). Until then a tenth of the persons lived in the
 cities, a tenth in the towns and the rest on the land as a count per race.
 
 Open:
@@ -1126,8 +1123,8 @@ Stage: Settled. The rule needs the kingdom itself only: its Prospects on show wi
 races (section 5.1) and their names (section 5.3), its potential population (section 3.4)
 and the seat of its ruling faction (section 4.4). Nothing is read from another kingdom, and the rule holds no random
 choice. The rule of the cities and towns was adopted on 2026-11-20 as planned in
-plans/cities-and-towns.md. The villages and the thirds were
-added on 2026-12-06 as planned in plans/villages.md. The two plans
+[plans/cities-and-towns.md](plans/cities-and-towns.md). The villages and the thirds were
+added on 2026-12-06 as planned in [plans/villages.md](plans/villages.md). The two plans
 hold what was measured and what was weighed.
 
 | Parameter | Default |
@@ -1330,8 +1327,8 @@ cities and towns, so adding the villages changed no name of a city or a town. So
 a Prospect that gets a city or a town later has its name already. The rule needs the kingdom
 itself only: its Prospects, the estimated biome and resources of their hamlets, the races
 of each Prospect and the factions of the kingdom. It was adopted on 2026-11-20.
-research/city-and-town-naming.md holds the sources and
-the rule it proposed, and city-and-town-names.md what the words
+[research/city-and-town-naming.md](research/city-and-town-naming.md) holds the sources and
+the rule it proposed, and [city-and-town-names.md](city-and-town-names.md) what the words
 of each race are built from.
 
 Every Prospect has a **name**: "Jarlhavn", "Khar Nuur", "Qasr Mehret", "Temple Abbey". The
@@ -1455,12 +1452,12 @@ The default races, with the first parts of their tongues and names the generator
 | Twofold | Their own tongue, mirrored and always bare: every name reads the same both ways (weight 6). The trade names, 34 listed first parts (weight 4) | Atidita, Pavisivap, Yoke Door |
 | The other fourteen new races | One each, in the trade tongue: 45 to 48 listed first parts, and place words for the 4 to 7 site classes the race cares about | Emberhall, Tall Barrow, Sprucestand, Dryshore, Duskwall, Sunfed, Motherhall, Reefhold, Torchcrown, Marshal's Well, Vialhall, Mint Lodge, Curebank, Roofway |
 
-The words of each race are built from what city-and-town-names.md
+The words of each race are built from what [city-and-town-names.md](city-and-town-names.md)
 says its names are made of, and the lists themselves are in `SettlementNameLexicons`. The
 50 names of a race in that document are not a list the generator draws from.
 
 **A Prospect without a race.** Every race has a lexicon: one belongs to each value of
-`RaceId`, and a test checks it. A Prospect that holds no race is named from the lexicon of
+`Race`. A Prospect that holds no race is named from the lexicon of
 the Common name style instead: the first part is a surname from the surname model of the style, drawn
 again while it is longer than 8 characters and the tenth kept whatever its length, and the
 place words are those of the trade tongue (mouth, haven, ford, bridge, mere, don, ley,
@@ -1609,7 +1606,7 @@ Stage: Housed, the stage after Settled. The rule needs the kingdom itself only: 
 factions (section 4), the surname of its ruling house (section 4.10) and its cities,
 towns and villages with their persons per race (section 5.2). Nothing is read from another kingdom. It
 was adopted on 2026-11-21 as planned in
-plans/households-and-persons.md, which holds what was
+[plans/households-and-persons.md](plans/households-and-persons.md), which holds what was
 measured and what was weighed.
 
 Since 2026-12-06 a village is a settlement like a city or a town, and its households are
@@ -1837,7 +1834,7 @@ Stage: Peopled, the stage after Housed. The rule needs the kingdom itself only: 
 households (section 6), its factions (section 4) and, of each city, town or village, what kind of
 place it is and whether its Prospect is on water. Nothing is read from another kingdom. It
 was adopted on 2026-11-21 with the households, as planned in
-plans/households-and-persons.md.
+[plans/households-and-persons.md](plans/households-and-persons.md).
 
 A person is an NPC in the game. Every person of a household is generated as a Stub, so
 every person of a kingdom is an individual: about 1,700 persons in the median kingdom,
@@ -2065,8 +2062,8 @@ beside the main one: the farmer who brews, the smith with a field. Every vocatio
 the by-works that fit it, and a person can only get one of those. By-work is more frequent
 in the countryside than in a town or a city.
 
-**The vocations are a list in the reference data**, like the races. The id of a vocation is a value of the
-enum `VocationId`: generated data points at a vocation by it, and so do the rules that name
+**The vocations are a list in the reference data**, like the races. A vocation is a value of
+`Vocation`: generated data points at a vocation by it, and so do the rules that name
 one (the kinds of lesser faction, those who lead a faction and the servants). The list has
 51 vocations in nine sectors:
 
@@ -2089,7 +2086,7 @@ the guide of Hunter, the dyer of Weaver, the boatman of Sailor and the banker of
 
 | Value | Meaning |
 |---|---|
-| `Id` | What the generated data knows the vocation by: a value of the enum `VocationId` |
+| `Id` | What the vocation is known by in data that is written out |
 | `Name` | The name shown |
 | `Sector` | One of the nine sectors |
 | `LowestTier` | Countryside, Town, City or Capital |
@@ -2097,11 +2094,11 @@ the guide of Hunter, the dyer of Weaver, the boatman of Sailor and the banker of
 | `Standing` | The social standing, as a range `Min` to `Max` on a scale of six: 1 outcast, 2 poor, 3 common, 4 middling, 5 wealthy, 6 ruling. The wealth of a household picks among the vocations whose standing fits it (section 7) |
 | `OnWater` | The vocation is only found in a place on water: the shipwright and the sailor. By default no |
 | `Variants` | The smaller trades the vocation covers. Each has a `Name`, a `Description` and a `Lore` |
-| `Description` | What the vocation is: the work a person of it does. By default `**missing description**` |
-| `Lore` | The standing, the customs and the quarrels of the vocation. By default `**missing description**` |
+| `Description` | What the vocation is: the work a person of it does |
+| `Lore` | The standing, the customs and the quarrels of the vocation |
 
 The default `Description` and `Lore` are the opening paragraph and the line "Lore" of the
-entry of the vocation in research/vocations.md section 3, without
+entry of the vocation in [research/vocations.md](research/vocations.md) section 3, without
 the citations (`model/static/Vocation.cs`). No rule reads them.
 A variant has the same two texts, so that a shepherd is not drawn as any herder. No doc
 describes a variant, so the two texts of the 476 default variants are written in
@@ -2109,10 +2106,10 @@ describes a variant, so the two texts of the 476 default variants are written in
 name": the work of the variant and what a picture of the person shows. A name that two
 vocations share has a text for each (the sawyer of the forester saws over a pit, that of
 the miller runs a sawmill). The lore is the standing, the customs and the quarrels of
-the variant, and names a race of races-basis.md where one is known for
-the work. A variant without a text has `**missing description**`.
+the variant, and names a race of [races-basis.md](races-basis.md) where one is known for
+the work.
 The defaults of `LowestTier`, `SharePercent`, `Standing`, `OnWater` and `Variants` are
-those of research/vocations.md section 3: the index table and the
+those of [research/vocations.md](research/vocations.md) section 3: the index table and the
 "Covers" line of each vocation. The scale of the standing is that of its section 2.4, and
 13 of the 51 vocations have a range: a healer stands from 3 to 5, a courtesan from 1 to 5.
 The shares sum to 100. They are starting values and are not tuned against generated
@@ -2176,11 +2173,11 @@ Open:
 - The capital of a kingdom is the seat of its ruling faction (section 4.4), and it is a
   city (section 5.2). What a vocation of the tier capital needs beyond that.
 
-Material: research/vocations.md describes each of the 51
+Material: [research/vocations.md](research/vocations.md) describes each of the 51
 vocations (what it covers, its lore, its resources, where it is found, how frequent it is,
 its races and factions), maps the resources and the biomes to the vocations, proposes the
 new resources and holds a design note for the generator. Every entry of
-races-basis.md lists the work the race is known for.
+[races-basis.md](races-basis.md) lists the work the race is known for.
 
 ### 8.1 Tools
 
@@ -2197,7 +2194,7 @@ What the tools are for:
 - **Emblems.** The coats of arms of houses, guilds and some cities are to take their
   charges from the tools of a vocation, as the guilds of the record bear the tools of their
   trade: three hammers for the smiths, three fleams for the barbers
-  (research/heraldry-coat-of-arms-generation.md
+  ([research/heraldry-coat-of-arms-generation.md](research/heraldry-coat-of-arms-generation.md)
   sections 4.2 and 4.3). A family named for its work, a guild, and a city or a town known for
   one trade are the bearers in view. The rule of the coats of arms is not specified.
 - **Portraits.** What a person of a vocation holds or wears at work (section 9).
@@ -2210,11 +2207,11 @@ What the tools are for:
 | `Name` | The name shown |
 | `Vocations` | The ids of the vocations that work with the tool, the vocation it belongs to most first. At least one, each a vocation of the `Vocations` list |
 | `EmblemWeight` | How well the tool serves as the emblem of its vocations: its weight when an emblem is drawn among the tools of a vocation. 0 means never. By default 1 |
-| `Description` | What it is and looks like: the text a picture of it is drawn from. By default `**missing description**` |
-| `Lore` | What the peoples of the world make of it and tell about it. By default `**missing description**` |
+| `Description` | What it is and looks like: the text a picture of it is drawn from |
+| `Lore` | What the peoples of the world make of it and tell about it |
 
 The description and the lore of a default tool are those of its entry in
-tools-basis.md, the description without its source. They are in
+[tools-basis.md](tools-basis.md), the description without its source. They are in
 `model/static/Tool.cs`. No rule reads them: they are what a picture
 of the tool is drawn from.
 
@@ -2228,7 +2225,7 @@ A vocation is in its list once. A tool has an id of its own, lists at least one 
 and has an emblem weight of 0 or more. Tests hold the lists to this; nothing checks it when
 the world is created.
 
-**The default list** holds 146 tools: those of tools-basis.md, in
+**The default list** holds 146 tools: those of [tools-basis.md](tools-basis.md), in
 its order, with its names. The `Vocations` of a tool are its line "Fitting vocations",
 the vocation it stands under first. Every one of the 51 default vocations has at least two
 tools and at least one with an emblem weight above 0.
@@ -2274,7 +2271,7 @@ before any picture is made and every picture of the person repeats them.
 fixed piece of the description of a person, picked from a list and then repeated word for
 word in every picture of that person. That is what the makers of the image models ask for:
 write the description of a character once, in concrete visual terms, and repeat it in full
-in every prompt (research/portrait-components.md
+in every prompt ([research/portrait-components.md](research/portrait-components.md)
 section 10). There are six lists of components, all in the reference data, so the code knows
 no component by name:
 
@@ -2325,11 +2322,11 @@ the other. No rule reads the texts. The default texts are in
 A component has an id of its own in its list, and the lists keep the rules of sections 9.2
 to 9.5. Tests hold the lists to this; nothing checks it when the world is created.
 
-Material: research/portrait-components.md holds the
+Material: [research/portrait-components.md](research/portrait-components.md) holds the
 lists the defaults are built from, with the sources of each entry, the fit to races and
 climates, and what the makers of the image models say about keeping a person the same
 between pictures. Section 9.6 says what the defaults take from it and what they leave. The
-Appearance part of every entry of races-basis.md says what a portrait of
+Appearance part of every entry of [races-basis.md](races-basis.md) says what a portrait of
 the race must show.
 
 ### 9.1 Colours
@@ -2343,7 +2340,7 @@ colour has:
 - A **value** as `#RRGGBB`: what a picture shows. Its lightness decides which secondary
   colour stands out against a main colour (section 4.9).
 
-A colour has an id of its own and a value as `#RRGGBB`. A test holds the list to this.
+A colour has an id of its own and a value as `#RRGGBB`.
 
 Four things point at the list: the favourite colours of a race (section 2), the main and
 the secondary colour of a faction (section 4.9), the colours an outfit decides and the two
@@ -2477,8 +2474,8 @@ list is `Hairstyles`. A hairstyle holds:
 | `Id` | What the generated data knows the hairstyle by, in camelCase. Unique in the list |
 | `Name` | The name shown |
 | `WornBy` | Who wears it: see below. By default, everybody can |
-| `Description` | What it looks like: the text a picture is drawn from. By default `**missing description**` |
-| `Lore` | Who wears it, what it says of the wearer and what is told about it. By default `**missing description**` |
+| `Description` | What it looks like: the text a picture is drawn from |
+| `Lore` | Who wears it, what it says of the wearer and what is told about it |
 
 **Who wears what.** A hairstyle, an outfit and an accessory each say who wears them in
 `WornBy`. It holds six limits, and a person can wear the thing only when every one of them
@@ -2506,7 +2503,7 @@ What a person can wear is every entry whose limits hold. Which of them the
 person gets is the draw of section 9.7.
 
 The lowest wealth of a `WornBy` is not above its highest, and its ages are 0 or more and do
-not run backwards. A test holds the lists to this.
+not run backwards.
 
 **The default list** holds 46 hairstyles: 18 worn by women only, 11 by men only
 and 17 by both sexes. Every default race has a hairstyle for each sex, at each wealth,
@@ -2552,7 +2549,7 @@ can decide one colour and leave the other, and it can leave the accent colour un
 The colours that are left to the person come from both the favourite colours of its race
 and the colours of the faction of its household (section 9.7).
 
-A colour an outfit names is a colour of the `Colours` list. A test holds the list to this.
+A colour an outfit names is a colour of the `Colours` list.
 
 **The default list** holds 72 outfits: 19 worn by women only, 16 by men only and
 37 by both sexes. 33 of them decide their main colour and 39 leave it to the person. Every
@@ -2599,7 +2596,7 @@ Duskreaders, the Boughwalkers and the Twofold.
 ### 9.6 The defaults and the note
 
 The default lists are built from
-research/portrait-components.md: its entries, in its
+[research/portrait-components.md](research/portrait-components.md): its entries, in its
 order, with its names in sentence case and its descriptions without the sources. A test
 holds the names against the tables of the note. What differs:
 
@@ -2852,7 +2849,7 @@ Open:
 The list of races of the reference data (section 2): 28 races. The first
 seven are the human races, the next five the classic races and the last sixteen the new
 races. The seven human races carry the flag `Human`, and no other race does.
-races-basis.md describes each of them.
+[races-basis.md](races-basis.md) describes each of them.
 
 The frequency of a race in a biome is its habitat weight in that biome times how common
 the race is:
@@ -3064,22 +3061,22 @@ when it stands in sections 1 to 9.
 
 | Document | What it holds | Used by |
 |---|---|---|
-| adding-a-race.md | The steps to add a race to the reference data | Section 2 |
-| races-basis.md | The 28 races of the default list. Each entry has a description, a history, the biomes, the vocations and the factions of the race. Also the measured shares per race | Sections 2, 3.3, 4, 8, 9, Appendix A |
-| races-and-worldbuilding.md | The framework the new races of the proposal were built with | Section 2 |
+| [adding-a-race.md](adding-a-race.md) | The steps to add a race to the reference data | Section 2 |
+| [races-basis.md](races-basis.md) | The 28 races of the default list. Each entry has a description, a history, the biomes, the vocations and the factions of the race. Also the measured shares per race | Sections 2, 3.3, 4, 8, 9, Appendix A |
+| [races-and-worldbuilding.md](races-and-worldbuilding.md) | The framework the new races of the proposal were built with | Section 2 |
 | [map-generation-research.md](map-generation-research.md) §10.7 | Why the race and potential population rules are as they are, and what was weighed against them | Sections 2, 3 |
-| research/races.md | 41 race archetypes from RPGs, fantasy settings and strategy games, and the habitat weights of the first default list of 23 races. The classic races and the Catfolk keep their weights from it. The races that were left out are still described there | Section 2, Appendix A |
-| research/human-races.md | An earlier candidate list in which every race looks like a regular human or nearly so. Not adopted | Section 2 |
-| research/factions.md | Faction archetypes, their axes and relations, and a design note | Section 4 |
-| research/faction-generation.md | How generators and games compute the kind of ruler of a land, and the scholarship on what decides a ruler, an opposition and guilds | Section 4 |
-| plans/kingdom-factions.md | The plan behind the factions of a kingdom: the proposal, its test on 1,154 kingdoms, what was weighed and what changed when it was implemented | Section 4 |
-| plans/cities-and-towns.md | The plan behind the cities and towns of a kingdom: what a kingdom knows when they are made, the rule, its measurement on 676 kingdoms and what was weighed | Section 5.2 |
-| research/settlement-siting.md §2.6, §2.7 and §6.7 | The rank-size rule and the urban shares of medieval Europe. A map note: it uses the names of an earlier prototype | Section 5.2 |
-| research/vocations.md | 51 vocations with their lore, resources, biomes, races and factions, the proposals for new resources, and a design note | Section 8 |
-| research/heraldry-coat-of-arms-generation.md | How coats of arms could be generated for factions, cities, towns and families: the parts of a coat, its rules, where the charges come from, and a proposal | Sections 4.9, 8.1 |
-| tools-basis.md | 146 real tools for the 51 vocations, each with a sourced description, lore and the fitting vocations. The default tool list is built from it: its names, its order and its fitting vocations | Sections 8.1, 9 |
-| research/portrait-components.md | Lists of hairstyles, outfits, colours, race markers and accessories for portraits, each with its sources. The six default lists of the portrait components are built from it (section 9.6). Written for the 32 races of the first version of races-basis.md and extended for the Catfolk: it still covers the five that were left out | Section 9 |
+| [research/races.md](research/races.md) | 41 race archetypes from RPGs, fantasy settings and strategy games, and the habitat weights of the first default list of 23 races. The classic races and the Catfolk keep their weights from it. The races that were left out are still described there | Section 2, Appendix A |
+| [research/human-races.md](research/human-races.md) | An earlier candidate list in which every race looks like a regular human or nearly so. Not adopted | Section 2 |
+| [research/factions.md](research/factions.md) | Faction archetypes, their axes and relations, and a design note | Section 4 |
+| [research/faction-generation.md](research/faction-generation.md) | How generators and games compute the kind of ruler of a land, and the scholarship on what decides a ruler, an opposition and guilds | Section 4 |
+| [plans/kingdom-factions.md](plans/kingdom-factions.md) | The plan behind the factions of a kingdom: the proposal, its test on 1,154 kingdoms, what was weighed and what changed when it was implemented | Section 4 |
+| [plans/cities-and-towns.md](plans/cities-and-towns.md) | The plan behind the cities and towns of a kingdom: what a kingdom knows when they are made, the rule, its measurement on 676 kingdoms and what was weighed | Section 5.2 |
+| [research/settlement-siting.md](research/settlement-siting.md) §2.6, §2.7 and §6.7 | The rank-size rule and the urban shares of medieval Europe. A map note: it uses the names of an earlier prototype | Section 5.2 |
+| [research/vocations.md](research/vocations.md) | 51 vocations with their lore, resources, biomes, races and factions, the proposals for new resources, and a design note | Section 8 |
+| [research/heraldry-coat-of-arms-generation.md](research/heraldry-coat-of-arms-generation.md) | How coats of arms could be generated for factions, cities, towns and families: the parts of a coat, its rules, where the charges come from, and a proposal | Sections 4.9, 8.1 |
+| [tools-basis.md](tools-basis.md) | 146 real tools for the 51 vocations, each with a sourced description, lore and the fitting vocations. The default tool list is built from it: its names, its order and its fitting vocations | Sections 8.1, 9 |
+| [research/portrait-components.md](research/portrait-components.md) | Lists of hairstyles, outfits, colours, race markers and accessories for portraits, each with its sources. The six default lists of the portrait components are built from it (section 9.6). Written for the 32 races of the first version of races-basis.md and extended for the Catfolk: it still covers the five that were left out | Section 9 |
 | [NameGenerator-Reuse.md](NameGenerator-Reuse.md) | The person-name generator, ported from an earlier project | Section 7 |
-| city-and-town-names.md | 50 invented city and town names for each of the 28 default races, with what the names of each race are built from. Material: no rule reads it, and the word lists of section 5.3 are built from its notes | Section 5.3 |
-| research/city-and-town-naming.md | How settlement names are built in real place-names, in fantasy literature and in generators and games, and the rule it proposed for this generator | Section 5.3 |
+| [city-and-town-names.md](city-and-town-names.md) | 50 invented city and town names for each of the 28 default races, with what the names of each race are built from. Material: no rule reads it, and the word lists of section 5.3 are built from its notes | Section 5.3 |
+| [research/city-and-town-naming.md](research/city-and-town-naming.md) | How settlement names are built in real place-names, in fantasy literature and in generators and games, and the rule it proposed for this generator | Section 5.3 |
 | [RegionNameGenerator-Reuse.md](RegionNameGenerator-Reuse.md) | The kingdom-name generator of the same project: the original, its defects and the corrected form that was ported | Section 4.10 |

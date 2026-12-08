@@ -11,9 +11,8 @@ namespace WorldGenerator.Tests;
 /// Two kingdoms with the same digest are the same in every value.
 /// </summary>
 /// <remarks>
-/// The text has the form the generator of the gameworld repo was compared in when the
-/// algorithms were brought over (2026-12-08), so the hashes in <see cref="ReferenceTests"/> are
-/// those of that generator. Changing the form changes every hash.
+/// The hashes in <see cref="ReferenceTests"/> are hashes of this text. Changing the form
+/// changes every hash.
 /// </remarks>
 public static class KingdomDigest
 {

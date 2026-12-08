@@ -1,6 +1,6 @@
 # Reusing the NameGenerator in another repo
 
-*Brought over unchanged from the gameworld repo on 2026-12-08. It describes the generator of an earlier project and its port in the gameworld repo, so it keeps their names: a region there is a kingdom here, `Gameworld.Generation` is `WorldGenerator`, and the name models of `pregenerated-data/` are in `WorldGenerator/Names/Data/`. The port in this repo is `NameGenerator` and `MarkovNameModel` in `WorldGenerator/Names`.*
+*This guide describes the name generator of an earlier project, IdleGame, and keeps the names of that project: its links into that code do not resolve here, and a region there is a kingdom here. The port in this repo is `NameGenerator` and `MarkovNameModel` in `WorldGenerator/Names`, and the nine name models are the files of `WorldGenerator/Names/Data/`.*
 
 This guide covers lifting the person-name generator out of IdleGame: what to copy, a self-contained version of the code that drops the IdleGame dependencies, how the data files work, and the behaviour you need to know about before relying on it.
 
