@@ -7,11 +7,8 @@ with its races, its factions, its name, its cities, towns and villages, the road
 persons that live there.
 
 This readme defines the concepts and is the source of every name. The rules of the generation are in two documents:
-
-| Subject | Document | Covers |
-| --- | --- | --- |
-| The map | [docs/map-generation.md](docs/map-generation.md) | Geography, climate, biomes, resources, Prospects and the travel network |
-| The society | [docs/society-generation.md](docs/society-generation.md) | Races, the potential population, factions, cities, towns and villages, households, persons, vocations and looks |
+[docs/map-generation.md](docs/map-generation.md) for the map and
+[docs/society-generation.md](docs/society-generation.md) for the society.
 
 Contents: [Overview](#overview) · [Status](#status) · [Projects](#projects) · [Concepts](#concepts) ·
 [Documentation](#documentation) · [Build and run](#build-and-run)
@@ -45,16 +42,8 @@ The project is in phase 1.
 
 ## Status
 
-The map is generated from the cells to the resources: the kingdoms, counties and hamlets, the oceans, the rivers and
-lakes, the height map, and the biome, flora, fauna and resources of every hamlet.
-So are the Prospects for cities, towns and villages of each kingdom and the travel network between them. The society is
-generated through all its stages:
-the races of each kingdom and their potential population, its factions, its name, and its cities, towns and villages
-with their names, their persons and their races.
-A third of the persons of a kingdom live in its cities, a third in its towns and a third in its villages, so every
-person lives in a settlement.
-The households of every settlement are generated, those of the factions first, and so are the persons of every
-household: name, sex, age, family links, vocation and looks.
+Every [kingdom generation stage](#kingdom-generation-stage) is implemented: the map from the cells to the resources,
+the Prospects and the travel network, and the society from the races of a kingdom to the looks of every person.
 
 The tests hold the result of the generator as reference hashes for the default seed: the map, every later stage and
 rendered views. A reference test that fails means every world has changed.
@@ -73,8 +62,6 @@ the travel network, and the tools and the emblems of a person.
 | `WorldGenerator.Tests` | `WorldGenerator.Tests` | Tests of the generator and of the icon set |
 
 ## Concepts
-
-Each concept below says what the thing is, what it is called and how it relates to the others.
 
 ```text
 Foundation = seed + generator version + Parameter Set
@@ -101,32 +88,27 @@ Foundation = seed + generator version + Parameter Set
 #### Foundation
 
 The root of a game world. It holds the seed for all the generation algorithms, the generator version and exactly one
-Parameter Set.
-The generator version versions the generation algorithms only, not the parameters.
+Parameter Set. The generator version versions the generation algorithms only, not the parameters.
 
-A foundation never changes: another Parameter Set makes another foundation, with derived data of its own. 
-During phase 1 the parameters are changed in the code, and the world is then generated anew. 
-After phase 1 they are settled: there can be different sets of parameters for different game modes or difficulty
-levels,
-but they do not change during gameplay.
+A foundation never changes: another Parameter Set makes another foundation, with derived data of its own. During
+phase 1 the parameters are changed in the code, and the world is then generated anew. After phase 1 they are settled:
+there can be different sets for different game modes or difficulty levels, but they do not change during gameplay.
 
-A playthrough references exactly one foundation, and the game is modelled as single-player per foundation. 
-The world of a foundation is unbounded: kingdoms are not fixed up front, they come into existence lazily as play moves
-outward.
+The game is modelled as single-player per foundation. The world of a foundation is unbounded: kingdoms are not fixed
+up front, they come into existence lazily as play moves outward.
 
 #### Parameter Set
 
-The set of all map and world parameters: the numbers the generation rules work with. 
-It is settled after phase 1 and does not change during gameplay. It is defined in code, `ParameterSet` in
-`model/parameters`,
-where every parameter has its default, its description and, where it has one, its range: no file holds a Parameter Set.
-It holds no lists: the bedrocks, the biomes, the flora and the other lists the rules work with are the reference data.
+The set of all map and world parameters: the numbers the generation rules work with. It is defined in code,
+`ParameterSet` in `model/parameters`, where every parameter has its default, its description and, where it has one, its
+range: no file holds a Parameter Set. It holds no lists: the bedrocks, the biomes, the flora and the other lists the
+rules work with are the reference data.
 
 #### Reference data
 
-The lists of what the world is made of: the elevations, the bedrocks, the biomes, the flora, the fauna, 
-the resources and the crops, and for the society the races, the vocations, the tools, the colors and the looks. 
-Each list is a type in `model/static` with one value per entry, written out in code: `Biome.Tundra`, `Resource.Grain`. 
+The lists of what the world is made of: the elevations, the bedrocks, the biomes, the flora, the fauna,
+the resources and the crops, and for the society the races, the vocations, the tools, the colors and the looks.
+Each list is a type in `model/static` with one value per entry, written out in code: `Biome.Tundra`, `Resource.Grain`.
 Every type has `All`, the values in the order they are written, and `FromId`. A value has an `Id`, a `Name` and an
 `Index`, its place in `All`.
 
@@ -134,7 +116,7 @@ The generation reads the index where a value is part of a hash or indexes a tabl
 list.
 Most values have a description and a lore: the texts a picture is to be drawn from. No generation rule reads them.
 
-The reference data belongs to the generator like the algorithms do: derived data depends on it, 
+The reference data belongs to the generator like the algorithms do: derived data depends on it,
 so after phase 1 a change to a list that changes derived data is a new generator version.
 
 Every race, biome and resource has an icon: an SVG file in the project `Icons`, in the folder of its list and named by
@@ -147,36 +129,33 @@ it needs no server.
 
 All data of a world belongs to one of three classes, each named by where it comes from:
 
-* **Derived data** is a pure function of the foundation (seed + Parameter Set + generator version). 
-* Kingdoms, counties, hamlets, rivers, lakes, heights, biomes, flora and fauna, resources, Prospects, the potential
-  population,
-* the travel network and all Stubs are derived: the factions, the settlements, the households and the persons as the
-  generator makes them.
-* A store of it is only a cache: it can be evicted and recomputed with an identical result.
-* Only the generator writes it: no entity of the model has a public setter. A kingdom only gains as it advances: no
-  stage changes or removes what an earlier stage wrote.
-* **Authored data** comes from an LLM or a diffusion model. 
-* It costs to produce, so it is stored as the source of truth and is never regenerated or evicted.
-* **Played data** comes from play: what the player does, and what changes in the world as time passes. 
-* Where the player is, what it owns, a death, a move, a price, the progress of a quest. It belongs to a playthrough, 
-* it is stored as the source of truth, and it cannot be recomputed. Nothing of it exists yet: it comes with phase 2.
+* **Derived data** is a pure function of the foundation (seed + Parameter Set + generator version): the map, the
+  potential population, the travel network and every Stub, which is the factions, the settlements, the households and
+  the persons as the generator makes them. A store of it is only a cache: it can be evicted and recomputed with an
+  identical result. Only the generator writes it: no entity of the model has a public setter. A kingdom only gains as
+  it advances: no stage changes or removes what an earlier stage wrote.
+* **Authored data** comes from an LLM or a diffusion model. It costs to produce, so it is stored as the source of
+  truth and is never regenerated or evicted.
+* **Played data** comes from play: what the player does, and what changes in the world as time passes. Where the
+  player is, what it owns, a death, a move, a price, the progress of a quest. It belongs to a playthrough, it is
+  stored as the source of truth, and it cannot be recomputed. Nothing of it exists yet: it comes with phase 2.
 
-Derived data describes the world at the start of play, and it never changes. 
-Played data is laid over it: it points at derived data by identity and says what is different now. 
-A person who has died is still in the derived data of its kingdom, and the played data says that it is dead. 
+Derived data describes the world at the start of play, and it never changes.
+Played data is laid over it: it points at derived data by identity and says what is different now.
+A person who has died is still in the derived data of its kingdom, and the played data says that it is dead.
 So a kingdom can be evicted and recomputed at any time during play, and nothing that has happened is lost.
 
-Authored data describes an entity as its Stub does: as it is at the start of play. 
+Authored data describes an entity as its Stub does: as it is at the start of play.
 How a text or a portrait follows a change in the played data is not decided.
 
 Everything the generator of this repo makes is derived data.
 
 #### Playthrough
 
-One game played on a foundation: the player, and everything that has changed since the start of play. 
+One game played on a foundation: the player, and everything that has changed since the start of play.
 A playthrough references exactly one foundation and owns its played data.
 
-The start of play is the moment the derived data describes: the age of a person is its age at the start of play. 
+The start of play is the moment the derived data describes: the age of a person is its age at the start of play.
 The world has no calendar yet. How time is counted from the start of play is not decided.
 
 #### Randomness
@@ -186,8 +165,8 @@ purpose).
 A kingdom gets the same result whether it is generated first or thousandth, so generation is independent of the order
 the player explores in.
 
-Where a step needs a sequence of random numbers (pick 3 of the county cells of a kingdom, say), 
-a small generator is seeded from the hash of that one cell and consumed in a fixed order.
+Where a step needs a sequence of random numbers (pick 3 of the county cells of a kingdom, say), a small generator is
+seeded from that hash and consumed in a fixed order.
 
 #### Identity
 
@@ -226,8 +205,8 @@ kingdom never moves backwards. Evicting derived data from storage and recomputin
 | Housed | The households of the settlements: those of the factions, then the others of the cities, of the towns and of the villages | The kingdom Settled |
 | Peopled | The persons of every household: name, sex, age, vocation, family relations and looks | The kingdom Housed |
 
-Sited is not a state a kingdom is in. It needs only the seed, so it is a pure function that can be calculated for any
-kingdom at any time. Stored kingdoms start at Outlined.
+Sited is not a state a kingdom is in. It needs only the foundation, so it is a pure function that can be calculated for
+any kingdom at any time. Stored kingdoms start at Outlined.
 
 The height map reads more than the bordering kingdoms. It reads the rivers of every kingdom with land on it, and the
 beds of those rivers read the kingdoms around them. Which kingdoms that is shows only while the height map is built,
@@ -309,7 +288,7 @@ county cells and a county cell about 16 hamlet cells. After the mergers the numb
 
 #### Elevation
 
-The authoritative elevation class of a county: Ocean, Flat Land, Lowland, Hills or Mountains. It is drawn by configured
+The authoritative elevation class of a county: Ocean, Flat land, Lowland, Hills or Mountains. It is drawn by configured
 weights per county cell when the kingdom is Sited, and apart from the conversion to ocean and the mergers it is final.
 The documentation calls it the elevation type.
 
@@ -401,7 +380,7 @@ persons of its potential population by default. Its biomes share them by the per
 takes the hamlets with the most persons on and around them. Every Prospect for a village is on show.
 
 Only the Prospects on show are drawn on a map, and only they get a settlement. A Prospect already has the name and the
-races of the settlement that stands on it. The travel network connects the Prospects for cities and towns on show.
+races of the settlement that stands on it.
 
 #### Travel network
 
@@ -446,8 +425,7 @@ A city, a town and a village keep their rank and not their size. In the median k
 persons, another city 125, a town 56 and a village 22 ([docs/plans/villages.md](docs/plans/villages.md)). A city is
 the largest kind of place of its kingdom, not a place of thousands.
 
-At this scale every person of a kingdom is generated as an individual, with a household, a vocation and looks. The map
-is not scaled down: the distances and the areas are those of a land of 128 km by 128 km.
+At this scale every person of a kingdom is generated as an individual, with a household, a vocation and looks.
 
 The scale is one parameter, `PersonsPerKm2` in the Parameter Set. The parameters that are counted in persons are set
 for this density: the persons an opposition needs, the persons per lesser faction, the persons per Prospect for a
@@ -499,8 +477,8 @@ stage on.
 
 A person of a household: its head, a husband or a wife, children, parents and siblings of the head, and the servants. A
 person has a given name and a surname, a race, a sex, an age at the start of play, a position in the household, and
-often a vocation. A child below the working age has none. The family is of the race of the household; a servant can be
-of another race and has a surname of its own.
+often a vocation: a child below the working age (14 by default) has none, and neither has a person no vocation fits.
+The family is of the race of the household; a servant can be of another race and has a surname of its own.
 
 #### Vocation and tool
 
@@ -565,8 +543,8 @@ foreach (var person in kingdom.Persons.Take(10))
     Console.WriteLine($"{person.Name}, {person.Age}, {person.Vocation?.Name}: {person.Looks?.OutfitDescription}");
 ```
 
-The world is unbounded and the memory is not, so `World` evicts. It keeps two things of a kingdom apart: its stage,
-which only advances and is kept for good, and its data, which is held while there is room.
+The world is unbounded and the memory is not, so `World` can drop what it holds. It keeps two things of a kingdom
+apart: its stage, which only advances and is kept for good, and its data, which is held until it is evicted.
 
 ```csharp
 world.Evict(new KingdomId(0, 0));       // drops the data of one kingdom
@@ -579,7 +557,7 @@ world.Advance(new KingdomId(0, 0), KingdomStage.Peopled);   // the same kingdom,
 
 What is evicted comes back identical when it is asked for, and no other kingdom needs to know. When to evict is the
 caller's choice: `World` never does it by itself, and never while a kingdom is advancing. A peopled kingdom
-is about 2 MB, and about 4.5 MB with its share of the kingdoms it takes along. It takes 0.1 to 0.2 s to make again
+is about 2 MB, and about 4.7 MB with its share of the kingdoms it takes along. It takes 0.1 to 0.2 s to make again
 while its neighbours are held.
 
 ### The demo app
