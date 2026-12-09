@@ -43,18 +43,6 @@ support the desired gameplay. Fantasy and magical elements are allowed.
 
 The project is in phase 1.
 
-### What drives the design
-
-* **Parameters must be easy to change and test.** Phase 1 consists of changing map and world parameters and evaluating
-  the resulting maps and worlds.
-* **Storage.** At game start a big area of the game world and map is calculated, to facilitate the populating with
-  cities, factions, households and persons. To avoid repeating that calculation, significant data is persisted in a
-  database.
-* **Generation on demand.** The game supports a large number of persons, towns and cities, but only a small and
-  relevant set is precalculated. Persons and locations depend on LLMs for text and diffusion models for pictures. As
-  play progresses, more persons and locations are calculated.
-* **Data transfer** between the backend and the frontend clients.
-
 ## Status
 
 The map is generated from the cells to the resources: the kingdoms, counties and hamlets, the oceans, the rivers and
