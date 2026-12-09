@@ -4,7 +4,7 @@ This doocument contains unstructured parts of prompts for futurer work
 
 ## Belief System
 
-### OK
+### OK Names and Terms
 
 * Temple
 * Shrine
@@ -12,7 +12,7 @@ This doocument contains unstructured parts of prompts for futurer work
 * Faith
 * Belief
 
-### Not OK
+### Not OK Names and Terms
 
 Current and historic names should be avoided
 
@@ -24,9 +24,7 @@ Current and historic names should be avoided
 
 ## War and Strife
 
-## Race Symbols
 
-## Resource Symbols / Icons
 
 ## Biomes
 
@@ -36,7 +34,7 @@ Crystal (In otherwise cold - tundra, Ice)
 Flatland caves (Where not many rivers)
 More vulcanoes
 
-### Settings
+### Generation parameters
 
 More warp on temp and humidity - to get 'thinner' belts of the same biomes.
 
