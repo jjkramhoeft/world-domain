@@ -13,8 +13,47 @@ This readme defines the concepts and is the source of every name. The rules of t
 | The map | [docs/map-generation.md](docs/map-generation.md) | Geography, climate, biomes, resources, Prospects and the travel network |
 | The society | [docs/society-generation.md](docs/society-generation.md) | Races, the potential population, factions, cities, towns and villages, households, persons, vocations and looks |
 
-Contents: [Status](#status) · [Projects](#projects) · [Concepts](#concepts) · [Documentation](#documentation) ·
-[Build and run](#build-and-run)
+Contents: [Overview](#overview) · [Status](#status) · [Projects](#projects) · [Concepts](#concepts) ·
+[Documentation](#documentation) · [Build and run](#build-and-run)
+
+## Overview
+
+### Purpose
+
+The project explores new gameplay and generation algorithms for map-based generated worlds, using diffusion models and
+LLMs to populate huge worlds on demand. A priority is an aesthetically pleasing and believable base map that can
+support the desired gameplay. Fantasy and magical elements are allowed.
+
+### Goals
+
+* The game world should be larger than any player reasonably can explore, even if playing multiple hours per day for
+  half a year.
+* There should be a very large number of people in the game world known to an active player.
+* The geography, map, cities, factions, households and people should be procedurally generated.
+* A fine balance between believability and wonder.
+* Variation, exploration and progression that foster continued play and replayability.
+
+### Phases
+
+| Phase | What happens in it |
+| --- | --- |
+| 1. World generation development | Algorithms and parameter settlement, with a fair amount of manual testing to evaluate look and feel. Includes internal map demo apps. |
+| 2. Gameplay development | Game client and UI interaction, and persisting player interaction with the game world. Here the core game mechanics for travel, exploration and progression are evolved. |
+| 3. Playable game, initial release | Also prelaunch automated play, and statistics on the distribution and variety of the game world and its people. |
+
+The project is in phase 1.
+
+### What drives the design
+
+* **Parameters must be easy to change and test.** Phase 1 consists of changing map and world parameters and evaluating
+  the resulting maps and worlds.
+* **Storage.** At game start a big area of the game world and map is calculated, to facilitate the populating with
+  cities, factions, households and persons. To avoid repeating that calculation, significant data is persisted in a
+  database.
+* **Generation on demand.** The game supports a large number of persons, towns and cities, but only a small and
+  relevant set is precalculated. Persons and locations depend on LLMs for text and diffusion models for pictures. As
+  play progresses, more persons and locations are calculated.
+* **Data transfer** between the backend and the frontend clients.
 
 ## Status
 
@@ -503,7 +542,8 @@ accessory say who wears them: the sex, the races, the wealth, the vocations, the
 | [docs/adding-a-race.md](docs/adding-a-race.md) | The steps to add a race, and every place that changes with the list |
 | [docs/races-and-worldbuilding.md](docs/races-and-worldbuilding.md) | The framework the near-human races were built with |
 | [docs/plans/](docs/plans/) | One plan per change, with its status at the top. The implemented ones keep the measurements behind their rules |
-| [docs/research/](docs/research/) | 19 dated research notes with their sources: ten on the map, nine on the society |
+| [docs/research/](docs/research/) | 24 dated research notes with their sources: ten on the map, nine on the society, four on comics craft (one with its pictures in `comics-devices-library-pics`) and one on quest systems. The last five feed no rule |
+| [docs/char-gen-stump.md](docs/char-gen-stump.md) | An early stub of principles for society and character generation, kept as written |
 | [braindump.md](braindump.md) | Notes in progress. Nothing in it is decided |
 | [model/parameters/ParameterSet.cs](model/parameters/ParameterSet.cs) | The Parameter Set, grouped by kingdom generation stage: the default, the description and the range of every parameter |
 
