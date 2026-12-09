@@ -466,7 +466,7 @@ what was weighed. Its fits, weights and tables are starting values for phase 1.
 
 The parameters are `Planning.Factions` in the Parameter Set. The leaning is
 `FactionLeaning` on each race, and its favourite colors are `FavouriteColors`. The
-colors are `Colors` of the reference data. The draws use the hash purposes
+colors are `Color` of the reference data. The draws use the hash purposes
 0x4b01 to 0x4b06.
 
 ### 4.1 The types
@@ -482,10 +482,10 @@ The type of a faction is what binds its members. Each type rests on a fact of a 
 | **Magic** | the arcane: a college, a circle, a cabal | the supernatural vocations |
 | **Place** | a home: a town or a valley that rules itself | home |
 
-**The texts.** Four lists of the reference data hold a `Kind`, a `Name`, a `Description`
-and a `Lore` for each value of a fixed set: `FactionTypes` (the six types above),
-`FactionForms` (the forms of section 4.2), `SettlementKinds` (the city and the town,
-section 5.2) and `SettlementTiers` (countryside, town, city and capital, section 8). The
+**The texts.** Four lists of the reference data hold an `Id`, a `Name`, a `Description`
+and a `Lore` for each value of a fixed set: `FactionType` (the six types above),
+`FactionForm` (the forms of section 4.2), `SettlementKind` (the city, the town and the
+village, section 5.2) and `SettlementTier` (countryside, town, city and capital, section 8). The
 lists hold texts only: no rule reads them, and the rules alone decide the type and the
 form of a faction and what a place is. They are what a picture or a text of a faction or
 a place is made from. The default description of a type is its line "Bound by" above, and
@@ -534,8 +534,8 @@ The Stub of a faction holds:
 | Vocations | The vocations a guild, an order and a circle gather |
 | Ground | What an opposition stands on (section 4.6) |
 | Grip | 0 to 1. The ruling faction: 1 − the tension. The opposition: the tension. A lesser faction: its fit |
-| Main color | The id of a color (section 4.9): the field of its banner and the cloth of its livery |
-| Secondary color | The id of another color (section 4.9): the device on the banner and the trim of the livery |
+| Main color | A color (section 4.9): the field of its banner and the cloth of its livery |
+| Secondary color | Another color (section 4.9): the device on the banner and the trim of the livery |
 
 The seat of the ruling faction is the capital of the kingdom. The capital is a city,
 whatever its Prospect is for (section 5.2).
@@ -1097,7 +1097,7 @@ last race:  one is drawn among the other races of the kingdom with weight(r) > 0
 - The draw uses `u = toUnit(hash4(seed, 0x4a03, I, J))`, with `(I, J)` the root cell of the
   Prospect's hamlet. The races are walked in the order of the reference data, as in section
   3.3.
-- The result is the list of race ids, the largest first and the drawn one last.
+- The result is the list of races, the largest first and the drawn one last.
 - The hinterland share lets a race of the kingdom that does not live near the Prospect into
   the city or town. With 0 a city or a town only holds races of its own hamlets.
 - A minority boost of 1 gives the minority races no advantage, and 0 keeps them out of the
@@ -1519,8 +1519,8 @@ for each Prospect, in order:
 - The rule reads the kingdom only, so a name does not depend on the order the kingdoms are
   generated in. The purpose 0x4c01 is used by no other draw.
 
-**What is stored.** `ProspectNames` of the Planned kingdom holds the name of every
-Prospect, in the order of the Prospects. The Stub of a city or a town holds the name of its
+**What is stored.** `Prospect.Name` holds the name of every Prospect of the Planned
+kingdom. The Stub of a city, a town or a village holds the name of its
 Prospect (section 5.2). The race that named the place and the site class of its place word
 are not stored: they can be worked out again from the Planned kingdom.
 
@@ -1947,7 +1947,7 @@ a servant:                       the servant vocation, if it is on
   or a river of 8 hamlets or more: the same test as for a seat on water (section 4.7).
 - The tier and the water do not bind the head of a household of a faction: the mages of a
   town that is the seat of a circle are mages.
-- A vocation is the id of one of the list. No variant and no by-work is drawn (section 8).
+- A vocation is one of the list. No variant and no by-work is drawn (section 8).
 - The work of the land has a small weight inside a city or a town: the farmers, the herders
   and the fishers mostly live in the villages, where their share counts in full.
 - A village is of the tier Countryside, so it holds the vocations of that tier only: no
@@ -1977,7 +1977,7 @@ surname    = the surname of the household                      a person of the f
 | Race | The race of the family, or the race of the servant |
 | Sex, age | The age is the age at the start of play |
 | Role | Head, Spouse, Child, Parent, Sibling or Servant: the position in the household |
-| Vocation | The id of its vocation. None for a child, and where no vocation has a weight |
+| Vocation | Its vocation. None for a child, and where no vocation has a weight |
 | Spouse, father, mother | The identities of the husband or wife, the father and the mother, where they live in the household |
 | Looks | The portrait components of the person (section 9), drawn after the name (section 9.7) |
 
@@ -2082,7 +2082,7 @@ one (the kinds of lesser faction, those who lead a faction and the servants). Th
 A smaller trade is a variant of one of them: the monk of Priest, the armourer of Smith,
 the guide of Hunter, the dyer of Weaver, the boatman of Sailor and the banker of Merchant.
 
-**In the reference data.** The list is `Vocations`. A vocation holds:
+**In the reference data.** The list is `Vocation.All`. A vocation holds:
 
 | Value | Meaning |
 |---|---|
@@ -2199,13 +2199,13 @@ What the tools are for:
   one trade are the bearers in view. The rule of the coats of arms is not specified.
 - **Portraits.** What a person of a vocation holds or wears at work (section 9).
 
-**In the reference data.** The list is `Tools`. A tool holds:
+**In the reference data.** The list is `Tool.All`. A tool holds:
 
 | Value | Meaning |
 |---|---|
 | `Id` | What the generated data knows the tool by, in camelCase. Unique in the list |
 | `Name` | The name shown |
-| `Vocations` | The ids of the vocations that work with the tool, the vocation it belongs to most first. At least one, each a vocation of the `Vocations` list |
+| `Vocations` | The vocations that work with the tool, the vocation it belongs to most first. At least one |
 | `EmblemWeight` | How well the tool serves as the emblem of its vocations: its weight when an emblem is drawn among the tools of a vocation. 0 means never. By default 1 |
 | `Description` | What it is and looks like: the text a picture of it is drawn from |
 | `Lore` | What the peoples of the world make of it and tell about it |
@@ -2277,30 +2277,30 @@ no component by name:
 
 | List | Entries | What an entry is | Section |
 |---|---|---|---|
-| `SkinColors` | 32 | A tone of skin, with the marking of the skin where that is the mark of a race | 9.2 |
-| `EyeColors` | 27 | A color of the eyes, with the pupil where that is the mark of a race | 9.2 |
-| `HairColors` | 23 | A color of the hair, and the color it turns into with age | 9.2 |
-| `Hairstyles` | 46 | How the hair is worn, with the beard or the head covering where that is the point | 9.3 |
-| `Outfits` | 72 | What is worn, from the head covering to the shoes | 9.4 |
-| `Accessories` | 51 | A piece of jewellery, of one of eight kinds | 9.5 |
+| `SkinColor` | 32 | A tone of skin, with the marking of the skin where that is the mark of a race | 9.2 |
+| `EyeColor` | 27 | A color of the eyes, with the pupil where that is the mark of a race | 9.2 |
+| `HairColor` | 23 | A color of the hair, and the color it turns into with age | 9.2 |
+| `Hairstyle` | 46 | How the hair is worn, with the beard or the head covering where that is the point | 9.3 |
+| `Outfit` | 72 | What is worn, from the head covering to the shoes | 9.4 |
+| `Accessory` | 51 | A piece of jewellery, of one of eight kinds | 9.5 |
 
 The colors of an outfit are not a list of their own: they are two colors of the
-`Colors` list of section 9.1.
+`Color` list of section 9.1.
 
-**The looks of a person.** `Looks` on the Stub of a person holds the id of one entry of
+**The looks of a person.** `Looks` on the Stub of a person holds one entry of
 each list, the hair color before it greyed, and the two colors of the outfit:
 
 | Value | Meaning |
 |---|---|
-| `SkinColor` | The id of a skin color. None when the race of the person lists none |
-| `EyeColor` | The id of an eye color. None when the race lists none |
-| `HairColor` | The id of the hair color a picture shows: the natural color, or the color it has turned into at the age of the person (section 9.7). None when the race lists none: a race without hair |
-| `NaturalHairColor` | The id of the hair color before it greys: a color of the race, and the one a child shares with its father or its mother. None when the race lists none |
-| `Hairstyle` | The id of a hairstyle. None when no hairstyle fits the person |
-| `Outfit` | The id of an outfit. None when no outfit fits the person |
-| `OutfitMainColor` | The id of a color of the `Colors` list: the body of the outfit. None without an outfit |
-| `OutfitAccentColor` | The id of a color of the `Colors` list: the trim, the sash or the lining. None without an outfit |
-| `Accessories` | The ids of the accessories the person wears: none, one or several, at most one of a kind |
+| `SkinColor` | A skin color. None when the race of the person lists none |
+| `EyeColor` | An eye color. None when the race lists none |
+| `HairColor` | The hair color a picture shows: the natural color, or the color it has turned into at the age of the person (section 9.7). None when the race lists none: a race without hair |
+| `NaturalHairColor` | The hair color before it greys: a color of the race, and the one a child shares with its father or its mother. None when the race lists none |
+| `Hairstyle` | A hairstyle. None when no hairstyle fits the person |
+| `Outfit` | An outfit. None when no outfit fits the person |
+| `OutfitMainColor` | A color of the `Color` list: the body of the outfit. None without an outfit |
+| `OutfitAccentColor` | A color of the `Color` list: the trim, the sash or the lining. None without an outfit |
+| `Accessories` | The accessories the person wears: none, one or several, at most one of a kind |
 
 The looks are drawn with the person in the Peopled stage (section 9.7), so every generated
 person has them.
@@ -2387,22 +2387,22 @@ Stage: none, three lists in the reference data. The colors of a person are drawn
 Peopled stage (section 9.7).
 
 The color of the skin, the eyes and the hair of a person is one of the colors of its
-race. The three lists are `SkinColors`, `EyeColors` and `HairColors`. A color holds:
+race. The three lists are `SkinColor`, `EyeColor` and `HairColor`. A color holds:
 
 | Value | Meaning |
 |---|---|
 | `Id` | What the generated data knows the color by, in camelCase. Unique in its list |
 | `Name` | The name shown |
 | `Description` | What a picture shows, as a part of a sentence: "pale grey eyes with a dark rim around the iris" |
-| `Greying` | Hair colors only. The id of the hair color this one turns into as the person greys. By default, the color does not change with age |
+| `Greying` | Hair colors only. The hair color this one turns into as the person greys. By default, the color does not change with age |
 
 A color is more than a hue where the mark of a race lies in the skin, the eye or the hair
 itself: the blue-grey lips of the Hoarkin are in their skin color, the bar pupil of the
 Widegaze and the slit pupil of the Catfolk in their eye colors, and the rings of the hair
 of the Swiftborn in their hair color. So a color has no value as `#RRGGBB`, and the
-three lists are not the `Colors` list of section 9.1.
+three lists are not the `Color` list of section 9.1.
 
-**The colors of a race.** A race lists the ids of its colors in `SkinColors`,
+**The colors of a race.** A race lists its colors in `SkinColors`,
 `EyeColors` and `HairColors`, the commonest first (section 2). The lists live on the
 race, because the colors of a people are a fact of the people, and a new race names its
 colors in its own entry. A race that lists none of a kind has persons without that
@@ -2467,7 +2467,7 @@ stage (section 9.7).
 A hairstyle is how a person wears the hair. It carries the beard where the beard is the
 point (the ringed beard braids of the Dwarves) and the head covering where the hair is
 hidden under one (the veil and wimple of a Midlander wife). It names no hair color. The
-list is `Hairstyles`. A hairstyle holds:
+list is `Hairstyle.All`. A hairstyle holds:
 
 | Value | Meaning |
 |---|---|
@@ -2484,9 +2484,9 @@ holds for the person. A limit that is not given limits nothing.
 | Value | Limit | By default |
 |---|---|---|
 | `Sex` | The sex it is worn by | Both sexes |
-| `Races` | The ids of the races that wear it | Every race |
+| `Races` | The races that wear it | Every race |
 | `LowestWealth`, `HighestWealth` | The wealth of the household (section 6), from the lowest level to the highest | Destitute to Rich |
-| `Vocations` | The ids of the vocations it is the dress or the mark of. Only a person with one of them wears it | The vocation does not matter |
+| `Vocations` | The vocations it is the dress or the mark of. Only a person with one of them wears it | The vocation does not matter |
 | `LowestAge`, `HighestAge` | The ages it is worn at, in years | Any age |
 | `Married` | `true`: only the married. `false`: only the unmarried. Married is a person whose husband or wife lives in the household (section 7) | Both |
 
@@ -2516,17 +2516,17 @@ Stage: none, a list in the reference data. The outfit of a person and its two co
 drawn in the Peopled stage (section 9.7).
 
 An outfit is what a person wears, from the head covering to the shoes. The list is
-`Outfits`. An outfit holds what a hairstyle holds, and its colors:
+`Outfit.All`. An outfit holds what a hairstyle holds, and its colors:
 
 | Value | Meaning |
 |---|---|
 | `Id`, `Name`, `WornBy`, `Lore` | As for a hairstyle (section 9.3) |
-| `MainColor` | The id of the main color, where the outfit decides it. A color of the `Colors` list. By default, the color is picked for the person |
-| `AccentColor` | The id of the accent color, where the outfit decides it. By default, the color is picked for the person |
+| `MainColor` | The main color, where the outfit decides it. A color of the `Color` list. By default, the color is picked for the person |
+| `AccentColor` | The accent color, where the outfit decides it. By default, the color is picked for the person |
 | `Description` | What it looks like. What a head-and-shoulders picture shows comes first, and the rest after "Below:". The marks `{main}` and `{accent}` stand for the two colors |
 
 **The two colors.** The outfit of a person has a main color and an accent color, both
-colors of the `Colors` list of section 9.1. The main color is that of the body of the
+colors of the `Color` list of section 9.1. The main color is that of the body of the
 outfit: the gown, the coat, the wrap. The accent color is that of what is set against it:
 the trim, the sash, the lining, the border or the second garment.
 
@@ -2549,7 +2549,7 @@ can decide one color and leave the other, and it can leave the accent color unus
 The colors that are left to the person come from both the favourite colors of its race
 and the colors of the faction of its household (section 9.7).
 
-A color an outfit names is a color of the `Colors` list.
+A color an outfit names is a color of the `Color` list.
 
 **The default list** holds 72 outfits: 19 worn by women only, 16 by men only and
 37 by both sexes. 33 of them decide their main color and 39 leave it to the person. Every
@@ -2564,7 +2564,7 @@ Peopled stage (section 9.7).
 
 An accessory is a piece of jewellery worn on the body or in the hair. It differs from the
 other components in one way: a person can have none, one or several. The list is
-`Accessories`. An accessory holds what a hairstyle holds, and a kind:
+`Accessory.All`. An accessory holds what a hairstyle holds, and a kind:
 
 | Value | Meaning |
 |---|---|

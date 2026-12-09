@@ -104,7 +104,9 @@ them.
 If you only need a finite map, you can drop the laziness: generate every cell inside your
 rectangle plus a margin, in the order above. To match the unbounded version right up to
 the edge, the ocean seeds and links need a margin of link range + 5 = 7 kingdoms
-(section 5.2); the other layers need one or two kingdoms.
+(section 5.2). The height map needs three kingdoms: it reads the rivers of every kingdom with
+land on its raster, and the beds of those rivers read the kingdoms around them
+(section 12.2). The other layers need one or two.
 
 Throughout this document `seed` in a formula such as `hash4(seed, purpose, i, j)` is the
 **foundation seed** (the number made from the seed text). The only exceptions are the three
