@@ -8,25 +8,25 @@ namespace model;
 public class TravelRoute
 {
     /// <summary>Road, or a water link named a river route or a sea lane after its longer part.</summary>
-    public required TravelLink Kind { get; set; }
+    public required TravelLink Kind { get; init; }
 
     /// <summary>The kingdom of the first Prospect.</summary>
-    public KingdomId FromKingdom { get; set; }
+    public KingdomId FromKingdom { get; init; }
 
     /// <summary>The hamlet of the first Prospect.</summary>
-    public HamletId From { get; set; }
+    public HamletId From { get; init; }
 
     /// <summary>The kingdom of the second Prospect.</summary>
-    public KingdomId ToKingdom { get; set; }
+    public KingdomId ToKingdom { get; init; }
 
     /// <summary>The hamlet of the second Prospect.</summary>
-    public HamletId To { get; set; }
+    public HamletId To { get; init; }
 
     /// <summary>The travel cost of the link.</summary>
-    public double Cost { get; set; }
+    public double Cost { get; init; }
 
     /// <summary>The way the route runs, stretch by stretch. A water link can mix river and sea stretches.</summary>
-    public List<TravelStretch> Stretches { get; set; }
+    public IReadOnlyList<TravelStretch> Stretches { get; init; }
 
     public TravelRoute()
     {

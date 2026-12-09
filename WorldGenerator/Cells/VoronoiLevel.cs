@@ -23,6 +23,16 @@ public sealed class VoronoiLevel
         WarpFrequency = warpFrequency;
     }
 
+    /// <summary>How many neighbour lists are cached.</summary>
+    internal int CachedEntries => _neighbours.Count;
+
+    /// <summary>Clears the cached neighbour lists: they are made again when they are asked for.</summary>
+    internal void ClearCache()
+    {
+        _neighbours.Clear();
+        _neighbours.TrimExcess();
+    }
+
     /// <summary>Grid spacing in metres.</summary>
     public double Size { get; }
     public double Jitter { get; }

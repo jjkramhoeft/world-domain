@@ -11,63 +11,71 @@ namespace model;
 /// <remarks>
 /// The biome, the climate, the resources, the flora and the fauna exist in two forms. The
 /// estimated form is calculated in the Detailed stage with a typical height per elevation, and
-/// the final form in the Elevated stage with the height from the height map: see <see cref="IsFinal"/>.
+/// the final form in the Elevated stage with the height from the height map. A hamlet keeps
+/// both: <see cref="Estimated"/> and <see cref="Final"/>. <see cref="Biome"/>,
+/// <see cref="Climate"/>, <see cref="Resources"/>, <see cref="Flora"/> and <see cref="Fauna"/>
+/// give the final form where there is one.
 /// </remarks>
 public class Hamlet
 {
     /// <summary>The identity of the root cell: the cell the others have merged into.</summary>
-    public HamletId Id { get; set; }
+    public HamletId Id { get; init; }
 
     /// <summary>The county the hamlet belongs to.</summary>
-    public CountyId County { get; set; }
+    public CountyId County { get; init; }
 
     /// <summary>Not generated yet.</summary>
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>The site of the root cell.</summary>
-    public WorldPoint Site { get; set; }
+    public WorldPoint Site { get; init; }
 
     /// <summary>All hamlet cells with this root, sorted by key.</summary>
-    public List<HamletCellId> Cells { get; set; }
+    public IReadOnlyList<HamletCellId> Cells { get; init; }
 
     /// <summary>The hamlet belongs to an ocean county.</summary>
-    public bool IsOcean { get; set; }
+    public bool IsOcean { get; init; }
 
     /// <summary>One of its hamlet cells has a neighbour on the other side of the coast.</summary>
-    public bool IsCoastal { get; set; }
+    public bool IsCoastal { get; init; }
 
-    /// <summary>The biome of a land hamlet; null for an ocean hamlet.</summary>
-    public Biome? Biome { get; set; }
+    /// <summary>The estimated form: calculated in the Detailed stage with a typical height per elevation. The only form of an ocean hamlet.</summary>
+    public HamletForm Estimated { get; init; }
 
-    /// <summary>The climate the biome came from; null for an ocean hamlet.</summary>
-    public BiomeRecord? Climate { get; set; }
-
-    /// <summary>The resources of the hamlet. An ocean hamlet only carries sea resources.</summary>
-    public HamletResources Resources { get; set; }
-
-    /// <summary>The kinds of flora of the hamlet, in the order of <see cref="model.Flora.All"/>. They fit its biome; an ocean hamlet holds flora of the sea.</summary>
-    public List<Flora> Flora { get; set; }
-
-    /// <summary>The kinds of fauna of the hamlet, in the order of <see cref="model.Fauna.All"/>. They fit its biome; an ocean hamlet holds fauna of the sea.</summary>
-    public List<Fauna> Fauna { get; set; }
+    /// <summary>The final form: calculated with the height from the height map. From the Elevated stage on; null before it and for an ocean hamlet.</summary>
+    public HamletForm? Final { get; internal set; }
 
     /// <summary>The mean height of the land of the hamlet, in metres. Null before the Elevated stage, for an ocean hamlet and when no cell centre of the height map lies in it.</summary>
-    public double? MeanHeightM { get; set; }
-
-    /// <summary>
-    /// The biome, the climate, the resources, the flora and the fauna are in their final form:
-    /// calculated with the height from the height map. An ocean hamlet has one form only.
-    /// </summary>
-    public bool IsFinal { get; set; }
+    public double? MeanHeightM { get; internal set; }
 
     public Hamlet()
     {
         Name = null;
-        Biome = null;
-        Climate = null;
         Cells = [];
-        Resources = HamletResources.None;
-        Flora = [];
-        Fauna = [];
+        Estimated = HamletForm.None;
     }
+
+    /// <summary>The form the hamlet holds now: the final one where there is one, the estimated one before.</summary>
+    public HamletForm Form => Final ?? Estimated;
+
+    /// <summary>The biome of a land hamlet; null for an ocean hamlet.</summary>
+    public Biome? Biome => Form.Biome;
+
+    /// <summary>The climate the biome came from; null for an ocean hamlet.</summary>
+    public BiomeRecord? Climate => Form.Climate;
+
+    /// <summary>The resources of the hamlet. An ocean hamlet only carries sea resources.</summary>
+    public HamletResources Resources => Form.Resources;
+
+    /// <summary>The kinds of flora of the hamlet, in the order of <see cref="model.Flora.All"/>. They fit its biome; an ocean hamlet holds flora of the sea.</summary>
+    public IReadOnlyList<Flora> Flora => Form.Flora;
+
+    /// <summary>The kinds of fauna of the hamlet, in the order of <see cref="model.Fauna.All"/>. They fit its biome; an ocean hamlet holds fauna of the sea.</summary>
+    public IReadOnlyList<Fauna> Fauna => Form.Fauna;
+
+    /// <summary>
+    /// <see cref="Form"/> is the final form: the hamlet has one, or it is an ocean hamlet,
+    /// which has one form only.
+    /// </summary>
+    public bool IsFinal => Final != null || IsOcean;
 }

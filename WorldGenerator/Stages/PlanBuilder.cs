@@ -28,7 +28,10 @@ public sealed class PlanWork
     public required GridCoord Kingdom { get; init; }
     /// <summary>Every land hamlet of the kingdom with its score, sorted by key.</summary>
     public required HamletScore[] Scores { get; init; }
-    /// <summary>The Prospects: the ones for cities first, then the ones for towns, then the ones for villages, each in the order taken.</summary>
+    /// <summary>
+    /// The Prospects, each with its races and its name: the ones for cities first, then the
+    /// ones for towns, then the ones for villages, each in the order taken.
+    /// </summary>
     public required Prospect[] Prospects { get; init; }
 
     /// <summary>The sum of the scores of the Prospects for cities and towns: it decides how many of them are on show.</summary>
@@ -59,16 +62,11 @@ public sealed class PlanWork
     public required SettlementNaming[] Names { get; init; }
 
     /// <summary>
-    /// Elevated → Planned: gives the kingdom its Prospects, each with its name and its races, its
-    /// potential population, its factions and its name.
+    /// Elevated → Planned: gives the kingdom its Prospects, its potential population, its
+    /// factions and its name.
     /// </summary>
     public void ApplyTo(Kingdom kingdom)
     {
-        for (var i = 0; i < Prospects.Length; i++)
-        {
-            Prospects[i].Name = Names[i].Name;
-            Prospects[i].Races = [.. ProspectRaces[i]];
-        }
         kingdom.Prospects = [.. Prospects];
         kingdom.Population = Population;
         kingdom.Factions = [.. Factions.Factions];
@@ -346,14 +344,20 @@ internal static class PlanBuilder
                     factions.Factions.Where(f => f.Seat == prospect.Hamlet).Select(f => f.Type)));
         }).ToArray());
 
+        // The Prospects of the kingdom are made here, complete: each with its races and its name.
+        // The factions and the names were worked out on Prospects without them, since the name
+        // of a Prospect reads the factions that sit on it.
+        var named = prospects.Select((prospect, i) => Named(prospect, names[i].Name, prospectRaces[i])).ToArray();
+        var places = seats.Select((seat, i) => seat with { Prospect = named[i] }).ToArray();
+
         return new PlanWork
         {
             Kingdom = kingdom,
             Scores = scores,
-            Prospects = prospects,
+            Prospects = named,
             Races = races,
             ProspectRaces = prospectRaces,
-            Places = seats,
+            Places = places,
             Factions = factions,
             Naming = naming,
             Names = names,
@@ -676,6 +680,21 @@ internal static class PlanBuilder
             Facts = s.Facts,
         }).ToArray();
     }
+
+    /// <summary>The Prospect with its name and its races: a Prospect is made complete and never changed.</summary>
+    private static Prospect Named(Prospect prospect, string name, Race[] races) => new()
+    {
+        Hamlet = prospect.Hamlet,
+        Spot = prospect.Spot,
+        For = prospect.For,
+        Name = name,
+        Score = prospect.Score,
+        Class = prospect.Class,
+        OnShow = prospect.OnShow,
+        Factors = prospect.Factors,
+        Facts = prospect.Facts,
+        Races = [.. races],
+    };
 
     /// <summary>
     /// 15.6 How many of a kingdom's Prospects are on show: 1 at the low score sum, all of a full

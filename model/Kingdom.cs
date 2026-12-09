@@ -13,81 +13,81 @@ namespace model;
 public class Kingdom
 {
     /// <summary>The coordinate of the kingdom in the kingdom grid.</summary>
-    public KingdomId Id { get; set; }
+    public KingdomId Id { get; init; }
 
     /// <summary>How far the generation has taken the kingdom. A stored kingdom starts at Outlined.</summary>
-    public KingdomStage Stage { get; set; }
+    public KingdomStage Stage { get; internal set; }
 
     /// <summary>
     /// The name of the kingdom, from the kingdom-name generator (society-generation.md section
     /// 4.10). From the Planned stage on; null in a kingdom without a ruling faction.
     /// </summary>
-    public string? Name { get; set; }
+    public string? Name { get; internal set; }
 
     /// <summary>Not generated yet.</summary>
-    public Color? Color { get; set; }
+    public Color? Color { get; init; }
 
     /// <summary>
     /// The counties whose root cell the kingdom owns, land and ocean, sorted by key. From the
     /// Outlined stage on.
     /// </summary>
-    public List<County> Counties { get; set; }
+    public IReadOnlyList<County> Counties { get; init; }
 
     /// <summary>
     /// An ocean county touches the land of the kingdom. The ocean county can belong to a
     /// neighbouring kingdom. A kingdom without sea access is landlocked.
     /// </summary>
-    public bool HasSeaAccess { get; set; }
+    public bool HasSeaAccess { get; init; }
 
     /// <summary>The rivers of the kingdom. From the Detailed stage on.</summary>
-    public Rivers? Rivers { get; set; }
+    public Rivers? Rivers { get; internal set; }
 
     /// <summary>The lakes of the kingdom. From the Detailed stage on.</summary>
-    public List<Lake> Lakes { get; set; }
+    public IReadOnlyList<Lake> Lakes { get; internal set; }
 
     /// <summary>The height map of the kingdom. From the Elevated stage on.</summary>
-    public HeightMap? HeightMap { get; set; }
+    public HeightMap? HeightMap { get; internal set; }
 
     /// <summary>
     /// The Prospects of the kingdom: those for cities first, then those for towns, then those
     /// for villages. From the Planned stage on.
     /// </summary>
-    public List<Prospect> Prospects { get; set; }
+    public IReadOnlyList<Prospect> Prospects { get; internal set; }
 
     /// <summary>The potential population of the kingdom, per race. From the Planned stage on.</summary>
-    public PotentialPopulation? Population { get; set; }
+    public PotentialPopulation? Population { get; internal set; }
 
     /// <summary>
     /// The factions of the kingdom, by slot: the ruling faction, the opposition when there is
     /// one, then the lesser factions. From the Planned stage on; empty in a kingdom without persons.
     /// </summary>
-    public List<Faction> Factions { get; set; }
+    public IReadOnlyList<Faction> Factions { get; internal set; }
 
     /// <summary>
     /// The cities, towns and villages of the kingdom, by rank: one on every Prospect on show.
     /// From the Settled stage on.
     /// </summary>
-    public List<Settlement> Settlements { get; set; }
+    public IReadOnlyList<Settlement> Settlements { get; internal set; }
 
     /// <summary>
     /// The persons outside every settlement: one entry for every race, in the order of
     /// <see cref="Race.All"/>. With the default shares nobody. From the Settled stage on.
     /// </summary>
-    public List<RacePersons> Rural { get; set; }
+    public IReadOnlyList<RacePersons> Rural { get; internal set; }
 
     /// <summary>
     /// The routes of the travel network that this kingdom decides: roads, river routes and sea
     /// lanes between the Prospects for cities and towns on show. A route can run to a Prospect
     /// of another kingdom. From the Settled stage on.
     /// </summary>
-    public List<TravelRoute> Routes { get; set; }
+    public IReadOnlyList<TravelRoute> Routes { get; internal set; }
 
     /// <summary>
     /// The households of the settlements of the kingdom, by slot: those of the factions first,
     /// then the others by the rank of their settlement. From the Housed stage on. A household
     /// holds its persons from the Peopled stage on.
     /// </summary>
-    public List<Household> Households { get; set; }
+    public IReadOnlyList<Household> Households { get; internal set; }
 
     public Kingdom()
     {

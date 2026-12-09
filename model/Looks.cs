@@ -8,37 +8,37 @@ namespace model;
 public class Looks
 {
     /// <summary>The skin color. Null when the race of the person lists none.</summary>
-    public SkinColor? SkinColor { get; set; }
+    public SkinColor? SkinColor { get; init; }
 
     /// <summary>The eye color. Null when the race of the person lists none.</summary>
-    public EyeColor? EyeColor { get; set; }
+    public EyeColor? EyeColor { get; init; }
 
     /// <summary>
     /// The hair color a picture shows: the natural hair color, or the color it has turned into
     /// at the age of the person. Null when the race of the person lists none: a race without hair.
     /// </summary>
-    public HairColor? HairColor { get; set; }
+    public HairColor? HairColor { get; init; }
 
     /// <summary>
     /// The hair color before it greys: a color of the race, and the one a child shares with its
     /// father or its mother. Null when the race of the person lists none.
     /// </summary>
-    public HairColor? NaturalHairColor { get; set; }
+    public HairColor? NaturalHairColor { get; init; }
 
     /// <summary>The hairstyle. Null when no hairstyle fits the person.</summary>
-    public Hairstyle? Hairstyle { get; set; }
+    public Hairstyle? Hairstyle { get; init; }
 
     /// <summary>The outfit. Null when no outfit fits the person.</summary>
-    public Outfit? Outfit { get; set; }
+    public Outfit? Outfit { get; init; }
 
     /// <summary>The main color of the outfit. Null without an outfit.</summary>
-    public Color? OutfitMainColor { get; set; }
+    public Color? OutfitMainColor { get; init; }
 
     /// <summary>The accent color of the outfit. Null without an outfit.</summary>
-    public Color? OutfitAccentColor { get; set; }
+    public Color? OutfitAccentColor { get; init; }
 
     /// <summary>The accessories the person wears, at most one of a kind. Empty without any.</summary>
-    public List<Accessory> Accessories { get; set; }
+    public IReadOnlyList<Accessory> Accessories { get; init; }
 
     public Looks()
     {

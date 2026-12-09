@@ -8,32 +8,32 @@ namespace model;
 public class Settlement
 {
     /// <summary>The identity: the kingdom and the slot in it, the index of its Prospect among the Prospects of the kingdom.</summary>
-    public SettlementId Id { get; set; }
+    public SettlementId Id { get; init; }
 
     /// <summary>Its name: the name of its Prospect (society-generation.md section 5.3). No other settlement of the kingdom has it.</summary>
-    public required string Name { get; set; }
+    public required string Name { get; init; }
 
     /// <summary>A city, a town or a village. The capital is a city whatever its Prospect is for.</summary>
-    public required SettlementKind Kind { get; set; }
+    public required SettlementKind Kind { get; init; }
 
     /// <summary>The city is the capital of the kingdom: the seat of its ruling faction.</summary>
-    public bool Capital { get; set; }
+    public bool Capital { get; init; }
 
     /// <summary>The hamlet of its Prospect.</summary>
-    public HamletId Hamlet { get; set; }
+    public HamletId Hamlet { get; init; }
 
     /// <summary>Its rank among the settlements of the kingdom, from 1: the capital, the other cities, the towns, then the villages.</summary>
-    public int Rank { get; set; }
+    public int Rank { get; init; }
 
     /// <summary>How many persons live in it.</summary>
-    public long Persons { get; set; }
+    public long Persons { get; init; }
 
     /// <summary>
     /// The persons of each of its races, in the order of the races of the Prospect: the largest
     /// around it first and the drawn one last. A race of the list can hold nobody in a small
     /// place. A village lists the races that live in it only.
     /// </summary>
-    public List<RacePersons> Races { get; set; }
+    public IReadOnlyList<RacePersons> Races { get; init; }
 
     public Settlement()
     {

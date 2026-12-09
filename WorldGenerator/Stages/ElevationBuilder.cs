@@ -42,7 +42,8 @@ public sealed class ElevationWork
 
     /// <summary>
     /// Detailed → Elevated: gives the kingdom its height map, and every land hamlet of it the
-    /// final form of its biome, resources, flora and fauna with its mean height.
+    /// final form of its biome, resources, flora and fauna with its mean height. The estimated
+    /// form stays as it is: a kingdom only gains.
     /// </summary>
     public void ApplyTo(Kingdom kingdom)
     {
@@ -50,12 +51,7 @@ public sealed class ElevationWork
         {
             if (Find(hamlet.Id.Coord) is not { } final) continue;
             hamlet.MeanHeightM = final.MeanHeightM;
-            hamlet.Biome = final.Biome.Biome;
-            hamlet.Climate = final.Biome;
-            hamlet.Resources = final.Resources;
-            hamlet.Flora = final.Flora.ToList();
-            hamlet.Fauna = final.Fauna.ToList();
-            hamlet.IsFinal = true;
+            hamlet.Final = new HamletForm(final.Biome, final.Resources, final.Flora, final.Fauna);
         }
         kingdom.HeightMap = Heights.Map;
         kingdom.Stage = KingdomStage.Elevated;

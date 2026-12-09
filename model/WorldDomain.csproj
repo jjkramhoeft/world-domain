@@ -8,4 +8,9 @@
     <AssemblyName>WorldDomain</AssemblyName>
   </PropertyGroup>
 
+  <!-- Only the generator writes the model: the properties a later stage adds have an internal setter. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="WorldGenerator" />
+  </ItemGroup>
+
 </Project>

@@ -8,7 +8,8 @@ namespace WorldGenerator.Tests;
 /// <summary>
 /// Everything the generator makes for one kingdom, written out as text: its counties, its
 /// hamlets in the estimated and in the final form, its rivers, its lakes and its height map.
-/// Two kingdoms with the same digest are the same in every value.
+/// Two kingdoms with the same digest are the same in every value. A hamlet keeps both forms,
+/// so the digest reads them from one kingdom at the Elevated stage or later.
 /// </summary>
 /// <remarks>
 /// The hashes in <see cref="ReferenceTests"/> are hashes of this text. Changing the form
@@ -22,19 +23,16 @@ public static class KingdomDigest
     public static string Text(World world, KingdomId id)
     {
         var o = new StringBuilder();
-        var kingdom = world.Advance(id, KingdomStage.Detailed);
-        if (kingdom.Stage != KingdomStage.Detailed)
-            throw new InvalidOperationException($"{id} is already {kingdom.Stage}: its estimated form is gone.");
+        var kingdom = world.Advance(id, KingdomStage.Elevated);
 
         Line(o, $"== {world.Foundation.Seed.Text} kingdom {id.Coord.I},{id.Coord.J} sea {kingdom.HasSeaAccess}");
         foreach (var c in kingdom.Counties)
             Line(o, $"C {c.Id.Coord.I},{c.Id.Coord.J} {c.Elevation!.Id} {c.Bedrock?.Id ?? "-"} cells {string.Join(";", c.Cells.Select(x => $"{x.Coord.I},{x.Coord.J}"))}");
         foreach (var h in kingdom.Hamlets.OrderBy(h => h.Id.Coord.Key))
-            Line(o, $"H {h.Id.Coord.I},{h.Id.Coord.J} county {h.County.Coord.I},{h.County.Coord.J} site {D(h.Site.X)},{D(h.Site.Y)} cells {h.Cells.Count} ocean {h.IsOcean} coastal {h.IsCoastal} | {Form(h)}");
+            Line(o, $"H {h.Id.Coord.I},{h.Id.Coord.J} county {h.County.Coord.I},{h.County.Coord.J} site {D(h.Site.X)},{D(h.Site.Y)} cells {h.Cells.Count} ocean {h.IsOcean} coastal {h.IsCoastal} | {Form(h.Estimated)}");
 
-        kingdom = world.Advance(id, KingdomStage.Elevated);
         foreach (var h in kingdom.Hamlets.Where(h => !h.IsOcean).OrderBy(h => h.Id.Coord.Key))
-            Line(o, $"F {h.Id.Coord.I},{h.Id.Coord.J} mean {(h.MeanHeightM is { } m ? D(m) : "-")} | {Form(h)}");
+            Line(o, $"F {h.Id.Coord.I},{h.Id.Coord.J} mean {(h.MeanHeightM is { } m ? D(m) : "-")} | {Form(h.Form)}");
 
         var rivers = kingdom.Rivers!;
         Line(o, $"R {rivers.Nodes.Count} crosses {rivers.CrossesNeighbours}");
@@ -59,8 +57,8 @@ public static class KingdomDigest
 
     private static string D(double v) => v.ToString("R", CultureInfo.InvariantCulture);
 
-    /// <summary>The biome with its climate, the resources, the flora and the fauna of a hamlet, in the form it holds now.</summary>
-    private static string Form(Hamlet h) =>
+    /// <summary>The biome with its climate, the resources, the flora and the fauna of one form of a hamlet.</summary>
+    private static string Form(HamletForm h) =>
         $"{Climate(h.Climate)} | {Resources(h.Resources)} | {string.Join(",", h.Flora.Select(f => f.Id))} | {string.Join(",", h.Fauna.Select(f => f.Id))}";
 
     private static string Climate(BiomeRecord? b) =>

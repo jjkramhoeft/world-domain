@@ -85,34 +85,31 @@ public sealed class DetailWork
 
     /// <summary>
     /// Outlined → Detailed: gives the kingdom its rivers and lakes, and every county of it its
-    /// hamlets with their estimated biome, resources, flora and fauna.
+    /// hamlets with the estimated form of their biome, resources, flora and fauna.
     /// </summary>
     public void ApplyTo(Kingdom kingdom)
     {
-        var counties = kingdom.Counties.ToDictionary(c => c.Id.Coord.Key);
-        foreach (var county in kingdom.Counties) county.Hamlets = [];
+        // The hamlets of each county, in the order of the hamlets of the kingdom: sorted by key.
+        var hamlets = kingdom.Counties.ToDictionary(c => c.Id.Coord.Key, c => (County: c, Hamlets: new List<Hamlet>()));
         foreach (var p in Hamlets)
         {
-            if (!counties.TryGetValue(p.Shape.County.Key, out var county))
+            if (!hamlets.TryGetValue(p.Shape.County.Key, out var county))
                 throw new InvalidOperationException($"Hamlet {p.Root} lies in county {p.Shape.County}, which is not a county of kingdom {kingdom.Id}.");
             county.Hamlets.Add(new Hamlet
             {
                 Id = new HamletId(new HamletCellId(p.Root)),
-                County = county.Id,
+                County = county.County.Id,
                 Site = p.Shape.Site,
-                Cells = p.Shape.Cells.Select(c => new HamletCellId(c)).ToList(),
+                Cells = Array.AsReadOnly(p.Shape.Cells.Select(c => new HamletCellId(c)).ToArray()),
                 IsOcean = p.Shape.Ocean,
                 IsCoastal = p.Shape.Coastal,
-                Biome = p.Biome?.Biome,
-                Climate = p.Biome,
-                Resources = p.Resources,
-                Flora = p.Flora.ToList(),
-                Fauna = p.Fauna.ToList(),
-                IsFinal = p.Shape.Ocean,
+                // The model shares the climate, the resources and the lists of the working data.
+                Estimated = new HamletForm(p.Biome, p.Resources, p.Flora, p.Fauna),
             });
         }
+        foreach (var (county, list) in hamlets.Values) county.Hamlets = list.AsReadOnly();
         kingdom.Rivers = Rivers.Rivers;
-        kingdom.Lakes = Lakes.Select(l => l.ToDomain()).ToList();
+        kingdom.Lakes = Array.AsReadOnly(Lakes.Select(l => l.ToDomain()).ToArray());
         kingdom.Stage = KingdomStage.Detailed;
     }
 }

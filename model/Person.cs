@@ -10,39 +10,39 @@ public class Person
     /// The identity: the household and the slot in it, 0 the head, then the family, then the
     /// servants. It says where the person was generated and never changes.
     /// </summary>
-    public PersonId Id { get; set; }
+    public PersonId Id { get; init; }
 
     /// <summary>The given name, from the name generator in the name style of the race.</summary>
-    public required string GivenName { get; set; }
+    public required string GivenName { get; init; }
 
     /// <summary>The surname: that of the household for the family, its own for a servant.</summary>
-    public required string Surname { get; set; }
+    public required string Surname { get; init; }
 
     /// <summary>The race of the person.</summary>
-    public required Race Race { get; set; }
+    public required Race Race { get; init; }
 
-    public required Sex Sex { get; set; }
+    public required Sex Sex { get; init; }
 
     /// <summary>The age in years at the start of play.</summary>
-    public int Age { get; set; }
+    public int Age { get; init; }
 
     /// <summary>The position of the person in the household.</summary>
-    public required HouseholdRole Role { get; set; }
+    public required HouseholdRole Role { get; init; }
 
     /// <summary>The vocation of the person. Null for a child and where no vocation fits.</summary>
-    public Vocation? Vocation { get; set; }
+    public Vocation? Vocation { get; init; }
 
     /// <summary>The husband or the wife. Null without one in the household.</summary>
-    public PersonId? Spouse { get; set; }
+    public PersonId? Spouse { get; init; }
 
     /// <summary>The father. Null when he does not live in the household.</summary>
-    public PersonId? Father { get; set; }
+    public PersonId? Father { get; init; }
 
     /// <summary>The mother. Null when she does not live in the household.</summary>
-    public PersonId? Mother { get; set; }
+    public PersonId? Mother { get; init; }
 
     /// <summary>The looks of the person: its portrait components (society-generation.md section 9), drawn with the person.</summary>
-    public Looks? Looks { get; set; }
+    public Looks? Looks { get; init; }
 
     /// <summary>The given name and the surname.</summary>
     public string Name => GivenName + " " + Surname;

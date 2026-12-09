@@ -126,6 +126,8 @@ All data of a world belongs to one of three classes, each named by where it come
 * the travel network and all Stubs are derived: the factions, the settlements, the households and the persons as the
   generator makes them.
 * A store of it is only a cache: it can be evicted and recomputed with an identical result.
+* Only the generator writes it: no entity of the model has a public setter. A kingdom only gains as it advances: no
+  stage changes or removes what an earlier stage wrote.
 * **Authored data** comes from an LLM or a diffusion model. 
 * It costs to produce, so it is stored as the source of truth and is never regenerated or evicted.
 * **Played data** comes from play: what the player does, and what changes in the world as time passes. 
@@ -191,7 +193,7 @@ kingdom never moves backwards. Evicting derived data from storage and recomputin
 | Sited | Kingdom, county and hamlet cell location, county cells' initial elevation and bedrock. Ocean seeds, the determined number of links, expansions and mergers | The foundation only |
 | Outlined | Counties linked, expanded and merged. Sea access | All kingdoms within the link range + 5 rings Sited (7 rings at the defaults) |
 | Detailed | Hamlet mergers, rivers, lakes. Estimated biomes and resources | All bordering kingdoms Outlined |
-| Elevated | Height map. Final biomes and resources | All bordering kingdoms Detailed |
+| Elevated | Height map. Final biomes and resources | All bordering kingdoms Detailed, and the kingdoms the height map asks for: up to 3 rings out |
 | Planned | Factions and Prospects for cities, towns and villages. The races of the kingdom, their potential population, and the races and the name of a settlement on each Prospect. The name of the kingdom | The kingdom Elevated |
 | Settled | Travel network. Actual cities, towns and villages | The kingdom and all bordering kingdoms Planned |
 | Housed | The households of the settlements: those of the factions, then the others of the cities, of the towns and of the villages | The kingdom Settled |
@@ -200,9 +202,16 @@ kingdom never moves backwards. Evicting derived data from storage and recomputin
 Sited is not a state a kingdom is in. It needs only the seed, so it is a pure function that can be calculated for any
 kingdom at any time. Stored kingdoms start at Outlined.
 
+The height map reads more than the bordering kingdoms. It reads the rivers of every kingdom with land on it, and the
+beds of those rivers read the kingdoms around them. Which kingdoms that is shows only while the height map is built,
+so the generator takes them to Detailed then. Taking one kingdom to Elevated leaves 23 to 36 kingdoms Detailed, 3 rings
+out in nine cases of ten and 2 in the tenth (measured on 50 kingdoms of two seeds). Every other stage takes along the
+kingdoms the table names and no more.
+
 Biomes and resources exist in two forms. The estimated form is calculated in the Detailed stage with a typical height
 per elevation, and the final form in the Elevated stage with the height from the height map. The flora and fauna of a
-hamlet follow its biome, so they exist in the same two forms. `Hamlet.IsFinal` says which form a hamlet holds. Lakes,
+hamlet follow its biome, so they exist in the same two forms. A hamlet keeps both, `Hamlet.Estimated` and
+`Hamlet.Final`, and `Hamlet.Biome` and the others give the final form where there is one. Lakes,
 the Prospects for cities and towns and the travel network only read the estimated form, so they never depend on the
 height map. The potential population reads the final form, and so do the Prospects for villages, which stand where the
 persons live.
@@ -528,6 +537,23 @@ foreach (var person in kingdom.Persons.Take(10))
     Console.WriteLine($"{person.Name}, {person.Age}, {person.Vocation?.Name}: {person.Looks?.OutfitDescription}");
 ```
 
+The world is unbounded and the memory is not, so `World` evicts. It keeps two things of a kingdom apart: its stage,
+which only advances and is kept for good, and its data, which is held while there is room.
+
+```csharp
+world.Evict(new KingdomId(0, 0));       // drops the data of one kingdom
+world.EvictOldest(300);                 // keeps the 300 kingdoms that were asked for last
+world.Trim();                           // clears the caches of the cells when they have grown large
+
+world.StageOf(new KingdomId(0, 0));     // still Peopled
+world.Advance(new KingdomId(0, 0), KingdomStage.Peopled);   // the same kingdom, made again
+```
+
+What is evicted comes back identical when it is asked for, and no other kingdom needs to know. When to evict is the
+caller's choice: `World` never does it by itself, and never while a kingdom is advancing. A peopled kingdom
+is about 2 MB, and about 4.5 MB with its share of the kingdoms it takes along. It takes 0.1 to 0.2 s to make again
+while its neighbours are held.
+
 ### The demo app
 
 ```powershell
@@ -551,4 +577,5 @@ from 16 to 96. With the tint on, a race stands on its first favourite color and 
 A kingdom is only taken as far as something asks for. The height map is built for the Height base map, the hillshade
 and the final biomes. The Prospects and the names plan the kingdom, which builds its height map too. The travel network
 settles the kingdoms in view and the kingdoms around them, which plans one ring more: it is the slowest layer.
-Households peoples only the kingdom that is clicked.
+Households peoples only the kingdom that is clicked. The app holds 1,000 kingdoms at the most: past that it evicts
+the kingdoms that were looked at longest ago, and they are made again when the map comes back to them.

@@ -10,25 +10,25 @@ namespace model;
 public class County
 {
     /// <summary>The identity of the root cell: the cell the others have merged into.</summary>
-    public CountyId Id { get; set; }
+    public CountyId Id { get; init; }
 
     /// <summary>The kingdom that owns the root cell.</summary>
-    public KingdomId Kingdom { get; set; }
+    public KingdomId Kingdom { get; init; }
 
     /// <summary>Not generated yet.</summary>
-    public string? Name { get; set; }
+    public string? Name { get; init; }
 
     /// <summary>Ocean, or the land elevation of the root cell.</summary>
-    public Elevation? Elevation { get; set; }
+    public Elevation? Elevation { get; init; }
 
     /// <summary>The bedrock of the root cell; null for an ocean county.</summary>
-    public Bedrock? Bedrock { get; set; }
+    public Bedrock? Bedrock { get; init; }
 
     /// <summary>All county cells with this root, sorted by key. They can be owned by other kingdoms.</summary>
-    public List<CountyCellId> Cells { get; set; }
+    public IReadOnlyList<CountyCellId> Cells { get; init; }
 
     /// <summary>The hamlets of the county, sorted by key. From the Detailed stage of the kingdom on.</summary>
-    public List<Hamlet> Hamlets { get; set; }
+    public IReadOnlyList<Hamlet> Hamlets { get; internal set; }
 
     public County()
     {

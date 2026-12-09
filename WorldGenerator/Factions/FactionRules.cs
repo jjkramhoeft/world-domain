@@ -416,6 +416,9 @@ public sealed class FactionRules
         var tension = weighted.Sum();
 
         var rulingSeat = Best(onShow.Where(p => Array.IndexOf(p.Races, leadRace) >= 0), p => p.Prospect.Score) ?? best;
+        // 4.9 Every faction takes its colors as it is made, so the colors are drawn in the order of the slots.
+        var colors = new ColorDraw(this, kingdom);
+        var rulingColors = colors.Next(_races[leadRace]);
         var factions = new List<Faction>
         {
             new()
@@ -427,6 +430,8 @@ public sealed class FactionRules
                 LeadRace = _races[leadRace],
                 Seat = SeatOf(rulingSeat),
                 Grip = Math.Clamp(1 - tension, 0, 1),
+                MainColor = rulingColors.Main,
+                SecondaryColor = rulingColors.Secondary,
             },
         };
 
@@ -484,6 +489,7 @@ public sealed class FactionRules
                 var seat = Best(others.Where(p => Array.IndexOf(p.Races, race) >= 0), Far) ?? Best(others, Far) ?? rulingSeat;
 
                 var ground = OppositionGround.All[Array.IndexOf(weighted, weighted.Max())];
+                var oppositionColors = colors.Next(_races[race]);
                 factions.Add(new Faction
                 {
                     Id = new FactionId(new KingdomId(kingdom), Faction.OppositionSlot),
@@ -496,6 +502,8 @@ public sealed class FactionRules
                     Vocations = VocationsOf(trade),
                     Ground = ground,
                     Grip = Math.Clamp(tension, 0, 1),
+                    MainColor = oppositionColors.Main,
+                    SecondaryColor = oppositionColors.Secondary,
                 });
             }
         }
@@ -565,6 +573,7 @@ public sealed class FactionRules
                 seat = Best(onShow.Where(p => Array.IndexOf(p.Races, race) >= 0), Pull) ?? Best(onShow, Pull);
             }
 
+            var lesserColors = colors.Next(_races[race]);
             factions.Add(new Faction
             {
                 Id = new FactionId(new KingdomId(kingdom), slot++),
@@ -576,48 +585,53 @@ public sealed class FactionRules
                 Kind = kind.Id,
                 Vocations = VocationsOf(kind),
                 Grip = Math.Clamp(fit, 0, 1),
+                MainColor = lesserColors.Main,
+                SecondaryColor = lesserColors.Secondary,
             });
         }
 
-        GiveColors(kingdom, factions);
         return new FactionWork { Reading = reading, Fits = fits, Terms = terms, Tension = tension, Factions = factions };
     }
 
     /// <summary>
-    /// 4.9 The colors: every faction gets a main and a secondary color, in the order of the
-    /// slots, mostly from the favourite colors of its lead race. Two numbers are drawn per faction.
+    /// 4.9 The colors of the factions of one kingdom: every faction gets a main and a secondary
+    /// color, mostly from the favourite colors of its lead race. The factions ask in the order
+    /// of the slots, and two numbers are drawn for each.
     /// </summary>
-    private void GiveColors(GridCoord kingdom, List<Faction> factions)
+    private sealed class ColorDraw(FactionRules rules, GridCoord kingdom)
     {
-        var rng = new Sfc32(Hashing.Hash4(_seed, ColorPurpose, kingdom.I, kingdom.J));
-        var taken = new bool[_colors.Length];
-        var weights = new double[_colors.Length];
-        for (var f = 0; f < factions.Count; f++)
+        private readonly Sfc32 _rng = new(Hashing.Hash4(rules._seed, ColorPurpose, kingdom.I, kingdom.J));
+        private readonly bool[] _taken = new bool[rules._colors.Length];
+        private readonly double[] _weights = new double[rules._colors.Length];
+
+        /// <summary>The colors of the next faction, by its lead race. No color where the list of colors is empty.</summary>
+        public (Color? Main, Color? Secondary) Next(Race leadRace)
         {
-            double uMain = rng.Next(), uSecondary = rng.Next();
-            if (_colors.Length == 0) continue;
-            var race = factions[f].LeadRace.Index;
+            var colors = rules._colors;
+            var parameters = rules._parameters;
+            double uMain = _rng.Next(), uSecondary = _rng.Next();
+            if (colors.Length == 0) return (null, null);
+            var race = leadRace.Index;
             double Weight(int c)
             {
-                var place = race < 0 ? 0 : _favourite[race][c];
-                return place > 0 ? Math.Max(0, _parameters.FavouriteColorWeight) / place : Math.Max(0, _parameters.OtherColorWeight);
+                var place = race < 0 ? 0 : rules._favourite[race][c];
+                return place > 0 ? Math.Max(0, parameters.FavouriteColorWeight) / place : Math.Max(0, parameters.OtherColorWeight);
             }
 
             // The main color: a color that a faction in a lower slot has taken is seldom taken again.
-            for (var c = 0; c < weights.Length; c++)
-                weights[c] = Weight(c) * (taken[c] ? Math.Clamp(_parameters.TakenColorFactor, 0, 1) : 1);
-            var main = DrawColor(weights, uMain, c => true);
-            taken[main] = true;
+            for (var c = 0; c < _weights.Length; c++)
+                _weights[c] = Weight(c) * (_taken[c] ? Math.Clamp(parameters.TakenColorFactor, 0, 1) : 1);
+            var main = DrawColor(_weights, uMain, c => true);
+            _taken[main] = true;
 
             // The secondary color: another color, one that stands out against the main color when there is one.
-            for (var c = 0; c < weights.Length; c++) weights[c] = Weight(c);
+            for (var c = 0; c < _weights.Length; c++) _weights[c] = Weight(c);
             bool Other(int c) => c != main;
-            bool StandsOut(int c) => Other(c) && Math.Abs(_colors[c].Lightness - _colors[main].Lightness) >= _parameters.ColorContrast;
-            var secondary = _colors.Length < 2 ? -1
-                : DrawColor(weights, uSecondary, Enumerable.Range(0, _colors.Length).Any(StandsOut) ? StandsOut : Other);
+            bool StandsOut(int c) => Other(c) && Math.Abs(colors[c].Lightness - colors[main].Lightness) >= parameters.ColorContrast;
+            var secondary = colors.Length < 2 ? -1
+                : DrawColor(_weights, uSecondary, Enumerable.Range(0, colors.Length).Any(StandsOut) ? StandsOut : Other);
 
-            factions[f].MainColor = _colors[main].Color;
-            factions[f].SecondaryColor = secondary < 0 ? null : _colors[secondary].Color;
+            return (colors[main].Color, secondary < 0 ? null : colors[secondary].Color);
         }
     }
 

@@ -212,6 +212,13 @@ internal sealed class RiverBeds
 
     public DetailWork Detail(GridCoord kingdom) => _world.DetailOf(new KingdomId(kingdom));
 
+    /// <summary>Drops the beds of a kingdom, when the world evicts it: they are made again from its Detailed data.</summary>
+    public void Forget(GridCoord kingdom)
+    {
+        _simple.Remove(kingdom.Key);
+        _final.Remove(kingdom.Key);
+    }
+
     /// <summary>The beds of a kingdom with rise and levelling only, from the unblurred hillslope at each node.</summary>
     public double[] SimpleLevelled(GridCoord kingdom)
     {

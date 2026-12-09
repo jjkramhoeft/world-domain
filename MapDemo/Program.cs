@@ -104,9 +104,23 @@ namespace MapDemo
     /// <param name="Realm">On a capital: the name of the kingdom. Null elsewhere.</param>
     public sealed record PlaceLabel(double X, double Y, string Name, string Kind, string? Realm);
 
-    /// <summary>Holds the one foundation of the demo and its generated world. The world is not thread-safe, so every use is serialised.</summary>
+    /// <summary>
+    /// Holds the one foundation of the demo and its generated world. The world is not thread-safe,
+    /// so every use is serialised. The world is unbounded and the memory is not: after every use
+    /// the host evicts the kingdoms that were asked for longest ago, down to a cap.
+    /// </summary>
     public sealed class WorldHost
     {
+        /// <summary>
+        /// The most kingdoms the world holds between two uses. The widest view draws about 600
+        /// kingdoms, so a view never evicts what it draws. A held kingdom is 0.8 MB on average
+        /// where every kingdom in view is Peopled, and less at the earlier stages.
+        /// </summary>
+        public const int MaxHeldKingdoms = 1000;
+
+        /// <summary>The kingdoms that stay when the cap is passed: the three quarters asked for last.</summary>
+        public const int KeptKingdoms = MaxHeldKingdoms * 3 / 4;
+
         public const int TileSize = 256;
         public const int MaxZoom = 6;
         public const double BaseMetresPerPixel = 2000;
@@ -158,8 +172,22 @@ namespace MapDemo
                     MaxZoom,
                     BaseMetresPerPixel,
                     KingdomSizeM = _world.Cells.KingdomSize,
+                    HeldKingdoms = _world.HeldCount,
+                    MaxHeldKingdoms,
                 };
             }
+        }
+
+        /// <summary>
+        /// Keeps the memory bounded. Over the cap the kingdoms asked for longest ago are evicted, and
+        /// the caches of the cell map are cleared when they have grown too large. What is evicted
+        /// is made again, identical, when a view asks for it. Called between two uses of the
+        /// world, never inside one.
+        /// </summary>
+        private void Relieve()
+        {
+            if (_world.HeldCount > MaxHeldKingdoms) _world.EvictOldest(KeptKingdoms);
+            _world.Trim();
         }
 
         /// <summary>The field layers: the name of the layer in a tile address, and the name and unit its legend shows.</summary>
@@ -202,6 +230,7 @@ namespace MapDemo
                 var mpp = MetresPerPixel(zoom);
                 var view = new MapView(x * TileSize * mpp, y * TileSize * mpp, mpp, TileSize, TileSize);
                 var png = MapRenderer.Render(_world, view, mode, layers).ToPng();
+                Relieve();
                 if (_tiles.Count > 4000) _tiles.Clear();
                 _tiles[key] = png;
                 return png;
@@ -267,6 +296,7 @@ namespace MapDemo
                             isCapital ? kingdom.Name : null));
                     }
                 }
+                Relieve();
                 return labels.ToArray();
             }
         }
@@ -282,9 +312,9 @@ namespace MapDemo
             lock (_gate)
             {
                 var id = _world.KingdomAt(point);
-                var stage = _world.StageOf(id);
                 var wanted = people ? KingdomStage.Peopled : settle ? KingdomStage.Settled : plan ? KingdomStage.Planned : final ? KingdomStage.Elevated : KingdomStage.Detailed;
-                var kingdom = _world.Advance(id, stage > wanted ? stage : wanted);
+                // A kingdom that is held further than wanted is shown as far as it is held.
+                var kingdom = _world.Advance(id, wanted);
 
                 var cell = _world.Cells.CellAt(point);
                 var county = kingdom.Counties.First(c => c.Id.Coord == cell.County);
@@ -300,6 +330,8 @@ namespace MapDemo
                     ? null
                     : kingdom.Households.Where(h => h.Settlement == settlement.Id).ToList();
 
+                // What is read below is held by the answer itself, so it can be evicted now.
+                Relieve();
                 return new
                 {
                     Point = new { point.X, point.Y },

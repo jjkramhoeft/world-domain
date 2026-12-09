@@ -18,18 +18,42 @@ namespace WorldGenerator;
 /// of the foundation that is computed on demand and cached. The world is unbounded and kingdoms
 /// come into existence lazily. Not thread-safe.
 /// </summary>
+/// <remarks>
+/// The world keeps two things of a kingdom apart. Its <b>stage</b> is how far it has been taken:
+/// it only advances and is kept for good, a few bytes a kingdom. Its <b>data</b> is what the
+/// stages made: the <see cref="Kingdom"/> and the working data of the builders. The data is
+/// held while there is room for it. <see cref="Evict"/> drops it, and it is made again,
+/// identical, when it is asked for. The policy for when to evict is the caller's.
+/// </remarks>
 public sealed class World
 {
     /// <summary>The version of the generation algorithms in this library.</summary>
     public static readonly GeneratorVersion GeneratorVersion = new(1);
 
-    private readonly Dictionary<KingdomId, Kingdom> _kingdoms = new();
-    private readonly Dictionary<KingdomId, DetailWork> _detail = new();
-    private readonly Dictionary<KingdomId, ElevationWork> _elevation = new();
-    private readonly Dictionary<KingdomId, PlanWork> _plan = new();
-    private readonly Dictionary<KingdomId, SettlementWork> _settlement = new();
-    private readonly Dictionary<KingdomId, CostGrid> _costGrids = new();
+    /// <summary>
+    /// The entries the caches of the cell map may hold before <see cref="Trim"/> clears them:
+    /// about 77 MB, at 77 bytes an entry (measured, docs/plans/model-and-eviction.md).
+    /// </summary>
+    public const int DefaultCellLimit = 1_000_000;
+
+    /// <summary>Everything the world holds for one kingdom: evicted as one.</summary>
+    private sealed class Slot(Kingdom kingdom)
+    {
+        public Kingdom Kingdom { get; } = kingdom;
+        public DetailWork? Detail;
+        public ElevationWork? Elevation;
+        public PlanWork? Plan;
+        public SettlementWork? Settlement;
+        public CostGrid? CostGrid;
+        /// <summary>The tick of the last time the kingdom was asked for.</summary>
+        public long LastUse;
+    }
+
+    private readonly Dictionary<KingdomId, Slot> _held = new();
+    private readonly Dictionary<KingdomId, KingdomStage> _stage = new();
     private readonly Dictionary<long, bool> _riverPoor = new();
+    private long _clock;
+    private int _advancing;
 
     public World(Foundation foundation)
     {
@@ -75,7 +99,8 @@ public sealed class World
 
     /// <summary>
     /// The river bed profiles of the height maps (map-generation.md section 12.2), cached per
-    /// kingdom for the whole world: every height map that a kingdom's rivers cross reads the same beds.
+    /// kingdom: every height map that a kingdom's rivers cross reads the same beds. They are
+    /// dropped with the kingdom.
     /// </summary>
     internal RiverBeds RiverBeds { get; }
 
@@ -93,49 +118,132 @@ public sealed class World
         return poor;
     }
 
-    /// <summary>The stored kingdoms.</summary>
-    public IReadOnlyCollection<Kingdom> Kingdoms => _kingdoms.Values;
+    /// <summary>The kingdoms the world holds now.</summary>
+    public IReadOnlyCollection<Kingdom> Kingdoms => _held.Values.Select(slot => slot.Kingdom).ToList();
+
+    /// <summary>How many kingdoms the world holds now.</summary>
+    public int HeldCount => _held.Count;
 
     /// <summary>The kingdom whose land or sea contains a point.</summary>
     public KingdomId KingdomAt(WorldPoint p) => new(Cells.CellAt(p).Kingdom);
 
-    /// <summary>The stage of a kingdom. A kingdom that is not stored is Sited.</summary>
-    public KingdomStage StageOf(KingdomId id) =>
-        _kingdoms.TryGetValue(id, out var kingdom) ? kingdom.Stage : KingdomStage.Sited;
+    /// <summary>
+    /// The stage of a kingdom: how far it has been taken. It only advances, and it stays when
+    /// the data of the kingdom is evicted. A kingdom that was never asked for is Sited.
+    /// </summary>
+    public KingdomStage StageOf(KingdomId id) => _stage.GetValueOrDefault(id, KingdomStage.Sited);
 
     /// <summary>Sited is a pure function of the foundation: it is calculated, never stored.</summary>
     public SitedKingdom Sited(KingdomId id) => OutlineBuilder.Sited(Cells, id.Coord);
 
-    /// <summary>The stored kingdom, or null when it is only Sited.</summary>
-    public Kingdom? Find(KingdomId id) => _kingdoms.GetValueOrDefault(id);
+    /// <summary>
+    /// The kingdom as the world holds it now, or null when it holds none: the kingdom was never
+    /// asked for, or its data was evicted. A held kingdom can be at an earlier stage than
+    /// <see cref="StageOf"/> gives, where it was evicted and asked for again at that stage.
+    /// </summary>
+    public Kingdom? Find(KingdomId id) => _held.GetValueOrDefault(id)?.Kingdom;
 
     /// <summary>
-    /// The kingdom at <paramref name="stage"/> or later. The kingdom advances stage by stage, and
-    /// the kingdoms around it advance first as far as each stage needs.
+    /// The kingdom with its data at <paramref name="stage"/> or later. The kingdom advances stage
+    /// by stage, and the kingdoms around it advance first as far as each stage needs. Data that
+    /// was evicted is made again: that is not a stage change.
     /// </summary>
-    public Kingdom Advance(KingdomId id, KingdomStage stage)
+    public Kingdom Advance(KingdomId id, KingdomStage stage) => Hold(id, stage).Kingdom;
+
+    private Slot Hold(KingdomId id, KingdomStage stage)
     {
-        if (stage == KingdomStage.Sited) stage = KingdomStage.Outlined; // stored kingdoms start at Outlined
-        if (!_kingdoms.TryGetValue(id, out var kingdom))
+        _advancing++;
+        try
         {
-            kingdom = OutlineBuilder.Outline(Cells, id.Coord);
-            _kingdoms[id] = kingdom;
-        }
+            if (stage == KingdomStage.Sited) stage = KingdomStage.Outlined; // held kingdoms start at Outlined
+            if (!_held.TryGetValue(id, out var slot))
+            {
+                slot = new Slot(OutlineBuilder.Outline(Cells, id.Coord));
+                _held[id] = slot;
+                Reached(id, KingdomStage.Outlined);
+            }
+            slot.LastUse = ++_clock;
 
-        while (kingdom.Stage < stage)
+            var kingdom = slot.Kingdom;
+            while (kingdom.Stage < stage)
+            {
+                var next = kingdom.Stage + 1;
+                if (KingdomStageRules.NeedOf(next, Parameters) is { } need && need.Stage > KingdomStage.Sited)
+                    foreach (var other in KingdomStageRules.KingdomsWithin(id, need.Rings))
+                        if (other != id)
+                            Hold(other, need.Stage);
+
+                if (!KingdomStageRules.CanAdvance(id, kingdom.Stage, StageOf, Parameters))
+                    throw new InvalidOperationException($"Kingdom {id} cannot advance from {kingdom.Stage}.");
+
+                AdvanceOne(slot, next);
+                Reached(id, next);
+            }
+            return slot;
+        }
+        finally
         {
-            var next = kingdom.Stage + 1;
-            if (KingdomStageRules.NeedOf(next, Parameters) is { } need && need.Stage > KingdomStage.Sited)
-                foreach (var other in KingdomStageRules.KingdomsWithin(id, need.Rings))
-                    if (other != id)
-                        Advance(other, need.Stage);
-
-            if (!KingdomStageRules.CanAdvance(id, kingdom.Stage, StageOf, Parameters))
-                throw new InvalidOperationException($"Kingdom {id} cannot advance from {kingdom.Stage}.");
-
-            AdvanceOne(kingdom, next);
+            _advancing--;
         }
-        return kingdom;
+    }
+
+    private void Reached(KingdomId id, KingdomStage stage)
+    {
+        if (StageOf(id) < stage) _stage[id] = stage;
+    }
+
+    /// <summary>
+    /// Drops everything the world holds for one kingdom: the <see cref="Kingdom"/>, the working
+    /// data of its stages, its travel cost grid and its river beds. Its stage stays, and so does
+    /// every kingdom that was made with its data: the kingdom made again is the same kingdom.
+    /// A caller that still holds the <see cref="Kingdom"/> keeps a complete kingdom that the
+    /// world no longer knows.
+    /// </summary>
+    /// <returns>False when the world held nothing for the kingdom.</returns>
+    public bool Evict(KingdomId id)
+    {
+        NotWhileAdvancing();
+        if (!_held.Remove(id)) return false;
+        RiverBeds.Forget(id.Coord);
+        return true;
+    }
+
+    /// <summary>
+    /// Evicts the kingdoms that were asked for longest ago, until the world holds
+    /// <paramref name="keep"/> of them. A kingdom is asked for when it is advanced, drawn or
+    /// read by a stage of another kingdom.
+    /// </summary>
+    /// <returns>How many kingdoms were evicted.</returns>
+    public int EvictOldest(int keep)
+    {
+        NotWhileAdvancing();
+        var over = _held.Count - Math.Max(0, keep);
+        if (over <= 0) return 0;
+        foreach (var id in _held.OrderBy(kv => kv.Value.LastUse).Take(over).Select(kv => kv.Key).ToList())
+            Evict(id);
+        return over;
+    }
+
+    /// <summary>
+    /// Clears the caches of the cell map when they hold more than <paramref name="cellLimit"/>
+    /// entries. They are keyed by cell, not by kingdom, so they are cleared as one: what a held
+    /// kingdom or a new one needs of them is made again.
+    /// </summary>
+    /// <returns>True when the caches were cleared.</returns>
+    public bool Trim(int cellLimit = DefaultCellLimit)
+    {
+        NotWhileAdvancing();
+        if (Cells.CachedEntries + _riverPoor.Count <= cellLimit) return false;
+        Cells.ClearCaches();
+        _riverPoor.Clear();
+        _riverPoor.TrimExcess();
+        return true;
+    }
+
+    /// <summary>A builder reads the held data and the caches while it runs: they are dropped between two calls only.</summary>
+    private void NotWhileAdvancing()
+    {
+        if (_advancing > 0) throw new InvalidOperationException("The world cannot evict while a kingdom is advancing.");
     }
 
     /// <summary>
@@ -143,68 +251,48 @@ public sealed class World
     /// stage first, as every layer accessor does for its own stage: the stages are strictly
     /// linear, so no layer of a kingdom exists before the kingdom has reached the layer's stage.
     /// </summary>
-    public DetailWork DetailOf(KingdomId id)
-    {
-        Advance(id, KingdomStage.Detailed);
-        return _detail[id];
-    }
+    public DetailWork DetailOf(KingdomId id) => Hold(id, KingdomStage.Detailed).Detail!;
 
     /// <summary>
     /// The Elevated working data of a kingdom: the height map and the final biomes and resources.
     /// The kingdom is taken to the Elevated stage first.
     /// </summary>
-    public ElevationWork ElevationOf(KingdomId id)
-    {
-        Advance(id, KingdomStage.Elevated);
-        return _elevation[id];
-    }
+    public ElevationWork ElevationOf(KingdomId id) => Hold(id, KingdomStage.Elevated).Elevation!;
 
-    /// <summary>The Elevated working data of a kingdom if the kingdom is Elevated or later; null otherwise.</summary>
-    public ElevationWork? FindElevation(KingdomId id) => _elevation.GetValueOrDefault(id);
+    /// <summary>The Elevated working data of a kingdom if the world holds it; null otherwise.</summary>
+    public ElevationWork? FindElevation(KingdomId id) => _held.GetValueOrDefault(id)?.Elevation;
 
     /// <summary>
     /// The Planned working data of a kingdom: its Prospects, its races, its factions and its names.
     /// The kingdom is taken to the Planned stage first, through Elevated.
     /// </summary>
-    public PlanWork PlanOf(KingdomId id)
-    {
-        Advance(id, KingdomStage.Planned);
-        return _plan[id];
-    }
+    public PlanWork PlanOf(KingdomId id) => Hold(id, KingdomStage.Planned).Plan!;
 
-    /// <summary>The Planned working data of a kingdom if the kingdom is Planned or later; null otherwise.</summary>
-    public PlanWork? FindPlan(KingdomId id) => _plan.GetValueOrDefault(id);
+    /// <summary>The Planned working data of a kingdom if the world holds it; null otherwise.</summary>
+    public PlanWork? FindPlan(KingdomId id) => _held.GetValueOrDefault(id)?.Plan;
 
     /// <summary>
     /// The Settled working data of a kingdom: the routes the kingdom decides and its cities,
     /// towns and villages. The kingdom is taken to the Settled stage first, which takes the
     /// kingdoms around it to Planned.
     /// </summary>
-    public SettlementWork SettlementOf(KingdomId id)
-    {
-        Advance(id, KingdomStage.Settled);
-        return _settlement[id];
-    }
+    public SettlementWork SettlementOf(KingdomId id) => Hold(id, KingdomStage.Settled).Settlement!;
 
-    /// <summary>The Settled working data of a kingdom if the kingdom is Settled or later; null otherwise.</summary>
-    public SettlementWork? FindSettlement(KingdomId id) => _settlement.GetValueOrDefault(id);
+    /// <summary>The Settled working data of a kingdom if the world holds it; null otherwise.</summary>
+    public SettlementWork? FindSettlement(KingdomId id) => _held.GetValueOrDefault(id)?.Settlement;
 
     /// <summary>The travel cost grid of a kingdom. It reads the kingdom's Detailed data only.</summary>
     internal CostGrid CostGridOf(KingdomId id)
     {
-        if (!_costGrids.TryGetValue(id, out var grid))
-        {
-            grid = CostGrid.Build(this, DetailOf(id));
-            _costGrids[id] = grid;
-        }
-        return grid;
+        var slot = Hold(id, KingdomStage.Detailed);
+        return slot.CostGrid ??= CostGrid.Build(this, slot.Detail!);
     }
 
     /// <summary>
     /// Whether two ocean counties are on the same sea: a sea is a connected set of ocean counties. This
     /// is not stored as a kingdom fact, because the world is unbounded; it is answered by a search
-    /// over the kingdoms that are Outlined (stored) now, so a sea that connects only through
-    /// kingdoms that are not yet Outlined is not found.
+    /// over the kingdoms that are Outlined or later, held or not, so a sea that connects only
+    /// through kingdoms that are not yet Outlined is not found.
     /// </summary>
     public bool AreOnSameSea(CountyId a, CountyId b)
     {
@@ -224,45 +312,42 @@ public sealed class World
                 if (!seen.Add(nb.Key)) continue;
                 if (!Cells.IsOceanCounty(nb)) continue;
                 if (Cells.CountyRoot(nb) == goal) return true;
-                if (!_kingdoms.ContainsKey(new KingdomId(Cells.KingdomOfCounty(nb)))) continue;
+                if (!_stage.ContainsKey(new KingdomId(Cells.KingdomOfCounty(nb)))) continue;
                 queue.Enqueue(nb);
             }
         }
         return false;
     }
 
-    private void AdvanceOne(Kingdom kingdom, KingdomStage next)
+    private void AdvanceOne(Slot slot, KingdomStage next)
     {
+        var kingdom = slot.Kingdom;
         var id = kingdom.Id;
         switch (next)
         {
             case KingdomStage.Detailed:
-                var detail = DetailBuilder.Build(this, id.Coord);
-                _detail[id] = detail;
-                detail.ApplyTo(kingdom);
+                slot.Detail = DetailBuilder.Build(this, id.Coord);
+                slot.Detail.ApplyTo(kingdom);
                 break;
             case KingdomStage.Elevated:
-                var elevation = ElevationBuilder.Build(this, _detail[id]);
-                _elevation[id] = elevation;
-                elevation.ApplyTo(kingdom);
+                slot.Elevation = ElevationBuilder.Build(this, slot.Detail!);
+                slot.Elevation.ApplyTo(kingdom);
                 break;
             case KingdomStage.Planned:
-                var plan = PlanBuilder.Build(this, _detail[id], _elevation[id]);
-                _plan[id] = plan;
-                plan.ApplyTo(kingdom);
+                slot.Plan = PlanBuilder.Build(this, slot.Detail!, slot.Elevation!);
+                slot.Plan.ApplyTo(kingdom);
                 break;
             case KingdomStage.Settled:
-                var places = SettlementBuilder.Build(this, _plan[id]);
-                var settlement = TravelBuilder.Build(this, id.Coord, places);
-                _settlement[id] = settlement;
-                settlement.ApplyTo(kingdom);
+                var places = SettlementBuilder.Build(this, slot.Plan!);
+                slot.Settlement = TravelBuilder.Build(this, id.Coord, places);
+                slot.Settlement.ApplyTo(kingdom);
                 break;
             case KingdomStage.Housed:
-                kingdom.Households = HouseholdBuilder.Build(this, _plan[id], kingdom.Settlements);
+                kingdom.Households = HouseholdBuilder.Build(this, slot.Plan!, kingdom.Settlements);
                 kingdom.Stage = KingdomStage.Housed;
                 break;
             case KingdomStage.Peopled:
-                var people = PeopleBuilder.Build(this, _plan[id], kingdom.Settlements, kingdom.Households);
+                var people = PeopleBuilder.Build(this, slot.Plan!, kingdom.Settlements, kingdom.Households);
                 for (var h = 0; h < people.Count; h++) kingdom.Households[h].Persons = [.. people[h]];
                 kingdom.Stage = KingdomStage.Peopled;
                 break;

@@ -234,7 +234,8 @@ public sealed class PersonRules
 
         // The names, each from a stream of its own.
         var given = new HashSet<string>(StringComparer.Ordinal);
-        var persons = new List<Person>(drafts.Count);
+        var givenNames = new string[drafts.Count];
+        var surnames = new string[drafts.Count];
         for (var slot = 0; slot < drafts.Count; slot++)
         {
             var d = drafts[slot];
@@ -247,12 +248,24 @@ public sealed class PersonRules
                 if (!given.Contains(name)) break;
             }
             given.Add(name);
-            var surname = d.Role == HouseholdRole.Servant ? KingdomNameRules.Surname(style, names) : household.Surname;
-            persons.Add(new Person
+            givenNames[slot] = name;
+            surnames[slot] = d.Role == HouseholdRole.Servant ? KingdomNameRules.Surname(style, names) : household.Surname;
+        }
+
+        // The looks, each from a stream of its own: they read the persons without their looks.
+        // A person is then made once more, complete, and never changed.
+        var bare = Enumerable.Range(0, drafts.Count).Select(slot => Make(slot, null)).ToList();
+        var looks = _looks.LooksOf(household, faction, bare);
+        return Enumerable.Range(0, drafts.Count).Select(slot => Make(slot, looks[slot])).ToList();
+
+        Person Make(int slot, Looks? ofPerson)
+        {
+            var d = drafts[slot];
+            return new Person
             {
                 Id = new PersonId(household.Id, slot),
-                GivenName = name,
-                Surname = surname,
+                GivenName = givenNames[slot],
+                Surname = surnames[slot],
                 Race = d.Race,
                 Sex = d.Sex,
                 Age = d.Age,
@@ -261,13 +274,9 @@ public sealed class PersonRules
                 Spouse = IdOf(d.Spouse),
                 Father = IdOf(d.Father),
                 Mother = IdOf(d.Mother),
-            });
+                Looks = ofPerson,
+            };
         }
-
-        // The looks, each from a stream of its own: they read the persons and change nothing of them.
-        var looks = _looks.LooksOf(household, faction, persons);
-        for (var slot = 0; slot < persons.Count; slot++) persons[slot].Looks = looks[slot];
-        return persons;
 
         PersonId? IdOf(Draft? other) => other == null ? null : new PersonId(household.Id, drafts.IndexOf(other));
     }

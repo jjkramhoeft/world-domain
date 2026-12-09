@@ -69,7 +69,8 @@ public static class KingdomStageRules
             parameters.Outline.OceanLinkRangeKingdoms + OutlineRingsBeyondLinkRange),
         // All bordering kingdoms Outlined.
         KingdomStage.Detailed => new StageNeed(KingdomStage.Outlined, BorderingRings),
-        // All bordering kingdoms Detailed.
+        // All bordering kingdoms Detailed. The height map asks for more kingdoms while it is built, up to
+        // 3 rings out: the generator takes them to Detailed then (readme, "Kingdom generation stage").
         KingdomStage.Elevated => new StageNeed(KingdomStage.Detailed, BorderingRings),
         // The kingdom Elevated. (The Prospects for cities and towns read the Detailed data only, but the stages are linear.)
         KingdomStage.Planned => new StageNeed(KingdomStage.Elevated, 0),
