@@ -37,6 +37,12 @@ internal static class TravelBuilder
     private const double CellKm = Cell / 1000;
     private const double Sqrt5 = 2.23606797749979;
 
+    /// <summary>A road that passes a village within this distance, in metres, goes through it.</summary>
+    private const double VillageReach = 4000;
+
+    /// <summary>How far the cells before and after the one that moves onto a village follow it: by their number of steps from it.</summary>
+    private static readonly double[] VillagePull = [1, 0.85, 0.5, 0.15];
+
     private static readonly (int Dx, int Dy)[] Moves8 =
         [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1)];
 
@@ -70,7 +76,8 @@ internal static class TravelBuilder
         var height = new float[n];
         var hasRiver = new bool[n];
         var linkNode = new int[n * 8]; // per 8-move: the river node of the link, −1 without one
-        var linkGrid = new sbyte[n * 8];
+        // Per 8-move: the river node of every kingdom that has a link there, in the order of the kingdoms.
+        var linkRivers = new Dictionary<int, List<(int Grid, int Node)>>();
         Array.Fill(linkNode, -1);
 
         for (var g = 0; g < grids.Length; g++)
@@ -99,11 +106,15 @@ internal static class TravelBuilder
                 if (kind[a] == CostGrid.NotOwn || kind[b] == CostGrid.NotOwn) continue;
                 var m = MoveIndex(bx - ax, by - ay);
                 var back = MoveIndex(ax - bx, ay - by);
-                if (m < 0 || linkNode[a * 8 + m] >= 0) continue;
+                if (m < 0) continue;
+                foreach (var move in new[] { a * 8 + m, b * 8 + back })
+                {
+                    if (!linkRivers.TryGetValue(move, out var rivers)) linkRivers[move] = rivers = [];
+                    if (!rivers.Exists(r => r.Grid == g)) rivers.Add((g, link.Node));
+                }
+                if (linkNode[a * 8 + m] >= 0) continue;
                 linkNode[a * 8 + m] = link.Node;
-                linkGrid[a * 8 + m] = (sbyte)g;
                 linkNode[b * 8 + back] = link.Node;
-                linkGrid[b * 8 + back] = (sbyte)g;
                 hasRiver[a] = true;
                 hasRiver[b] = true;
             }
@@ -114,6 +125,13 @@ internal static class TravelBuilder
             foreach (var prospect in world.PlanOf(new KingdomId(r)).Prospects)
                 if (prospect.OnShow && !prospect.ForVillage) // the network connects the cities and towns
                     places.Add(new Place(places.Count, r, prospect));
+
+        // The villages a road can pass through, in the same order.
+        var villages = new List<WorldPoint>();
+        foreach (var r in around)
+            foreach (var prospect in world.PlanOf(new KingdomId(r)).Prospects)
+                if (prospect.OnShow && prospect.ForVillage)
+                    villages.Add(prospect.Spot);
 
         // Seeds.
         var roadDist = Filled(n);
@@ -369,12 +387,13 @@ internal static class TravelBuilder
                 var points = path.Select(Centre).ToList();
                 points[0] = from.Prospect.Spot;
                 points[^1] = to.Prospect.Spot;
-                route = [new TravelStretch(TravelLink.Road, Smooth(points))];
+                var pinned = ThroughVillages(world, path, points, villages, Centre);
+                route = [new TravelStretch(TravelLink.Road, Smooth(points, pinned))];
                 linkKind = TravelLink.Road;
             }
             else
             {
-                route = WaterRoute(world, grids, path, kind, linkNode, linkGrid, w, Centre, from.Prospect.Spot, to.Prospect.Spot, out linkKind);
+                route = WaterRoute(world, grids, path, kind, linkRivers, w, Centre, from.Prospect.Spot, to.Prospect.Spot, out linkKind);
             }
 
             links.Add(new TravelRoute
@@ -450,16 +469,84 @@ internal static class TravelBuilder
         return dist[target.B];
     }
 
-    /// <summary>Two passes of a ¼ ½ ¼ filter; the end points stay on the Prospect spots.</summary>
-    private static List<WorldPoint> Smooth(List<WorldPoint> points)
+    /// <summary>
+    /// A road goes through every village it passes within <see cref="VillageReach"/>: the cell
+    /// of the path nearest the village moves onto its spot, and the three cells before and after
+    /// it follow by <see cref="VillagePull"/>. Returns the points that now stand on a village.
+    /// </summary>
+    private static bool[] ThroughVillages(
+        World world, List<int> path, List<WorldPoint> points, List<WorldPoint> villages, Func<int, WorldPoint> centre)
+    {
+        var pinned = new bool[points.Count];
+        var village = new int[points.Count];
+        var distance = new double[points.Count];
+        Array.Fill(village, -1);
+
+        for (var v = 0; v < villages.Count; v++)
+        {
+            // The nearest cell centre of the path, the two ends apart; ties to the lower cell, whatever way the path runs.
+            var best = -1;
+            var bestD = VillageReach;
+            for (var k = 1; k < path.Count - 1; k++)
+            {
+                var d = villages[v].DistanceTo(centre(path[k]));
+                if (d < bestD || (d == bestD && best >= 0 && path[k] < path[best]))
+                {
+                    bestD = d;
+                    best = k;
+                }
+            }
+            if (best < 0 || (village[best] >= 0 && distance[best] <= bestD)) continue;
+            if (!OverLand(world, centre(path[best]), villages[v])) continue;
+            village[best] = v;
+            distance[best] = bestD;
+        }
+
+        var moved = new List<WorldPoint>(points);
+        for (var k = 1; k < points.Count - 1; k++)
+        {
+            if (village[k] < 0) continue;
+            var dx = villages[village[k]].X - points[k].X;
+            var dy = villages[village[k]].Y - points[k].Y;
+            for (var m = 1 - VillagePull.Length; m < VillagePull.Length; m++)
+            {
+                var i = k + m;
+                if (i < 1 || i > points.Count - 2) continue;
+                var pull = VillagePull[Math.Abs(m)];
+                moved[i] = new WorldPoint(moved[i].X + dx * pull, moved[i].Y + dy * pull);
+            }
+        }
+        for (var k = 1; k < points.Count - 1; k++)
+        {
+            points[k] = village[k] >= 0 ? villages[village[k]] : moved[k];
+            pinned[k] = village[k] >= 0;
+        }
+        return pinned;
+    }
+
+    /// <summary>No sea on the straight line between two points (sampled every 500 m).</summary>
+    private static bool OverLand(World world, WorldPoint a, WorldPoint b)
+    {
+        var steps = Math.Max(1, (int)Math.Ceiling(a.DistanceTo(b) / 500));
+        for (var s = 0; s <= steps; s++)
+        {
+            var f = (double)s / steps;
+            if (world.Cells.CellAt(a.X + (b.X - a.X) * f, a.Y + (b.Y - a.Y) * f).Ocean) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Two passes of a ¼ ½ ¼ filter; the end points stay on the Prospect spots, and the pinned points on their villages.</summary>
+    private static List<WorldPoint> Smooth(List<WorldPoint> points, bool[] pinned)
     {
         for (var pass = 0; pass < 2; pass++)
         {
             var next = new List<WorldPoint>(points);
             for (var i = 1; i < points.Count - 1; i++)
-                next[i] = new WorldPoint(
-                    0.25 * points[i - 1].X + 0.5 * points[i].X + 0.25 * points[i + 1].X,
-                    0.25 * points[i - 1].Y + 0.5 * points[i].Y + 0.25 * points[i + 1].Y);
+                if (!pinned[i])
+                    next[i] = new WorldPoint(
+                        0.25 * points[i - 1].X + 0.5 * points[i].X + 0.25 * points[i + 1].X,
+                        0.25 * points[i - 1].Y + 0.5 * points[i].Y + 0.25 * points[i + 1].Y);
             points = next;
         }
         return points;
@@ -470,7 +557,7 @@ internal static class TravelBuilder
     /// change between sea-to-sea and anything else.
     /// </summary>
     private static List<TravelStretch> WaterRoute(
-        World world, CostGrid[] grids, List<int> path, byte[] kind, int[] linkNode, sbyte[] linkGrid, int w,
+        World world, CostGrid[] grids, List<int> path, byte[] kind, Dictionary<int, List<(int Grid, int Node)>> linkRivers, int w,
         Func<int, WorldPoint> centre, WorldPoint fromSpot, WorldPoint toSpot, out TravelLink linkKind)
     {
         var stretches = new List<TravelStretch>();
@@ -493,8 +580,7 @@ internal static class TravelBuilder
             }
             else
             {
-                points = RiverStretch(world, grids, path, start, end, linkNode, linkGrid, w)
-                         ?? path.GetRange(start, end - start + 1).Select(centre).ToList();
+                points = RiverStretch(world, grids, path, start, end, linkRivers, w, centre);
                 riverLength += Length(points);
             }
             stretches.Add(new TravelStretch(sea ? TravelLink.SeaLane : TravelLink.RiverRoute, points));
@@ -513,40 +599,97 @@ internal static class TravelBuilder
         var last = stretches[^1];
         stretches[^1] = last with { Points = last.Points.Append(toSpot).ToList() };
 
+        // A sea stretch is a curve: its corners are rounded.
+        for (var s = 0; s < stretches.Count; s++)
+            if (stretches[s].Kind == TravelLink.SeaLane)
+                stretches[s] = stretches[s] with { Points = Round(world, stretches[s].Points, s == 0, s == stretches.Count - 1) };
+
         // The link is called a river route or a sea lane after its longer part.
         linkKind = riverLength >= seaLength && riverLength > 0 ? TravelLink.RiverRoute : TravelLink.SeaLane;
         return stretches;
     }
 
-    /// <summary>The river's own nodes between the two ends of a river stretch; null if the ends are not on the same river tree.</summary>
-    private static List<WorldPoint>? RiverStretch(
-        World world, CostGrid[] grids, List<int> path, int start, int end, int[] linkNode, sbyte[] linkGrid, int w)
+    /// <summary>
+    /// The river's own nodes along a river stretch. A step of the path can be a link of the
+    /// rivers of several kingdoms, and a river tree belongs to one kingdom, so the stretch is
+    /// cut into runs: from its first step, the river tree that the most steps in a row are a
+    /// link of (ties to the first kingdom), then the same from the step after that run. A run
+    /// gives the nodes of its tree between its first and its last step; a step that is no link
+    /// gives its two cell centres.
+    /// </summary>
+    private static List<WorldPoint> RiverStretch(
+        World world, CostGrid[] grids, List<int> path, int start, int end,
+        Dictionary<int, List<(int Grid, int Node)>> linkRivers, int w, Func<int, WorldPoint> centre)
     {
-        (int Grid, int Node)? StepNode(int a, int b)
+        List<(int Grid, int Node)> Rivers(int step)
         {
+            int a = path[step], b = path[step + 1];
             var m = MoveIndex(b % w - a % w, b / w - a / w);
-            if (m < 0 || linkNode[a * 8 + m] < 0) return null;
-            return (linkGrid[a * 8 + m], linkNode[a * 8 + m]);
+            return m >= 0 && linkRivers.TryGetValue(a * 8 + m, out var rivers) ? rivers : [];
         }
 
-        if (StepNode(path[start], path[start + 1]) is not { } first) return null;
-        if (StepNode(path[end - 1], path[end]) is not { } last) return null;
-        if (first.Grid != last.Grid) return null;
+        IReadOnlyList<RiverNode> Nodes(int grid) => world.DetailOf(new KingdomId(grids[grid].Kingdom)).Rivers.Nodes;
 
-        var nodes = world.DetailOf(new KingdomId(grids[first.Grid].Kingdom)).Rivers.Nodes;
-        if (nodes[first.Node].Tree != nodes[last.Node].Tree) return null;
+        var points = new List<WorldPoint>();
+        void Add(WorldPoint p)
+        {
+            if (points.Count == 0 || points[^1] != p) points.Add(p);
+        }
 
-        // Down from the first node to the point where the two branches meet, then up to the last node.
+        var step = start;
+        while (step < end)
+        {
+            // The longest run of steps from here on one river tree.
+            var runEnd = step;
+            (int Grid, int Node) first = default, last = default;
+            foreach (var river in Rivers(step))
+            {
+                var nodes = Nodes(river.Grid);
+                var tree = nodes[river.Node].Tree;
+                var lastNode = river.Node;
+                var e = step + 1;
+                for (; e < end; e++)
+                {
+                    var next = Rivers(e).FindIndex(r => r.Grid == river.Grid && nodes[r.Node].Tree == tree);
+                    if (next < 0) break;
+                    lastNode = Rivers(e)[next].Node;
+                }
+                if (e > runEnd)
+                {
+                    runEnd = e;
+                    first = river;
+                    last = (river.Grid, lastNode);
+                }
+            }
+
+            var run = runEnd > step ? TreePath(Nodes(first.Grid), first.Node, last.Node) : null;
+            if (run is null)
+            {
+                runEnd = Math.Max(runEnd, step + 1);
+                for (var c = step; c <= runEnd; c++) Add(centre(path[c]));
+            }
+            else
+            {
+                run.ForEach(Add);
+            }
+            step = runEnd;
+        }
+        return points;
+    }
+
+    /// <summary>The positions of the nodes of a river tree from one node to another: down to the point where the two branches meet, then up.</summary>
+    private static List<WorldPoint>? TreePath(IReadOnlyList<RiverNode> nodes, int from, int to)
+    {
         var down = new List<int>();
         var position = new Dictionary<int, int>();
-        for (var k = first.Node; k >= 0; k = nodes[k].Parent)
+        for (var k = from; k >= 0; k = nodes[k].Parent)
         {
             position[k] = down.Count;
             down.Add(k);
         }
         var up = new List<int>();
         var meet = -1;
-        for (var k = last.Node; k >= 0; k = nodes[k].Parent)
+        for (var k = to; k >= 0; k = nodes[k].Parent)
         {
             if (position.TryGetValue(k, out meet)) break;
             up.Add(k);
@@ -580,6 +723,55 @@ internal static class TravelBuilder
         }
         return result;
     }
+
+    /// <summary>
+    /// Rounds every corner of a sea stretch: a quadratic Bézier curve from halfway down the leg
+    /// before the corner to halfway up the leg after it, with a point every 1 km or so. A curve
+    /// that leaves the open water starts a quarter of the legs from the corner, then an eighth,
+    /// and the corner stays where no curve is over open water. The corner next to a Prospect
+    /// spot is rounded as it is: the leg to the spot runs over land.
+    /// </summary>
+    private static IReadOnlyList<WorldPoint> Round(World world, IReadOnlyList<WorldPoint> points, bool fromSpot, bool toSpot)
+    {
+        if (points.Count < 3) return points;
+        var result = new List<WorldPoint> { points[0] };
+        void Add(WorldPoint p)
+        {
+            if (result[^1] != p) result.Add(p);
+        }
+
+        for (var i = 1; i < points.Count - 1; i++)
+        {
+            var corner = points[i];
+            var overLand = (fromSpot && i == 1) || (toSpot && i == points.Count - 2);
+            List<WorldPoint>? curve = null;
+            for (var part = 0.5; part >= 0.125 && curve is null; part /= 2)
+            {
+                var a = Between(corner, points[i - 1], part);
+                var b = Between(corner, points[i + 1], part);
+                var steps = Math.Clamp((int)Math.Ceiling((a.DistanceTo(corner) + corner.DistanceTo(b)) / 1000), 4, 48);
+                curve = [];
+                for (var s = 0; s <= steps; s++)
+                {
+                    var t = (double)s / steps;
+                    var p = Between(Between(a, corner, t), Between(corner, b, t), t);
+                    if (!overLand && !world.Cells.CellAt(p.X, p.Y).Ocean)
+                    {
+                        curve = null;
+                        break;
+                    }
+                    curve.Add(p);
+                }
+            }
+            if (curve is null) Add(corner);
+            else curve.ForEach(Add);
+        }
+        Add(points[^1]);
+        return result;
+    }
+
+    private static WorldPoint Between(WorldPoint a, WorldPoint b, double t) =>
+        new(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
 
     private static bool OpenWater(World world, WorldPoint a, WorldPoint b)
     {

@@ -147,6 +147,8 @@ with a vocation 32 % are farmers, 17 % labourers, 15 % servants and 7 % herders.
 
 - **Roads to the villages.** The travel network connects the cities and towns only. A
   village needs a way to the nearest town: a track of its own kind, not a full link.
+  Since 2026-12-09 a road goes through a village it passes within 4 km (map-generation.md
+  section 16.4), which is a third of the villages; the others still need the track.
 - **The vocations of a village by its land.** A third of the persons of a village are
   farmers whatever its biome: the vocation of a person follows the wealth of its household
   (section 7). The farmers are 15 % of all persons with a vocation, where the list gives

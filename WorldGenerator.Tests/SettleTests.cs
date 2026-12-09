@@ -19,17 +19,17 @@ public class SettleTests(SettledWorld shared)
 
     /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
-    [InlineData(0, 0, "7C8A59CFF46E07AC8D39AD018DA35A3DCB3612FE9FF8181BB5B8087EF7E3D851")]
-    [InlineData(1, 0, "00D5A3A131974648D126FBFDD37785536A843A2CAA6AFEBF35E6ECBB58951A84")]
-    [InlineData(-2, 3, "BC3A795BA073339606C2C49F60293DD70CBF3ABA1C8C8C437B77F5EE36A43813")]
+    [InlineData(0, 0, "BF8008BC2CE6E4AC615DEC71A4D84806FC569B77497F9BE4FD2A39C86D36709C")]
+    [InlineData(1, 0, "1B9FE684ABCFCC66D76489A943FC60F4E1D5E51EF5983104916500F005F9C0C8")]
+    [InlineData(-2, 3, "0EB322F519C3E512228D93433F5FEE5F70006379755029ECCFF41249B09719FB")]
     public void A_settled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, SettleDigest.Hash(SharedWorld, new KingdomId(i, j)));
     }
 
     [Theory]
-    [InlineData(MapMode.Map, "1B1EBD18F17CA20F8592FFDB1CF87A2615610C9DB1B069C63CE74A1E2413453E")]
-    [InlineData(MapMode.Biomes, "71D15628F68D9D9FD6D4BF12174AABBFC5574E00901254EAABF38BDA2FB20D2E")]
+    [InlineData(MapMode.Map, "0B79B985CC7B8C65619F614F2A4EE85409BFFB8AFBDE3961B696E7AE8B0528FF")]
+    [InlineData(MapMode.Biomes, "A6461A70EB67921FEB7C1EF7CD9EDCAA4EE759BBE121C8E2B0C4603DB0FB7669")]
     public void The_travel_network_is_drawn_as_the_reference_holds(MapMode mode, string hash)
     {
         var view = new MapView(-150_000, -120_000, 1000, 512, 384);

@@ -93,6 +93,11 @@ public static partial class MapRenderer
                 foreach (var stretch in link.Stretches)
                 {
                     var (color, width) = TravelStyle(stretch.Kind, zoom);
+                    if (stretch.Kind == TravelLink.SeaLane)
+                    {
+                        DrawDotted(canvas, view, stretch.Points, 1.9 * zoom, 5.5 * zoom, color);
+                        continue;
+                    }
                     for (var i = 1; i < stretch.Points.Count; i++)
                     {
                         var a = stretch.Points[i - 1];
@@ -101,6 +106,40 @@ public static partial class MapRenderer
                             width, color, stretch.Kind == TravelLink.Road ? 1 : 0.85);
                     }
                 }
+    }
+
+    /// <summary>
+    /// A dotted line: a dot every <paramref name="spacing"/> pixels along the line, counted from
+    /// its start on the first half and from its end on the second, so that two lines out of one
+    /// place put their dots on the same points as long as they run together.
+    /// </summary>
+    private static void DrawDotted(Canvas canvas, MapView view, IReadOnlyList<WorldPoint> points, double size, double spacing, Rgb color)
+    {
+        var total = 0.0;
+        for (var i = 1; i < points.Count; i++) total += points[i - 1].DistanceTo(points[i]);
+        var step = spacing * view.MetresPerPixel;
+        var half = (int)(total / 2 / step);
+
+        void Dots(bool fromEnd)
+        {
+            var next = 0;
+            var walked = 0.0;
+            for (var i = 1; i < points.Count && next <= half; i++)
+            {
+                var a = fromEnd ? points[^i] : points[i - 1];
+                var b = fromEnd ? points[^(i + 1)] : points[i];
+                var length = a.DistanceTo(b);
+                for (; next <= half && next * step <= walked + length; next++)
+                {
+                    var f = length > 0 ? (next * step - walked) / length : 0;
+                    canvas.Disc(view.ToPixelX(a.X + (b.X - a.X) * f), view.ToPixelY(a.Y + (b.Y - a.Y) * f), size / 2, color, 0.9);
+                }
+                walked += length;
+            }
+        }
+
+        Dots(fromEnd: false);
+        Dots(fromEnd: true);
     }
 
     private static (Rgb Color, double Width) TravelStyle(TravelLink kind, double zoom) =>

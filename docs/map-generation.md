@@ -1713,7 +1713,8 @@ Kingdoms with little habitable land end up with fewer Prospects.
 Not every Prospect for a city or a town is shown. The sum of the scores of a kingdom's
 Prospects for cities and towns decides how many of them are **on show**: a map draws only
 these, and the travel network (section 16) connects only these. Every Prospect for a
-village is on show (15.7): a map draws it, and the travel network does not reach it.
+village is on show (15.7): a map draws it, and the travel network does not link it: a road
+only goes through it where it passes close by (16.4).
 
 ```
 sum    = Σ score   over the kingdom's Prospects for cities and towns
@@ -1787,7 +1788,7 @@ pass 3: the same with half the village spacing, and the border hamlets (depth 0)
 - A biome that cannot fit its Prospects after the three passes has fewer. Its persons then
   live in the other villages that are open to them (society-generation.md section 5.2).
 - A Prospect for a village can touch the land of another kingdom. Only pass 3 allows it,
-  and it does not matter to the travel network, which does not connect villages.
+  and it does not matter to the travel network, which does not link villages.
 - The spot, the score, the class, the factors and the facts of a Prospect for a village are
   those of its hamlet (15.1 to 15.4 and 15.6). Its score can be 0: persons live in places
   without fresh water of their own.
@@ -1835,7 +1836,8 @@ Stage: Settled.
 Roads, river routes and sea lanes connect the Prospects for cities and towns on
 show (15.6). The network of a kingdom is computed from those Prospects and the cost grids of
 the 3 × 3 kingdoms around it. A Prospect for a village is not on the network: wherever this
-section says Prospect, it is one for a city or a town.
+section says Prospect, it is one for a city or a town. No link starts or ends at a village,
+and no cost counts it; a road that passes close to a village goes through it (16.4).
 
 ### 16.1 Cost grid (per kingdom, 2 km cells)
 
@@ -1917,14 +1919,50 @@ Prospects under travel cost, one for roads and one for water.
 ### 16.4 Routes
 
 - **Road**: the cells along the path from one Prospect through the crossing to the other,
-  with the end points moved to the Prospect spots, smoothed with two passes of a ¼ ½ ¼
-  filter. Links out of one place share their first stretch, like real roads.
+  with the end points moved to the Prospect spots, bent through the villages it passes and
+  then smoothed with two passes of a ¼ ½ ¼ filter, which leaves the end points and the
+  points on a village where they are. Links out of one place share their first stretch,
+  like real roads.
+  - **Villages**: the villages are the Prospects for villages of the nine kingdoms, by
+    kingdom key and then in each kingdom's own order. For each village, take the cell of the
+    path whose centre is nearest its spot, the two end cells apart (ties to the lower cell
+    of the raster, so the way the path runs does not matter). The village is on the road if
+    that centre is less than 4 km from the spot and the straight line between the two,
+    sampled every 500 m, never is in the sea. A cell that two villages take goes to the
+    nearer one, then to the first. The point of the cell moves onto the spot, and the three
+    points before and after it move the same way by 0.85, 0.5 and 0.15 of that distance, so
+    the road bends towards the village instead of kinking. The cost of the link is not
+    changed.
+
+    With the defaults a third of the villages stand on a road: 80 of 251 in the 3 × 3
+    kingdoms around (0, 0) of the seed `cellgen`. Without the rule 15 of them were within
+    250 m of a road, 38 within 1 km and 83 within 4 km. The other villages are further
+    from every road and have no way to the network yet.
 - **Water**: one water link can mix river and sea stretches. Split its cell path wherever
   the steps change between sea-to-sea and anything else.
-  - **River stretch**: the river's own nodes between the two ends (the cell centres if
-    the two ends are not on the same river tree).
+  - **River stretch**: the river's own nodes along the stretch. A river tree belongs to one
+    kingdom, and a step of the path can be a link of the rivers of several kingdoms: the
+    river of a landlocked kingdom runs through the land of another, and a route can change
+    from one river to the other. So the stretch is cut into runs. From its first step, take
+    the river tree that the most steps in a row are a link of (ties to the kingdom with the
+    smaller key); the next run starts at the step after it. A run gives the nodes of its tree
+    from the node of its first step to the node of its last step: down to where the two
+    branches meet, then up. A step that is no link of a river gives its two cell centres.
   - **Sea stretch**: the cell path, pulled straight wherever the line of sight is open
     water (sampled every 1 km).
+
+  The route runs from one Prospect spot to the other: the spot of the first Prospect is put
+  before its first stretch and that of the second after its last.
+
+  - **A sea stretch is a curve**: every corner of it is rounded, the spots included in the
+    stretch. A corner becomes a quadratic Bézier curve with the corner as its control point,
+    from halfway down the leg before it to halfway up the leg after it, with
+    `clamp(⌈length of the two half legs / 1 km⌉, 4, 48)` steps. Where a point of the curve is
+    not over the ocean, the curve starts a quarter of the legs from the corner instead, then
+    an eighth; where that fails too, the corner stays. The corner next to a Prospect spot is
+    rounded from halfway without the test: the leg to the spot runs over land anyway. With
+    every corner rounded from halfway a sea stretch has no straight part but the first and
+    last half leg.
 
   The link is called a river route or a sea lane after its longer part.
 
@@ -1979,8 +2017,11 @@ the pixel's world position with `cellAt` and color it.
   kingdom, the seat of its ruling faction, is a larger diamond with a light ring
   (250, 247, 238) inside its dark edge, whatever its Prospect is for: the capital is a
   city (society-generation.md section 5.2).
-- **Travel**: roads, river routes and sea lanes as lines; stretches shared by several
-  links are drawn once.
+- **Travel**: roads and river routes as lines; stretches shared by several links are drawn
+  once. A sea stretch is a dotted line: a dot of `1.9 · zoom` px every `5.5 · zoom` px
+  along it, with `zoom` = (2 km on screen in px) / 7 clamped to [0.6, 2.2]. The dots are
+  counted from the start of the stretch on its first half and from its end on the second,
+  so two lanes out of one port put their dots on the same points while they run together.
 
 ---
 

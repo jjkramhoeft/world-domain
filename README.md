@@ -48,8 +48,8 @@ the Prospects and the travel network, and the society from the races of a kingdo
 The tests hold the result of the generator as reference hashes for the default seed: the map, every later stage and
 rendered views. A reference test that fails means every world has changed.
 
-Not generated yet: the names of the factions, the counties and the hamlets, the color of a kingdom, the villages on
-the travel network, and the tools and the emblems of a person.
+Not generated yet: the names of the factions, the counties and the hamlets, the color of a kingdom, a way to the
+travel network for the villages no road passes, and the tools and the emblems of a person.
 
 ## Projects
 
@@ -385,7 +385,7 @@ races of the settlement that stands on it.
 #### Travel network
 
 Roads, river routes and sea lanes that connect the Prospects for cities and towns on show. The villages are not on the
-network yet. The network of a kingdom is calculated from the Prospects of the kingdom and its bordering kingdoms. A
+network yet: a road goes through a village it passes within 4 km, and no route starts or ends at one. The network of a kingdom is calculated from the Prospects of the kingdom and its bordering kingdoms. A
 route between Prospects in two kingdoms is decided by exactly one kingdom, so the network does not depend on the order
 the kingdoms are generated in. A `TravelRoute` is one such link, and its kind is a `TravelLink`: road, river route or
 sea lane.
