@@ -4,35 +4,26 @@ This doocument contains unstructured parts of prompts for futurer work
 
 ## Belief System
 
-### OK Names and Terms
+Names and Terms
 
-* Temple
-* Shrine
-* Alter
-* Faith
-* Belief
-
-### Not OK Names and Terms
-
-Current and historic names should be avoided
-
-* Church
-* Religion
-* Islam
-* Hindu
-* Thor, Athena, Zeus etc.
+* **OK:** Temple, Shrine, Alter, Faith, Belief
+* **Not OK:** Church, Religion, Islam, Hindu, Thor, Athena, Zeus etc. Current and historic names should be avoided
 
 ## War and Strife
 
-
+Not yet defined. Only inter Kingdom faction struggles are yet covered.
 
 ## Biomes
 
-New / ewxtra for variarity
+### More varied, New biomes
 
-Crystal (In otherwise cold - tundra, Ice)
-Flatland caves (Where not many rivers)
-More vulcanoes
+* Crystal (In otherwise cold - tundra, Ice)
+* Flatland caves (Where not many rivers)
+* Geysers/More volcanoes
+
+### Landmarks / Natural Wonders
+
+* Geysers, Tarpits, Craters, Canyons, Cliffs, Waterfalls, Glaciers, Icebergs, Rock Formations
 
 ### Generation parameters
 
@@ -52,18 +43,10 @@ Children are dressed like adults. The default lists have almost no age limits, s
 
 ## Character Stats
 
-### Base Treats
+this should live on Person.
 
-DnD (Strength, Dexterity, Constitution, Intelligence, Wisdom, and Charisma)
+### Base Ability Additions
 
-* Strength
-* Speed / Agility / Dexterity
-* Health Regain / Constetution / Max Hit Points
-* Willpower / Resolve
-* Inteligense
-* Wisdom / Animal Handling / Lore Affinity
-* Beauty / Charisma / Social
-* Magic Affinty
 * Humor
 
 For NPCs
