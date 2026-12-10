@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Silver &amp; lead</title>
-  <path d="M13.5 11A7.5 7.5 0 1 1 20.5 18.5"/>
-  <circle cx="12" cy="19.5" r="8.5" fill="currentColor" fill-opacity=".2"/>
-  <path d="M15.5 23.5A5 5 0 1 1 13.5 14A4 4 0 0 0 15.5 23.5z"/>
+  <path d="M12 11l7 4v8l-7 4-7-4v-8z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M5 15l7 4 7-4M12 19v8"/>
+  <path d="M23.5 3.5l5 3v6l-5 3-5-3v-6z"/>
+  <path d="M18.5 6.5l5 3 5-3M23.5 9.5v6"/>
 </svg>

@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Wealth</title>
   <path d="M5 15h22v12H5z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M5 15v-3a6 6 0 0 1 6-6h10a6 6 0 0 1 6 6v3"/>
-  <path d="M14 13h4v5h-4z" fill="currentColor"/>
+  <path d="M5 15v-3a6 6 0 0 1 6-6h10a6 6 0 0 1 6 6v3z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M10.5 6v21M21.5 6v21"/>
+  <path d="M14.5 13h3v4.5h-3z" fill="currentColor"/>
 </svg>

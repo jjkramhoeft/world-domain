@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Salter</title>
-  <path d="M3 27c3-9 8-14 13-14s10 5 13 14z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M16 4v4M9.5 6l2 3.5M22.5 6l-2 3.5"/>
+  <path d="M16 3v18M6 21h20"/>
+  <path d="M6 21v5.5M11 21v5.5M16 21v5.5M21 21v5.5M26 21v5.5"/>
+  <path d="M24.5 6l2.5 3-2.5 3-2.5-3z" fill="currentColor" fill-opacity=".2"/>
 </svg>

@@ -15,7 +15,8 @@ namespace Icons;
 /// and a glyph is named by its group and an id of its own in it: two groups may each hold a "servant". A group
 /// named by a list of the reference data (<see cref="GlyphLists"/>) holds values of that list, named by their
 /// ids, but need not hold all of them. A glyph stands for one thing: a view that needs a picture for another
-/// thing gets a glyph of its own.
+/// thing gets a glyph of its own. A picture stands for one thing too: no two icons of the set show the same
+/// object, whatever their lists.
 /// </para>
 /// <para>
 /// Every icon is drawn the same way: a size and a view box of 32 by 32, drawn on that grid and not scaled to it,

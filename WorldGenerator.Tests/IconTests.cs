@@ -121,22 +121,26 @@ public class IconTests
         }
     }
 
+    /// <summary>
+    /// A drawing stands for one thing in the whole set, not only in its list: a race and a vocation never share one.
+    /// That two icons are not the same picture drawn twice by hand, such as two hourglasses, no test can hold:
+    /// it is looked for in Icons/index.html when an icon is drawn.
+    /// </summary>
     [Fact]
-    public void NoTwoIconsOfAListAreTheSameDrawing()
+    public void NoTwoIconsOfTheSetAreTheSameDrawing()
     {
-        var lists = Icons().GroupBy(row => (string)row[0], row => Read((string)row[0], (string)row[1]))
-            .Append(IconSet.GlyphFiles.Select(g => IconSet.Glyph(g.Group, g.Id)));
-        foreach (var list in lists)
-        {
-            var drawings = list.Select(svg =>
+        var drawings = Icons().Select(row => (File: $"{row[0]}/{row[1]}", Svg: Read((string)row[0], (string)row[1])))
+            .Concat(IconSet.GlyphFiles.Select(g => (File: $"{IconSet.Glyphs}/{g.Group}/{g.Id}", Svg: IconSet.Glyph(g.Group, g.Id))))
+            .Select(icon =>
             {
-                var root = XDocument.Parse(svg).Root!;
+                var root = XDocument.Parse(icon.Svg).Root!;
                 root.Element(Svg + "title")?.Remove();
-                return root.ToString(SaveOptions.DisableFormatting);
-            }).ToList();
+                return (icon.File, Drawing: root.ToString(SaveOptions.DisableFormatting));
+            });
 
-            Assert.Equal(drawings.Count, drawings.Distinct().Count());
-        }
+        var twice = drawings.GroupBy(d => d.Drawing).Where(same => same.Count() > 1)
+            .Select(same => string.Join(" = ", same.Select(d => d.File)));
+        Assert.Empty(twice);
     }
 
     /// <summary>

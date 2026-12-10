@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Mason</title>
-  <path d="M3 23L17 9l6 8z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M20 13l4-4M21.5 6.5l5 5"/>
+  <path d="M5 5v22h22v-5H10V5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M21 3.5v10.5"/>
+  <path d="M21 14c1.5 2 2.5 3 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.5 1-2.5 2.5-4.5z" fill="currentColor"/>
 </svg>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Flora</title>
-  <path d="M6 26C6 12 14 5 27 5c0 13-7 21-21 21z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M4 28L19 13"/>
+  <path d="M16 3l2.5 5.5L22 7l-1 5 5.5-1.5-2.5 5 3 2-7 4.5-4-.5-4 .5-7-4.5 3-2-2.5-5L11 12l-1-5 3.5 1.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M16 21.5V29"/>
 </svg>

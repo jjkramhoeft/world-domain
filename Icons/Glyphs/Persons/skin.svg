@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Skin</title>
-  <circle cx="16" cy="16" r="12" fill="currentColor" fill-opacity=".2"/>
-  <path d="M11 20c2.5 3 7.5 3 10 0"/>
-  <path d="M11.5 12.5v1.5M20.5 12.5v1.5"/>
+  <path d="M13 28v-3l-4-1-1.5-3.5 1-2L5.5 17 9 12c0-5 3.5-8 8-8 5 0 8 4 8 9 0 4-2 7-4 9v6" fill="currentColor" fill-opacity=".2"/>
+  <path d="M17.5 13a2.5 2.5 0 0 1 0 5"/>
 </svg>
