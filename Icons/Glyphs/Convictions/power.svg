@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Power</title>
+  <path d="M16 2.5l3.5 4.5v15h-7V7z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M8.5 22h15M16 22v7.5"/>
+</svg>

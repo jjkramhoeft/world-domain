@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Icons;
 using MapDemo;
 using model;
@@ -49,7 +50,8 @@ app.MapGet("/api/tiles/{version:int}/{z:int}/{x:int}/{y:int}.png",
         return Results.Bytes(png, "image/png");
     });
 
-// The legends: every elevation and biome with the color the renderer draws it in, and the bands of every field layer.
+// The legends: every elevation and biome with the color the renderer draws it in, the bands of every field layer,
+// and the convictions.
 app.MapGet("/api/legend", () => Results.Json(new
 {
     Elevations = Elevation.All.Select(e => new { e.Name, Color = WorldHost.Hex(MapRenderer.ElevationColor(e)) }),
@@ -63,9 +65,12 @@ app.MapGet("/api/legend", () => Results.Json(new
     }),
     Prospects = ProspectClass.All.Reverse().Select(c => new { c.Name, Color = WorldHost.Hex(MapRenderer.ProspectColor(c)) }),
     Travel = TravelLink.All.Select(t => new { t.Name, Color = WorldHost.Hex(MapRenderer.TravelColor(t)) }),
+    // Not a legend of the map: what the convictions of a person stand for, in the order they are sent in.
+    Convictions = Conviction.All.Select(c => new { c.Id, c.Name, c.Description }),
 }, WorldHost.Json));
 
-// The icon set: the icon of every race, biome, resource, ability and facet, with the color the gallery tints it in.
+// The icon set: the icon of every race, biome, resource, ability and facet, with the color the gallery tints it in,
+// and the glyphs, each named by the title of its file.
 app.MapGet("/api/icons", () => Results.Json(new
 {
     Races = Race.All.Select(r => new { r.Id, r.Name, Color = r.FavouriteColors.FirstOrDefault()?.Hex, Svg = IconSet.Svg(r) }),
@@ -73,6 +78,13 @@ app.MapGet("/api/icons", () => Results.Json(new
     Resources = Resource.All.Select(r => new { r.Id, r.Name, Group = r.Group.Name, Svg = IconSet.Svg(r) }),
     Abilities = Ability.All.Select(a => new { a.Id, a.Name, Group = a.Group.Name, a.Description, Svg = IconSet.Svg(a) }),
     Facets = Facet.All.Select(f => new { f.Id, f.Name, f.LowEnd, f.HighEnd, f.Description, Svg = IconSet.Svg(f) }),
+    Glyphs = IconSet.GlyphFiles.Select(g => (g.Group, g.Id, Svg: IconSet.Glyph(g.Id))).Select(g => new
+    {
+        g.Id,
+        g.Group,
+        Name = System.Net.WebUtility.HtmlDecode(Regex.Match(g.Svg, "<title>(.*?)</title>").Groups[1].Value),
+        g.Svg,
+    }),
 }, WorldHost.Json));
 
 // The kingdom, county and hamlet at a point. Looking takes the kingdom to Detailed; with final=true to Elevated,
@@ -88,6 +100,16 @@ app.MapGet("/api/places", (double left, double top, double width, double height,
     if (!(width > 0 && height > 0) || !double.IsFinite(left + top + width + height)) return Results.BadRequest();
     return host.PlaceLabels(left, top, width, height) is { } labels
         ? Results.Json(labels, WorldHost.Json)
+        : Results.BadRequest();
+});
+
+// The biome and the listed resources of every hamlet with a cell site in a rectangle of the world, for the icons
+// of the map. With final=true the kingdoms are taken to Elevated, as the tiles of the final biomes do.
+app.MapGet("/api/hamlets", (double left, double top, double width, double height, bool? final, WorldHost host) =>
+{
+    if (!(width > 0 && height > 0) || !double.IsFinite(left + top + width + height)) return Results.BadRequest();
+    return host.HamletIcons(left, top, width, height, final ?? false) is { } hamlets
+        ? Results.Json(hamlets, WorldHost.Json)
         : Results.BadRequest();
 });
 
@@ -174,6 +196,7 @@ namespace MapDemo
                     MaxZoom,
                     BaseMetresPerPixel,
                     KingdomSizeM = _world.Cells.KingdomSize,
+                    HamletSizeM = _world.Cells.HamletSize,
                     HeldKingdoms = _world.HeldCount,
                     MaxHeldKingdoms,
                 };
@@ -242,48 +265,47 @@ namespace MapDemo
         /// <summary>The most households of a settlement the inspection lists.</summary>
         public const int MaxHouseholdsShown = 25;
 
-        /// <summary>A facet this far from the middle is also named by the word of its end in the line of a person.</summary>
+        /// <summary>A facet this far from the middle is also named by the word of its end.</summary>
         private const int MarkedFacet = 25;
 
-        /// <summary>The body and the abilities of a person as one line: its height, its weight and its ten abilities at its age.</summary>
-        private static string DescribeAbilities(Stats stats) =>
-            $"{stats.HeightCm} cm, {stats.WeightKg} kg; " + string.Join(", ", Ability.All.Select(a => $"{a.Name.ToLowerInvariant()} {stats.Of(a)}"));
+        /// <summary>
+        /// One facet of a person, 0 to 100, for its icon. A facet that stands far from the middle also has
+        /// the word of its end.
+        /// </summary>
+        private static object DescribeFacet(Stats stats, Facet facet)
+        {
+            var value = stats.Of(facet);
+            return new
+            {
+                Value = value,
+                End = Math.Abs(value - Facet.Middle) < MarkedFacet ? null : value < Facet.Middle ? facet.LowEnd : facet.HighEnd,
+            };
+        }
 
         /// <summary>
-        /// How a person acts as one line: its ten facets, each 0 to 100. A facet that stands far
-        /// from the middle also has the word of its end.
+        /// The looks of a person, for the icons of its line: what a portrait is to show of its skin, its
+        /// eyes, its hair, its outfit with the two colors, and its accessories.
         /// </summary>
-        private static string DescribeFacets(Stats stats) =>
-            string.Join(", ", Facet.All.Select(f =>
-            {
-                var value = stats.Of(f);
-                var end = Math.Abs(value - Facet.Middle) < MarkedFacet ? "" : $" ({(value < Facet.Middle ? f.LowEnd : f.HighEnd)})";
-                return $"{f.Name.ToLowerInvariant()} {value}{end}";
-            }));
-
-        /// <summary>What a person believes as one line: its ten convictions, each −50 to 50, with the sign.</summary>
-        private static string DescribeConvictions(Stats stats) =>
-            string.Join(", ", Conviction.All.Select(c =>
-            {
-                var value = stats.Of(c);
-                return $"{c.Name.ToLowerInvariant()} {(value > 0 ? "+" : value < 0 ? "−" : "")}{Math.Abs(value)}";
-            }));
-
-        /// <summary>The looks of a person as one line: what a portrait is to show.</summary>
-        private static string DescribeLooks(Looks looks)
+        private static object DescribeLooks(Looks looks)
         {
-            var parts = new List<string?>
+            var main = looks.Outfit is null ? null : looks.Outfit.MainColor ?? looks.OutfitMainColor;
+            var accent = looks.Outfit is null ? null : looks.Outfit.AccentColor ?? looks.OutfitAccentColor;
+            var hair = new[] { looks.HairColor?.Description, looks.Hairstyle?.Name.ToLowerInvariant() };
+            return new
             {
-                looks.SkinColor?.Description,
-                looks.EyeColor?.Description,
-                looks.HairColor?.Description,
-                looks.Hairstyle is { } hairstyle ? "hair: " + hairstyle.Name.ToLowerInvariant() : null,
-                looks.Outfit is { } outfit
-                    ? $"{outfit.Name.ToLowerInvariant()} in {(outfit.MainColor ?? looks.OutfitMainColor)?.Name.ToLowerInvariant() ?? "undyed"} and {(outfit.AccentColor ?? looks.OutfitAccentColor)?.Name.ToLowerInvariant() ?? "undyed"}"
+                Skin = looks.SkinColor?.Description,
+                Eyes = looks.EyeColor?.Description,
+                Hair = hair.Any(h => !string.IsNullOrWhiteSpace(h)) ? string.Join("; ", hair.Where(h => !string.IsNullOrWhiteSpace(h))) : null,
+                Outfit = looks.Outfit is { } outfit
+                    ? new
+                    {
+                        Text = $"{outfit.Name.ToLowerInvariant()} in {main?.Name.ToLowerInvariant() ?? "undyed"} and {accent?.Name.ToLowerInvariant() ?? "undyed"}",
+                        Main = main?.Hex,
+                        Accent = accent?.Hex,
+                    }
                     : null,
-                looks.Accessories.Count > 0 ? string.Join(", ", looks.Accessories.Select(a => a.Name.ToLowerInvariant())) : null,
+                Accessories = looks.Accessories.Select(a => a.Name.ToLowerInvariant()),
             };
-            return string.Join("; ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
         }
 
         /// <summary>
@@ -294,19 +316,9 @@ namespace MapDemo
         /// </summary>
         public PlaceLabel[]? PlaceLabels(double left, double top, double width, double height)
         {
-            const int MaxKingdoms = 240;
             lock (_gate)
             {
-                var cells = _world.Cells;
-
-                // The kingdoms with land or sea in the rectangle: kingdom borders follow the hamlets, so they are sampled.
-                var step = cells.KingdomSize / 8;
-                if ((width / step + 3) * (height / step + 3) > 40_000) return null;
-                var kingdoms = new HashSet<GridCoord>();
-                for (var y = top - step; y <= top + height + step; y += step)
-                    for (var x = left - step; x <= left + width + step; x += step)
-                        kingdoms.Add(cells.CellAt(new WorldPoint(x, y)).Kingdom);
-                if (kingdoms.Count > MaxKingdoms) return null;
+                if (KingdomsIn(left, top, width, height, 240) is not { } kingdoms) return null;
 
                 var labels = new List<PlaceLabel>();
                 foreach (var coord in kingdoms.OrderBy(k => k.Key))
@@ -327,6 +339,73 @@ namespace MapDemo
                 }
                 Relieve();
                 return labels.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// The kingdoms with land or sea in a rectangle of the world: kingdom borders follow the hamlets, so
+        /// they are sampled. Null when the rectangle holds more than <paramref name="most"/>. Called inside the gate.
+        /// </summary>
+        private HashSet<GridCoord>? KingdomsIn(double left, double top, double width, double height, int most)
+        {
+            var cells = _world.Cells;
+            var step = cells.KingdomSize / 8;
+            if ((width / step + 3) * (height / step + 3) > 40_000) return null;
+            var kingdoms = new HashSet<GridCoord>();
+            for (var y = top - step; y <= top + height + step; y += step)
+                for (var x = left - step; x <= left + width + step; x += step)
+                    kingdoms.Add(cells.CellAt(new WorldPoint(x, y)).Kingdom);
+            return kingdoms.Count > most ? null : kingdoms;
+        }
+
+        /// <summary>
+        /// What the icons of the map show of every hamlet with a cell site in a rectangle of the world: its
+        /// biome, its listed resources, the largest amount first, and the sites of its cells in the
+        /// rectangle. A hamlet of several merged cells has an icon on each, so a view that is zoomed in on a
+        /// wide hamlet still shows what it holds. An ocean hamlet has no biome. It is
+        /// the form the tiles draw: the estimated one, or the final one when it is asked for, which takes
+        /// the kingdoms in the rectangle to Elevated. Null when the rectangle holds too many kingdoms: the
+        /// icons are for a view that is zoomed in.
+        /// </summary>
+        public object? HamletIcons(double left, double top, double width, double height, bool final)
+        {
+            lock (_gate)
+            {
+                if (KingdomsIn(left, top, width, height, 120) is not { } kingdoms) return null;
+
+                var hamlets = new List<object>();
+                foreach (var coord in kingdoms.OrderBy(k => k.Key))
+                {
+                    var kingdom = _world.Advance(new KingdomId(coord), final ? KingdomStage.Elevated : KingdomStage.Detailed);
+                    foreach (var hamlet in kingdom.Hamlets)
+                    {
+                        var sites = hamlet.Cells
+                            .Select(c => _world.Cells.Hamlets.Site(c.Coord))
+                            .Where(s => s.X >= left && s.X <= left + width && s.Y >= top && s.Y <= top + height)
+                            .Select(s => new[] { Math.Round(s.X), Math.Round(s.Y) })
+                            .ToList();
+                        if (sites.Count == 0) continue;
+                        var form = final ? hamlet.Form : hamlet.Estimated;
+                        hamlets.Add(new
+                        {
+                            Sites = sites,
+                            Biome = form.Biome?.Id,
+                            Final = ReferenceEquals(form, hamlet.Final),
+                            Resources = form.Resources.Listed
+                                .OrderByDescending(r => r.Amount.Amount)
+                                .Select(r => new
+                                {
+                                    r.Resource.Id,
+                                    Amount = Math.Round(r.Amount.Amount, 2),
+                                    r.Amount.Variant,
+                                    Deposit = r.Amount.Origin == ResourceOrigin.Deposit,
+                                })
+                                .ToList(),
+                        });
+                    }
+                }
+                Relieve();
+                return hamlets;
             }
         }
 
@@ -369,6 +448,9 @@ namespace MapDemo
                         Id = kingdom.Id.ToString(),
                         kingdom.Name,
                         Stage = kingdom.Stage.ToString(),
+                        // Which of the stages it is, counted from 1, and how many there are.
+                        StageNumber = (int)kingdom.Stage + 1,
+                        Stages = Enum.GetValues<KingdomStage>().Length,
                         kingdom.HasSeaAccess,
                         Counties = kingdom.Counties.Count,
                         LandCounties = kingdom.LandCounties.Count(),
@@ -379,7 +461,7 @@ namespace MapDemo
                         Races = kingdom.Population?.Races
                             .Where(r => r.Standing != RaceStanding.Absent)
                             .OrderByDescending(r => r.Persons)
-                            .Select(r => new { r.Race.Name, r.Persons, Minority = r.Standing == RaceStanding.Minority }),
+                            .Select(r => new { r.Race.Id, r.Race.Name, r.Persons, Minority = r.Standing == RaceStanding.Minority }),
                         Prospects = planned
                             ? new
                             {
@@ -404,13 +486,13 @@ namespace MapDemo
                         Factions = planned
                             ? kingdom.Factions.Select(f => new
                             {
-                                Role = f.Role.Name,
+                                Role = new { f.Role.Id, f.Role.Name, f.Role.Description },
                                 Form = f.Form.Name,
-                                Type = f.Type.Name,
+                                Type = new { f.Type.Id, f.Type.Name, f.Type.Description },
                                 Kind = f.Kind is { } kind ? WorldGenerator.Factions.FactionRules.KindName(kind) : null,
-                                LeadRace = f.LeadRace.Name,
+                                LeadRace = new { f.LeadRace.Id, f.LeadRace.Name },
                                 Seat = f.Seat is { } seat ? kingdom.Prospects.FirstOrDefault(p => p.Hamlet == seat)?.Name : null,
-                                Ground = f.Ground?.Name,
+                                Ground = f.Ground is { } ground ? new { ground.Id, ground.Name, ground.Description } : null,
                                 Grip = Math.Round(f.Grip, 2),
                                 MainColor = f.MainColor?.Hex,
                                 SecondaryColor = f.SecondaryColor?.Hex,
@@ -420,7 +502,7 @@ namespace MapDemo
                     County = new
                     {
                         Id = county.Id.ToString(),
-                        Elevation = county.Elevation?.Name,
+                        Elevation = county.Elevation is { } elevation ? new { elevation.Id, elevation.Name } : null,
                         Bedrock = county.Bedrock?.Name,
                         Hamlets = county.Hamlets.Count,
                     },
@@ -430,7 +512,7 @@ namespace MapDemo
                         hamlet.IsOcean,
                         hamlet.IsCoastal,
                         hamlet.IsFinal,
-                        Biome = hamlet.Biome?.Name,
+                        Biome = hamlet.Biome is { } biome ? new { biome.Id, biome.Name } : null,
                         Belt = climate?.Belt.Name,
                         TemperatureC = climate is null ? (double?)null : Math.Round(climate.TemperatureC, 1),
                         PrecipitationMm = climate is null ? (double?)null : Math.Round(climate.PrecipitationMm),
@@ -442,8 +524,8 @@ namespace MapDemo
                             .OrderByDescending(r => r.Amount.Amount)
                             .Select(r => new
                             {
+                                r.Resource.Id,
                                 r.Resource.Name,
-                                r.Resource.Abbreviation,
                                 r.Amount.Variant,
                                 Amount = Math.Round(r.Amount.Amount, 2),
                                 Deposit = r.Amount.Origin == ResourceOrigin.Deposit,
@@ -458,9 +540,10 @@ namespace MapDemo
                             prospect.Name,
                             For = ReferenceEquals(prospect, capital) ? "Capital" : prospect.For.Name,
                             Class = prospect.Class.Name,
+                            ClassValue = prospect.Class.Value,
                             Score = Math.Round(prospect.Score),
                             prospect.OnShow,
-                            Races = prospect.Races.Select(r => r.Name),
+                            Races = prospect.Races.Select(r => new { r.Id, r.Name }),
                         },
                     Settlement = settlement is null
                         ? null
@@ -470,7 +553,7 @@ namespace MapDemo
                             Kind = settlement.Capital ? "Capital" : settlement.Kind.Name,
                             settlement.Rank,
                             settlement.Persons,
-                            Races = settlement.Races.Where(r => r.Persons > 0).Select(r => new { r.Race.Name, r.Persons }),
+                            Races = settlement.Races.Where(r => r.Persons > 0).Select(r => new { r.Race.Id, r.Race.Name, r.Persons }),
                         },
                     // The households of the settlement, the first ones only: a city holds hundreds.
                     Households = households is null
@@ -481,8 +564,8 @@ namespace MapDemo
                             Shown = households.Take(MaxHouseholdsShown).Select(h => new
                             {
                                 h.Surname,
-                                Race = h.Race.Name,
-                                Wealth = h.Wealth.Name,
+                                Race = new { h.Race.Id, h.Race.Name },
+                                Wealth = new { h.Wealth.Name, h.Wealth.Value, h.Wealth.Description },
                                 Faction = h.Faction is { } fid && kingdom.Factions.FirstOrDefault(f => f.Id == fid) is { } faction
                                     ? faction.Kind is { } kind ? WorldGenerator.Factions.FactionRules.KindName(kind) : faction.Form.Name
                                     : null,
@@ -491,13 +574,17 @@ namespace MapDemo
                                     p.Name,
                                     p.Age,
                                     Sex = p.Sex.Name,
-                                    Role = p.Role.Name,
-                                    Race = p.Race.Name,
-                                    Vocation = p.Vocation?.Name,
+                                    Role = new { p.Role.Id, p.Role.Name, p.Role.Description },
+                                    Race = new { p.Race.Id, p.Race.Name },
+                                    Vocation = p.Vocation is { } vocation
+                                        ? new { vocation.Id, vocation.Name, vocation.Description, Sector = new { vocation.Sector.Id, vocation.Sector.Name } }
+                                        : null,
                                     Looks = p.Looks is null ? null : DescribeLooks(p.Looks),
-                                    Abilities = p.Stats is null ? null : DescribeAbilities(p.Stats),
-                                    Facets = p.Stats is null ? null : DescribeFacets(p.Stats),
-                                    Convictions = p.Stats is null ? null : DescribeConvictions(p.Stats),
+                                    p.Stats?.HeightCm,
+                                    p.Stats?.WeightKg,
+                                    Abilities = p.Stats is { } abilities ? Ability.All.Select(a => abilities.Of(a)) : null,
+                                    Facets = p.Stats is { } facets ? Facet.All.Select(f => DescribeFacet(facets, f)) : null,
+                                    Convictions = p.Stats is { } convictions ? Conviction.All.Select(c => convictions.Of(c)) : null,
                                 }),
                             }),
                         },

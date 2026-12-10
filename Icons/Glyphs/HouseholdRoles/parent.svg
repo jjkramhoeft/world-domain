@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Parent</title>
+  <circle cx="12.5" cy="8" r="4.5"/>
+  <path d="M4 28c0-7 3-11 8.5-11S21 21 21 28z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M27 29V15a2.5 2.5 0 0 0-5 0"/>
+</svg>

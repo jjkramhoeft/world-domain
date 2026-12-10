@@ -34,7 +34,7 @@
 <body>
 <header>
   <h1>Icons</h1>
-  <p class="sub">The icon of every race, biome, resource, ability and facet, from the <code>Icons</code> project. <a href="/">Back to the map</a></p>
+  <p class="sub">The icon of every race, biome, resource, ability and facet, and the glyphs of the map's info text, from the <code>Icons</code> project. <a href="/">Back to the map</a></p>
   <div class="controls">
     <label><input type="checkbox" id="tint">Tint</label>
     <label>Size
@@ -53,7 +53,7 @@
 <script>
   // An icon has no color of its own: it takes the text color of the place it is shown in. With the
   // tint on, a race stands on its first favourite color and a biome on its map color, in black or
-  // white ink by which reads best; a resource, an ability and a facet have no color. An ability
+  // white ink by which reads best; a resource, an ability, a facet and a glyph have no color. An ability
   // and a facet show what they say about a person when pointed at.
   const sets = document.getElementById('sets');
   const tint = document.getElementById('tint');
@@ -108,6 +108,9 @@
       show('Resources', data.Resources);
       show('Abilities', data.Abilities);
       show('Facets', data.Facets);
+      // The glyphs in their groups, a group in the order the server gives.
+      const groups = Map.groupBy(data.Glyphs, g => g.Group);
+      for (const [group, glyphs] of groups) show('Glyphs: ' + group.replace(/(?<=[a-z])([A-Z])/g, c => ' ' + c.toLowerCase()), glyphs);
       apply();
     })
     .catch(error => {

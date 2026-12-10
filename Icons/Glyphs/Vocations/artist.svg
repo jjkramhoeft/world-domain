@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Artist</title>
+  <path d="M28 4L15 19"/>
+  <path d="M15 19c-4-1-7 2-7 5 0 2-2 3-4 3 5 3 13 1 13-5 0-1-.5-2-2-3z" fill="currentColor" fill-opacity=".2"/>
+</svg>

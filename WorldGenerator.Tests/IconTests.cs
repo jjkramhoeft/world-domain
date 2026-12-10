@@ -6,7 +6,10 @@ using model;
 
 namespace WorldGenerator.Tests;
 
-/// <summary>The icon set holds exactly one well-formed icon for every race, biome, resource, ability and facet.</summary>
+/// <summary>
+/// The icon set holds exactly one well-formed icon for every race, biome, resource, ability and facet. Its glyphs
+/// are drawn by the same rules, and a group of glyphs named by a list holds values of that list.
+/// </summary>
 public class IconTests
 {
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
@@ -21,6 +24,27 @@ public class IconTests
         foreach (var facet in Facet.All) data.Add(IconSet.Facets, facet.Id, facet.Name);
         return data;
     }
+
+    /// <summary>The group and the id of every glyph.</summary>
+    public static TheoryData<string, string> Glyphs()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var (group, id) in IconSet.GlyphFiles) data.Add(group, id);
+        return data;
+    }
+
+    /// <summary>The groups of glyphs named by a list of the reference data: the ids and the names of its values, in its order.</summary>
+    private static readonly Dictionary<string, (string Id, string Name)[]> ListGroups = new()
+    {
+        ["Elevations"] = [.. Elevation.All.Select(v => (v.Id, v.Name))],
+        ["SettlementKinds"] = [.. SettlementKind.All.Select(v => (v.Id, v.Name))],
+        ["HouseholdRoles"] = [.. HouseholdRole.All.Select(v => (v.Id, v.Name))],
+        ["Convictions"] = [.. Conviction.All.Select(v => (v.Id, v.Name))],
+        ["VocationSectors"] = [.. VocationSector.All.Select(v => (v.Id, v.Name))],
+        ["Vocations"] = [.. Vocation.All.Select(v => (v.Id, v.Name))],
+    };
+
+    private static string Title(string svg) => XDocument.Parse(svg).Root!.Element(Svg + "title")?.Value ?? "";
 
     private static string Read(string folder, string id) =>
         folder == IconSet.Races ? IconSet.Svg(Race.FromId(id))
@@ -39,14 +63,38 @@ public class IconTests
             .Concat(Facet.All.Select(f => $"{IconSet.Facets}/{f.Id}"))
             .Order(StringComparer.Ordinal);
 
-        Assert.Equal(expected, IconSet.Files);
+        Assert.Equal(expected, IconSet.Files.Where(f => !f.StartsWith(IconSet.Glyphs + "/", StringComparison.Ordinal)));
     }
 
     [Theory]
     [MemberData(nameof(Icons))]
-    public void AnIconIsDrawnByTheRulesOfTheSet(string folder, string id, string name)
+    public void AnIconIsDrawnByTheRulesOfTheSet(string folder, string id, string name) =>
+        AssertDrawnByTheRules(Read(folder, id), name);
+
+    [Theory]
+    [MemberData(nameof(Glyphs))]
+    public void AGlyphIsDrawnByTheRulesOfTheSet(string group, string id)
     {
-        var root = XDocument.Parse(Read(folder, id)).Root!;
+        var svg = IconSet.Glyph(id);
+        var title = Title(svg);
+        Assert.False(string.IsNullOrWhiteSpace(title), $"The glyph '{group}/{id}' has no title.");
+        AssertDrawnByTheRules(svg, title);
+    }
+
+    /// <summary>A glyph in a group named by a list is a value of that list, with the name of the value as its title.</summary>
+    [Theory]
+    [MemberData(nameof(Glyphs))]
+    public void AGlyphOfAListIsAValueOfIt(string group, string id)
+    {
+        if (!ListGroups.TryGetValue(group, out var values)) return;
+        var value = values.SingleOrDefault(v => v.Id == id);
+        Assert.True(value.Id is not null, $"The glyph '{group}/{id}' is no value of its list.");
+        Assert.Equal(value.Name, Title(IconSet.Glyph(id)));
+    }
+
+    private static void AssertDrawnByTheRules(string svg, string name)
+    {
+        var root = XDocument.Parse(svg).Root!;
 
         Assert.Equal(Svg + "svg", root.Name);
         Assert.Equal("0 0 32 32", root.Attribute("viewBox")?.Value);
@@ -69,11 +117,13 @@ public class IconTests
     [Fact]
     public void NoTwoIconsOfAListAreTheSameDrawing()
     {
-        foreach (var list in Icons().GroupBy(row => (string)row[0]))
+        var lists = Icons().GroupBy(row => (string)row[0], row => Read((string)row[0], (string)row[1]))
+            .Append(IconSet.GlyphFiles.Select(g => IconSet.Glyph(g.Id)));
+        foreach (var list in lists)
         {
-            var drawings = list.Select(row =>
+            var drawings = list.Select(svg =>
             {
-                var root = XDocument.Parse(Read((string)row[0], (string)row[1])).Root!;
+                var root = XDocument.Parse(svg).Root!;
                 root.Element(Svg + "title")?.Remove();
                 return root.ToString(SaveOptions.DisableFormatting);
             }).ToList();
@@ -82,17 +132,36 @@ public class IconTests
         }
     }
 
-    /// <summary>Icons/index.html is written by hand: it shows every icon once, with its name, in the order of the lists.</summary>
+    /// <summary>
+    /// Icons/index.html is written by hand: it shows every icon once, with its name, in the order of the lists. Then
+    /// it shows every glyph once, with its title, a group in one piece, and a group named by a list in the order of it.
+    /// </summary>
     [Fact]
     public void ThePageShowsEveryIconInTheOrderOfTheLists()
     {
         var page = File.ReadAllText(Path.Combine(RepositoryRoot(), "Icons", "index.html"));
 
         var shown = Regex.Matches(page, """<img src="([^"]+)\.svg"[^>]*><figcaption>([^<]+)<""")
-            .Select(m => $"{m.Groups[1].Value}: {WebUtility.HtmlDecode(m.Groups[2].Value)}");
+            .Select(m => $"{m.Groups[1].Value}: {WebUtility.HtmlDecode(m.Groups[2].Value)}").ToList();
+        var glyphs = shown.Where(line => line.StartsWith(IconSet.Glyphs + "/", StringComparison.Ordinal)).ToList();
         var expected = Icons().Select(row => $"{row[0]}/{row[1]}: {row[2]}");
+        var expectedGlyphs = IconSet.GlyphFiles
+            .Select(g => $"{IconSet.Glyphs}/{g.Group}/{g.Id}: {Title(IconSet.Glyph(g.Id))}")
+            .Order(StringComparer.Ordinal);
 
-        Assert.Equal(expected, shown);
+        Assert.Equal(expected, shown.Take(shown.Count - glyphs.Count));
+        Assert.Equal(expectedGlyphs, glyphs.Order(StringComparer.Ordinal));
+        Assert.Equal(glyphs, shown.TakeLast(glyphs.Count));
+
+        // "Glyphs/Vocations/farmer: Farmer" is the group "Vocations" and the id "farmer".
+        var files = glyphs.Select(line => line[..line.IndexOf(':')].Split('/')).Select(p => (Group: p[1], Id: p[2])).ToList();
+        var groups = files.Select(f => f.Group).Where((group, i) => i == 0 || group != files[i - 1].Group).ToList();
+        Assert.Equal(groups.Distinct(), groups);
+        foreach (var (group, values) in ListGroups)
+        {
+            var ids = files.Where(f => f.Group == group).Select(f => f.Id).ToList();
+            Assert.Equal(values.Select(v => v.Id).Where(ids.Contains), ids);
+        }
     }
 
     private static string RepositoryRoot()

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Quarryman</title>
+  <path d="M3 15h20v13H3z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M3 21.5h20M13 15v6.5M8 21.5V28M18 21.5V28"/>
+  <path d="M28 4l-6 8"/>
+</svg>

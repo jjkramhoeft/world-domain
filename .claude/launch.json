@@ -4,8 +4,33 @@
     {
       "name": "map-demo",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "MapDemo", "-c", "Release", "--launch-profile", "http"],
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "MapDemo",
+        "-c",
+        "Release",
+        "--launch-profile",
+        "http"
+      ],
       "port": 5288
+    },
+    {
+      "name": "map-demo-5290",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "MapDemo",
+        "-c",
+        "Release",
+        "--no-launch-profile",
+        "--",
+        "--urls",
+        "http://localhost:5290"
+      ],
+      "port": 5290,
+      "autoPort": false
     }
   ]
 }

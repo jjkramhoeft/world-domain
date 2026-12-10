@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Sibling</title>
+  <circle cx="9.5" cy="10" r="4"/>
+  <circle cx="22.5" cy="10" r="4"/>
+  <path d="M3 27c0-6 2.5-9 6.5-9S16 21 16 27z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M16 27c0-6 2.5-9 6.5-9S29 21 29 27z"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Seer</title>
+  <circle cx="16" cy="13" r="9.5" fill="currentColor" fill-opacity=".2"/>
+  <path d="M9 29h14l-2.5-6.5M11.5 22.5L9 29"/>
+  <path d="M11.5 10.5c1-2 3-3.5 5-3.5"/>
+</svg>
