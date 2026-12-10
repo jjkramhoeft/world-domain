@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Ice &amp; snow</title>
-  <path d="M6 20.67L10 10.67l4 3.33L17.33 5.33l4.67 6.67 4 8.67z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M14 14l2 6.67M17.33 5.33l.67 7.33"/>
-  <path d="M3.33 20.67h25.33"/>
-  <path d="M9.33 20.67l2.67 5.33h8.67l2.67-5.33" stroke-opacity=".45"/>
+  <path d="M6 20.5L10 10.5L14 14L17.5 5.5L22 12L26 20.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M14 14L16 20.5M17.5 5.5L18 12.5"/>
+  <path d="M3.5 20.5H28.5"/>
+  <path d="M9.5 20.5L12 26H20.5L23.5 20.5"/>
 </svg>

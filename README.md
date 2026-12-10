@@ -123,7 +123,7 @@ The reference data belongs to the generator like the algorithms do: derived data
 so after phase 1 a change to a list that changes derived data is a new generator version.
 
 Every race, biome, resource, ability and facet has an icon: an SVG file in the project `Icons`, in the folder of its list and named by
-the id of the value, such as `Icons/Biomes/tundra.svg`. An icon is 32 by 32 and has no color of its own: it is drawn in
+the id of the value, such as `Icons/Biomes/tundra.svg`. An icon is 32 by 32, is shown at 20 pixels or more, and has no color of its own: it is drawn in
 `currentColor`, so it takes the text color of the place it is shown in. `IconSet.Svg(Biome.Tundra)` gives the SVG
 document. No generation rule reads an icon. [Icons/index.html](Icons/index.html) shows them all: open it in a browser,
 it needs no server.
@@ -618,7 +618,7 @@ Then open http://localhost:5288. The map pans by dragging and zooms with the whe
   households of that settlement and every person of them, with age, vocation, looks and stats.
 
 The link under the title opens http://localhost:5288/icons.html: the icon of every race, biome, resource, ability and facet, at
-a size from 16 to 96. With the tint on, a race stands on its first favourite color and a biome on its map color.
+a size from 20 to 96. With the tint on, a race stands on its first favourite color and a biome on its map color.
 
 A kingdom is only taken as far as something asks for. The height map is built for the Height base map, the hillshade
 and the final biomes. The Prospects and the names plan the kingdom, which builds its height map too. The travel network

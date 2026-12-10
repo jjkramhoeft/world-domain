@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Brinefolk</title>
-  <path d="M4 12c3.2-4.4 7.2-6.67 12-6.67s8.8 2.27 12 6.67c-3.2 4.4-7.2 6.67-12 6.67s-8.8-2.27-12-6.67z"/>
-  <circle cx="16" cy="12" r="3.47" fill="currentColor" fill-opacity=".2"/>
-  <path d="M16 21.6l2.27 3.2-2.27 3.2-2.27-3.2z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M8.67 20.67l1.47 2.13-1.47 2.13-1.47-2.13zM23.33 20.67l1.47 2.13-1.47 2.13-1.47-2.13z"/>
+  <path d="M4 12C7 7.5 11 5.5 16 5.5S25 7.5 28 12C25 16.5 21 18.5 16 18.5S7 16.5 4 12z"/>
+  <circle cx="16" cy="12" r="3.5" fill="currentColor" fill-opacity=".2"/>
+  <path d="M16 21.5L18.5 25L16 28L13.5 25z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M8.5 20.5L10 23L8.5 25L7 23zM23.5 20.5L25 23L23.5 25L22 23z"/>
 </svg>

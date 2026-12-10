@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Dyes</title>
-  <path d="M16 3.33c2.67 3.47 4.27 5.87 4.27 8a4.27 4.27 0 0 1-8.53 0c0-2.13 1.6-4.53 4.27-8z" fill="currentColor" fill-opacity=".1"/>
-  <path d="M9.33 15.33c2.67 3.47 4.27 5.87 4.27 8a4.27 4.27 0 0 1-8.53 0c0-2.13 1.6-4.53 4.27-8z" fill="currentColor" fill-opacity=".3"/>
-  <path d="M22.67 15.33c2.67 3.47 4.27 5.87 4.27 8a4.27 4.27 0 0 1-8.53 0c0-2.13 1.6-4.53 4.27-8z" fill="currentColor" fill-opacity=".6"/>
+  <path d="M16 3.5C18.5 7 20.5 9 20.5 11.5A4.5 4.5 0 0 1 11.5 11.5C11.5 9 13.5 7 16 3.5z"/>
+  <path d="M9.5 15.5C12 19 14 21 14 23.5A4.5 4.5 0 0 1 5 23.5C5 21 7 19 9.5 15.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M22.5 15.5C25 19 27 21 27 23.5A4.5 4.5 0 0 1 18 23.5C18 21 20 19 22.5 15.5z" fill="currentColor"/>
 </svg>

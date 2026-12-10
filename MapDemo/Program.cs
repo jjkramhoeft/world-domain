@@ -54,8 +54,8 @@ app.MapGet("/api/tiles/{version:int}/{z:int}/{x:int}/{y:int}.png",
 // and the convictions.
 app.MapGet("/api/legend", () => Results.Json(new
 {
-    Elevations = Elevation.All.Select(e => new { e.Name, Color = WorldHost.Hex(MapRenderer.ElevationColor(e)) }),
-    Biomes = Biome.All.Select(b => new { b.Name, Color = WorldHost.Hex(BiomeColor(b)) }),
+    Elevations = Elevation.All.Select(e => new { e.Id, e.Name, Color = WorldHost.Hex(MapRenderer.ElevationColor(e)) }),
+    Biomes = Biome.All.Select(b => new { b.Id, b.Name, Color = WorldHost.Hex(BiomeColor(b)) }),
     Fields = WorldHost.FieldLayers.Select(f => new
     {
         f.Layer,
@@ -70,7 +70,7 @@ app.MapGet("/api/legend", () => Results.Json(new
 }, WorldHost.Json));
 
 // The icon set: the icon of every race, biome, resource, ability and facet, with the color the gallery tints it in,
-// and the glyphs, each named by the title of its file.
+// and the glyphs in the order of the set, each with its group and named by the title of its file.
 app.MapGet("/api/icons", () => Results.Json(new
 {
     Races = Race.All.Select(r => new { r.Id, r.Name, Color = r.FavouriteColors.FirstOrDefault()?.Hex, Svg = IconSet.Svg(r) }),
@@ -78,7 +78,7 @@ app.MapGet("/api/icons", () => Results.Json(new
     Resources = Resource.All.Select(r => new { r.Id, r.Name, Group = r.Group.Name, Svg = IconSet.Svg(r) }),
     Abilities = Ability.All.Select(a => new { a.Id, a.Name, Group = a.Group.Name, a.Description, Svg = IconSet.Svg(a) }),
     Facets = Facet.All.Select(f => new { f.Id, f.Name, f.LowEnd, f.HighEnd, f.Description, Svg = IconSet.Svg(f) }),
-    Glyphs = IconSet.GlyphFiles.Select(g => (g.Group, g.Id, Svg: IconSet.Glyph(g.Id))).Select(g => new
+    Glyphs = IconSet.GlyphFiles.Select(g => (g.Group, g.Id, Svg: IconSet.Glyph(g.Group, g.Id))).Select(g => new
     {
         g.Id,
         g.Group,
@@ -361,8 +361,9 @@ namespace MapDemo
         /// <summary>
         /// What the icons of the map show of every hamlet with a cell site in a rectangle of the world: its
         /// biome, its listed resources, the largest amount first, and the sites of its cells in the
-        /// rectangle. A hamlet of several merged cells has an icon on each, so a view that is zoomed in on a
-        /// wide hamlet still shows what it holds. An ocean hamlet has no biome. It is
+        /// rectangle. The map shows the icons of a hamlet once, on one of these sites: a hamlet of several
+        /// merged cells has several, so a view that is zoomed in on a wide hamlet has a site in it to show
+        /// them on. An ocean hamlet has no biome. It is
         /// the form the tiles draw: the estimated one, or the final one when it is asked for, which takes
         /// the kingdoms in the rectangle to Elevated. Null when the rectangle holds too many kingdoms: the
         /// icons are for a view that is zoomed in.

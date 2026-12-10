@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Soldier</title>
+  <path d="M6 17v-2a10 10 0 0 1 20 0v2z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M3.5 17h25"/>
+  <path d="M16 5V2.5"/>
+  <path d="M8 17v7l3.5 4M24 17v7l-3.5 4M16 17v7.5"/>
+</svg>

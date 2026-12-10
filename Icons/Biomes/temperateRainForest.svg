@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Temperate rain forest</title>
-  <path d="M12.67 3.33L16.75 9.72L14.71 9.72L18.79 16.12L16.07 16.12L20.15 22.51L5.19 22.51L9.27 16.12L6.55 16.12L10.63 9.72L8.59 9.72z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M12.67 22.53V28"/>
-  <path d="M24 5.33l-1.33 3.33M28 10l-1.33 3.33M24.67 14.67l-1.33 3.33M28 19.33l-1.33 3.33"/>
-  <path d="M4 28h24"/>
+  <path d="M12.5 3.5L17 9.5L14.5 9.5L19 16L16 16L20 22.5L5 22.5L9.5 16L6.5 16L10.5 9.5L8.5 9.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M12.5 22.5V28"/>
+  <path d="M24 5.5L22.5 8.5M28 10L26.5 13.5M24.5 14.5L23.5 18M28 19.5L26.5 22.5"/>
+  <path d="M4 28H28"/>
 </svg>

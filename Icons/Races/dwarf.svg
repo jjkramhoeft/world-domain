@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Dwarves</title>
-  <path d="M4 14h21.33v2.93c-2.93 .4-4.67 1.87-4.67 4.4H22.67v4.67H9.33V21.33h2c0-2.4-2.4-4.4-7.33-7.33z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M10.67 10L9.33 6.67M16 9.33V5.33M21.33 10L22.67 6.67"/>
+  <path d="M4 14H25.5V17C22.5 17.5 20.5 19 20.5 21.5H22.5V26H9.5V21.5H11.5C11.5 19 9 17 4 14z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M10.5 10L9.5 6.5M16 9.5V5.5M21.5 10L22.5 6.5"/>
 </svg>

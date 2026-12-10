@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Servant</title>
+  <path d="M12 9c0-4 1.5-6 4-6s4 2 4 6"/>
+  <path d="M12 9h8l2 7 4 12H6l4-12z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M10 16H5M22 16h5"/>
+  <path d="M13 20.5h6v2a3 3 0 0 1-6 0z"/>
+</svg>

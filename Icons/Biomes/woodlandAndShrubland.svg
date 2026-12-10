@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Woodland &amp; shrubland</title>
-  <circle cx="12" cy="11.33" r="6.67" fill="currentColor" fill-opacity=".2"/>
-  <path d="M12 26.67v-12M12 19.33l3.33-3.33M12 17.33L9.33 14.67"/>
-  <path d="M18 26.67c-1.33-2.67 .27-5.33 2.93-5.33 .67-2.13 4.27-2.4 5.07 0 2.4 .27 3.47 3.2 2 5.33" fill="currentColor" fill-opacity=".2"/>
-  <path d="M4 26.67h24.67"/>
+  <circle cx="12" cy="11.5" r="6.5" fill="currentColor" fill-opacity=".2"/>
+  <path d="M12 26.5V14.5M12 19.5L15.5 16M12 17.5L9.5 14.5"/>
+  <path d="M18 26.5C16.5 24 18.5 21.5 21 21.5C21.5 19 25 19 26 21.5C28.5 21.5 29.5 24.5 28 26.5" fill="currentColor" fill-opacity=".2"/>
+  <path d="M4 26.5H28.5"/>
 </svg>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Tropical dry forest</title>
-  <path d="M16 6.67a5.33 5.33 0 0 0-8.4 3.07A5.07 5.07 0 0 0 7.33 19.33H16z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M16 28V6.67M16 19.33l6.67-6.67M20 15.33l4.67 .67M20.67 14.67l.67-4.67M16 12l4-4"/>
-  <path d="M25.33 20c1.33 0 2.4 1.07 2.4 2.4-1.33 0-2.4-1.07-2.4-2.4zM21.33 23.33c1.33 0 2.4 1.07 2.4 2.4-1.33 0-2.4-1.07-2.4-2.4z"/>
-  <path d="M8 28h16"/>
+  <path d="M16 6.5A5.5 5.5 0 0 0 7.5 9.5A5 5 0 0 0 7.5 19.5H16z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M16 28V6.5M16 19.5L22.5 12.5M20 15.5L24.5 16M20.5 14.5L21.5 10M16 12L20 8"/>
+  <path d="M25.5 20C26.5 20 27.5 21 27.5 22.5C26.5 22.5 25.5 21.5 25.5 20zM21.5 23.5C22.5 23.5 23.5 24.5 23.5 25.5C22.5 25.5 21.5 24.5 21.5 23.5z"/>
+  <path d="M8 28H24"/>
 </svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Guard</title>
+  <path d="M16 29V4"/>
+  <path d="M16 2.5l1.5 4.5h-3z" fill="currentColor"/>
+  <path d="M16 9h3c4 0 7 3 8 7-4-1-7-.5-11 1.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M16 11h-3.5L9 14.5"/>
+</svg>

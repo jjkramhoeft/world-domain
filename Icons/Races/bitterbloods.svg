@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Bitterbloods</title>
-  <path d="M9.33 12.67h13.33c0 5.33-2.67 8.67-6.67 8.67s-6.67-3.33-6.67-8.67z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M16 21.33v6M11.33 27.33h9.33"/>
-  <path d="M16 3.33c1.6 2.13 2.4 3.47 2.4 4.67a2.4 2.4 0 0 1-4.8 0c0-1.2 .8-2.53 2.4-4.67z" fill="currentColor" stroke="none"/>
+  <path d="M9.5 12.5H22.5C22.5 18 20 21.5 16 21.5S9.5 18 9.5 12.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M16 21.5V27.5M11.5 27.5H20.5"/>
+  <path d="M16 3.5C17.5 5.5 18.5 7 18.5 8A2.5 2.5 0 0 1 13.5 8C13.5 7 14.5 5.5 16 3.5z" fill="currentColor" stroke="none"/>
 </svg>

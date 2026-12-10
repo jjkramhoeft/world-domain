@@ -27,7 +27,7 @@
 <body>
 <h1>Icons</h1>
 <p>The icon of every race, biome, resource, ability and facet, and every glyph, each shown from its own file at its size of 32 by 32. A list is in the
-order of its values in <code>model/static</code>. The glyphs are grouped by what they show; a group named by a list holds values of it, in its order, but not all of them. A new icon gets its line here: <code>IconTests</code> holds the page
+order of its values in <code>model/static</code>. The glyphs are grouped by what they show, and a glyph is named by its group and its id; a group named by a list holds values of it, in its order, but need not hold all of them. A new icon gets its line here: <code>IconTests</code> holds the page
 against the files.</p>
 
 <h2>Races (28)</h2>
@@ -142,7 +142,7 @@ against the files.</p>
   <figure><img src="Facets/seriousness.svg" width="32" height="32" alt=""><figcaption>Seriousness<small>seriousness.svg</small></figcaption></figure>
 </div>
 
-<h2>Glyphs: Map (15)</h2>
+<h2>Glyphs: Map (16)</h2>
 <div class="grid">
   <figure><img src="Glyphs/Map/county.svg" width="32" height="32" alt=""><figcaption>County<small>county.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Map/hamlet.svg" width="32" height="32" alt=""><figcaption>Hamlet<small>hamlet.svg</small></figcaption></figure>
@@ -155,17 +155,20 @@ against the files.</p>
   <figure><img src="Glyphs/Map/temperature.svg" width="32" height="32" alt=""><figcaption>Temperature<small>temperature.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Map/rain.svg" width="32" height="32" alt=""><figcaption>Precipitation<small>rain.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Map/food.svg" width="32" height="32" alt=""><figcaption>Food<small>food.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Map/wealth.svg" width="32" height="32" alt=""><figcaption>Wealth<small>wealth.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Map/flora.svg" width="32" height="32" alt=""><figcaption>Flora<small>flora.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Map/fauna.svg" width="32" height="32" alt=""><figcaption>Fauna<small>fauna.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Map/route.svg" width="32" height="32" alt=""><figcaption>Travel route<small>route.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Map/prospect.svg" width="32" height="32" alt=""><figcaption>Prospect<small>prospect.svg</small></figcaption></figure>
 </div>
 
-<h2>Glyphs: Elevations (3)</h2>
+<h2>Glyphs: Elevations (5)</h2>
 <div class="grid">
+  <figure><img src="Glyphs/Elevations/ocean.svg" width="32" height="32" alt=""><figcaption>Ocean<small>ocean.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Elevations/flatLand.svg" width="32" height="32" alt=""><figcaption>Flat land<small>flatLand.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Elevations/lowland.svg" width="32" height="32" alt=""><figcaption>Lowland<small>lowland.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Elevations/hills.svg" width="32" height="32" alt=""><figcaption>Hills<small>hills.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Elevations/mountains.svg" width="32" height="32" alt=""><figcaption>Mountains<small>mountains.svg</small></figcaption></figure>
 </div>
 
 <h2>Glyphs: Kingdoms (4)</h2>
@@ -183,19 +186,43 @@ against the files.</p>
   <figure><img src="Glyphs/SettlementKinds/city.svg" width="32" height="32" alt=""><figcaption>City<small>city.svg</small></figcaption></figure>
 </div>
 
-<h2>Glyphs: Factions (5)</h2>
+<h2>Glyphs: Factions (2)</h2>
 <div class="grid">
   <figure><img src="Glyphs/Factions/seat.svg" width="32" height="32" alt=""><figcaption>Seat<small>seat.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Factions/grip.svg" width="32" height="32" alt=""><figcaption>Grip<small>grip.svg</small></figcaption></figure>
-  <figure><img src="Glyphs/Factions/lesser.svg" width="32" height="32" alt=""><figcaption>Lesser<small>lesser.svg</small></figcaption></figure>
-  <figure><img src="Glyphs/Factions/contest.svg" width="32" height="32" alt=""><figcaption>Contest<small>contest.svg</small></figcaption></figure>
-  <figure><img src="Glyphs/Factions/gem.svg" width="32" height="32" alt=""><figcaption>Gem<small>gem.svg</small></figcaption></figure>
 </div>
 
-<h2>Glyphs: Persons (9)</h2>
+<h2>Glyphs: Faction roles (3)</h2>
+<div class="grid">
+  <figure><img src="Glyphs/FactionRoles/ruling.svg" width="32" height="32" alt=""><figcaption>Ruling<small>ruling.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/FactionRoles/opposition.svg" width="32" height="32" alt=""><figcaption>Opposition<small>opposition.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/FactionRoles/lesser.svg" width="32" height="32" alt=""><figcaption>Lesser<small>lesser.svg</small></figcaption></figure>
+</div>
+
+<h2>Glyphs: Faction types (6)</h2>
+<div class="grid">
+  <figure><img src="Glyphs/FactionTypes/family.svg" width="32" height="32" alt=""><figcaption>Family<small>family.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/FactionTypes/race.svg" width="32" height="32" alt=""><figcaption>Race<small>race.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/FactionTypes/vocation.svg" width="32" height="32" alt=""><figcaption>Vocation<small>vocation.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/FactionTypes/belief.svg" width="32" height="32" alt=""><figcaption>Belief<small>belief.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/FactionTypes/magic.svg" width="32" height="32" alt=""><figcaption>Magic<small>magic.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/FactionTypes/place.svg" width="32" height="32" alt=""><figcaption>Place<small>place.svg</small></figcaption></figure>
+</div>
+
+<h2>Glyphs: Opposition grounds (5)</h2>
+<div class="grid">
+  <figure><img src="Glyphs/OppositionGrounds/contest.svg" width="32" height="32" alt=""><figcaption>Contest<small>contest.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/OppositionGrounds/roughLand.svg" width="32" height="32" alt=""><figcaption>Rough land<small>roughLand.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/OppositionGrounds/rivalSeat.svg" width="32" height="32" alt=""><figcaption>Rival seat<small>rivalSeat.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/OppositionGrounds/preciousFinds.svg" width="32" height="32" alt=""><figcaption>Precious finds<small>preciousFinds.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/OppositionGrounds/poorLand.svg" width="32" height="32" alt=""><figcaption>Poor land<small>poorLand.svg</small></figcaption></figure>
+</div>
+
+<h2>Glyphs: Persons (10)</h2>
 <div class="grid">
   <figure><img src="Glyphs/Persons/person.svg" width="32" height="32" alt=""><figcaption>Person<small>person.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Persons/household.svg" width="32" height="32" alt=""><figcaption>Household<small>household.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Persons/wealth.svg" width="32" height="32" alt=""><figcaption>Household wealth<small>wealth.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Persons/stature.svg" width="32" height="32" alt=""><figcaption>Stature<small>stature.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Persons/weight.svg" width="32" height="32" alt=""><figcaption>Weight<small>weight.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Persons/skin.svg" width="32" height="32" alt=""><figcaption>Skin<small>skin.svg</small></figcaption></figure>
@@ -238,7 +265,7 @@ against the files.</p>
   <figure><img src="Glyphs/VocationSectors/supernatural.svg" width="32" height="32" alt=""><figcaption>Supernatural<small>supernatural.svg</small></figcaption></figure>
 </div>
 
-<h2>Glyphs: Vocations (42)</h2>
+<h2>Glyphs: Vocations (51)</h2>
 <div class="grid">
   <figure><img src="Glyphs/Vocations/farmer.svg" width="32" height="32" alt=""><figcaption>Farmer<small>farmer.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/gardener.svg" width="32" height="32" alt=""><figcaption>Gardener<small>gardener.svg</small></figcaption></figure>
@@ -265,16 +292,25 @@ against the files.</p>
   <figure><img src="Glyphs/Vocations/glassmaker.svg" width="32" height="32" alt=""><figcaption>Glassmaker<small>glassmaker.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/leatherworker.svg" width="32" height="32" alt=""><figcaption>Leatherworker<small>leatherworker.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/tailor.svg" width="32" height="32" alt=""><figcaption>Tailor<small>tailor.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Vocations/jeweller.svg" width="32" height="32" alt=""><figcaption>Jeweller<small>jeweller.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/artist.svg" width="32" height="32" alt=""><figcaption>Artist<small>artist.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/artificer.svg" width="32" height="32" alt=""><figcaption>Artificer<small>artificer.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Vocations/merchant.svg" width="32" height="32" alt=""><figcaption>Merchant<small>merchant.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/shopkeeper.svg" width="32" height="32" alt=""><figcaption>Shopkeeper<small>shopkeeper.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Vocations/carter.svg" width="32" height="32" alt=""><figcaption>Carter<small>carter.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/sailor.svg" width="32" height="32" alt=""><figcaption>Sailor<small>sailor.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/innkeeper.svg" width="32" height="32" alt=""><figcaption>Innkeeper<small>innkeeper.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/healer.svg" width="32" height="32" alt=""><figcaption>Healer<small>healer.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Vocations/servant.svg" width="32" height="32" alt=""><figcaption>Servant<small>servant.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/entertainer.svg" width="32" height="32" alt=""><figcaption>Entertainer<small>entertainer.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/courtesan.svg" width="32" height="32" alt=""><figcaption>Courtesan<small>courtesan.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Vocations/noble.svg" width="32" height="32" alt=""><figcaption>Noble<small>noble.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/official.svg" width="32" height="32" alt=""><figcaption>Official<small>official.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Vocations/soldier.svg" width="32" height="32" alt=""><figcaption>Soldier<small>soldier.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Vocations/guard.svg" width="32" height="32" alt=""><figcaption>Guard<small>guard.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Vocations/priest.svg" width="32" height="32" alt=""><figcaption>Priest<small>priest.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/scribe.svg" width="32" height="32" alt=""><figcaption>Scribe<small>scribe.svg</small></figcaption></figure>
+  <figure><img src="Glyphs/Vocations/scholar.svg" width="32" height="32" alt=""><figcaption>Scholar<small>scholar.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/mage.svg" width="32" height="32" alt=""><figcaption>Mage<small>mage.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/alchemist.svg" width="32" height="32" alt=""><figcaption>Alchemist<small>alchemist.svg</small></figcaption></figure>
   <figure><img src="Glyphs/Vocations/seer.svg" width="32" height="32" alt=""><figcaption>Seer<small>seer.svg</small></figcaption></figure>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Canal folk</title>
-  <path d="M3.33 20.67v-2.67c4-6.67 8-9.33 12.67-9.33s8.67 2.67 12.67 9.33v2.67H24c-2-4.67-4.67-6.67-8-6.67s-6 2-8 6.67z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M8.67 12.27v3.07M16 8.67v3.33M23.33 12.27v3.07"/>
-  <path d="M4 26c2-1.33 4-1.33 6 0s4 1.33 6 0 4-1.33 6 0 4 1.33 6 0"/>
+  <path d="M3.5 20.5V18C7.5 11.5 11.5 8.5 16 8.5S24.5 11.5 28.5 18V20.5H24C22 16 19.5 14 16 14S10 16 8 20.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M8.5 12.5V15.5M16 8.5V12M23.5 12.5V15.5"/>
+  <path d="M4 26C6 24.5 8 24.5 10 26S14 27.5 16 26S20 24.5 22 26S26 27.5 28 26"/>
 </svg>

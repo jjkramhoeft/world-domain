@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Stone</title>
-  <path d="M4.67 24.67l2-10L13.33 7.33l8.67 1.33 5.33 8-2 8z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M6.67 14.67l8.67 2 6.67-8M15.33 16.67l1.33 8M15.33 16.67l12 0"/>
+  <path d="M4.5 24.5L6.5 14.5L13.5 7.5L22 8.5L27.5 16.5L25.5 24.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M6.5 14.5L15.5 16.5L22 8.5M15.5 16.5L16.5 24.5M15.5 16.5L27.5 16.5"/>
 </svg>

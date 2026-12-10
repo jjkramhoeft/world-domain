@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Fuel</title>
-  <path d="M16 20.67c-3.73 0-6-2.53-6-5.87 0-3.07 2.13-4.8 3.47-7.07 .8 1.6 1.6 2.53 2.67 2.93-.4-2.8 .67-5.33 2.67-7.33 .4 3.47 4 6.13 4 11.2 0 3.47-2.67 6.13-6.8 6.13z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M6 28l20-4.67M6 23.33l20 4.67"/>
+  <path d="M16 20.5C12.5 20.5 10 18 10 15C10 11.5 12 10 13.5 7.5C14.5 9.5 15 10.5 16 10.5C15.5 8 17 5.5 19 3.5C19 7 23 9.5 23 14.5C23 18 20 20.5 16 20.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M6 28L26 23.5M6 23.5L26 28"/>
 </svg>

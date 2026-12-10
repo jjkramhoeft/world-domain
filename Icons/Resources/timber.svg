@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Timber</title>
-  <circle cx="10.67" cy="21.73" r="5.33" fill="currentColor" fill-opacity=".2"/>
-  <circle cx="21.33" cy="21.73" r="5.33" fill="currentColor" fill-opacity=".2"/>
-  <circle cx="16" cy="12.53" r="5.33" fill="currentColor" fill-opacity=".2"/>
-  <circle cx="10.67" cy="21.73" r="1.87"/>
-  <circle cx="21.33" cy="21.73" r="1.87"/>
-  <circle cx="16" cy="12.53" r="1.87"/>
-  <path d="M3.33 28h25.33"/>
+  <circle cx="10.5" cy="21.5" r="5.5" fill="currentColor" fill-opacity=".2"/>
+  <circle cx="21.5" cy="21.5" r="5.5" fill="currentColor" fill-opacity=".2"/>
+  <circle cx="16" cy="12.5" r="5.5" fill="currentColor" fill-opacity=".2"/>
+  <circle cx="10.5" cy="21.5" r="2"/>
+  <circle cx="21.5" cy="21.5" r="2"/>
+  <circle cx="16" cy="12.5" r="2"/>
+  <path d="M3.5 28H28.5"/>
 </svg>

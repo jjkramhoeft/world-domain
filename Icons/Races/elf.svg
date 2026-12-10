@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Elves</title>
-  <path d="M7.33 25.33c0-10.67 6.67-18 18-18C25.33 18.67 18 25.33 7.33 25.33z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M4.67 28L18.67 14M12.67 20v-4.67M12.67 20H17.33"/>
-  <path d="M7.33 4v5.33M4.67 6.67h5.33"/>
+  <path d="M7.5 25.5C7.5 14.5 14 7.5 25.5 7.5C25.5 18.5 18 25.5 7.5 25.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M4.5 28L18.5 14M12.5 20V15.5M12.5 20H17.5"/>
+  <path d="M7.5 4V9.5M4.5 6.5H10"/>
 </svg>

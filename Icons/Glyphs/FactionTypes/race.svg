@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Race</title>
+  <circle cx="7" cy="6.5" r="2.5"/>
+  <path d="M3 28V16a4 4 0 0 1 8 0v12z" fill="currentColor" fill-opacity=".2"/>
+  <circle cx="16" cy="11.5" r="2.5"/>
+  <path d="M12 28v-7a4 4 0 0 1 8 0v7z"/>
+  <circle cx="25" cy="16.5" r="2.5"/>
+  <path d="M21 28v-2a4 4 0 0 1 8 0v2z" fill="currentColor" fill-opacity=".2"/>
+</svg>

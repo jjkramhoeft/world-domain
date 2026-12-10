@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Midlanders</title>
-  <path d="M6.67 4.67h9.33v9.33H6.67zM16 14h9.33c0 6.67-4 11.33-9.33 13.33z" fill="currentColor" fill-opacity=".2" stroke="none"/>
-  <path d="M6.67 4.67h18.67v9.33c0 6.67-4 11.33-9.33 13.33-5.33-2-9.33-6.67-9.33-13.33z"/>
-  <path d="M16 4.67v22.67M6.67 14h18.67"/>
+  <path d="M6.5 4.5H16V14H6.5zM16 14H25.5C25.5 20.5 21.5 25.5 16 27.5z" fill="currentColor" fill-opacity=".2" stroke="none"/>
+  <path d="M6.5 4.5H25.5V14C25.5 20.5 21.5 25.5 16 27.5C10.5 25.5 6.5 20.5 6.5 14z"/>
+  <path d="M16 4.5V27.5M6.5 14H25.5"/>
 </svg>

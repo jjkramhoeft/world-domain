@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Gems &amp; pearls</title>
-  <path d="M8.67 4.67h12l4.67 6.67H4z" fill="currentColor" fill-opacity=".2" stroke="none"/>
-  <path d="M8.67 4.67h12l4.67 6.67L14.67 26 4 11.33z"/>
-  <path d="M4 11.33h21.33M11.33 11.33L14.67 26l3.33-14.67M8.67 4.67l2.67 6.67 3.33-6.67 3.33 6.67 2.67-6.67"/>
-  <circle cx="25.07" cy="24" r="3.33" fill="currentColor" fill-opacity=".2"/>
+  <path d="M8.5 4.5H20.5L25.5 11.5H4z" fill="currentColor" fill-opacity=".2" stroke="none"/>
+  <path d="M8.5 4.5H20.5L25.5 11.5L14.5 26L4 11.5z"/>
+  <path d="M4 11.5H25.5M11.5 11.5L14.5 26L18 11.5M8.5 4.5L11.5 11.5L14.5 4.5L18 11.5L20.5 4.5"/>
+  <circle cx="25" cy="24" r="3.5" fill="currentColor" fill-opacity=".2"/>
 </svg>

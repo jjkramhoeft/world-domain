@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Temperate broadleaf forest</title>
-  <path d="M9.33 20.67a5.33 5.33 0 0 1-2-10.13A6 6 0 0 1 16 5.33a6 6 0 0 1 8.67 5.2A5.33 5.33 0 0 1 22.67 20.67z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M16 28v-12.67M16 20l-3.33-3.33M16 18l3.33-3.33"/>
-  <path d="M10 28h12"/>
+  <path d="M9.5 20.5A5.5 5.5 0 0 1 7.5 10.5A6 6 0 0 1 16 5.5A6 6 0 0 1 24.5 10.5A5.5 5.5 0 0 1 22.5 20.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M16 28V15.5M16 20L12.5 16.5M16 18L19.5 14.5"/>
+  <path d="M10 28H22"/>
 </svg>

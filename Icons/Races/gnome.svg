@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Gnomes</title>
-  <path d="M8.67 12L16 2.67l7.33 9.33z" fill="currentColor" fill-opacity=".2"/>
-  <circle cx="10" cy="20" r="4.4"/>
-  <circle cx="22" cy="20" r="4.4"/>
-  <path d="M14.4 19.33c1.07-.8 2.13-.8 3.2 0"/>
-  <path d="M5.6 19.33L4 16.67M26.4 19.33l1.6-2.67"/>
+  <path d="M8.5 12L16 2.5L23.5 12z" fill="currentColor" fill-opacity=".2"/>
+  <circle cx="10" cy="20" r="4.5"/>
+  <circle cx="22" cy="20" r="4.5"/>
+  <path d="M14.5 19.5C15.5 18.5 16.5 18.5 17.5 19.5"/>
+  <path d="M5.5 19.5L4 16.5M26.5 19.5L28 16.5"/>
 </svg>

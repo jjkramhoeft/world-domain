@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Tundra</title>
-  <path d="M3.33 22c4-3.07 8-4.4 12.67-4.4s8.67 1.33 12.67 4.4"/>
-  <path d="M10 18.6v-5m-1.6 5c0-1.8-.6-3-1.6-3.8m4.8 3.8c0-1.8.6-3 1.6-3.8"/>
-  <path d="M21.5 18.4v-5m-1.6 5c0-1.8-.6-3-1.6-3.8m4.8 3.8c0-1.8.6-3 1.6-3.8"/>
-  <path d="M16 28v-5m-1.6 5c0-1.8-.6-3-1.6-3.8m4.8 3.8c0-1.8.6-3 1.6-3.8"/>
-  <path d="M23.33 4.67v6.67M20.4 6.4l5.87 3.2M26.27 6.4l-5.87 3.2"/>
-  <circle cx="6.67" cy="10" r=".8" fill="currentColor" stroke="none"/>
-  <circle cx="13.33" cy="6.67" r=".8" fill="currentColor" stroke="none"/>
-  <circle cx="15.33" cy="12" r=".8" fill="currentColor" stroke="none"/>
-  <circle cx="8.5" cy="27" r=".8" fill="currentColor" stroke="none"/>
-  <circle cx="24" cy="27" r=".8" fill="currentColor" stroke="none"/>
+  <path d="M3.5 22C7.5 19 11.5 17.5 16 17.5S24.5 19 28.5 22"/>
+  <path d="M10 18.5V13.5M8.5 18.5C8.5 17 8 15.5 7 15M11.5 18.5C11.5 17 12 15.5 13 15"/>
+  <path d="M21.5 18.5V13.5M20 18.5C20 16.5 19.5 15.5 18.5 14.5M23 18.5C23 16.5 23.5 15.5 24.5 14.5"/>
+  <path d="M16 28V23M14.5 28C14.5 26 14 25 13 24M17.5 28C17.5 26 18 25 19 24"/>
+  <path d="M23.5 4.5V11.5M20.5 6.5L26.5 9.5M26.5 6.5L20.5 9.5"/>
+  <circle cx="6.5" cy="10" r=".75" fill="currentColor" stroke="none"/>
+  <circle cx="13.5" cy="6.5" r=".75" fill="currentColor" stroke="none"/>
+  <circle cx="15.5" cy="12" r=".75" fill="currentColor" stroke="none"/>
+  <circle cx="8.5" cy="27" r=".75" fill="currentColor" stroke="none"/>
+  <circle cx="24" cy="27" r=".75" fill="currentColor" stroke="none"/>
 </svg>

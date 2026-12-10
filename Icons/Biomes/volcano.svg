@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Volcano</title>
-  <path d="M3.33 26.67L12 12h8l8.67 14.67z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M12 12c1.33 1.6 2.67 2.4 4 2.4s2.67-.8 4-2.4"/>
-  <path d="M14.67 14.67v4M18 14.4v6.67"/>
-  <path d="M14 8.67c-1.6-1.33-1.6-3.07 0-4.4M18 8.67c1.6-1.6 1.6-3.73 0-5.33"/>
-  <path d="M2.67 26.67h26.67"/>
+  <path d="M3.5 26.5L12 12H20L28.5 26.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M12 12C13.5 13.5 14.5 14.5 16 14.5S18.5 13.5 20 12"/>
+  <path d="M14.5 14.5V18.5M18 14.5V21"/>
+  <path d="M14 8.5C12.5 7.5 12.5 5.5 14 4.5M18 8.5C19.5 7 19.5 5 18 3.5"/>
+  <path d="M2.5 26.5H29.5"/>
 </svg>

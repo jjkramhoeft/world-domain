@@ -10,27 +10,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <!-- The icon files of IconSet.cs. The resource name is the folder and the file name with the namespace in front. -->
+  <!--
+    The icon files of IconSet.cs: every SVG file in a folder of the project. The resource name is the folders and
+    the file name with dots between them and the namespace in front, such as Icons.Glyphs.Persons.household.svg.
+    A new folder, such as a new group of glyphs, needs no line here.
+  -->
   <ItemGroup>
-    <EmbeddedResource Include="Races\*.svg" LogicalName="Icons.Races.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Biomes\*.svg" LogicalName="Icons.Biomes.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Resources\*.svg" LogicalName="Icons.Resources.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Abilities\*.svg" LogicalName="Icons.Abilities.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Facets\*.svg" LogicalName="Icons.Facets.%(Filename)%(Extension)" />
-  </ItemGroup>
-
-  <!-- The glyphs, one folder per group: a new group needs its line here. -->
-  <ItemGroup>
-    <EmbeddedResource Include="Glyphs\Map\*.svg" LogicalName="Icons.Glyphs.Map.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Glyphs\Elevations\*.svg" LogicalName="Icons.Glyphs.Elevations.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Glyphs\Kingdoms\*.svg" LogicalName="Icons.Glyphs.Kingdoms.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Glyphs\SettlementKinds\*.svg" LogicalName="Icons.Glyphs.SettlementKinds.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Glyphs\Factions\*.svg" LogicalName="Icons.Glyphs.Factions.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Glyphs\Persons\*.svg" LogicalName="Icons.Glyphs.Persons.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Glyphs\HouseholdRoles\*.svg" LogicalName="Icons.Glyphs.HouseholdRoles.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Glyphs\Convictions\*.svg" LogicalName="Icons.Glyphs.Convictions.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Glyphs\VocationSectors\*.svg" LogicalName="Icons.Glyphs.VocationSectors.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Glyphs\Vocations\*.svg" LogicalName="Icons.Glyphs.Vocations.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="**\*.svg" Exclude="$(DefaultItemExcludes)">
+      <LogicalName>Icons.$([System.String]::Copy('%(RecursiveDir)').Replace('\', '.').Replace('/', '.'))%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

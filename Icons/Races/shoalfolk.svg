@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Shoalfolk</title>
-  <path d="M6 14L16 5.33l10 8.67z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M9.33 14v6.67M22.67 14v6.67"/>
-  <path d="M6 20.67h20"/>
-  <path d="M14.67 20.67V17.33h2.67v3.33"/>
-  <path d="M10 20.67v4M16 20.67v4M22 20.67v4"/>
-  <path d="M4 27.33c2-1.33 4-1.33 6 0s4 1.33 6 0 4-1.33 6 0 4 1.33 6 0"/>
+  <path d="M6 14L16 5.5L26 14z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M9.5 14V20.5M22.5 14V20.5"/>
+  <path d="M6 20.5H26"/>
+  <path d="M14.5 20.5V17.5H17.5V20.5"/>
+  <path d="M10 20.5V24.5M16 20.5V24.5M22 20.5V24.5"/>
+  <path d="M4 27.5C6 26 8 26 10 27.5S14 28.5 16 27.5S20 26 22 27.5S26 28.5 28 27.5"/>
 </svg>

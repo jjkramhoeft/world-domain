@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Mangrove</title>
-  <path d="M10 13.33a4.67 4.67 0 0 1 1.07-8.8 5.6 5.6 0 0 1 9.87 0A4.67 4.67 0 0 1 22 13.33z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M16 13.33v3.33"/>
-  <path d="M16 16.67c-3.33 1.07-6 4-7.33 8M16 16.67c3.33 1.07 6 4 7.33 8M16 16.67c-1.07 2.67-2 5.33-2.4 8M16 16.67c1.07 2.67 2 5.33 2.4 8"/>
-  <path d="M4 27.33c2-1.33 4-1.33 6 0s4 1.33 6 0 4-1.33 6 0 4 1.33 6 0"/>
+  <path d="M10 13.5A4.5 4.5 0 0 1 11 4.5A5.5 5.5 0 0 1 21 4.5A4.5 4.5 0 0 1 22 13.5z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M16 13.5V16.5"/>
+  <path d="M16 16.5C12.5 17.5 10 20.5 8.5 24.5M16 16.5C19.5 17.5 22 20.5 23.5 24.5M16 16.5C15 19.5 14 22 13.5 24.5M16 16.5C17 19.5 18 22 18.5 24.5"/>
+  <path d="M4 27.5C6 26 8 26 10 27.5S14 28.5 16 27.5S20 26 22 27.5S26 28.5 28 27.5"/>
 </svg>

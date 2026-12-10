@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Horses &amp; pack animals</title>
-  <path d="M12.67 27.33h-6.67V24h1.73C6 21.33 4.67 18 4.67 14.67a11.33 11.33 0 0 1 22.67 0c0 3.33-1.33 6.67-3.07 9.33h1.73v3.33h-6.67v-2.93c2-2.67 3.33-6 3.33-9.73a6.67 6.67 0 0 0-13.33 0c0 3.73 1.33 7.07 3.33 9.73z" fill="currentColor" fill-opacity=".2"/>
-  <circle cx="7.07" cy="14.67" r=".8" fill="currentColor" stroke="none"/>
-  <circle cx="9.6" cy="8.27" r=".8" fill="currentColor" stroke="none"/>
-  <circle cx="16" cy="5.73" r=".8" fill="currentColor" stroke="none"/>
-  <circle cx="22.4" cy="8.27" r=".8" fill="currentColor" stroke="none"/>
-  <circle cx="24.93" cy="14.67" r=".8" fill="currentColor" stroke="none"/>
+  <path d="M12.5 27.5H6V24H7.5C6 21.5 4.5 18 4.5 14.5A11.5 11.5 0 0 1 27.5 14.5C27.5 18 26 21.5 24.5 24H26V27.5H19.5V24.5C21.5 21.5 22.5 18.5 22.5 14.5A6.5 6.5 0 0 0 9.5 14.5C9.5 18.5 10.5 21.5 12.5 24.5z" fill="currentColor" fill-opacity=".2"/>
+  <circle cx="7" cy="14.5" r=".75" fill="currentColor" stroke="none"/>
+  <circle cx="9.5" cy="8.5" r=".75" fill="currentColor" stroke="none"/>
+  <circle cx="16" cy="5.5" r=".75" fill="currentColor" stroke="none"/>
+  <circle cx="22.5" cy="8.5" r=".75" fill="currentColor" stroke="none"/>
+  <circle cx="25" cy="14.5" r=".75" fill="currentColor" stroke="none"/>
 </svg>

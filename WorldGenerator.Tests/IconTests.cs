@@ -8,7 +8,8 @@ namespace WorldGenerator.Tests;
 
 /// <summary>
 /// The icon set holds exactly one well-formed icon for every race, biome, resource, ability and facet. Its glyphs
-/// are drawn by the same rules, and a group of glyphs named by a list holds values of that list.
+/// are drawn by the same rules, and a group of glyphs named by a list holds values of that list. The gallery of
+/// the demo shows the glyphs in the order of the set.
 /// </summary>
 public class IconTests
 {
@@ -32,17 +33,6 @@ public class IconTests
         foreach (var (group, id) in IconSet.GlyphFiles) data.Add(group, id);
         return data;
     }
-
-    /// <summary>The groups of glyphs named by a list of the reference data: the ids and the names of its values, in its order.</summary>
-    private static readonly Dictionary<string, (string Id, string Name)[]> ListGroups = new()
-    {
-        ["Elevations"] = [.. Elevation.All.Select(v => (v.Id, v.Name))],
-        ["SettlementKinds"] = [.. SettlementKind.All.Select(v => (v.Id, v.Name))],
-        ["HouseholdRoles"] = [.. HouseholdRole.All.Select(v => (v.Id, v.Name))],
-        ["Convictions"] = [.. Conviction.All.Select(v => (v.Id, v.Name))],
-        ["VocationSectors"] = [.. VocationSector.All.Select(v => (v.Id, v.Name))],
-        ["Vocations"] = [.. Vocation.All.Select(v => (v.Id, v.Name))],
-    };
 
     private static string Title(string svg) => XDocument.Parse(svg).Root!.Element(Svg + "title")?.Value ?? "";
 
@@ -75,7 +65,7 @@ public class IconTests
     [MemberData(nameof(Glyphs))]
     public void AGlyphIsDrawnByTheRulesOfTheSet(string group, string id)
     {
-        var svg = IconSet.Glyph(id);
+        var svg = IconSet.Glyph(group, id);
         var title = Title(svg);
         Assert.False(string.IsNullOrWhiteSpace(title), $"The glyph '{group}/{id}' has no title.");
         AssertDrawnByTheRules(svg, title);
@@ -86,10 +76,10 @@ public class IconTests
     [MemberData(nameof(Glyphs))]
     public void AGlyphOfAListIsAValueOfIt(string group, string id)
     {
-        if (!ListGroups.TryGetValue(group, out var values)) return;
+        if (!IconSet.GlyphLists.TryGetValue(group, out var values)) return;
         var value = values.SingleOrDefault(v => v.Id == id);
         Assert.True(value.Id is not null, $"The glyph '{group}/{id}' is no value of its list.");
-        Assert.Equal(value.Name, Title(IconSet.Glyph(id)));
+        Assert.Equal(value.Name, Title(IconSet.Glyph(group, id)));
     }
 
     private static void AssertDrawnByTheRules(string svg, string name)
@@ -102,15 +92,32 @@ public class IconTests
         Assert.Equal("32", root.Attribute("height")?.Value);
         Assert.Equal("none", root.Attribute("fill")?.Value);
         Assert.Equal("currentColor", root.Attribute("stroke")?.Value);
+        Assert.Equal("2", root.Attribute("stroke-width")?.Value);
+        Assert.Equal("round", root.Attribute("stroke-linecap")?.Value);
+        Assert.Equal("round", root.Attribute("stroke-linejoin")?.Value);
         Assert.Equal(name, root.Element(Svg + "title")?.Value);
 
-        // The only color is currentColor, so the icon takes the color of the place it is shown in.
         foreach (var element in root.DescendantsAndSelf())
         {
+            // The only color is currentColor, so the icon takes the color of the place it is shown in.
             Assert.Null(element.Attribute("style"));
             foreach (var paint in new[] { "fill", "stroke" })
                 if (element.Attribute(paint) is { } attribute)
                     Assert.Contains(attribute.Value, new[] { "none", "currentColor" });
+
+            // The only tone is a fill of 20 % of that color: nothing else is faint.
+            Assert.Null(element.Attribute("opacity"));
+            Assert.Null(element.Attribute("stroke-opacity"));
+            if (element.Attribute("fill-opacity") is { } tone)
+            {
+                Assert.Equal(".2", tone.Value);
+                Assert.Equal("currentColor", element.Attribute("fill")?.Value);
+            }
+
+            // Every line is drawn as the root says: no part of an icon has a line of its own width or ends.
+            if (element == root) continue;
+            foreach (var line in new[] { "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-dasharray" })
+                Assert.Null(element.Attribute(line));
         }
     }
 
@@ -118,7 +125,7 @@ public class IconTests
     public void NoTwoIconsOfAListAreTheSameDrawing()
     {
         var lists = Icons().GroupBy(row => (string)row[0], row => Read((string)row[0], (string)row[1]))
-            .Append(IconSet.GlyphFiles.Select(g => IconSet.Glyph(g.Id)));
+            .Append(IconSet.GlyphFiles.Select(g => IconSet.Glyph(g.Group, g.Id)));
         foreach (var list in lists)
         {
             var drawings = list.Select(svg =>
@@ -146,7 +153,7 @@ public class IconTests
         var glyphs = shown.Where(line => line.StartsWith(IconSet.Glyphs + "/", StringComparison.Ordinal)).ToList();
         var expected = Icons().Select(row => $"{row[0]}/{row[1]}: {row[2]}");
         var expectedGlyphs = IconSet.GlyphFiles
-            .Select(g => $"{IconSet.Glyphs}/{g.Group}/{g.Id}: {Title(IconSet.Glyph(g.Id))}")
+            .Select(g => $"{IconSet.Glyphs}/{g.Group}/{g.Id}: {Title(IconSet.Glyph(g.Group, g.Id))}")
             .Order(StringComparer.Ordinal);
 
         Assert.Equal(expected, shown.Take(shown.Count - glyphs.Count));
@@ -157,7 +164,7 @@ public class IconTests
         var files = glyphs.Select(line => line[..line.IndexOf(':')].Split('/')).Select(p => (Group: p[1], Id: p[2])).ToList();
         var groups = files.Select(f => f.Group).Where((group, i) => i == 0 || group != files[i - 1].Group).ToList();
         Assert.Equal(groups.Distinct(), groups);
-        foreach (var (group, values) in ListGroups)
+        foreach (var (group, values) in IconSet.GlyphLists)
         {
             var ids = files.Where(f => f.Group == group).Select(f => f.Id).ToList();
             Assert.Equal(values.Select(v => v.Id).Where(ids.Contains), ids);

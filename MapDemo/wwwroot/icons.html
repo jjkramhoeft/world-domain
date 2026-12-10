@@ -39,7 +39,7 @@
     <label><input type="checkbox" id="tint">Tint</label>
     <label>Size
       <select id="size">
-        <option value="16">16</option>
+        <option value="20">20</option>
         <option value="24">24</option>
         <option value="32" selected>32</option>
         <option value="48">48</option>
@@ -54,7 +54,8 @@
   // An icon has no color of its own: it takes the text color of the place it is shown in. With the
   // tint on, a race stands on its first favourite color and a biome on its map color, in black or
   // white ink by which reads best; a resource, an ability, a facet and a glyph have no color. An ability
-  // and a facet show what they say about a person when pointed at.
+  // and a facet show what they say about a person when pointed at. The smallest size is 20: an icon is drawn
+  // to be read from there up, and no view shows one smaller.
   const sets = document.getElementById('sets');
   const tint = document.getElementById('tint');
   const size = document.getElementById('size');
@@ -108,7 +109,7 @@
       show('Resources', data.Resources);
       show('Abilities', data.Abilities);
       show('Facets', data.Facets);
-      // The glyphs in their groups, a group in the order the server gives.
+      // The glyphs in their groups, in the order of the set: a group named by a list in the order of its list.
       const groups = Map.groupBy(data.Glyphs, g => g.Group);
       for (const [group, glyphs] of groups) show('Glyphs: ' + group.replace(/(?<=[a-z])([A-Z])/g, c => ' ' + c.toLowerCase()), glyphs);
       apply();

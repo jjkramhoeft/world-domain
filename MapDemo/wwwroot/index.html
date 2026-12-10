@@ -46,29 +46,45 @@
   #inspect.stale { opacity: .55; }
   #inspect h3 { font-size: 13px; margin: 14px 0 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   #inspect h3 small { color: var(--muted); font: 11.5px ui-monospace, Consolas, monospace; font-weight: 400; }
+  #inspect h4 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+                margin: 8px 0 2px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  #inspect h4 small { font-weight: 400; text-transform: none; letter-spacing: 0; }
   #inspect .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; margin-top: 4px; }
   #inspect .faction { margin: 6px 0 0; padding-left: 10px; border-left: 4px solid var(--line); }
   #inspect .faction b { font-weight: 600; }
   #inspect .faction small { color: var(--muted); }
   #inspect .household { border-top: 1px solid var(--line); padding: 3px 0; }
-  #inspect .household summary { cursor: pointer; }
-  #inspect .household summary small { color: var(--muted); float: right; }
-  #inspect .household summary .chip { margin-right: 4px; }
-  #inspect .person { margin: 4px 0 4px 14px; }
-  #inspect .person small { color: var(--muted); font-size: 12px; }
-  #inspect .person .ico { width: 15px; height: 15px; }
-  #inspect .person small.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px 4px; margin: 2px 0; }
+  #inspect summary { cursor: pointer; }
+  #inspect .household > summary small { color: var(--muted); float: right; }
+  #inspect summary .chip { margin-right: 4px; }
+  #inspect .person { margin: 3px 0 3px 14px; }
+  #inspect .person .body { margin: 2px 0 10px 14px; font-size: 13px; }
+  #inspect .traits { color: var(--ink); font-weight: 600; }
   #inspect .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid #0004; flex: none; }
 
-  /* An icon of the icon set: a symbol drawn in the text color. A chip is an icon with its number. */
-  .ico { width: 18px; height: 18px; flex: none; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2;
+  /* An icon of the icon set: a symbol drawn in the text color, never smaller than 20 px. A chip is an icon with the
+     word or the number it stands for. A fact is an icon, the word for what it is, and its value. */
+  .ico { width: 20px; height: 20px; flex: none; vertical-align: -5px; fill: none; stroke: currentColor; stroke-width: 2;
          stroke-linecap: round; stroke-linejoin: round; }
-  .chip { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; white-space: nowrap; vertical-align: middle;
+  .chip { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; white-space: nowrap; vertical-align: middle;
           font-variant-numeric: tabular-nums; cursor: default; }
-  .chip:last-child, .chips .chip, .stats .chip { margin-right: 0; }
-  .chip.minor { opacity: .6; }
+  .chip:last-child, .chips .chip { margin-right: 0; }
+  .chip.minor, .fact.minor { opacity: .6; }
   .chip.marked { color: var(--ink); font-weight: 600; }
-  .chip.deposit { border-bottom: 2px dotted var(--muted); }
+  /* The facts of a block stand two to a line where they fit: one never shrinks below its words, so a long one
+     takes a line of its own. The stats of a person stand in two even columns. */
+  .facts { display: flex; flex-wrap: wrap; gap: 1px 14px; margin-top: 4px; }
+  .facts.even { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fact { flex: 1 0 130px; display: flex; align-items: center; gap: 5px; cursor: default; }
+  .facts.even .fact { min-width: 0; }
+  .fact .k { flex: none; color: var(--muted); }
+  .fact .v { flex: 1 0 auto; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .facts.even .fact .v { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .fact.wide { flex-basis: 100%; min-width: 0; align-items: flex-start; }
+  .fact.wide .v { flex: 1 1 0; min-width: 0; white-space: normal; }
+  .fact.marked .k, .fact.marked .v { color: var(--ink); font-weight: 600; }
+  .fact.deposit .v { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+  .chip:focus-visible, .fact:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 3px; }
   #tip { position: fixed; z-index: 10; max-width: 300px; padding: 5px 8px; pointer-events: none; white-space: pre-line;
          background: var(--ink); color: var(--panel); border-radius: 6px; font-size: 12px; line-height: 1.35; box-shadow: 0 2px 8px #0006; }
   #tip[hidden] { display: none; }
@@ -77,9 +93,10 @@
   main.dragging { cursor: grabbing; }
   #tiles img { position: absolute; width: 256px; height: 256px; image-rendering: auto; pointer-events: none; }
   #icons { position: absolute; left: 0; top: 0; pointer-events: none; color: #fff; will-change: transform;
-           filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1.5px #000c); }
+           filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000); }
   .hamlet { position: absolute; transform: translate(-50%, -50%); display: flex; flex-wrap: wrap; justify-content: center;
             align-items: center; gap: 1px; width: max-content; max-width: var(--w); }
+  .hamlet[hidden] { display: none; }
   .hamlet .ico { width: var(--s); height: var(--s); pointer-events: auto; }
   .hamlet .ico.biome { width: var(--b); height: var(--b); }
   #places { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -100,6 +117,7 @@
   #legend ul { list-style: none; margin: 0; padding: 0; }
   #legend li { display: flex; gap: 7px; align-items: center; white-space: nowrap; }
   #legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #0003; flex: none; }
+  #legend .ico { margin: -1px 0; }
   #zoom { left: 12px; top: 12px; display: grid; overflow: hidden; }
   #zoom button { border: 0; border-radius: 0; width: 34px; height: 32px; font-size: 18px; line-height: 1; padding: 0; background: transparent; }
   #zoom button + button { border-top: 1px solid var(--line); }
@@ -156,7 +174,7 @@
     <label><input type="checkbox" value="prosperity">Prosperity</label>
     <label><input type="checkbox" value="supernatural">Supernatural</label>
   </div>
-  <p class="note">Height, hillshade, final biomes, Prospects, names and travel build the height map of every kingdom in view, which takes a moment. Prospects and names also plan the kingdom: its races, its factions and its name. Travel settles it, and plans the kingdoms around it. Households changes nothing on the map: a click on a settlement then also lists its households and their persons. The biome and resource icons show only when the map is zoomed in, to a scale bar of 10 km or less: on every hamlet its biome and its largest resources, all of them at the closest zoom. Point at an icon to read what it stands for.</p>
+  <p class="note">Height, hillshade, final biomes, Prospects, names and travel build the height map of every kingdom in view, which takes a moment. Prospects and names also plan the kingdom: its races, its factions and its name. Travel settles it, and plans the kingdoms around it. Households changes nothing on the map: a click on a settlement then also lists its households and their persons. The biome and resource icons show only when the map is zoomed in, to a scale bar of 10 km or less: once on every hamlet its biome and its largest resources, all of them at the closest zoom, and none where a name stands. Point at an icon to read what it stands for.</p>
 
   <h2>Under the pointer</h2>
   <div id="inspect"><p class="note">Click the map to see the kingdom, county and hamlet at that point.</p></div>
@@ -239,6 +257,7 @@ function clearNames() {
   clearTimeout(namesTimer);
   namesRun++; namesKey = ''; names = [];
   placesEl.replaceChildren();
+  layIconsAgain();
 }
 function placeNames() {
   const m = mpp(), left = state.cx - map.clientWidth / 2 * m, top = state.cy - map.clientHeight / 2 * m;
@@ -291,53 +310,76 @@ async function loadNames() {
     // The view is too wide for names, or the foundation changed under the request: show none.
     if (run === namesRun) { names = []; placesEl.replaceChildren(); }
   }
+  // The icons of the hamlets make way for the names.
+  if (run === namesRun) layIconsAgain();
 }
 
-// The icon set. Every icon is a symbol, drawn with <use> in the text color of its place. What an icon stands
-// for is its data-tip: the text shown when it is pointed at.
+// The icon set. Every icon is a symbol, drawn with <use> in the text color of its place: 'i-<set>-<id>' for an icon
+// of the five lists, 'g-<Group>-<id>' for a glyph, which is named by its group and its id. An icon says what it
+// stands for in words beside it; where it stands alone, as on the map, that is its data-tip: the text shown when
+// it is pointed at.
 const iconSet = { race: {}, biome: {}, resource: {}, ability: [], facet: [] };
+const I = (set, id) => `i-${set}-${id}`, G = (group, id) => `g-${group}-${id}`;
 function loadIcons(data) {
-  // The glyphs of the Icons project are the set 'ui': what the info text shows beside the five lists.
-  const lists = { race: data.Races, biome: data.Biomes, resource: data.Resources, ability: data.Abilities, facet: data.Facets,
-    ui: data.Glyphs };
+  const lists = { race: data.Races, biome: data.Biomes, resource: data.Resources, ability: data.Abilities, facet: data.Facets };
   // The drawing of an icon file, without its <svg> element and its title.
   const inner = svg => svg.replace(/^[\s\S]*?<svg[^>]*>|<title>[\s\S]*?<\/title>|<\/svg>\s*$/g, '');
-  $('symbols').innerHTML = Object.entries(lists).flatMap(([set, list]) =>
-    list.map(i => `<symbol id="i-${set}-${esc(i.Id)}" viewBox="0 0 32 32">${inner(i.Svg)}</symbol>`)).join('');
+  const symbol = (id, svg) => `<symbol id="${esc(id)}" viewBox="0 0 32 32">${inner(svg)}</symbol>`;
+  $('symbols').innerHTML = Object.entries(lists).flatMap(([set, list]) => list.map(i => symbol(I(set, i.Id), i.Svg))).join('') +
+    data.Glyphs.map(g => symbol(G(g.Group, g.Id), g.Svg)).join('');
   for (const set of ['race', 'biome', 'resource']) iconSet[set] = Object.fromEntries(lists[set].map(i => [i.Id, i]));
   iconSet.ability = data.Abilities;
   iconSet.facet = data.Facets;
 }
-const glyph = (set, id) => `<svg class="ico" aria-hidden="true"><use href="#i-${set}-${esc(id)}"/></svg>`;
-// An icon with the text it stands for, and a chip: an icon with a number or a word after it.
-const ico = (set, id, tip, cls = '') =>
-  `<svg class="ico${cls && ' ' + cls}" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><use href="#i-${set}-${esc(id)}"/></svg>`;
-const chip = (set, id, tip, text = '', cls = '') =>
-  `<span class="chip${cls && ' ' + cls}" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}">${glyph(set, id)}${esc(text)}</span>`;
+// The drawing of a symbol, or nothing when the set has none for it, such as a value added to a list later: then
+// the words beside it stand alone.
+const glyph = symbol => $(symbol) ? `<svg class="ico" aria-hidden="true"><use href="#${esc(symbol)}"/></svg>` : '';
+// What a tip says of an element, for the pointer and for the keyboard.
+const tipped = tip => tip ? ` tabindex="0" data-tip="${esc(tip)}"` : '';
+// An icon alone, with the text it stands for.
+const ico = (symbol, tip, cls = '') =>
+  `<svg class="ico${cls && ' ' + cls}" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><use href="#${esc(symbol)}"/></svg>`;
+// A chip: an icon with a word or a number after it. One without text is its icon alone, and says so to a reader.
+const chip = (symbol, tip, text = '', cls = '') => text === ''
+  ? `<span class="chip${cls && ' ' + cls}" role="img" aria-label="${esc(tip)}"${tipped(tip)}>${glyph(symbol)}</span>`
+  : `<span class="chip${cls && ' ' + cls}"${tipped(tip)}>${glyph(symbol)}${esc(text)}</span>`;
+// A fact: an icon, the word for what it is, and its value. The value is text, or HTML when it is given as { html }.
+const fact = (symbol, label, value, tip = '', cls = '') =>
+  `<span class="fact${cls && ' ' + cls}"${tipped(tip)}>${glyph(symbol)}<span class="k">${esc(label)}</span>` +
+  `<span class="v">${value?.html ?? esc(value)}</span></span>`;
 const resourceTip = r => `${iconSet.resource[r.Id]?.Name ?? r.Id} ${r.Amount.toFixed(2)}` +
   (r.Variant || r.Deposit ? '\n' + [r.Variant, r.Deposit && 'a deposit'].filter(Boolean).join(', ') : '');
 
-// The text of the icon under the pointer.
+// The text of the icon under the pointer, or of the one the keyboard is on.
 const tip = $('tip');
-function showTip(ev) {
-  const el = drag ? null : ev.target.closest?.('[data-tip]');
-  if (!el) { tip.hidden = true; return; }
+function tipAt(el, x, y, dx, dy) {
   tip.textContent = el.dataset.tip;
   tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight;
-  const x = ev.clientX + 14 + w > innerWidth - 4 ? ev.clientX - w - 10 : ev.clientX + 14;
-  const y = ev.clientY + 18 + h > innerHeight - 4 ? ev.clientY - h - 10 : ev.clientY + 18;
-  tip.style.left = Math.max(4, x) + 'px';
-  tip.style.top = Math.max(4, y) + 'px';
+  tip.style.left = Math.max(4, x + dx + w > innerWidth - 4 ? x - w - 10 : x + dx) + 'px';
+  tip.style.top = Math.max(4, y + dy + h > innerHeight - 4 ? y - h - 10 : y + dy) + 'px';
+}
+function showTip(ev) {
+  const el = drag ? null : ev.target.closest?.('[data-tip]');
+  if (!el) { tip.hidden = true; return; }
+  tipAt(el, ev.clientX, ev.clientY, 14, 18);
 }
 document.addEventListener('pointermove', showTip);
 document.addEventListener('pointerdown', () => { tip.hidden = true; });
 document.addEventListener('scroll', () => { tip.hidden = true; }, true);
 document.documentElement.addEventListener('pointerleave', () => { tip.hidden = true; });
+document.addEventListener('focusin', ev => {
+  const el = ev.target.matches?.(':focus-visible') ? ev.target.closest('[data-tip]') : null;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  tipAt(el, r.left, r.bottom, 0, 4);
+});
+document.addEventListener('focusout', () => { tip.hidden = true; });
 
-// The icons of the hamlets: the biome and the largest resources of every hamlet in view, on the site of each of
-// its cells. They show from the zoom where a hamlet is wide enough to hold them, and more resources with every
-// step. The hamlets are asked for like the names; the layer is laid out once per zoom and moved with the view.
+// The icons of the hamlets: the biome and the largest resources of every hamlet in view, once for a hamlet, on the
+// site of one of its cells. They show from the zoom where a hamlet is wide enough to hold them, and more resources
+// with every step. The hamlets are asked for like the names; the layer is laid out when the view comes to rest and
+// moved with the view.
 const iconsEl = $('icons');
 const biomeIconsOn = () => $('show-biome-icons').checked, resourceIconsOn = () => $('show-resource-icons').checked;
 const hamletPx = () => state.hamletSize / mpp();
@@ -351,12 +393,20 @@ function clearIcons() {
   hamletsRun++; hamletsKey = ''; hamlets = []; iconsLaid = '';
   iconsEl.replaceChildren();
 }
+// Lay the icons out anew: the view has come to rest in another place, or the names have changed.
+function layIconsAgain() {
+  hamletsStamp++;
+  placeIcons();
+}
 function placeIcons() {
   if (!iconsWanted()) {
     if (iconsLaid) { iconsEl.replaceChildren(); iconsLaid = ''; }
     return;
   }
   const m = mpp(), px = hamletPx(), biomes = biomeIconsOn(), resources = resourceIconsOn();
+  const left = state.cx - map.clientWidth / 2 * m, top = state.cy - map.clientHeight / 2 * m;
+  // The layer moves with the view. It is moved first: the names are measured against the icons where they stand.
+  iconsEl.style.transform = `translate(${(hamletsOrigin.x - left) / m}px, ${(hamletsOrigin.y - top) / m}px)`;
   const laid = [hamletsStamp, state.zoom, biomes, resources].join();
   if (laid !== iconsLaid) {
     iconsLaid = laid;
@@ -365,20 +415,40 @@ function placeIcons() {
     iconsEl.style.setProperty('--b', b + 'px');
     iconsEl.style.setProperty('--s', s + 'px');
     iconsEl.style.setProperty('--w', px * 0.9 + 'px');
+    // The sites a hamlet can show its icons on, the best first: those in view before the others, and of each the
+    // one nearest the middle of them. So the group of a wide hamlet stands where the hamlet is seen.
+    const right = left + map.clientWidth * m, bottom = top + map.clientHeight * m;
+    const ordered = sites => {
+      const mid = [0, 1].map(i => sites.reduce((sum, p) => sum + p[i], 0) / sites.length);
+      return sites.toSorted((p, q) => Math.hypot(p[0] - mid[0], p[1] - mid[1]) - Math.hypot(q[0] - mid[0], q[1] - mid[1]));
+    };
+    const at = ([x, y]) => `left:${((x - hamletsOrigin.x) / m).toFixed(1)}px;top:${((y - hamletsOrigin.y) / m).toFixed(1)}px`;
+    const groups = [];
     iconsEl.innerHTML = hamlets.map(h => {
       let html = '';
       if (biomes && h.Biome)
-        html += ico('biome', h.Biome, `${iconSet.biome[h.Biome]?.Name ?? h.Biome}\n${h.Final ? 'final' : 'estimated'} biome`, 'biome');
-      if (resources) {
-        html += h.Resources.slice(0, most).map(r => ico('resource', r.Id, resourceTip(r))).join('');
-      }
-      // One group on every cell of the hamlet.
-      return html && h.Sites.map(([x, y]) =>
-        `<div class="hamlet" style="left:${((x - hamletsOrigin.x) / m).toFixed(1)}px;top:${((y - hamletsOrigin.y) / m).toFixed(1)}px">${html}</div>`).join('');
+        html += ico(I('biome', h.Biome), `${iconSet.biome[h.Biome]?.Name ?? h.Biome}\n${h.Final ? 'final' : 'estimated'} biome`, 'biome');
+      if (resources)
+        html += h.Resources.slice(0, most).map(r => ico(I('resource', r.Id), resourceTip(r))).join('');
+      if (!html) return '';
+      const seen = h.Sites.filter(([x, y]) => x >= left && x <= right && y >= top && y <= bottom);
+      const sites = [...ordered(seen), ...ordered(h.Sites.filter(p => !seen.includes(p)))];
+      groups.push(sites);
+      return `<div class="hamlet" style="${at(sites[0])}">${html}</div>`;
     }).join('');
+    // A group that stands on a name moves to another cell of its hamlet, and is left out when every cell has a name
+    // on it. The names and the icons move together with the view, so this holds until they are laid out again.
+    const taken = [...placesEl.children].filter(el => !el.hidden).map(el => el.getBoundingClientRect());
+    const hits = (r, dx, dy) => taken.some(t =>
+      r.left + dx < t.right && r.right + dx > t.left && r.top + dy < t.bottom && r.bottom + dy > t.top);
+    if (taken.length)
+      [...iconsEl.children].forEach((el, i) => {
+        const r = el.getBoundingClientRect(), sites = groups[i];
+        const free = sites.find(p => !hits(r, (p[0] - sites[0][0]) / m, (p[1] - sites[0][1]) / m));
+        if (!free) el.hidden = true;
+        else if (free !== sites[0]) el.style.cssText = at(free);
+      });
   }
-  const left = state.cx - map.clientWidth / 2 * m, top = state.cy - map.clientHeight / 2 * m;
-  iconsEl.style.transform = `translate(${(hamletsOrigin.x - left) / m}px, ${(hamletsOrigin.y - top) / m}px)`;
 }
 function iconsSoon() {
   clearTimeout(hamletsTimer);
@@ -393,7 +463,8 @@ async function loadHamlets() {
   // The form the tiles draw: the final one with the final biomes, the estimated one without.
   const query = `left=${left}&top=${top}&width=${right - left}&height=${bottom - top}&final=${layers().includes('final')}`;
   const key = state.version + '?' + query;
-  if (key === hamletsKey) return;
+  // The same hamlets as before: only where a hamlet shows its icons may have changed with the view.
+  if (key === hamletsKey) { layIconsAgain(); return; }
   hamletsKey = key;
   const run = ++hamletsRun;
   try {
@@ -408,8 +479,7 @@ async function loadHamlets() {
     if (run !== hamletsRun) return;
     hamlets = [];
   }
-  hamletsStamp++;
-  placeIcons();
+  layIconsAgain();
 }
 
 function toWorld(ev) {
@@ -474,12 +544,13 @@ const modeNotes = {
 function showLegend() {
   const legend = state.legend;
   if (!legend) return;
-  const block = (title, items) => `<h4>${esc(title)}</h4><ul>${items.map(([color, text]) =>
-    `<li><i style="background:${esc(color)}"></i>${esc(text)}</li>`).join('')}</ul>`;
+  // An elevation and a biome stand with their icon, so the legend also says what the icons of the map mean.
+  const block = (title, items) => `<h4>${esc(title)}</h4><ul>${items.map(([color, text, symbol]) =>
+    `<li><i style="background:${esc(color)}"></i>${symbol ? glyph(symbol) : ''}${esc(text)}</li>`).join('')}</ul>`;
   const range = b => b.From == null ? `below ${b.To}` : b.To == null ? `${b.From} and up` : `${b.From} – ${b.To}`;
   let html = '';
-  if (state.mode === 'map') html += block('Elevation', legend.Elevations.map(e => [e.Color, e.Name]));
-  if (state.mode === 'biomes') html += block('Biome', legend.Biomes.map(b => [b.Color, b.Name]));
+  if (state.mode === 'map') html += block('Elevation', legend.Elevations.map(e => [e.Color, e.Name, G('Elevations', e.Id)]));
+  if (state.mode === 'biomes') html += block('Biome', legend.Biomes.map(b => [b.Color, b.Name, I('biome', b.Id)]));
   const on = layers();
   if (on.includes('prospects')) html += block('Prospect', legend.Prospects.map(c => [c.Color, c.Name]));
   if (on.includes('travel')) html += block('Travel', legend.Travel.map(t => [t.Color, t.Name]));
@@ -528,134 +599,149 @@ async function inspect(p) {
   }
 }
 
-// The text under the pointer is written in icons. An icon of the set stands for a race, a biome, a resource,
-// an ability or a facet; a glyph of the set (the set 'ui') stands for the rest. What a chip stands for is its
-// hover text.
+// The text under the pointer. A fact is written in words, with the icon of what it is beside them: an icon of the
+// set for a race, a biome, a resource, an ability or a facet, and a glyph of the set for the rest. A tip says more.
 const n = v => v.toLocaleString('en');
 const count = (v, one, many) => `${n(v)} ${v === 1 ? one : many}`;
-const line = chips => {
-  const html = chips.filter(Boolean).join('');
-  return html && `<div class="chips">${html}</div>`;
+const facts = (list, cls = '') => {
+  const html = list.filter(Boolean).join('');
+  return html && `<div class="facts${cls && ' ' + cls}">${html}</div>`;
 };
-// A value the page may have no glyph for, such as a household role added later: then its name stands in words.
-const named = (v, tip, id = v.Id, cls = '') => $('i-ui-' + id)
-  ? chip('ui', id, tip, '', cls)
-  : `<span class="chip${cls && ' ' + cls}" data-tip="${esc(tip)}">${esc(v.Name.toLowerCase())}</span>`;
-// The glyphs that stand for the role, the type and the ground of a faction, and for what a settlement is.
-const factionRoleGlyph = { ruling: 'capital', opposition: 'power', lesser: 'lesser' };
-const factionTypeGlyph = { family: 'family', race: 'skin', vocation: 'craft', belief: 'faith', magic: 'supernatural', place: 'prospect' };
-const groundGlyph = { contest: 'contest', roughLand: 'elevation', rivalSeat: 'city', preciousFinds: 'gem', poorLand: 'rural' };
-// A vocation with no glyph of its own takes one the page already has; an elevation likewise.
-const vocationGlyph = { jeweller: 'gem', merchant: 'wealth', carter: 'tradeAndTransport', noble: 'capital', soldier: 'power',
-  guard: 'governanceAndWar', priest: 'faithAndLearning', scholar: 'knowledge' };
-const elevationGlyph = { ocean: 'sea', mountains: 'elevation' };
-const kindIcon = kind => $('i-ui-' + kind.toLowerCase()) ? chip('ui', kind.toLowerCase(), kind) : esc(kind);
+// A value of a list of the reference data, with the glyph of the group of its list.
+const named = (group, v, tip, cls = '') => chip(G(group, v.Id), tip, v.Name.toLowerCase(), cls);
+// What a settlement is: a kind of settlement, or the capital.
+const kindChip = kind => chip(kind === 'Capital' ? G('Kingdoms', 'capital') : G('SettlementKinds', kind.toLowerCase()), '', kind);
 const swatch = color => color ? `<i class="swatch" style="background:${esc(color)}"></i>` : '';
-const raceIcon = (r, tip = r.Name) => chip('race', r.Id, tip);
-const raceCounts = races => races.map(r =>
-  chip('race', r.Id, `${r.Name}: ${count(r.Persons, 'person', 'persons')}${r.Minority ? ', a minority' : ''}`, n(r.Persons), r.Minority ? 'minor' : '')).join('');
-const abilityChips = values => values.map((v, i) => {
+const raceIcon = (r, tip = r.Name) => chip(I('race', r.Id), tip);
+const raceFacts = races => facts(races.map(r =>
+  fact(I('race', r.Id), r.Name, n(r.Persons), `${r.Name}: ${count(r.Persons, 'person', 'persons')}${r.Minority ? ', a minority' : ''}`, r.Minority ? 'minor' : '')));
+const abilityFacts = values => facts(values.map((v, i) => {
   const a = iconSet.ability[i];
-  return chip('ability', a.Id, `${a.Name} ${v} of 20\n${a.Description}`, v);
-}).join('');
-const facetChips = facets => facets.map((f, i) => {
+  return fact(I('ability', a.Id), a.Name, v, `${a.Name} ${v} of 20\n${a.Description}`);
+}), 'even');
+// A facet that is far from the middle is marked, and the end it is near stands in words above the facets.
+const facetFacts = list => facts(list.map((f, i) => {
   const a = iconSet.facet[i];
-  return chip('facet', a.Id, `${a.Name} ${f.Value} of 100${f.End ? ': ' + f.End : ''}\n${a.Description} From ${a.LowEnd} to ${a.HighEnd}.`, f.Value, f.End ? 'marked' : '');
-}).join('');
+  return fact(I('facet', a.Id), a.Name, f.Value, `${a.Name} ${f.Value} of 100${f.End ? ': ' + f.End : ''}\n${a.Description} From ${a.LowEnd} to ${a.HighEnd}.`, f.End ? 'marked' : '');
+}), 'even');
 // A conviction runs from −50 to 50; one that is held or rejected strongly is marked.
-const convictionChips = values => values.map((v, i) => {
+const convictionFacts = values => facts(values.map((v, i) => {
   const c = state.legend.Convictions[i], signed = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  return chip('ui', c.Id, `${c.Name} ${signed}, from −50 to +50\n“${c.Description}”`, signed, Math.abs(v) >= 25 ? 'marked' : '');
-}).join('');
-const looksChips = l => [
-  l.Skin && chip('ui', 'skin', 'Skin: ' + l.Skin),
-  l.Eyes && chip('ui', 'eyes', 'Eyes: ' + l.Eyes),
-  l.Hair && chip('ui', 'hair', 'Hair: ' + l.Hair),
-  l.Outfit && `<span class="chip" role="img" aria-label="${esc('Outfit: ' + l.Outfit.Text)}" data-tip="${esc('Outfit: ' + l.Outfit.Text)}">${glyph('ui', 'outfit')}${swatch(l.Outfit.Main)}${swatch(l.Outfit.Accent)}</span>`,
-  l.Accessories.length && chip('ui', 'accessory', 'Accessories: ' + l.Accessories.join(', '), l.Accessories.length),
-].filter(Boolean).join('');
+  return fact(G('Convictions', c.Id), c.Name, signed, `${c.Name} ${signed}, from −50 to +50\n“${c.Description}”`, Math.abs(v) >= 25 ? 'marked' : '');
+}), 'even');
+const looksFacts = l => [
+  l.Skin && fact(G('Persons', 'skin'), 'Skin', l.Skin, '', 'wide'),
+  l.Eyes && fact(G('Persons', 'eyes'), 'Eyes', l.Eyes, '', 'wide'),
+  l.Hair && fact(G('Persons', 'hair'), 'Hair', l.Hair, '', 'wide'),
+  l.Outfit && fact(G('Persons', 'outfit'), 'Outfit', { html: `${swatch(l.Outfit.Main)} ${swatch(l.Outfit.Accent)} ${esc(l.Outfit.Text)}` }, '', 'wide'),
+  l.Accessories.length && fact(G('Persons', 'accessory'), 'Accessories', l.Accessories.join(', '), '', 'wide'),
+];
 
-// The class of a Prospect shows in its chip: a poor one is faint, a rich one bold.
+// The class of a Prospect shows in its fact: a poor one is faint, a rich one bold.
 const prospectMark = s => s.ClassValue < 2 ? 'minor' : s.ClassValue > 2 ? 'marked' : '';
+
+// The parts of the text that are written when they are opened, a household and a person: a city has thousands of
+// facts, and most of them are never looked at.
+let later = [];
+const fold = (cls, summary, body) => {
+  later.push(body);
+  return `<details class="${cls}" data-later="${later.length - 1}"><summary>${summary}</summary></details>`;
+};
+$('inspect').addEventListener('toggle', ev => {
+  const details = ev.target;
+  if (!details.open || details.dataset.later == null) return;
+  details.insertAdjacentHTML('beforeend', later[details.dataset.later]());
+  delete details.dataset.later;
+}, true);
+
+function renderPerson(q, o) {
+  const summary = `<b>${esc(q.Name)}</b> <span data-tip="${q.Age} years old">${q.Age}</span> ` +
+    named('HouseholdRoles', q.Role, `${q.Role.Name} of the household\n${q.Role.Description}`) +
+    (q.Vocation ? named('Vocations', q.Vocation, `${q.Vocation.Name}, a vocation of ${q.Vocation.Sector.Name.toLowerCase()}\n${q.Vocation.Description}`) : '') +
+    (q.Race.Id !== o.Race.Id ? raceIcon(q.Race) : '');
+  if (!q.Looks && !q.Abilities && !q.Facets && !q.Convictions) return `<div class="person">${summary}</div>`;
+  const ends = (q.Facets ?? []).map(f => f.End).filter(Boolean);
+  return fold('person', summary, () => '<div class="body">' +
+    facts([
+      ...(q.Looks ? looksFacts(q.Looks) : []),
+      q.Abilities && fact(G('Persons', 'stature'), 'Height', `${q.HeightCm} cm`),
+      q.Abilities && fact(G('Persons', 'weight'), 'Weight', `${q.WeightKg} kg`),
+    ]) +
+    (q.Abilities ? `<h4>Abilities <small>of 20</small></h4>${abilityFacts(q.Abilities)}` : '') +
+    (q.Facets ? `<h4>Facets <small>of 100</small></h4>${ends.length ? `<div class="traits">${esc(ends.join(' · '))}</div>` : ''}${facetFacts(q.Facets)}` : '') +
+    (q.Convictions ? `<h4>Convictions <small>−50 to +50</small></h4>${convictionFacts(q.Convictions)}` : '') + '</div>');
+}
 
 function renderInspect(d) {
   const k = d.Kingdom, c = d.County, h = d.Hamlet, s = d.Prospect, t = d.Settlement;
   const kinds = [['city', 'Cities', 'city', 'cities'], ['town', 'Towns', 'town', 'towns'], ['village', 'Villages', 'village', 'villages']];
-  let html = `<h3>${esc(k.Name ?? 'Kingdom')} <small>${esc(k.Id)}</small></h3>` + line([
-    chip('ui', 'stage', `The stage of the kingdom: ${k.Stage}, stage ${k.StageNumber} of ${k.Stages}`, `${k.StageNumber}/${k.Stages}`),
-    k.Capital && chip('ui', 'capital', `The capital: ${k.Capital}`, k.Capital),
-    k.Persons != null && chip('ui', 'person', count(k.Persons, 'person', 'persons'), n(k.Persons)),
-    k.Living?.Households != null && chip('ui', 'household', count(k.Living.Households, 'household', 'households'), n(k.Living.Households)),
-  ]) + line([k.Races && raceCounts(k.Races)]) + line([
-    ...(k.Prospects ? kinds.map(([id, key, one, many]) => k.Living
-      ? chip('ui', id, `${count(k.Prospects[key], one, many)}\n${count(k.Living[key], 'person lives', 'persons live')} in them`, `${k.Prospects[key]} · ${n(k.Living[key])}`)
-      : chip('ui', id, `${count(k.Prospects[key], one, many)} to come`, k.Prospects[key])) : []),
-    k.Living?.Rural ? chip('ui', 'rural', `${count(k.Living.Rural, 'person lives', 'persons live')} outside the settlements`, n(k.Living.Rural)) : '',
-    k.Living && chip('ui', 'route', `${count(k.Living.Routes, 'travel route', 'travel routes')} decided by this kingdom`, k.Living.Routes),
-  ]) + line([
-    chip('ui', 'sea', k.HasSeaAccess ? 'The kingdom has sea access' : 'The kingdom is landlocked: no sea access', '', k.HasSeaAccess ? '' : 'minor'),
-    chip('ui', 'county', `${count(k.Counties, 'county', 'counties')}, ${k.LandCounties} of them land`, `${k.Counties} (${k.LandCounties})`),
-    chip('ui', 'hamlet', count(k.Hamlets, 'hamlet', 'hamlets'), n(k.Hamlets)),
-    chip('ui', 'lake', count(k.Lakes, 'lake', 'lakes'), k.Lakes),
+  later = [];
+  let html = `<h3>${esc(k.Name ?? 'Kingdom')} <small>${esc(k.Id)}</small></h3>` + facts([
+    fact(G('Kingdoms', 'stage'), 'Stage', `${k.Stage} ${k.StageNumber}/${k.Stages}`, `The stage of the kingdom: ${k.Stage}, stage ${k.StageNumber} of ${k.Stages}`),
+    k.Capital && fact(G('Kingdoms', 'capital'), 'Capital', k.Capital, `The capital: ${k.Capital}`),
+    k.Persons != null && fact(G('Persons', 'person'), 'Persons', n(k.Persons)),
+    k.Living?.Households != null && fact(G('Persons', 'household'), 'Households', n(k.Living.Households)),
+    fact(G('Map', 'county'), 'Counties', k.Counties, `${count(k.Counties, 'county', 'counties')}, ${k.LandCounties} of them land`),
+    fact(G('Map', 'county'), 'Land counties', k.LandCounties, `${count(k.Counties, 'county', 'counties')}, ${k.LandCounties} of them land`),
+    fact(G('Map', 'hamlet'), 'Hamlets', n(k.Hamlets)),
+    fact(G('Map', 'lake'), 'Lakes', k.Lakes),
+    fact(G('Map', 'sea'), 'Sea access', k.HasSeaAccess ? 'yes' : 'no', k.HasSeaAccess ? 'The kingdom has sea access' : 'The kingdom is landlocked: no sea access', k.HasSeaAccess ? '' : 'minor'),
   ]);
+  if (k.Races?.length) html += '<h4>Races <small>persons</small></h4>' + raceFacts(k.Races);
+  if (k.Prospects)
+    html += `<h4>Settlements <small>${k.Living ? 'count, persons living in them' : 'to come'}</small></h4>` + facts([
+      ...kinds.map(([id, key, one, many]) => k.Living
+        ? fact(G('SettlementKinds', id), key, `${k.Prospects[key]} · ${n(k.Living[key])}`, `${count(k.Prospects[key], one, many)}\n${count(k.Living[key], 'person lives', 'persons live')} in them`)
+        : fact(G('SettlementKinds', id), key, k.Prospects[key], `${count(k.Prospects[key], one, many)} to come`)),
+      k.Living?.Rural ? fact(G('Kingdoms', 'rural'), 'Countryside', n(k.Living.Rural), `${count(k.Living.Rural, 'person lives', 'persons live')} outside the settlements`) : '',
+      k.Living && fact(G('Map', 'route'), 'Travel routes', k.Living.Routes, `${count(k.Living.Routes, 'travel route', 'travel routes')} decided by this kingdom`),
+    ]);
   if (k.Factions?.length)
     html += '<h3>Factions</h3>' + k.Factions.map(f =>
       `<div class="faction" style="border-left-color:${esc(f.MainColor ?? 'var(--line)')}">` +
-      `<b>${esc(f.Kind ?? f.Form)}</b> ${named(f.Role, `${f.Role.Name} faction\n${f.Role.Description}`, factionRoleGlyph[f.Role.Id])}` +
-      `<small class="chips">${swatch(f.SecondaryColor)}${raceIcon(f.LeadRace, 'Led by ' + f.LeadRace.Name)}` +
-      `${named(f.Type, `A faction of ${f.Type.Name.toLowerCase()}\n${f.Type.Description}`, factionTypeGlyph[f.Type.Id])}` +
-      `${f.Ground ? named(f.Ground, `It stands on: ${f.Ground.Name.toLowerCase()}\n${f.Ground.Description}`, groundGlyph[f.Ground.Id]) : ''}` +
-      `${f.Seat ? chip('ui', 'seat', 'Its seat: ' + f.Seat, f.Seat) : ''}` +
-      `${chip('ui', 'grip', `Grip ${f.Grip.toFixed(2)}, from 0 to 1`, f.Grip.toFixed(2))}</small></div>`).join('');
+      `<b>${esc(f.Kind ?? f.Form)}</b> ${named('FactionRoles', f.Role, `${f.Role.Name} faction\n${f.Role.Description}`)}` +
+      `<small class="chips">${swatch(f.SecondaryColor)}${chip(I('race', f.LeadRace.Id), 'Led by ' + f.LeadRace.Name, f.LeadRace.Name)}` +
+      `${named('FactionTypes', f.Type, `A faction of ${f.Type.Name.toLowerCase()}\n${f.Type.Description}`)}` +
+      `${f.Ground ? named('OppositionGrounds', f.Ground, `It stands on: ${f.Ground.Name.toLowerCase()}\n${f.Ground.Description}`) : ''}` +
+      `${f.Seat ? chip(G('Factions', 'seat'), 'Its seat: ' + f.Seat, f.Seat) : ''}` +
+      `${chip(G('Factions', 'grip'), `Grip ${f.Grip.toFixed(2)}, from 0 to 1`, 'grip ' + f.Grip.toFixed(2))}</small></div>`).join('');
   if (t)
-    html += `<h3>${esc(t.Name)} <small>${kindIcon(t.Kind)}</small></h3>` + line([
-      chip('ui', 'person', count(t.Persons, 'person', 'persons'), n(t.Persons)),
-      chip('ui', 'rank', `Rank ${t.Rank} among the settlements of the kingdom`, t.Rank),
-      s && chip('ui', 'prospect', `Its Prospect: ${s.Class.toLowerCase()}, score ${s.Score}`, s.Score, prospectMark(s)),
-    ]) + line([raceCounts(t.Races)]);
+    html += `<h3>${esc(t.Name)} <small>${kindChip(t.Kind)}</small></h3>` + facts([
+      fact(G('Persons', 'person'), 'Persons', n(t.Persons)),
+      fact(G('Kingdoms', 'rank'), 'Rank', t.Rank, `Rank ${t.Rank} among the settlements of the kingdom`),
+      s && fact(G('Map', 'prospect'), 'Prospect', `${s.Class.toLowerCase()}, ${s.Score}`, `Its Prospect: ${s.Class.toLowerCase()}, score ${s.Score}`, prospectMark(s)),
+    ]) + '<h4>Races <small>persons</small></h4>' + raceFacts(t.Races);
   if (d.Households)
     html += `<h3>Households <small>${d.Households.Shown.length < d.Households.Count ? `first ${d.Households.Shown.length} of ` : ''}${n(d.Households.Count)}</small></h3>` +
-      d.Households.Shown.map(o =>
-        `<details class="household"><summary><b>${esc(o.Surname)}</b> ${raceIcon(o.Race)}` +
-        `${chip('ui', 'wealth', `${o.Wealth.Name}, wealth ${o.Wealth.Value} of 4\n${o.Wealth.Description}`, o.Wealth.Value)}${o.Faction ? esc(o.Faction) : ''} ` +
-        `<small>${chip('ui', 'person', count(o.Persons.length, 'person', 'persons'), o.Persons.length)}</small></summary>` +
-        o.Persons.map(q =>
-          `<div class="person"><b>${esc(q.Name)}</b> <span data-tip="${q.Age} years old">${q.Age}</span> ` +
-          `${named(q.Role, `${q.Role.Name} of the household\n${q.Role.Description}`)}` +
-          `${q.Vocation ? named(q.Vocation, `${q.Vocation.Name}, a vocation of ${q.Vocation.Sector.Name.toLowerCase()}\n${q.Vocation.Description}`, vocationGlyph[q.Vocation.Id]) : ''}` +
-          `${q.Race.Id !== o.Race.Id ? raceIcon(q.Race) : ''}` +
-          `<small class="chips">${q.Looks ? looksChips(q.Looks) : ''}` +
-          `${q.Abilities ? chip('ui', 'stature', `${q.HeightCm} cm tall`, q.HeightCm) + chip('ui', 'weight', `${q.WeightKg} kg`, q.WeightKg) : ''}</small>` +
-          `${q.Abilities ? `<small class="stats">${abilityChips(q.Abilities)}</small>` : ''}` +
-          `${q.Facets ? `<small class="stats">${facetChips(q.Facets)}</small>` : ''}` +
-          `${q.Convictions ? `<small class="stats">${convictionChips(q.Convictions)}</small>` : ''}</div>`).join('') + '</details>').join('');
+      d.Households.Shown.map(o => fold('household',
+        `<b>${esc(o.Surname)}</b> ${raceIcon(o.Race)}` +
+        `${chip(G('Persons', 'wealth'), `${o.Wealth.Name}, wealth ${o.Wealth.Value} of 4\n${o.Wealth.Description}`, o.Wealth.Name.toLowerCase())}${o.Faction ? esc(o.Faction) : ''} ` +
+        `<small>${chip(G('Persons', 'person'), count(o.Persons.length, 'person', 'persons'), o.Persons.length)}</small>`,
+        () => o.Persons.map(q => renderPerson(q, o)).join(''))).join('');
   if (!t && s)
-    html += `<h3>${esc(s.Name ?? 'Prospect')} <small>${kindIcon(s.For)}</small></h3>` + line([
-      chip('ui', 'prospect', `A Prospect for a ${s.For.toLowerCase()}: ${s.Class.toLowerCase()}, score ${s.Score}${s.OnShow ? '' : ', not on show'}`, s.Score, s.OnShow ? prospectMark(s) : 'minor'),
-      ...s.Races.map(r => raceIcon(r)),
-    ]);
-  html += `<h3>County <small>${esc(c.Id)}</small></h3>` + line([
-    c.Elevation && named(c.Elevation, 'Elevation: ' + c.Elevation.Name.toLowerCase(), elevationGlyph[c.Elevation.Id]),
-    c.Bedrock && chip('ui', 'bedrock', 'Bedrock: ' + c.Bedrock.toLowerCase()),
-    chip('ui', 'hamlet', count(c.Hamlets, 'hamlet', 'hamlets'), c.Hamlets),
+    html += `<h3>${esc(s.Name ?? 'Prospect')} <small>${kindChip(s.For)}</small></h3>` + facts([
+      fact(G('Map', 'prospect'), 'Prospect', `${s.Class.toLowerCase()}, ${s.Score}${s.OnShow ? '' : ', not on show'}`,
+        `A Prospect for a ${s.For.toLowerCase()}: ${s.Class.toLowerCase()}, score ${s.Score}${s.OnShow ? '' : ', not on show'}`, s.OnShow ? prospectMark(s) : 'minor'),
+    ]) + (s.Races.length ? `<div class="chips">${s.Races.map(r => chip(I('race', r.Id), '', r.Name)).join('')}</div>` : '');
+  html += `<h3>County <small>${esc(c.Id)}</small></h3>` + facts([
+    c.Elevation && fact(G('Elevations', c.Elevation.Id), 'Elevation', c.Elevation.Name.toLowerCase()),
+    c.Bedrock && fact(G('Map', 'bedrock'), 'Bedrock', c.Bedrock.toLowerCase()),
+    fact(G('Map', 'hamlet'), 'Hamlets', c.Hamlets),
   ]);
-  const kind = h.IsOcean ? 'ocean' : h.IsCoastal ? 'coastal land' : 'land';
-  html += `<h3>Hamlet <small>${esc(h.Id)}</small></h3>` + line([
-    chip('ui', h.IsOcean ? 'sea' : h.IsCoastal ? 'coast' : 'hamlet', 'A hamlet of ' + kind),
-    h.Biome && chip('biome', h.Biome.Id, `${h.Biome.Name}\n${h.IsFinal ? 'final' : 'estimated'} biome`, '', h.IsFinal ? '' : 'minor'),
-  ]) + line([
-    h.Belt && chip('ui', 'temperature', `Climate: ${h.Belt.toLowerCase()}, ${h.TemperatureC} °C`, `${h.TemperatureC} °C`),
-    h.Belt && chip('ui', 'rain', `Precipitation: ${n(h.PrecipitationMm)} mm a year`, `${n(h.PrecipitationMm)} mm`),
-    h.HeightAtPointM != null && chip('ui', 'height', `Height: ${n(h.HeightAtPointM)} m here, ${h.MeanHeightM != null ? n(h.MeanHeightM) : '–'} m mean of the hamlet`, `${n(h.HeightAtPointM)} m`),
-  ]) + line([
-    chip('ui', 'food', `Food ${h.Food.toFixed(2)}`, h.Food.toFixed(2)),
-    chip('ui', 'wealth', `Wealth ${h.Wealth.toFixed(2)}`, h.Wealth.toFixed(2)),
-    h.Flora.length && chip('ui', 'flora', 'Flora: ' + h.Flora.join(', '), h.Flora.length),
-    h.Fauna.length && chip('ui', 'fauna', 'Fauna: ' + h.Fauna.join(', '), h.Fauna.length),
+  html += `<h3>Hamlet <small>${esc(h.Id)}</small></h3>` + facts([
+    fact(G('Map', h.IsOcean ? 'sea' : h.IsCoastal ? 'coast' : 'hamlet'), 'Kind', h.IsOcean ? 'ocean' : h.IsCoastal ? 'coastal land' : 'land'),
+    h.Biome && fact(I('biome', h.Biome.Id), 'Biome', `${h.Biome.Name.toLowerCase()}, ${h.IsFinal ? 'final' : 'estimated'}`, '', h.IsFinal ? 'wide' : 'wide minor'),
+    h.Belt && fact(G('Map', 'temperature'), 'Temperature', `${h.TemperatureC} °C`, `Climate: ${h.Belt.toLowerCase()}, ${h.TemperatureC} °C`),
+    h.Belt && fact(G('Map', 'rain'), 'Precipitation', `${n(h.PrecipitationMm)} mm`, `Precipitation: ${n(h.PrecipitationMm)} mm a year`),
+    h.HeightAtPointM != null && fact(G('Map', 'height'), 'Height', `${n(h.HeightAtPointM)} m`, `Height: ${n(h.HeightAtPointM)} m here, ${h.MeanHeightM != null ? n(h.MeanHeightM) : '–'} m mean of the hamlet`),
+    fact(G('Map', 'food'), 'Food', h.Food.toFixed(2)),
+    fact(G('Map', 'wealth'), 'Wealth', h.Wealth.toFixed(2)),
+    h.Flora.length && fact(G('Map', 'flora'), 'Flora', h.Flora.join(', '), '', 'wide'),
+    h.Fauna.length && fact(G('Map', 'fauna'), 'Fauna', h.Fauna.join(', '), '', 'wide'),
   ]);
   if (h.Resources.length)
-    html += '<h3>Resources</h3>' + line(h.Resources.map(r =>
-      chip('resource', r.Id, resourceTip(r), r.Amount.toFixed(2), r.Deposit ? 'deposit' : '')));
+    html += '<h3>Resources</h3>' + facts(h.Resources.map(r =>
+      fact(I('resource', r.Id), iconSet.resource[r.Id]?.Name ?? r.Id, r.Amount.toFixed(2), resourceTip(r), r.Deposit ? 'deposit' : '')));
   return html;
 }
 

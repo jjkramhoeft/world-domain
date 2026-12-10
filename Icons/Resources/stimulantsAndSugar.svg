@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <title>Stimulants &amp; sugar</title>
-  <path d="M6 14h16V20c0 3.73-3.33 6.67-8 6.67s-8-2.93-8-6.67z" fill="currentColor" fill-opacity=".2"/>
-  <path d="M22 15.33H24a3.33 3.33 0 0 1 0 6.67h-2.53"/>
-  <path d="M10.67 10c-1.33-1.6 1.33-3.07 0-4.67M16.67 10c-1.33-1.6 1.33-3.07 0-4.67"/>
+  <path d="M6 14H22V20C22 23.5 18.5 26.5 14 26.5S6 23.5 6 20z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M22 15.5H24A3.5 3.5 0 0 1 24 22H21.5"/>
+  <path d="M10.5 10C9.5 8.5 12 7 10.5 5.5M16.5 10C15.5 8.5 18 7 16.5 5.5"/>
 </svg>
