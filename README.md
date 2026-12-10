@@ -58,7 +58,7 @@ travel network for the villages no road passes, and the tools and the emblems of
 | --- | --- | --- |
 | `WorldDomain` | `model` | The domain model: the entities (`Kingdom`, `County`, `Hamlet`, `Prospect`, `Faction`, `Settlement`, `TravelRoute`, `Household`, `Person`, `Looks`, `Stats`), the reference data in `model/static`, the foundation and the Parameter Set. No generation logic |
 | `WorldGenerator` | `WorldGenerator` | The algorithms of docs/map-generation.md and docs/society-generation.md, one folder per layer. `World` is the entry point |
-| `Icons` | `Icons` | An SVG icon for every race, biome and resource, one file per value: `IconSet` gives the icon of a value |
+| `Icons` | `Icons` | An SVG icon for every race, biome, resource, ability and facet, one file per value: `IconSet` gives the icon of a value |
 | `MapDemo` | `MapDemo` | The demo app: a web map viewer on top of the generator, and a page that shows the icons |
 | `WorldGenerator.Tests` | `WorldGenerator.Tests` | Tests of the generator and of the icon set |
 
@@ -122,7 +122,7 @@ Most values have a description and a lore: the texts a picture is to be drawn fr
 The reference data belongs to the generator like the algorithms do: derived data depends on it,
 so after phase 1 a change to a list that changes derived data is a new generator version.
 
-Every race, biome and resource has an icon: an SVG file in the project `Icons`, in the folder of its list and named by
+Every race, biome, resource, ability and facet has an icon: an SVG file in the project `Icons`, in the folder of its list and named by
 the id of the value, such as `Icons/Biomes/tundra.svg`. An icon is 32 by 32 and has no color of its own: it is drawn in
 `currentColor`, so it takes the text color of the place it is shown in. `IconSet.Svg(Biome.Tundra)` gives the SVG
 document. No generation rule reads an icon. [Icons/index.html](Icons/index.html) shows them all: open it in a browser,
@@ -617,8 +617,8 @@ Then open http://localhost:5288. The map pans by dragging and zooms with the whe
   travel network on, it shows the settlement of the hamlet with its persons. With Households on, it lists the
   households of that settlement and every person of them, with age, vocation, looks and stats.
 
-The link under the title opens http://localhost:5288/icons.html: the icon of every race, biome and resource, at a size
-from 16 to 96. With the tint on, a race stands on its first favourite color and a biome on its map color.
+The link under the title opens http://localhost:5288/icons.html: the icon of every race, biome, resource, ability and facet, at
+a size from 16 to 96. With the tint on, a race stands on its first favourite color and a biome on its map color.
 
 A kingdom is only taken as far as something asks for. The height map is built for the Height base map, the hillshade
 and the final biomes. The Prospects and the names plan the kingdom, which builds its height map too. The travel network

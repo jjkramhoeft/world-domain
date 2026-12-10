@@ -6,7 +6,7 @@ using model;
 
 namespace WorldGenerator.Tests;
 
-/// <summary>The icon set holds exactly one well-formed icon for every race, biome and resource.</summary>
+/// <summary>The icon set holds exactly one well-formed icon for every race, biome, resource, ability and facet.</summary>
 public class IconTests
 {
     private static readonly XNamespace Svg = "http://www.w3.org/2000/svg";
@@ -17,20 +17,26 @@ public class IconTests
         foreach (var race in Race.All) data.Add(IconSet.Races, race.Id, race.Name);
         foreach (var biome in Biome.All) data.Add(IconSet.Biomes, biome.Id, biome.Name);
         foreach (var resource in Resource.All) data.Add(IconSet.Resources, resource.Id, resource.Name);
+        foreach (var ability in Ability.All) data.Add(IconSet.Abilities, ability.Id, ability.Name);
+        foreach (var facet in Facet.All) data.Add(IconSet.Facets, facet.Id, facet.Name);
         return data;
     }
 
     private static string Read(string folder, string id) =>
         folder == IconSet.Races ? IconSet.Svg(Race.FromId(id))
         : folder == IconSet.Biomes ? IconSet.Svg(Biome.FromId(id))
-        : IconSet.Svg(Resource.FromId(id));
+        : folder == IconSet.Resources ? IconSet.Svg(Resource.FromId(id))
+        : folder == IconSet.Abilities ? IconSet.Svg(Ability.FromId(id))
+        : IconSet.Svg(Facet.FromId(id));
 
     [Fact]
-    public void TheFilesAreTheValuesOfTheThreeLists()
+    public void TheFilesAreTheValuesOfTheLists()
     {
         var expected = Race.All.Select(r => $"{IconSet.Races}/{r.Id}")
             .Concat(Biome.All.Select(b => $"{IconSet.Biomes}/{b.Id}"))
             .Concat(Resource.All.Select(r => $"{IconSet.Resources}/{r.Id}"))
+            .Concat(Ability.All.Select(a => $"{IconSet.Abilities}/{a.Id}"))
+            .Concat(Facet.All.Select(f => $"{IconSet.Facets}/{f.Id}"))
             .Order(StringComparer.Ordinal);
 
         Assert.Equal(expected, IconSet.Files);

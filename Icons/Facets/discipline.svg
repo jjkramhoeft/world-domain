@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Discipline</title>
+  <path d="M10 4v4c0 3.5 6 5.5 6 8 0 2.5-6 4.5-6 8v4h12v-4c0-3.5-6-5.5-6-8 0-2.5 6-4.5 6-8V4z" fill="currentColor" fill-opacity=".2"/>
+  <path d="M7.5 4h17M7.5 28h17"/>
+  <path d="M13 25c1-1.3 2-2 3-2s2 .7 3 2"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Agility</title>
+  <circle cx="20" cy="6" r="2.67" fill="currentColor" fill-opacity=".2"/>
+  <path d="M18 11l-4 8M18 11l5 3 3-2M18 11l-6 .5-3 4M14 19l6 3-1 6M14 19l-3 4.5-6 1"/>
+  <path d="M3 9h4M2 14h3"/>
+</svg>

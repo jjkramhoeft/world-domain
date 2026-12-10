@@ -15,6 +15,8 @@
     <EmbeddedResource Include="Races\*.svg" LogicalName="Icons.Races.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Biomes\*.svg" LogicalName="Icons.Biomes.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\*.svg" LogicalName="Icons.Resources.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Abilities\*.svg" LogicalName="Icons.Abilities.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Facets\*.svg" LogicalName="Icons.Facets.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

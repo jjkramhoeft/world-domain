@@ -5,9 +5,9 @@ using model;
 namespace Icons;
 
 /// <summary>
-/// The icons of the reference data: one SVG file for every <see cref="Race"/>, <see cref="Biome"/>
-/// and <see cref="Resource"/>, in the folder of its list and named by the id of the value
-/// (<c>Races/elf.svg</c>). The files are embedded in the assembly.
+/// The icons of the reference data: one SVG file for every <see cref="Race"/>, <see cref="Biome"/>,
+/// <see cref="Resource"/>, <see cref="Ability"/> and <see cref="Facet"/>, in the folder of its list
+/// and named by the id of the value (<c>Races/elf.svg</c>). The files are embedded in the assembly.
 /// <para>
 /// Every icon is drawn the same way: a size and a view box of 32 by 32, lines of width 2 with round caps and
 /// joins, and <c>currentColor</c> as the only color, with a fill of 20 % of it as a tone. So an
@@ -20,6 +20,8 @@ public static class IconSet
     public const string Races = "Races";
     public const string Biomes = "Biomes";
     public const string Resources = "Resources";
+    public const string Abilities = "Abilities";
+    public const string Facets = "Facets";
 
     private const string Prefix = "Icons.";
     private const string Suffix = ".svg";
@@ -35,6 +37,12 @@ public static class IconSet
 
     /// <summary>The SVG document of the icon of a resource.</summary>
     public static string Svg(Resource resource) => Read(Resources, resource.Id);
+
+    /// <summary>The SVG document of the icon of an ability.</summary>
+    public static string Svg(Ability ability) => Read(Abilities, ability.Id);
+
+    /// <summary>The SVG document of the icon of a facet.</summary>
+    public static string Svg(Facet facet) => Read(Facets, facet.Id);
 
     /// <summary>
     /// Every icon file of the set as "folder/id", such as "Races/elf": what the tests hold against

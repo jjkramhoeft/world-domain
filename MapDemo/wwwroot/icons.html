@@ -34,7 +34,7 @@
 <body>
 <header>
   <h1>Icons</h1>
-  <p class="sub">The icon of every race, biome and resource, from the <code>Icons</code> project. <a href="/">Back to the map</a></p>
+  <p class="sub">The icon of every race, biome, resource, ability and facet, from the <code>Icons</code> project. <a href="/">Back to the map</a></p>
   <div class="controls">
     <label><input type="checkbox" id="tint">Tint</label>
     <label>Size
@@ -53,7 +53,8 @@
 <script>
   // An icon has no color of its own: it takes the text color of the place it is shown in. With the
   // tint on, a race stands on its first favourite color and a biome on its map color, in black or
-  // white ink by which reads best; a resource has no color.
+  // white ink by which reads best; a resource, an ability and a facet have no color. An ability
+  // and a facet show what they say about a person when pointed at.
   const sets = document.getElementById('sets');
   const tint = document.getElementById('tint');
   const size = document.getElementById('size');
@@ -66,6 +67,7 @@
     for (const icon of icons) {
       const figure = document.createElement('figure');
       figure.dataset.color = icon.Color ?? '';
+      if (icon.Description) figure.title = icon.LowEnd ? `${icon.Description} From ${icon.LowEnd} to ${icon.HighEnd}.` : icon.Description;
       figure.innerHTML = icon.Svg;                 // The set of this server: its own files.
       const caption = document.createElement('figcaption');
       caption.textContent = icon.Name;
@@ -104,6 +106,8 @@
       show('Races', data.Races);
       show('Biomes', data.Biomes);
       show('Resources', data.Resources);
+      show('Abilities', data.Abilities);
+      show('Facets', data.Facets);
       apply();
     })
     .catch(error => {

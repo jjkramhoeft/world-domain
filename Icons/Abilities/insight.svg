@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Insight</title>
+  <path d="M3 18c3.5-5 7.8-7.5 13-7.5s9.5 2.5 13 7.5c-3.5 5-7.8 7.5-13 7.5S6.5 23 3 18z"/>
+  <circle cx="16" cy="18" r="4" fill="currentColor" fill-opacity=".2"/>
+  <circle cx="16" cy="18" r="1.2" fill="currentColor" stroke="none"/>
+  <path d="M16 3v3.5M8 5l1.5 3M24 5l-1.5 3"/>
+</svg>
