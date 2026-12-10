@@ -14,9 +14,9 @@ public class PeopleTests(SettledWorld shared)
 
     /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
-    [InlineData(0, 0, "B4EC4F806A2C0DE77B136AB8730020BFEFD7D51891E7DFFC4509DC1B76CD1689")]
-    [InlineData(1, 0, "2620005ABA224B658930913B734733C0D871B6534CB302A7B82FC5A879B3FEAC")]
-    [InlineData(-2, 3, "F317176F11B8ECFC059B36DDDBBB0E3CFD8FF829DCCE1EFE2ECD69AE1A218E4F")]
+    [InlineData(0, 0, "9B7703C2C23E7742251D0E617F417C285309B6AC2CC86DCBBA54B6F59F1A69B7")]
+    [InlineData(1, 0, "908D0CF592222EE9EB89D6F242B5D37801063444A71B8BD300EE2E5980713AC5")]
+    [InlineData(-2, 3, "4E65584595BD0EE3D9B867692454474C8B38174EDABD66B0C2FC1C4032652612")]
     public void A_peopled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, PeopleDigest.Hash(SharedWorld, new KingdomId(i, j)));
@@ -132,6 +132,80 @@ public class PeopleTests(SettledWorld shared)
                     if (looks.NaturalHairColor is { } hair) Assert.Contains(hair, person.Race.HairColors);
                     Assert.Equal(looks.Outfit is null, looks.OutfitMainColor is null);
                 })));
+    }
+
+    [Fact]
+    public void Every_person_has_stats_within_their_ranges()
+    {
+        Assert.All(Kingdoms, kingdom =>
+            Assert.All(kingdom.Persons, person =>
+            {
+                var stats = person.Stats;
+                Assert.NotNull(stats);
+                Assert.Same(LifeStage.Of(person.Age), stats.LifeStage);
+                foreach (var ability in Ability.All)
+                {
+                    Assert.InRange(stats.Grown(ability), Ability.Lowest, Ability.Highest);
+                    // What a person has at its age follows from what it has fully grown.
+                    Assert.Equal(StatsRules.AbilityAt(ability, stats.Grown(ability), stats.LifeStage), stats.Of(ability));
+                }
+                Assert.All(Facet.All, facet => Assert.InRange(stats.Of(facet), Facet.Lowest, Facet.Highest));
+                Assert.All(Conviction.All, conviction => Assert.InRange(stats.Of(conviction), Conviction.Lowest, Conviction.Highest));
+
+                Assert.InRange(stats.GrownHeightCm, 60, 260);
+                Assert.Equal(StatsRules.HeightAt(stats.GrownHeightCm, person.Age), stats.HeightCm);
+                Assert.Equal(StatsRules.WeightAt(stats.GrownWeightKg, stats.GrownHeightCm, person.Age), stats.WeightKg);
+                Assert.True(stats.HeightCm <= stats.GrownHeightCm && stats.WeightKg <= stats.GrownWeightKg);
+                if (person.Age >= StatsRules.GrownAge)
+                    Assert.Equal((stats.GrownHeightCm, stats.GrownWeightKg), (stats.HeightCm, stats.WeightKg));
+            }));
+    }
+
+    /// <summary>
+    /// The stats have streams of their own. A world whose vocations train nothing and whose
+    /// persons draw nothing has the same persons, each with the stats its race, its sex and the
+    /// faction of its household give.
+    /// </summary>
+    [Fact]
+    public void Without_a_draw_the_stats_are_what_the_lists_and_the_parameters_say()
+    {
+        var parameters = ParameterSet.Default;
+        parameters = parameters with
+        {
+            People = parameters.People with
+            {
+                AbilitySpread = 0, FacetSpread = 0, ConvictionSpread = 0, HeightSpread = 0, BuildSpread = 0,
+                MainAbilityBonus = 0, SecondaryAbilityBonus = 0,
+            },
+        };
+        var id = new KingdomId(0, 0);
+        var plain = World.Create(Seed.DefaultText, parameters).Advance(id, KingdomStage.Peopled);
+        var reference = SharedWorld.Advance(id, KingdomStage.Peopled);
+
+        Assert.Equal(reference.Persons.Select(p => (p.Id, p.Name, p.Age, p.Vocation)), plain.Persons.Select(p => (p.Id, p.Name, p.Age, p.Vocation)));
+        Assert.All(plain.Households, household =>
+        {
+            var faction = household.Faction is { } f ? plain.Factions.Single(x => x.Id == f) : null;
+            Assert.All(household.Persons, person =>
+            {
+                var (stats, race) = (person.Stats!, person.Race);
+                foreach (var ability in Ability.All)
+                    Assert.Equal(
+                        7 + race.AbilityLeaning.GetValueOrDefault(ability) + (ability == Ability.Might && person.Sex == Sex.Male ? 1 : 0),
+                        stats.Grown(ability));
+                foreach (var facet in Facet.All)
+                    Assert.Equal(Facet.Middle + race.FacetLeaning.GetValueOrDefault(facet), stats.Of(facet));
+                foreach (var conviction in Conviction.All)
+                    Assert.Equal(
+                        Math.Clamp(
+                            race.ConvictionLeaning.GetValueOrDefault(conviction)
+                            + (person.Vocation?.ConvictionLeaning.GetValueOrDefault(conviction) ?? 0)
+                            + (faction?.Type.Conviction == conviction ? 15 : 0),
+                            Conviction.Lowest, Conviction.Highest),
+                        stats.Of(conviction));
+                Assert.Equal((int)Math.Floor(race.HeightCm * (person.Sex == Sex.Female ? 0.93 : 1) + 0.5), stats.GrownHeightCm);
+            });
+        });
     }
 
     [Fact]

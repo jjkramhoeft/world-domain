@@ -44,6 +44,9 @@ public class Person
     /// <summary>The looks of the person: its portrait components (society-generation.md section 9), drawn with the person.</summary>
     public Looks? Looks { get; init; }
 
+    /// <summary>The stats of the person: its abilities, facets, convictions, height and weight (society-generation.md section 10), drawn with the person.</summary>
+    public Stats? Stats { get; init; }
+
     /// <summary>The given name and the surname.</summary>
     public string Name => GivenName + " " + Surname;
 

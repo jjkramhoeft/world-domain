@@ -15,6 +15,11 @@ values and the height modifiers here are those of `Race.All` (`model/static/Race
 what the list does not need: the looks, the history, the way of life, the
 vocations and the factions of each race. That part is material for sections 4 to 9 of
 society-generation.md and binds nothing yet.
+The height, the build and the leanings of a race in the stats of its persons
+(society-generation.md section 10 and Appendix A) are read from its entry here: the height
+and the build from the line "Looks" and the part "Appearance", the abilities and the
+facets from the hidden trait and what it does to the way of life, and the convictions from
+the parts "Way of life" and "Factions". They are in `Race.All` and not in this document.
 [adding-a-race.md](adding-a-race.md) lists what must change with the list.
 
 The biome weights are judgement. The shares they give are measured on 1,079 kingdoms (see

@@ -31,6 +31,53 @@ public class StaticTypeTests
             ThermalBelt.All);
     }
 
+    /// <summary>The stats of a person hold one small number per ability, facet and conviction, by their place.</summary>
+    [Fact]
+    public void The_life_stages_cover_every_age_youngest_first()
+    {
+        Assert.Equal(0, LifeStage.All[0].FirstAge);
+        Assert.Equal(int.MaxValue, LifeStage.All[^1].LastAge);
+        for (var age = 0; age <= 120; age++)
+        {
+            var stage = LifeStage.Of(age);
+            Assert.InRange(age, stage.FirstAge, stage.LastAge);
+        }
+        Assert.Same(LifeStage.Infant, LifeStage.Of(-1));
+        Assert.All(LifeStage.All, stage => Assert.All(AbilityGroup.All, group => Assert.True(stage.Factor(group) > 0)));
+        // A portrait is drawn from the description of the stage.
+        Assert.All(LifeStage.All, stage => Assert.False(string.IsNullOrWhiteSpace(stage.Description)));
+        Assert.Equal(LifeStage.All.Count, LifeStage.All.Select(stage => stage.Description).Distinct().Count());
+    }
+
+    /// <summary>The human races differ in body and in convictions only (society-generation.md section 10).</summary>
+    [Fact]
+    public void A_human_race_leans_no_ability_and_no_facet()
+    {
+        Assert.All(Race.All.Where(r => r.Human), race =>
+        {
+            Assert.Empty(race.AbilityLeaning);
+            Assert.Empty(race.FacetLeaning);
+        });
+        Assert.All(Race.All, race =>
+        {
+            Assert.All(race.AbilityLeaning.Values, v => Assert.InRange(v, -Race.MostAbilityLeaning, Race.MostAbilityLeaning));
+            Assert.All(race.FacetLeaning.Values, v => Assert.InRange(v, -Race.MostFacetLeaning, Race.MostFacetLeaning));
+            Assert.All(race.ConvictionLeaning.Values, v => Assert.InRange(v, -Race.MostConvictionLeaning, Race.MostConvictionLeaning));
+            Assert.True(race.HeightCm > 0 && race.Build > 0);
+        });
+    }
+
+    [Fact]
+    public void A_vocation_trains_two_abilities_and_a_faction_type_stands_for_a_conviction()
+    {
+        Assert.All(Vocation.All, vocation =>
+        {
+            Assert.NotSame(vocation.MainAbility, vocation.SecondaryAbility);
+            Assert.All(vocation.ConvictionLeaning.Values, v => Assert.InRange(v, -Vocation.MostConvictionLeaning, Vocation.MostConvictionLeaning));
+        });
+        Assert.Equal(FactionType.All.Count, FactionType.All.Select(t => t.Conviction).Distinct().Count());
+    }
+
     [Fact]
     public void In_finds_a_value_among_others_and_never_null()
     {

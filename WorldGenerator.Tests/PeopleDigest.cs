@@ -6,7 +6,7 @@ namespace WorldGenerator.Tests;
 
 /// <summary>
 /// Everything the Housed and the Peopled stage make for one kingdom, written out as text: its
-/// households, and every person of them with its family links and its looks. Two kingdoms with
+/// households, and every person of them with its family links, its looks and its stats. Two kingdoms with
 /// the same digest are the same in every value.
 /// </summary>
 /// <remarks>
@@ -31,11 +31,16 @@ public static class PeopleDigest
         foreach (var p in kingdom.Persons)
         {
             var l = p.Looks!;
+            var s = p.Stats!;
             Line(o, $"PER {p.Household.Slot}/{p.Slot} {p.GivenName} {p.Surname} {p.Race.Id} {p.Sex.Id} {p.Age} {p.Role.Id} {p.Vocation?.Id ?? "-"}"
                 + $" {Slot(p.Spouse)} {Slot(p.Father)} {Slot(p.Mother)}"
                 + $" | {l.SkinColor?.Id ?? "-"} {l.EyeColor?.Id ?? "-"} {l.HairColor?.Id ?? "-"} {l.NaturalHairColor?.Id ?? "-"}"
                 + $" {l.Hairstyle?.Id ?? "-"} {l.Outfit?.Id ?? "-"} {l.OutfitMainColor?.Id ?? "-"} {l.OutfitAccentColor?.Id ?? "-"}"
-                + $" [{string.Join(",", l.Accessories.Select(a => a.Id))}]");
+                + $" [{string.Join(",", l.Accessories.Select(a => a.Id))}]"
+                + $" | {s.LifeStage.Id} {s.GrownHeightCm}/{s.HeightCm}cm {s.GrownWeightKg}/{s.WeightKg}kg"
+                + $" A {string.Join(",", Ability.All.Select(a => $"{s.Grown(a)}/{s.Of(a)}"))}"
+                + $" F {string.Join(",", Facet.All.Select(s.Of))}"
+                + $" C {string.Join(",", Conviction.All.Select(s.Of))}");
         }
         return o.ToString();
     }

@@ -20,7 +20,7 @@ of the tests are set again (step 3). After phase 1 it is a new generator version
 
 ## 1. Decide what the race is
 
-A race is sixteen things, the arguments of its value:
+A race is twenty-one things, the arguments of its value:
 
 | Argument | What to decide |
 |---|---|
@@ -40,6 +40,11 @@ A race is sixteen things, the arguments of its value:
 | `skinColors` | Optional. The skin colors a person of the race can have, the commonest first: values of `SkinColor`. Not set, the looks of its persons hold no skin color. |
 | `eyeColors` | Optional. The same for the eyes: values of `EyeColor`. |
 | `hairColors` | Optional. The same for the hair before it greys: values of `HairColor`. A race without hair has none. |
+| `heightCm` | Optional. The height of a grown man of the race, in cm. Not set, it is 172. |
+| `build` | Optional. The weight of a grown person in kg per square metre of its height: 20 slight, 23 middling, 27 stout. Not set, it is 23. |
+| `abilities` | Optional. How the race leans the abilities of its persons, −3 to 3 for the abilities it names. A human race names none. |
+| `facets` | Optional. How the race leans the facets of its persons, −20 to 20 for the facets it names. A human race names none. |
+| `convictions` | Optional. How the race leans the convictions of its persons, −20 to 20 for the convictions it names. |
 
 **The frequencies.** By the plain shares, the races share a hamlet in proportion
 to their frequency in its biome. Only the proportions between the races within one biome
@@ -182,6 +187,16 @@ drawn from these lists in the Peopled stage (section 9.7): a person of a race th
 nowhere has no hairstyle, no outfit and no accessory, and one whose race lists no colors
 has none. The favourite colors of the race are the commonest colors of its outfits.
 
+**The stats.** The stats of every person are drawn in the Peopled stage
+(society-generation.md section 10). A race gives its persons their height and their build,
+and leans the abilities, the facets and the convictions it names: values of `Ability`,
+`Facet` and `Conviction`. An ability of 7 is the average of a grown person of a human
+race, so a leaning of 2 is a people that is known for it, and 3 is the most. Read the
+height and the build from the looks of the race, the abilities and the facets from what
+sets its body apart, and the convictions from its way of life. The human races differ in
+body and in convictions only: a race with `human: true` that leans an ability or a facet
+stops the program.
+
 **What a new race does to the world.** Adding a race does not change
 how many persons the land could feed. It changes how the land is shared: the new race takes
 its share from the races already there. The one exception is land where nobody lived before.
@@ -237,6 +252,10 @@ A world is generated with a new race once the race has two things:
        skinColors: [SkinColor.VeryFairCool],
        eyeColors: [EyeColor.Grey],
        hairColors: [HairColor.SilverWhite],
+       heightCm: 178, build: 21,
+       abilities: new Dictionary<Ability, int> { [Ability.Magic] = 2, [Ability.Might] = -1 },
+       facets: new Dictionary<Facet, int> { [Facet.Curiosity] = 10 },
+       convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 15 },
        description: "To be written.",
        lore: "To be written.");
    ```
@@ -274,8 +293,9 @@ and no hamlet lies above 2,000 m.
 
 A race is in the list once, does not list itself, and does not list the same race as both
 appreciated and hated. The program stops on an id that stands twice, on a habitat weight
-outside 0 to 3, on a leaning that is missing or outside 0 to 3, and on an appreciated or
-hated id that no race has, the last only when the relations are first read. Nothing
+outside 0 to 3, on a leaning that is missing or outside 0 to 3, on a leaning in the
+stats outside its range, on a human race that leans an ability or a facet, and on an
+appreciated or hated id that no race has, the last only when the relations are first read. Nothing
 checks the rest. Taking a race out of the world means taking its value out of `Race`: the
 compiler then points at every list that names it, and the appreciated and hated ids of
 the other races are searched by hand.
@@ -293,7 +313,7 @@ Do step 2 first and look at the numbers. Then change these together:
 | [society-generation.md](society-generation.md) section 2 | Update the count in the parameter table ("28") and the list of names below it. |
 | [society-generation.md](society-generation.md) section 5.3 | Add the row of the race to the table of lexicons, and update the count of 28. |
 | [society-generation.md](society-generation.md) sections 9.2 and 9.6 | Add the row of the race to the table of colors and to the table of what each race wears, and update the counts of the lists that grew. |
-| [society-generation.md](society-generation.md) Appendix A | Add the row to the table. Update the height modifier table and the note below it ("The other 23 races have none"). Add the row to the table of leanings and to the table of appreciated and hated races, and the name to the rows of the races that list it. Add the row to the table of favourite colors, and the name to its row in the table of name styles. Update the counts of the name styles in section 2. |
+| [society-generation.md](society-generation.md) Appendix A | Add the row to the table. Update the height modifier table and the note below it ("The other 23 races have none"). Add the row to the table of leanings and to the table of appreciated and hated races, and the name to the rows of the races that list it. Add the row to the table of favourite colors and to the table of heights, builds and leanings, and the name to its row in the table of name styles. Update the counts of the name styles in section 2. |
 | [races-basis.md](races-basis.md) | Add the entry of the race, its row in the list and in the habitat table, and the counts at the top. |
 | [README.md](../README.md), Race | Update the count ("the 28 values of `Race`") and the number of human peoples. |
 | [map-generation-research.md](map-generation-research.md) section 10.7 | Update the count of 28 and say where the weights of the new race come from. |

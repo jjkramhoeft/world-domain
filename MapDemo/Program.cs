@@ -240,6 +240,33 @@ namespace MapDemo
         /// <summary>The most households of a settlement the inspection lists.</summary>
         public const int MaxHouseholdsShown = 25;
 
+        /// <summary>A facet this far from the middle, and a conviction this far from 0, is named in the line of a person.</summary>
+        private const int MarkedFacet = 25, MarkedConviction = 25;
+
+        /// <summary>The body and the abilities of a person as one line: its height, its weight and its ten abilities at its age.</summary>
+        private static string DescribeAbilities(Stats stats) =>
+            $"{stats.HeightCm} cm, {stats.WeightKg} kg; " + string.Join(", ", Ability.All.Select(a => $"{a.Name.ToLowerInvariant()} {stats.Of(a)}"));
+
+        /// <summary>
+        /// How a person acts and what it believes as one line: the facets that stand far from the
+        /// middle, by the word of their end, and the convictions it holds or rejects strongly.
+        /// </summary>
+        private static string DescribeCharacter(Stats stats)
+        {
+            var facets = Facet.All
+                .Where(f => Math.Abs(stats.Of(f) - Facet.Middle) >= MarkedFacet)
+                .Select(f => stats.Of(f) < Facet.Middle ? f.LowEnd : f.HighEnd);
+            var holds = Conviction.All.Where(c => stats.Of(c) >= MarkedConviction).Select(c => c.Name.ToLowerInvariant()).ToList();
+            var rejects = Conviction.All.Where(c => stats.Of(c) <= -MarkedConviction).Select(c => c.Name.ToLowerInvariant()).ToList();
+            var parts = new List<string?>
+            {
+                string.Join(", ", facets),
+                holds.Count > 0 ? "holds " + string.Join(", ", holds) : null,
+                rejects.Count > 0 ? "rejects " + string.Join(", ", rejects) : null,
+            };
+            return string.Join("; ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
+        }
+
         /// <summary>The looks of a person as one line: what a portrait is to show.</summary>
         private static string DescribeLooks(Looks looks)
         {
@@ -466,6 +493,8 @@ namespace MapDemo
                                     Race = p.Race.Name,
                                     Vocation = p.Vocation?.Name,
                                     Looks = p.Looks is null ? null : DescribeLooks(p.Looks),
+                                    Abilities = p.Stats is null ? null : DescribeAbilities(p.Stats),
+                                    Character = p.Stats is null ? null : DescribeCharacter(p.Stats),
                                 }),
                             }),
                         },

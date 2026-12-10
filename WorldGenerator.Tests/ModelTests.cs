@@ -14,6 +14,7 @@ public class ModelTests
     [
         typeof(Kingdom), typeof(County), typeof(Hamlet), typeof(Prospect), typeof(Faction),
         typeof(Settlement), typeof(TravelRoute), typeof(Household), typeof(Person), typeof(Looks),
+        typeof(Stats),
     ];
 
     [Fact]

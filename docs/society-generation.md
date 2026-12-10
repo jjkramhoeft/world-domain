@@ -1,8 +1,8 @@
 # How the society is generated
 
 This document describes how the map is populated: the races, the potential population, the
-factions, the cities, towns and villages, the households and the persons, with their vocations and
-their looks. It is the specification of the society generation, as
+factions, the cities, towns and villages, the households and the persons, with their vocations,
+their looks and their stats. It is the specification of the society generation, as
 [map-generation.md](map-generation.md) is of the map. The [readme](../README.md) defines
 the concepts and holds the names, and the names in this document follow the readme.
 
@@ -13,7 +13,9 @@ or a village (section 5.1), the cities, towns and villages of a kingdom with the
 (section 5.2) and their names (section 5.3), their households (section 6), the persons of
 the households (section 7), the tools of the vocations (section 8.1) and the looks of the
 persons (section 9): the portrait components, which are the lists of the reference data
-that the looks are picked from, and the draw of the looks of every person (section 9.7).
+that the looks are picked from, and the draw of the looks of every person (section 9.7),
+and the stats of the persons (section 10): their abilities, facets, convictions, height
+and weight.
 The rest of sections 8 and 9 holds what is decided and what is still open.
 
 Where this document says "the reference data", it means the lists of `model/static`, each
@@ -40,6 +42,7 @@ Sections 2 and 3 and Appendix A were section 19 and Appendix E of map-generation
 7. [Persons](#7-persons)
 8. [Vocations](#8-vocations)
 9. [Looks](#9-looks)
+10. [Stats](#10-stats)
 
 Appendices: [A. The default races](#appendix-a-the-default-races) ·
 [B. Source material](#appendix-b-source-material)
@@ -60,10 +63,11 @@ and the travel network are its inputs.
 | The name of a kingdom | Planned | Specified and implemented (section 4.10): from the kingdom-name generator |
 | Cities, towns and villages | Settled; their races and their names Planned | Specified and implemented: the races of a city, a town or a village (section 5.1), which Prospects get one and how many persons live in each (section 5.2), and the name of each (section 5.3). A third of the persons live in the cities, a third in the towns and a third in the villages |
 | Households | Housed | Specified and implemented (section 6): the households of the factions, then the others of the cities, the towns and the villages. Every person of a kingdom lives in one |
-| Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation and looks |
+| Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation, looks and stats |
 | Vocations | Peopled | The list is in the reference data. Every person gets a vocation by the rule of section 7, in a village with the work of the land at its full share. The rules of a place are decided in part and not specified (section 8) |
 | Tools | none: a list in the reference data | Specified (section 8.1): the tools of each vocation and their emblem weights. Nothing draws a tool yet |
 | Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the six lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colors of its father or its mother |
+| Stats | Peopled; the abilities, the facets, the convictions and the life stages none: lists in the reference data | Specified and implemented (section 10): the abilities, the facets, the convictions, the height and the weight of every person |
 
 ### 1.1 What holds for every step
 
@@ -102,7 +106,7 @@ Stub → Pending → Realised
 
 - A **Stub** holds every gameplay-relevant fact of the entity at the start of play, and
   is derived data. For a person: name,
-  age, sex, vocation, role, family links, faction membership, home and looks.
+  age, sex, vocation, role, family links, faction membership, home, looks and stats.
 - **Pending** means the authoring by LLM or diffusion model is in flight. On failure the
   entity returns to Stub.
 - **Realised** adds the authored presentation only. For a person: the textual
@@ -161,6 +165,13 @@ expected to change late in phase 2, and a race is added or changed by editing th
   colors and the hair colors a person of the race can have, the commonest first
   (section 9.2). A race that lists none of a kind has persons without that component: the
   Noonfolk list no hair color, since they have no hair. No rule reads the lists yet.
+- A **height** and a **build**: the height of a grown man of the race in cm, and the
+  weight of a grown person in kg per square metre of its height. The height and the weight
+  of a person are drawn around them (section 10). A race that names neither has 172 cm
+  and 23.
+- Its **leanings in the stats** of its persons (section 10): −3 to 3 for the abilities it
+  names, −20 to 20 for the facets it names and −20 to 20 for the convictions it names. A
+  human race names no ability and no facet. A race that names none leans nothing.
 - A **description** and a **lore**. The description says what a person of the race looks
   like: build, skin, hair, eyes, dress and the marks that tell the race apart. The lore
   says where the race comes from and what it tells about itself. A portrait is drawn from
@@ -180,6 +191,7 @@ expected to change late in phase 2, and a race is added or changed by editing th
 | Leanings to the types of faction | One row per race (Appendix A) |
 | Appreciated and hated races | Two lists per race (Appendix A) |
 | Favourite colors | Three or four per race (Appendix A) |
+| Heights, builds and leanings in the stats | One row per race (Appendix A) |
 
 The default list was decided on 2026-11-15. It holds:
 
@@ -210,7 +222,8 @@ Open:
   (collected in races-basis.md, "What the entries ask for that a race cannot say yet").
 - A presence per race, so that a race clusters in some kingdoms. A kingdom holds six races
   (section 3.3), but the turns spread a minority race evenly over the world.
-- Size, lifespan and fertility per race.
+- Lifespan and fertility per race. A race has a height and a build since 2026-12-10
+  (section 10).
 - The factors per vocation, the switch for the division of work by sex and whether the
   race keeps slaves. They are decided in section 8 and are not in the reference data yet.
 
@@ -487,7 +500,8 @@ and a `Lore` for each value of a fixed set: `FactionType` (the six types above),
 `FactionForm` (the forms of section 4.2), `SettlementKind` (the city, the town and the
 village, section 5.2) and `SettlementTier` (countryside, town, city and capital, section 8). The
 lists hold texts only: no rule reads them, and the rules alone decide the type and the
-form of a faction and what a place is. They are what a picture or a text of a faction or
+form of a faction and what a place is. One fact of `FactionType` is read: the conviction
+the type stands for (section 10). They are what a picture or a text of a faction or
 a place is made from. The default description of a type is its line "Bound by" above, and
 that of a form its one line in `model/static/FactionForm.cs` ("A ruling house" for
 the crown). The descriptions of the kinds of settlement and of the tiers are written in
@@ -1842,7 +1856,8 @@ since every person lives in a city, a town or a village (section 5.2). The Stub 
 name, sex, age, race, vocation, role, family links and its household. The household gives
 the home, the wealth and the faction. The role is the position in the household for now.
 The Stub also holds the looks of the person (section 9): they are drawn with the person,
-by the rule of section 9.7. The textual description, the history and the portrait are
+by the rule of section 9.7. And it holds the stats of the person (section 10): its
+abilities, facets and convictions, its height and its weight, drawn after the looks. The textual description, the history and the portrait are
 authored (section 1.2).
 
 | Parameter | Default |
@@ -1872,7 +1887,8 @@ ages and their vocations) and 0x4e02 (the name of a person), keyed as in section
 `key(0x4e01, household slot, 0)` gives the stream of a household and
 `key(0x4e02, household slot, person slot)` the stream of the name of one person. So a
 household is drawn from a stream of its own, and no household depends on another. The
-looks of the persons take the purposes 0x4e03 and 0x4e04 (section 9.7).
+looks of the persons take the purposes 0x4e03 and 0x4e04 (section 9.7), and their stats
+0x4e05 to 0x4e09 (section 10).
 
 **The head** has slot 0. Its sex and its age are those of the Stub of the household.
 
@@ -1980,6 +1996,7 @@ surname    = the surname of the household                      a person of the f
 | Vocation | Its vocation. None for a child, and where no vocation has a weight |
 | Spouse, father, mother | The identities of the husband or wife, the father and the mother, where they live in the household |
 | Looks | The portrait components of the person (section 9), drawn after the name (section 9.7) |
+| Stats | The abilities, the facets, the convictions, the height and the weight of the person (section 10), drawn after the looks |
 
 The home of a person is the city, town or village of its household, and its faction and its wealth
 are those of its household.
@@ -2094,6 +2111,8 @@ the guide of Hunter, the dyer of Weaver, the boatman of Sailor and the banker of
 | `Standing` | The social standing, as a range `Min` to `Max` on a scale of six: 1 outcast, 2 poor, 3 common, 4 middling, 5 wealthy, 6 ruling. The wealth of a household picks among the vocations whose standing fits it (section 7) |
 | `OnWater` | The vocation is only found in a place on water: the shipwright and the sailor. By default no |
 | `Variants` | The smaller trades the vocation covers. Each has a `Name`, a `Description` and a `Lore` |
+| `MainAbility`, `SecondaryAbility` | The two abilities the work trains: those of the sector, unless the vocation names its own (section 10) |
+| `ConvictionLeaning` | How the vocation leans the convictions of those who hold it, −15 to 15 for the convictions it names (section 10) |
 | `Description` | What the vocation is: the work a person of it does |
 | `Lore` | The standing, the customs and the quarrels of the vocation |
 
@@ -2844,6 +2863,330 @@ Open:
 
 ---
 
+## 10. Stats
+
+Stage: Peopled. The stats of a person are drawn with the person (section 7), after its
+looks. The draw reads the Stub of the person, the Stub of its household and the type of
+the faction of the household, and changes none of them. It was adopted on 2026-12-10, as
+planned in [plans/person-stats.md](plans/person-stats.md).
+
+The stats of a person say what it can do, how it tends to act and what it believes, with
+its height and its weight. They are derived data and part of the Stub of the person, like
+its looks: the person as it is at the start of play. No rule of the generation reads them
+yet.
+
+**The lists.** Four lists of the reference data, so the code knows no stat by name except
+where a rule names one (`Ability.Might`). A new entry goes last in its list.
+
+| List | Entries | What an entry is |
+|---|---|---|
+| `Ability` | 10 | What a person can do. 1 to 20, and the average grown person of a human race has 7. An ability is of a group: the body, the mind or the bearing (`AbilityGroup`) |
+| `Facet` | 10 | How a person tends to act. 0 to 100 between a low end and a high end, with 50 in the middle |
+| `Conviction` | 10 | What a person believes. −50 rejects it, 50 holds it fully, 0 is the middle |
+| `LifeStage` | 9 | A span of ages, with a factor for each group of abilities and a description for a portrait |
+
+| Ability | Covers | Group |
+|---|---|---|
+| Might | Strength and force | Body |
+| Agility | Speed and coordination of the whole body | Body |
+| Dexterity | Precise, controlled work of the hands and the fingers | Body |
+| Endurance | Stamina, health and toughness | Body |
+| Magic | The power to work magic, and how fast it comes back | Mind |
+| Wits | Reasoning, memory and learning | Mind |
+| Attunement | The bond with beasts, and the feel for land, weather and living things | Mind |
+| Insight | Perception, reading people and intuition | Mind |
+| Presence | Charm, authority and force of personality | Bearing |
+| Beauty | Looks, build and posture | Bearing |
+
+The abilities stand group by group in the list: the body, the mind, then the bearing.
+
+| Facet | At 0 | At 100 |
+|---|---|---|
+| Boldness | Timid | Reckless |
+| Greed | Generous | Grasping |
+| Honesty | Deceitful | Candid |
+| Compassion | Cruel | Kind |
+| Sociability | Reclusive | Gregarious |
+| Temper | Calm | Volatile |
+| Discipline | Lazy | Diligent |
+| Curiosity | Incurious | Inquisitive |
+| Decency | Promiscuous | Chaste |
+| Seriousness | Prankster | Stiff |
+
+| Conviction | At 50 |
+|---|---|
+| Law | Rules must be obeyed |
+| Tradition | The old ways are right |
+| Family | Kin come first |
+| Wealth | Money is the measure of worth |
+| Faith | The gods are real and watching |
+| Knowledge | Learning is sacred |
+| Power | Strength earns the right to rule |
+| Freedom | No one should be ruled |
+| Pleasures | Life is for enjoying |
+| Nature | The wild and its creatures come first |
+
+The life stages cover every age, youngest first. Their ages are those of the human races
+for every race, until the races have ages of their own (section 7, "Open"). The factor of
+a stage says how much a person of that stage has of a grown ability of the group:
+
+| Life stage | Ages | Body | Mind | Bearing |
+|---|---|---|---|---|
+| Infant | 0 to 1 | 0.15 | 0.15 | 0.5 |
+| Toddler | 2 to 4 | 0.3 | 0.3 | 0.6 |
+| Child | 5 to 12 | 0.55 | 0.6 | 0.7 |
+| Teenager | 13 to 17 | 0.85 | 0.85 | 0.9 |
+| Young | 18 to 29 | 1 | 0.95 | 1 |
+| Adult | 30 to 44 | 1 | 1 | 1 |
+| Middle-aged | 45 to 59 | 0.9 | 1.05 | 1 |
+| Senior | 60 to 74 | 0.75 | 1.05 | 0.95 |
+| Very old | 75 and up | 0.6 | 1 | 0.9 |
+
+A life stage has a `Description`: what a picture shows of a person of the stage, its
+build, its face and its bearing. It is one of the texts a portrait is drawn from, with the
+description of the race (section 2) and those of the looks (section 9): a prompt is to
+hold the description of the life stage of the person beside its age. No rule reads it. A
+description names no hair, since the looks hold the hair color at the age of the person
+(section 9.7). The defaults are written in `model/static/LifeStage.cs` and describe the
+human races:
+
+| Life stage | Description |
+|---|---|
+| Infant | A baby in arms: a large head, round cheeks, short limbs and a toothless mouth. |
+| Toddler | A small child on unsteady legs: a round belly, a head large for the body, chubby hands and a soft face. |
+| Child | A child: slight and smooth-faced, with thin limbs and a head still a little large for the body. |
+| Teenager | A youth not yet fully grown: lanky and long in the limbs, with a smooth face that is losing its roundness. |
+| Young | A young adult in full strength: smooth, firm skin, a straight back and clear eyes. |
+| Adult | A grown adult in the prime of life: a settled face with the first fine lines at the eyes, and a full frame. |
+| Middle-aged | Past the prime of life: lines across the brow and beside the mouth, a heavier middle and skin that has begun to slacken. |
+| Senior | Old: deep wrinkles, loose skin at the neck, spotted hands and a slight stoop. |
+| Very old | Very old and frail: a bent back, sunken cheeks, skin thin as paper over the bones, and knotted hands. |
+
+**The stats of a person.** `Stats` on the Stub of a person holds:
+
+| Value | Meaning |
+|---|---|
+| `Grown(ability)` | The ability as the person has it fully grown: what it has, had or will have as an adult |
+| `Of(ability)` | The ability at the age of the person |
+| `Of(facet)` | The facet |
+| `Of(conviction)` | The conviction |
+| `LifeStage` | The life stage of the person at the start of play |
+| `GrownHeightCm`, `HeightCm` | The height fully grown and at the age of the person, in cm |
+| `GrownWeightKg`, `WeightKg` | The weight fully grown and at the age of the person, in kg |
+
+**The Stub keeps the grown value.** An ability, the height and the weight are drawn as
+the person has them fully grown, and what the person has at its age is calculated from
+that whole number. So played data can let a person age without a new draw, as the looks
+keep the natural hair color beside the greyed one (section 9.7). Every person has stats,
+a newborn too.
+
+**What moves a stat is said on the lists.**
+
+- A race (section 2) has a height and a build, and leans the abilities, the facets and
+  the convictions it names (Appendix A).
+- The human races differ in body and in convictions only (decided 2026-12-10).
+  [races-basis.md](races-basis.md) says of them that they differ in homeland, way of
+  life, build and coloring "and in nothing else". A human race has a height, a build and
+  leanings in its convictions from its way of life. It leans no ability and no facet: the
+  list refuses a human race that does.
+- The sex moves the height, and Might by one (decided 2026-12-10). No ability of the
+  mind, no facet and no conviction reads the sex.
+- A vocation (section 8) trains two abilities, a main and a secondary one: those of its
+  sector, unless it names its own. It can lean the convictions it names.
+- A type of faction (section 4.1) stands for a conviction, which every person of a
+  household of a faction of the type holds more: Family for Family, Tradition for Race,
+  Wealth for Vocation, Faith for Belief, Knowledge for Magic and Law for Place.
+
+The two abilities of a vocation are those of its sector:
+
+| Sector | Main ability | Secondary ability |
+|---|---|---|
+| Land and water | Endurance | Attunement |
+| Processing | Endurance | Dexterity |
+| Craft | Dexterity | Wits |
+| Trade and transport | Presence | Wits |
+| Service | Insight | Presence |
+| Governance and war | Presence | Might |
+| Faith and learning | Wits | Insight |
+| Supernatural | Magic | Wits |
+| Margins | Endurance | Agility |
+
+35 of the 51 default vocations name abilities of their own or lean a conviction. The
+leanings are judgement, read from the entry of the vocation in
+[research/vocations.md](research/vocations.md):
+
+| Vocation | Main and secondary ability | Convictions |
+|---|---|---|
+| Farmer |  | Tradition +10 |
+| Gardener |  | Nature +10 |
+| Hunter | Attunement, Dexterity | Nature +10, Freedom +5 |
+| Forester |  | Nature +15 |
+| Miner | Might, Endurance |  |
+| Quarryman | Might, Endurance |  |
+| Brewer |  | Pleasures +10 |
+| Weaver | Dexterity, Endurance |  |
+| Smith | Might, Dexterity |  |
+| Mason | Might, Dexterity |  |
+| Jeweller |  | Wealth +10 |
+| Artificer | Wits, Dexterity | Knowledge +10 |
+| Merchant |  | Wealth +15 |
+| Shopkeeper |  | Wealth +10 |
+| Carter | Endurance, Attunement |  |
+| Sailor | Agility, Endurance | Freedom +10 |
+| Innkeeper |  | Pleasures +10 |
+| Healer |  | Knowledge +10 |
+| Servant | Endurance, Insight | Freedom −10 |
+| Entertainer | Presence, Dexterity | Pleasures +15, Freedom +10 |
+| Courtesan | Beauty, Presence | Pleasures +15 |
+| Noble |  | Power +15, Family +10, Tradition +10 |
+| Official | Wits, Presence | Law +15 |
+| Soldier | Might, Endurance | Power +10, Law +5 |
+| Guard | Might, Endurance | Law +10 |
+| Priest | Presence, Insight | Faith +15, Tradition +10 |
+| Scribe | Wits, Dexterity | Knowledge +10, Law +5 |
+| Scholar |  | Knowledge +15 |
+| Mage |  | Knowledge +10, Power +10 |
+| Alchemist |  | Knowledge +15 |
+| Seer | Magic, Insight | Faith +10 |
+| Labourer | Might, Endurance |  |
+| Beggar | Insight, Presence |  |
+| Thief | Dexterity, Agility | Law −15, Wealth +10 |
+| Bandit | Might, Agility | Law −15, Freedom +10, Power +5 |
+
+| Parameter | Default |
+|---|---|
+| Ability average | 7 |
+| Ability spread | 2 |
+| Facet spread | 15 |
+| Conviction spread | 20 |
+| Household conviction share | 0.5 |
+| Main ability bonus, secondary ability bonus | 2 and 1 |
+| Faction conviction | 15 |
+| Male Might | 1 |
+| Female height | 0.93 |
+| Height spread, build spread | 0.04 and 0.1 |
+
+The parameters are in `People` in the Parameter Set. The rule has fixed numbers too:
+
+| Fixed number | Value |
+|---|---|
+| The share of its grown height a person has at an age | A straight line through 0.29 at birth, 0.49 at 2, 0.78 at 10 and 1 at 18 |
+| The share of its grown build a newborn has | 0.7, rising evenly to 1 at 18 |
+| A race leans an ability, a facet and a conviction by at most | 3, 20 and 20 |
+| A vocation leans a conviction by at most | 15 |
+
+The draws use five hash purposes, keyed as in section 6. Each kind of stat has a stream
+of its own, so a new entry in one list moves the stats of that list only, and no name,
+age, vocation or look of a person moves with the stats:
+
+| Stream | Gives |
+|---|---|
+| `key(0x4e05, household slot, person slot)` | The abilities of a person: one bell number each, in the order of the list |
+| `key(0x4e06, household slot, person slot)` | The facets of a person |
+| `key(0x4e07, household slot, person slot)` | The convictions of a person: its own part |
+| `key(0x4e08, household slot, person slot)` | The height, then the build |
+| `key(0x4e09, household slot, 0)` | The convictions of a household: the part its family has in common |
+
+```
+bell = u1 + u2 + u3 − 1.5        three numbers of a stream: −1.5 to 1.5, the middle most
+                                 often, with a standard deviation of 0.5
+round = the nearest whole number, a half goes up
+
+grown(a)   = round(ability average + race(a) + sex(a) + vocation(a) + ability spread · 2 · bell), within 1 to 20
+             sex(Might)  = male Might for a man, 0 otherwise and for every other ability
+             vocation(a) = the main ability bonus for the main ability of the vocation of the person,
+                           the secondary ability bonus for its secondary ability, 0 otherwise and without a vocation
+ability    = round(grown(a) · factor(life stage of the person, group of a)), within 1 to 20
+
+facet      = round(50 + race(f) + facet spread · 2 · bell), within 0 to 100
+
+conviction = round(race(c) + vocation(c) + faction(c) + conviction spread · 2 · part), within −50 to 50
+             part       = √share · bell of the household + √(1 − share) · bell of the person    a person of the family
+                          bell of the person                                                     a servant
+             faction(c) = the faction conviction, when c is the conviction of the type of the faction
+                          of the household; 0 otherwise
+
+grown height = round(height of the race · (female height for a woman) · (1 + height spread · 2 · bell))
+grown weight = round(build of the race · (1 + build spread · 2 · bell) · (grown height in m)²)
+height       = round(grown height · growth(age))
+weight       = round(grown weight · (0.7 + 0.3 · min(1, age / 18)) · (height / grown height)²)
+```
+
+- With the defaults the draw moves a grown ability by 6 at the most. A grown person of a
+  human race without a vocation has 1 to 13 and 7 most often, and a man 2 to 14 in Might.
+  A race, a vocation and the sex add 6 at the most, so 20 is rare.
+- Two persons of a family have half of the draw of a conviction in common. A servant has
+  a draw of its own: it is of the household and not of the family.
+- A child has no vocation, so nothing of a vocation is in its stats. A servant of a
+  household of a faction has the conviction of the faction like the family.
+- The height of the race is that of a grown man, and its build the weight in kg per
+  square metre of the height.
+
+**Measured** on the 196 kingdoms of section 7, 361,482 persons, of whom 272,250 are 18 or
+older:
+
+| Fact | Value |
+|---|---|
+| The grown abilities of the persons of a human race without a vocation | Mean 6.98 to 7.01 for every ability; Might 7.99 for a man. The standard deviation is 2.0 |
+| The abilities of the persons of 18 and older, at their age | Might 7.5, Agility 6.6, Dexterity 6.8, Endurance 7.7, Magic 7.1, Wits 7.2, Attunement 7.3, Insight 7.5, Presence 7.2, Beauty 7.0 |
+| Grown abilities that stand at 1 or at 20 | 0.05 % |
+| Abilities of the persons of 18 and older at 1 or at 20 | 0.06 %, none at 20. The highest are a Might and an Insight of 18 |
+| Abilities of all persons at 1, at their age | 3.6 %: the infants and the toddlers |
+| The facets | Mean 49.3 to 51.1, standard deviation 15.0 to 15.6. At 0 or 100: under 0.05 % |
+| The convictions | Mean −0.9 (Freedom) to 9.8 (Family), standard deviation 20.2 to 21.3. At −50 or 50: 1.3 to 3.2 % |
+| How alike two persons of a family are in a conviction | A correlation of 0.51 to 0.57 |
+| Two persons of one settlement and two households; a servant and the head | 0.00 to 0.01; −0.01 to 0.04 |
+| The conviction of the type, in the households of a faction and in the others | Family 29 and 10, Tradition 26 and 9, Wealth 19 and 2, Faith 26 and 4, Knowledge 19 and 6, Law 25 and 3 |
+| A farmer, a smith, a priest of 18 or older | Endurance 8.5 and Attunement 8.1; Might 9.0 and Dexterity 7.4; Presence 8.9 and Insight 8.1. Their other abilities: 6.9 |
+| A grown Midlander, man and woman | 173 cm and 70 kg, 161 cm and 61 kg |
+| A grown Orc, Dwarf, Halfling and Gnome, the men | 198 cm and 110 kg, 130 cm and 64 kg, 100 cm and 27 kg, 92 cm and 18 kg |
+| The time of the stats | Under 1 % of the time the 196 kingdoms take to the Peopled stage: 0.4 to 0.5 s of 48 to 56 s in two runs |
+| The size of the stats | 112 bytes a person: 0.19 MB for the median kingdom of 1,723 persons |
+
+| Life stage | Share of the persons | Might, Wits and Presence, mean | Height and weight of the human races, mean |
+|---|---|---|---|
+| Infant | 4.3 % | 1.2, 1.1, 3.8 | 55 cm, 5 kg |
+| Toddler | 4.9 % | 2.3, 2.1, 4.2 | 87 cm, 13 kg |
+| Child | 9.5 % | 4.2, 4.2, 5.0 | 119 cm, 27 kg |
+| Teenager | 5.9 % | 6.8, 6.1, 6.4 | 153 cm, 50 kg |
+| Young | 20.5 % | 8.1, 7.1, 7.2 | 167 cm, 63 kg |
+| Adult | 24.0 % | 8.0, 7.1, 7.2 | 167 cm, 63 kg |
+| Middle-aged | 20.1 % | 7.2, 7.3, 7.3 | 167 cm, 63 kg |
+| Senior | 8.5 % | 6.3, 7.3, 7.2 | 168 cm, 63 kg |
+| Very old | 2.3 % | 4.8, 7.2, 6.5 | 166 cm, 62 kg |
+
+Agility and Dexterity of the grown persons lie under 7 in the mean, because four in ten of
+them are 45 or older. A race shows where it leans: the Orcs have a Might of 10.3 at 18
+and older, the Widegaze an Insight of 10.5 and the Gnomes a Dexterity of 9.6.
+
+Open:
+
+- **The ages of the races** (section 7). An Orc is grown at twelve and a Swiftborn is dead
+  at thirty, and both pass the life stages as a Midlander does. A life stage holds its
+  ages, so that a race can get stages of its own. The descriptions of the life stages are
+  those of the human races too: an Elf of eighty is described as very old, where its
+  race shows no age after thirty.
+- **The skills.** What a person can do with its abilities, and how good it is at its
+  vocation, waits for the role of a person in its vocation (section 8).
+- **Magic and the Supernatural field.** Magic is drawn like any ability. Section 8 has
+  decided that the mages follow the field.
+- **Kin alike in body.** A child takes its colors from its father and its mother
+  (section 9.7), and not its abilities or its height.
+- **The height, the weight and the wealth.** The height and the weight move no ability,
+  and the wealth of a household moves neither.
+- **A small child.** An infant has a Law conviction and a Decency facet. Nothing says from
+  which age they count.
+- **The role of the faction.** A household of an opposition holds the conviction of the
+  type of its faction as one of a ruling faction does.
+- **The Twofold** are male to about thirty and female after. Their Might and their height
+  follow the sex of the Stub.
+- **The first reader.** No rule reads a stat. The vocations of a place (section 8) are to
+  be the first: the strong become smiths.
+- The numbers are first values, and the leanings of the races and the vocations are
+  judgement.
+
+---
+
 ## Appendix A. The default races
 
 The list of races of the reference data (section 2): 28 races. The first
@@ -3041,6 +3384,46 @@ Dwarves and Halflings the common ones, and that is kept.
 | | Hearthbloods, Widegaze, Brinefolk | Peoples of harsh land: the tundra, the cold steppe, the cold desert |
 | | Duskreaders | A people of the night |
 | | Bitterbloods | A people of poison |
+
+**Heights, builds and leanings.** The height of a grown man in cm, the build in kg per
+square metre of the height, and how the race leans the abilities, the facets and the
+convictions of its persons (section 10). An ability, a facet or a conviction that is not
+named is not moved. A race that names no height has 172 cm, and one that names no build
+23. The numbers are judgement. The height and the build are read from the line "Looks"
+and the part "Appearance" of the entry of the race in [races-basis.md](races-basis.md),
+the abilities and the facets from its hidden trait and how that shapes its way of life,
+and the convictions from the parts "Way of life" and "Factions".
+
+| Race | Height | Build | Abilities | Facets | Convictions |
+|---|---|---|---|---|---|
+| Northmen | 180 | 25 |  |  | Freedom +15, Law +10 |
+| Midlanders | 173 | 23.5 |  |  | Faith +10, Family +10, Tradition +5 |
+| Saltroad folk | 175 | 21.5 |  |  | Wealth +15, Family +10, Knowledge +10, Faith +5 |
+| Sunlanders | 176 | 22.5 |  |  | Family +15, Tradition +15 |
+| Grass riders | 167 | 25 |  |  | Power +15, Law +10, Freedom +10 |
+| Rainkeepers | 167 | 21.5 |  |  | Tradition +20, Faith +15, Freedom −15, Nature +10 |
+| Canal folk | 169 | 22 |  |  | Knowledge +20, Family +15, Law +10, Tradition +10 |
+| Elves | 195 | 20.5 | Attunement +2, Dexterity +1, Wits +1, Beauty +1, Might −1 | Temper −15, Seriousness +10, Honesty +10, Boldness −10 | Nature +20, Tradition +20, Law +10, Wealth −10 |
+| Dwarves | 130 | 38 | Endurance +2, Might +1, Dexterity +1, Agility −2 | Discipline +15, Honesty +15, Greed +10, Seriousness +10 | Law +20, Wealth +15, Family +15, Tradition +15 |
+| Halflings | 100 | 27 | Might −3, Dexterity +2, Agility +1 | Sociability +15, Boldness −10, Discipline +5 | Pleasures +20, Power −15, Freedom +10, Family +10 |
+| Gnomes | 92 | 21 | Might −3, Dexterity +3, Wits +2, Magic −1 | Curiosity +20, Seriousness −15, Discipline +10 | Knowledge +20, Faith −15 |
+| Orcs | 198 | 28 | Might +3, Endurance +1, Dexterity −1 | Boldness +15, Temper +10, Honesty +10, Greed −10 | Power +20, Wealth −15, Family +10, Tradition +10 |
+| Hoarkin | 162 | 27 | Endurance +2, Agility −1 | Temper −15, Discipline +10 | Family +10, Law +10, Tradition +10 |
+| Hearthbloods | 172 | 28 | Might +2, Endurance +1 | Sociability +15, Compassion +15 | Pleasures +20, Family +10 |
+| Widegaze | 183 | 21 | Insight +3, Dexterity −2 | Honesty +20, Boldness −10 | Law +15, Freedom +10 |
+| Amberbloods | 172 | 25.5 | Endurance +2, Attunement +2 | Temper −10, Compassion +10, Seriousness +5 | Nature +20, Tradition +15, Family +10 |
+| Brinefolk | 170 | 21 | Endurance +1 | Honesty +15, Discipline +10 | Wealth +15, Law +15 |
+| Duskreaders | 164 | 20.5 | Insight +2, Might −1 | Sociability −15, Seriousness +10 | Faith +15, Knowledge +15, Tradition +10 |
+| Noonfolk | 185 | 21.5 | Endurance +2, Might +1 | Discipline +10, Temper −10, Greed −10 | Law +15, Wealth +10, Pleasures −15 |
+| Boughwalkers | 165 | 19.5 | Agility +3, Insight +1, Attunement +1, Might −1 | Boldness +10, Curiosity +10 | Nature +20, Family +10 |
+| Shoalfolk | 170 | 23 | Endurance +2, Agility +1 | Boldness +15, Sociability +5 | Freedom +15, Family +10, Nature +10 |
+| Swiftborn | 155 | 21 | Agility +3, Wits +1, Might −1 | Sociability +15, Seriousness −15, Boldness +10, Curiosity +10 | Pleasures +20, Freedom +10, Tradition −10 |
+| Flinchless | 182 | 25 | Endurance +3, Might +1, Dexterity −1 | Discipline +20, Boldness +15, Seriousness +10 | Law +15, Knowledge +15 |
+| Lanternkin | 163 | 20 | Magic +2, Might −1, Endurance −1 | Honesty +15, Discipline +10 | Law +15, Wealth +15, Family +10 |
+| Stillfaces | 170 | 25 | Insight +3, Attunement +1, Presence −1 | Honesty +20, Temper −10 | Pleasures +10, Tradition +10, Knowledge −10 |
+| Twofold | 170 | 22 | Beauty +1, Insight +1 | Compassion +10, Sociability +10 | Family +20, Tradition +15, Faith +10 |
+| Bitterbloods | 170 | 21.5 | Endurance +2, Wits +1 | Sociability −15, Discipline +10, Curiosity +10 | Knowledge +15, Law +10 |
+| Catfolk | 172 | 22 | Agility +2, Insight +2 | Curiosity +10, Honesty +10, Sociability −10 | Faith +15, Law +10, Freedom +10 |
 
 **How common.** `common` is 3 to 5 for the human races, 2 for Elves, Halflings
 and Orcs, 2.3 for Dwarves, 1 for Gnomes, and 1 or 0.5 for a new race: 1 when it has a homeland of its own,

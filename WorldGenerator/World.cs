@@ -73,7 +73,8 @@ public sealed class World
         SettlementRules = new SettlementRules(foundation.Parameters, PopulationRules);
         HouseholdRules = new HouseholdRules(foundation.Parameters, foundation.Seed.Value);
         LooksRules = new LooksRules(foundation.Seed.Value);
-        PersonRules = new PersonRules(foundation.Parameters, LooksRules, foundation.Seed.Value);
+        StatsRules = new StatsRules(foundation.Parameters, foundation.Seed.Value);
+        PersonRules = new PersonRules(foundation.Parameters, LooksRules, StatsRules, foundation.Seed.Value);
         RiverBeds = new RiverBeds(this);
     }
 
@@ -96,6 +97,7 @@ public sealed class World
     public HouseholdRules HouseholdRules { get; }
     public PersonRules PersonRules { get; }
     public LooksRules LooksRules { get; }
+    public StatsRules StatsRules { get; }
 
     /// <summary>
     /// The river bed profiles of the height maps (map-generation.md section 12.2), cached per

@@ -43,7 +43,8 @@ The project is in phase 1.
 ## Status
 
 Every [kingdom generation stage](#kingdom-generation-stage) is implemented: the map from the cells to the resources,
-the Prospects and the travel network, and the society from the races of a kingdom to the looks of every person.
+the Prospects and the travel network, and the society from the races of a kingdom to the looks and the stats of every
+person.
 
 The tests hold the result of the generator as reference hashes for the default seed: the map, every later stage and
 rendered views. A reference test that fails means every world has changed.
@@ -55,7 +56,7 @@ travel network for the villages no road passes, and the tools and the emblems of
 
 | Project | Folder | What it is |
 | --- | --- | --- |
-| `WorldDomain` | `model` | The domain model: the entities (`Kingdom`, `County`, `Hamlet`, `Prospect`, `Faction`, `Settlement`, `TravelRoute`, `Household`, `Person`, `Looks`), the reference data in `model/static`, the foundation and the Parameter Set. No generation logic |
+| `WorldDomain` | `model` | The domain model: the entities (`Kingdom`, `County`, `Hamlet`, `Prospect`, `Faction`, `Settlement`, `TravelRoute`, `Household`, `Person`, `Looks`, `Stats`), the reference data in `model/static`, the foundation and the Parameter Set. No generation logic |
 | `WorldGenerator` | `WorldGenerator` | The algorithms of docs/map-generation.md and docs/society-generation.md, one folder per layer. `World` is the entry point |
 | `Icons` | `Icons` | An SVG icon for every race, biome and resource, one file per value: `IconSet` gives the icon of a value |
 | `MapDemo` | `MapDemo` | The demo app: a web map viewer on top of the generator, and a page that shows the icons |
@@ -78,9 +79,10 @@ Foundation = seed + generator version + Parameter Set
       ├─ Faction                    a ruling faction per kingdom, an opposition, lesser factions
       ├─ Kingdom name               the realm of the ruling faction
       ├─ Settlement                 a city, a town or a village: one on every Prospect on show, with a name and races
-      ├─ Household, Person          a family and its servants; a person with a vocation and looks
+      ├─ Household, Person          a family and its servants; a person with a vocation, looks and stats
       ├─ Vocation, Tool             the work of a person, and the tools of the work
-      └─ Looks                      skin, eyes, hair, outfit and accessories of a person
+      ├─ Looks                      skin, eyes, hair, outfit and accessories of a person
+      └─ Stats                      abilities, facets, convictions, height and weight of a person
 ```
 
 ### The world
@@ -107,7 +109,8 @@ rules work with are the reference data.
 #### Reference data
 
 The lists of what the world is made of: the elevations, the bedrocks, the biomes, the flora, the fauna,
-the resources and the crops, and for the society the races, the vocations, the tools, the colors and the looks.
+the resources and the crops, and for the society the races, the vocations, the tools, the colors, the looks, the
+abilities, the facets, the convictions and the life stages.
 Each list is a type in `model/static` with one value per entry, written out in code: `Biome.Tundra`, `Resource.Grain`.
 Every type has `All`, the values in the order they are written, and `FromId`. A value has an `Id`, a `Name` and an
 `Index`, its place in `All`.
@@ -203,7 +206,7 @@ kingdom never moves backwards. Evicting derived data from storage and recomputin
 | Planned | Factions and Prospects for cities, towns and villages. The races of the kingdom, their potential population, and the races and the name of a settlement on each Prospect. The name of the kingdom | The kingdom Elevated |
 | Settled | Travel network. Actual cities, towns and villages | The kingdom and all bordering kingdoms Planned |
 | Housed | The households of the settlements: those of the factions, then the others of the cities, of the towns and of the villages | The kingdom Settled |
-| Peopled | The persons of every household: name, sex, age, vocation, family relations and looks | The kingdom Housed |
+| Peopled | The persons of every household: name, sex, age, vocation, family relations, looks and stats | The kingdom Housed |
 
 Sited is not a state a kingdom is in. It needs only the foundation, so it is a pure function that can be calculated for
 any kingdom at any time. Stored kingdoms start at Outlined.
@@ -399,7 +402,9 @@ rules are in [docs/society-generation.md](docs/society-generation.md).
 
 A people that can live in the world: the 28 values of `Race`. Seven are human peoples; there is no plain human race. A
 race has a frequency in each biome, sometimes a height it lives above or below, a leaning to each type of faction, the
-races it appreciates and hates, a name style and its colors.
+races it appreciates and hates, a name style and its colors. It has a height and a build, and it leans some of the
+abilities, the facets and the convictions of its persons. The human races differ in body and in convictions only: a
+human race leans no ability and no facet.
 
 #### Main race and minority race
 
@@ -425,7 +430,7 @@ A city, a town and a village keep their rank and not their size. In the median k
 persons, another city 125, a town 56 and a village 22 ([docs/plans/villages.md](docs/plans/villages.md)). A city is
 the largest kind of place of its kingdom, not a place of thousands.
 
-At this scale every person of a kingdom is generated as an individual, with a household, a vocation and looks.
+At this scale every person of a kingdom is generated as an individual, with a household, a vocation, looks and stats.
 
 The scale is one parameter, `PersonsPerKm2` in the Parameter Set. The parameters that are counted in persons are set
 for this density: the persons an opposition needs, the persons per lesser faction, the persons per Prospect for a
@@ -436,7 +441,8 @@ village and the others. Change them with it.
 An organized group of people of one kingdom with a common purpose. A faction has a type, which says what binds its
 members: Family, Race, Vocation, Belief, Magic or Place. It has a role: Ruling, Opposition or Lesser. The form is the
 name of a type in a role: a crown, a horde, a guild, a sect. A faction has a lead race, a seat on a Prospect on show
-for a city or a town, a grip from 0 to 1, and a main and a secondary color.
+for a city or a town, a grip from 0 to 1, and a main and a secondary color. A type stands for a conviction, which the
+persons of the households of the faction hold more than others do.
 
 #### Ruling faction, opposition and lesser faction
 
@@ -478,13 +484,15 @@ stage on.
 A person of a household: its head, a husband or a wife, children, parents and siblings of the head, and the servants. A
 person has a given name and a surname, a race, a sex, an age at the start of play, a position in the household, and
 often a vocation: a child below the working age (14 by default) has none, and neither has a person no vocation fits.
-The family is of the race of the household; a servant can be of another race and has a surname of its own.
+The family is of the race of the household; a servant can be of another race and has a surname of its own. A person
+has looks and stats.
 
 #### Vocation and tool
 
 The work a person does: the 51 values of `Vocation`, in nine sectors. A vocation has a lowest settlement tier it is
 found in, a share, and a standing that says which wealth it fits. The head of a household of a faction holds a vocation
-of its faction. A tool lists the vocations that work with it; no person is given tools yet.
+of its faction. A vocation trains two abilities, a main and a secondary one, and can lean a conviction. A tool lists
+the vocations that work with it; no person is given tools yet.
 
 #### Looks
 
@@ -492,6 +500,38 @@ What a portrait of a person is to show: its skin, eye and hair color, its hairst
 accent color, and up to three accessories. The head, its siblings and its children take each color from their father
 or their mother; everybody else has the colors of the race. The hair greys with age. A hairstyle, an outfit and an
 accessory say who wears them: the sex, the races, the wealth, the vocations, the ages and whether married.
+
+#### Stats
+
+What a person can do, how it acts and what it believes, with its height and its weight: ten abilities, ten facets and
+ten convictions, each a whole number. The stats describe the person at the start of play. An ability, the height and
+the weight are kept twice: as the person has them fully grown, and as it has them at its age. Every person has stats, a
+newborn too. No rule of the generation reads them yet.
+
+#### Ability
+
+What a person can do: Might, Agility, Dexterity, Endurance, Magic, Wits, Attunement, Insight, Presence and Beauty. An
+ability runs from 1 to 20, and the average grown person of a human race has 7. The race, the sex and the vocation of a
+person move its abilities: only Might follows the sex. An ability is of the body, of the mind or of the bearing, and
+the life stage of a person says how much of each it has.
+
+#### Facet
+
+How a person tends to act: Boldness, Greed, Honesty, Compassion, Sociability, Temper, Discipline, Curiosity, Decency and
+Seriousness. A facet runs from 0 to 100 between two ends, timid and reckless for Boldness, with 50 in the middle.
+
+#### Conviction
+
+What a person believes: Law, Tradition, Family, Wealth, Faith, Knowledge, Power, Freedom, Pleasures and Nature. A
+conviction runs from −50, where the person rejects it, to 50, where it holds it fully. The race, the vocation and the
+faction of the household move it, and a family is alike in its convictions: half of what the draw gives is the
+household's.
+
+#### Life stage
+
+A span of the ages of a person: infant, toddler, child, teenager, young, adult, middle-aged, senior and very old. The
+ages are those of the human races for every race, until the races have ages of their own. A life stage has a
+description of what a picture shows of a person of that stage, for the portrait.
 
 ## Documentation
 
@@ -575,7 +615,7 @@ Then open http://localhost:5288. The map pans by dragging and zooms with the whe
 * **Under the pointer**: click the map to see the kingdom, the county and the hamlet at that point. With the Prospects
   or the names on, it also shows the races and the factions of the kingdom and the Prospect of the hamlet. With the
   travel network on, it shows the settlement of the hamlet with its persons. With Households on, it lists the
-  households of that settlement and every person of them, with age, vocation and looks.
+  households of that settlement and every person of them, with age, vocation, looks and stats.
 
 The link under the title opens http://localhost:5288/icons.html: the icon of every race, biome and resource, at a size
 from 16 to 96. With the tint on, a race stands on its first favourite color and a biome on its map color.

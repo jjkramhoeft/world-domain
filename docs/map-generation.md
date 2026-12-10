@@ -2247,7 +2247,7 @@ per cell. The last five rows are the numbers of society-generation.md.
 | 0x4b01 to 0x4b08 | The factions, their colors and the name of a kingdom | | society 4 |
 | 0x4c01 | The name of a settlement | | society 5.3 |
 | 0x4d01 to 0x4d03 | The households | | society 6 |
-| 0x4e01 to 0x4e04 | The persons and their looks | | society 7, 9.7 |
+| 0x4e01 to 0x4e09 | The persons, their looks and their stats | | society 7, 9.7, 10 |
 
 Until 2026-12-08 the bedrock, the two salt gates, the two fur gates, the fur gate of an ocean
 hamlet and the pick of a variant name used the numbers of the ocean and merger steps (0x5e01

@@ -532,6 +532,54 @@ public sealed record PeopleParameters
 
     [Description("The id of the vocation of a servant of a household. A servant has no vocation when no vocation has that id (society §7).")]
     public string ServantVocation { get; init; } = "servant";
+
+    [Description("The ability of a grown person before its race, its sex, its vocation and its own draw move it: what the average grown person of a human race has (society §10).")]
+    [Range(1, 20)]
+    public double AbilityAverage { get; init; } = 7;
+
+    [Description("How far the draw of a person moves a grown ability, as a standard deviation. The draw reaches three times as far at the most (society §10).")]
+    [Range(0, double.PositiveInfinity)]
+    public double AbilitySpread { get; init; } = 2;
+
+    [Description("How far the draw of a person moves a facet from the middle, as a standard deviation. The draw reaches three times as far at the most (society §10).")]
+    [Range(0, double.PositiveInfinity)]
+    public double FacetSpread { get; init; } = 15;
+
+    [Description("How far the draw moves a conviction from the middle, as a standard deviation. The draw reaches three times as far at the most for a servant, and a little further for a person of the family (society §10).")]
+    [Range(0, double.PositiveInfinity)]
+    public double ConvictionSpread { get; init; } = 20;
+
+    [Description("The share of the draw of a conviction that a person of the family has in common with its household, 0 to 1: how alike two persons of a family are in what they believe. 0 gives every person a draw of its own, 1 gives a family one draw. A servant always has its own (society §10).")]
+    [Range(0, 1)]
+    public double HouseholdConvictionShare { get; init; } = 0.5;
+
+    [Description("What a vocation adds to its main ability in a grown person who holds it (society §10).")]
+    [Range(0, double.PositiveInfinity)]
+    public double MainAbilityBonus { get; init; } = 2;
+
+    [Description("What a vocation adds to its secondary ability in a grown person who holds it (society §10).")]
+    [Range(0, double.PositiveInfinity)]
+    public double SecondaryAbilityBonus { get; init; } = 1;
+
+    [Description("What the faction of a household adds to the conviction of its type in every person of the household (society §10).")]
+    [Range(0, 50)]
+    public double FactionConviction { get; init; } = 15;
+
+    [Description("What a grown man has more of Might than a grown woman. It is the only ability the sex moves (society §10).")]
+    [Range(0, double.PositiveInfinity)]
+    public double MaleMight { get; init; } = 1;
+
+    [Description("The height of a grown woman as a share of the height of a grown man of her race (society §10).")]
+    [Range(0, double.PositiveInfinity)]
+    public double FemaleHeight { get; init; } = 0.93;
+
+    [Description("How far the draw of a person moves its grown height, as a standard deviation and a share of the height (society §10).")]
+    [Range(0, 0.3)]
+    public double HeightSpread { get; init; } = 0.04;
+
+    [Description("How far the draw of a person moves its build, as a standard deviation and a share of the build of its race (society §10).")]
+    [Range(0, 0.3)]
+    public double BuildSpread { get; init; } = 0.1;
 }
 
 /// <summary>Parameters of the factions of a kingdom (society-generation.md section 4).</summary>
