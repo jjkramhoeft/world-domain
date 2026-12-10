@@ -240,32 +240,32 @@ namespace MapDemo
         /// <summary>The most households of a settlement the inspection lists.</summary>
         public const int MaxHouseholdsShown = 25;
 
-        /// <summary>A facet this far from the middle, and a conviction this far from 0, is named in the line of a person.</summary>
-        private const int MarkedFacet = 25, MarkedConviction = 25;
+        /// <summary>A facet this far from the middle is also named by the word of its end in the line of a person.</summary>
+        private const int MarkedFacet = 25;
 
         /// <summary>The body and the abilities of a person as one line: its height, its weight and its ten abilities at its age.</summary>
         private static string DescribeAbilities(Stats stats) =>
             $"{stats.HeightCm} cm, {stats.WeightKg} kg; " + string.Join(", ", Ability.All.Select(a => $"{a.Name.ToLowerInvariant()} {stats.Of(a)}"));
 
         /// <summary>
-        /// How a person acts and what it believes as one line: the facets that stand far from the
-        /// middle, by the word of their end, and the convictions it holds or rejects strongly.
+        /// How a person acts as one line: its ten facets, each 0 to 100. A facet that stands far
+        /// from the middle also has the word of its end.
         /// </summary>
-        private static string DescribeCharacter(Stats stats)
-        {
-            var facets = Facet.All
-                .Where(f => Math.Abs(stats.Of(f) - Facet.Middle) >= MarkedFacet)
-                .Select(f => stats.Of(f) < Facet.Middle ? f.LowEnd : f.HighEnd);
-            var holds = Conviction.All.Where(c => stats.Of(c) >= MarkedConviction).Select(c => c.Name.ToLowerInvariant()).ToList();
-            var rejects = Conviction.All.Where(c => stats.Of(c) <= -MarkedConviction).Select(c => c.Name.ToLowerInvariant()).ToList();
-            var parts = new List<string?>
+        private static string DescribeFacets(Stats stats) =>
+            string.Join(", ", Facet.All.Select(f =>
             {
-                string.Join(", ", facets),
-                holds.Count > 0 ? "holds " + string.Join(", ", holds) : null,
-                rejects.Count > 0 ? "rejects " + string.Join(", ", rejects) : null,
-            };
-            return string.Join("; ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
-        }
+                var value = stats.Of(f);
+                var end = Math.Abs(value - Facet.Middle) < MarkedFacet ? "" : $" ({(value < Facet.Middle ? f.LowEnd : f.HighEnd)})";
+                return $"{f.Name.ToLowerInvariant()} {value}{end}";
+            }));
+
+        /// <summary>What a person believes as one line: its ten convictions, each −50 to 50, with the sign.</summary>
+        private static string DescribeConvictions(Stats stats) =>
+            string.Join(", ", Conviction.All.Select(c =>
+            {
+                var value = stats.Of(c);
+                return $"{c.Name.ToLowerInvariant()} {(value > 0 ? "+" : value < 0 ? "−" : "")}{Math.Abs(value)}";
+            }));
 
         /// <summary>The looks of a person as one line: what a portrait is to show.</summary>
         private static string DescribeLooks(Looks looks)
@@ -494,7 +494,8 @@ namespace MapDemo
                                     Vocation = p.Vocation?.Name,
                                     Looks = p.Looks is null ? null : DescribeLooks(p.Looks),
                                     Abilities = p.Stats is null ? null : DescribeAbilities(p.Stats),
-                                    Character = p.Stats is null ? null : DescribeCharacter(p.Stats),
+                                    Facets = p.Stats is null ? null : DescribeFacets(p.Stats),
+                                    Convictions = p.Stats is null ? null : DescribeConvictions(p.Stats),
                                 }),
                             }),
                         },

@@ -429,7 +429,7 @@ function renderInspect(d) {
         o.Persons.map(q =>
           `<div class="person"><b>${esc(q.Name)}</b> ${q.Age}, ${esc(q.Role.toLowerCase())}${q.Vocation ? `, ${esc(q.Vocation.toLowerCase())}` : ''}${q.Race !== o.Race ? `, ${esc(q.Race)}` : ''}` +
           `<small>${esc(q.Looks ?? '')}</small>` +
-          `${q.Abilities ? `<small>${esc(q.Abilities)}</small>` : ''}${q.Character ? `<small>${esc(q.Character)}</small>` : ''}</div>`).join('') + '</details>').join('');
+          `${q.Abilities ? `<small>${esc(q.Abilities)}</small>` : ''}${q.Facets ? `<small>${esc(q.Facets)}</small>` : ''}${q.Convictions ? `<small>${esc(q.Convictions)}</small>` : ''}</div>`).join('') + '</details>').join('');
   if (!t && s)
     html += `<h3>${esc(s.Name ?? 'Prospect')} <small>${esc(s.For)}</small></h3>` + rows([
       ['Prospect', `${s.Class}, score ${s.Score}${s.OnShow ? '' : ', not on show'}`],

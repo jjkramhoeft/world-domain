@@ -428,8 +428,9 @@ Against "Done when":
   of its grown ability, which is 1. The line of "Done when" did not say which was meant.
 - An evicted kingdom comes back with the same stats: `EvictionTests` compares the digest.
 - The demo app shows the stats in the list of the persons of a household: the height, the
-  weight and the ten abilities on one line, and on the next the facets that stand 25 or
-  more from the middle and the convictions the person holds or rejects by 25 or more.
+  weight and the ten abilities on one line, the ten facets on the next and the ten
+  convictions on the third, each with its number. A facet that stands 25 or more from
+  the middle also has the word of its end.
 
 The measurement is in society-generation.md section 10. The leanings of the races and the
 vocations were written from races-basis.md and are judgement: nobody has reviewed them.
