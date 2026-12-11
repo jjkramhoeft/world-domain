@@ -52,14 +52,17 @@ rendered views. A reference test that fails means every world has changed.
 Not generated yet: the names of the factions, the counties and the hamlets, the color of a kingdom, a way to the
 travel network for the villages no road passes, and the tools and the emblems of a person.
 
+Nothing of phase 2 is in the domain model. The start demo is a first prototype of it: the creation of the player and
+the start of play, with types of its own (see [The start demo](#the-start-demo)).
+
 ## Projects
 
 | Project | Folder | What it is |
 | --- | --- | --- |
 | `WorldDomain` | `model` | The domain model: the entities (`Kingdom`, `County`, `Hamlet`, `Prospect`, `Faction`, `Settlement`, `TravelRoute`, `Household`, `Person`, `Looks`, `Stats`), the reference data in `model/static`, the foundation and the Parameter Set. No generation logic |
 | `WorldGenerator` | `WorldGenerator` | The algorithms of docs/map-generation.md and docs/society-generation.md, one folder per layer. `World` is the entry point |
-| `Icons` | `Icons` | An SVG icon for every race, biome, resource, ability and facet, one file per value: `IconSet` gives the icon of a value |
-| `MapDemo` | `MapDemo` | The demo app: a web map viewer on top of the generator, and a page that shows the icons |
+| `Icons` | `Icons` | An SVG icon for every race, biome, resource, ability and facet, one file per value, and the glyphs the demos show beside their words: `IconSet` gives the icon of a value and a glyph of a group |
+| `MapDemo` | `MapDemo` | The map demo: a web map viewer on top of the generator, and a page that shows the icons |
 | `StartDemo` | `StartDemo` | A prototype of the creation of the player and of the start of play, on top of the generator. See [docs/plans/player-start.md](docs/plans/player-start.md) |
 | `WorldGenerator.Tests` | `WorldGenerator.Tests` | Tests of the generator and of the icon set |
 
@@ -602,7 +605,7 @@ caller's choice: `World` never does it by itself, and never while a kingdom is a
 is about 2 MB, and about 4.7 MB with its share of the kingdoms it takes along. It takes 0.1 to 0.2 s to make again
 while its neighbours are held.
 
-### The demo app
+### The map demo
 
 ```powershell
 dotnet run --project MapDemo -c Release
@@ -613,7 +616,8 @@ Then open http://localhost:5288. The map pans by dragging and zooms with the whe
 * **Seed**: the seed text of the foundation. A new seed discards the world and builds another.
 * **Base map**: the elevation of the counties, the biomes of the hamlets, the height map, or a blank base.
 * **Layers**: the borders, the rivers and lakes, the Prospects on show, the travel network, the names of the kingdoms
-  and of their settlements, a hillshade, the final biomes, and a tint for each of the four Fields.
+  and of their settlements, the households, an icon for the biome and for the resources of each hamlet, a hillshade,
+  the final biomes, and a tint for each of the four Fields.
 * **Under the pointer**: click the map to see the kingdom, the county and the hamlet at that point. With the Prospects
   or the names on, it also shows the races and the factions of the kingdom and the Prospect of the hamlet. With the
   travel network on, it shows the settlement of the hamlet with its persons. With Households on, it lists the
@@ -645,6 +649,10 @@ Then open http://localhost:5289. It is a prototype of the creation of the player
    vocation, each to adjust.
 4. **The start**: where the player stands, what it knows, what it is after and where it can go, with a map. A switch
    shows the secret: the home that was found, its score and the next best.
+
+The page shows the icons of the set beside the words they stand for: the races, the abilities, the facets, the biomes,
+and the glyphs of the vocations, the convictions, the looks, the household roles, the settlement kinds and the faction
+types.
 
 The player and what the playthrough adds to the world are types of the demo. Nothing of it is played data of the
 domain yet, and nothing is stored: a restart of the app starts over.

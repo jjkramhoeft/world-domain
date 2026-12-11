@@ -344,7 +344,7 @@ main races:
     the (races per kingdom − b) races with the largest plain(r) > 0; ties in the order of the reference data
 
 minority place z = 0 … b−1 of kingdom (i, j):
-    eligible = the races that are not yet a race of the kingdom and have plain(r) > 0 and plain(r) ≥ 0.1
+    eligible = the races that are not yet a race of the kingdom and have plain(r) > 0 and plain(r) ≥ 0.5
     turn     = order[(i + W·j + offset + z·⌊M / b⌋) mod M]
     if turn is eligible:     turn takes the place
     else if any is eligible: one is drawn, each with the weight plain(r)
@@ -1148,7 +1148,6 @@ hold what was measured and what was weighed.
 |---|---|
 | City share | ⅓ |
 | Town share | ⅓ |
-| Village share | ⅓ |
 | Rank exponent | 1 |
 
 The parameters are `Settlement` in the Parameter Set.
@@ -3081,6 +3080,12 @@ age, vocation or look of a person moves with the stats:
 | `key(0x4e07, household slot, person slot)` | The convictions of a person: its own part |
 | `key(0x4e08, household slot, person slot)` | The height, then the build |
 | `key(0x4e09, household slot, 0)` | The convictions of a household: the part its family has in common |
+
+The same rule gives the stats one more person of a family would have: a person the household
+does not hold, such as the player of a playthrough ([plans/player-start.md](plans/player-start.md)).
+Its streams are those of a person slot past the persons of the household, and its
+convictions have the part of that household. No person of the world draws from those
+slots, so it changes nothing that is generated (`StatsRules.StatsOfOneMore`).
 
 ```
 bell = u1 + u2 + u3 − 1.5        three numbers of a stream: −1.5 to 1.5, the middle most

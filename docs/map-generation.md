@@ -2424,7 +2424,7 @@ central-place graph (15.2); "road cost" is the biome factor of the travel grid (
 | Biome | Soil | Tree ground | Pasture | Game | Wood | Fur | Mounts | Honey | Herb | Veg | Road cost |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Ocean | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Ice & snow | 0 | 0 | 0 | 0.05 | 0 | 0 | 0.25 | 0 | 0 | 1.5 | 5 |
+| Ice & snow | 0 | 0 | 0 | 0.05 | 0 | 0.05 | 0.25 | 0 | 0 | 1.5 | 5 |
 | Tundra | 0.3 | 0.2 | 0.25 | 0.3 | 0 | 0.5 | 0.3 | 0 | 0.15 | 1.1 | 1.6 |
 | Cold steppe | 1 | 1 | 0.7 | 0.3 | 0.08 | 0.15 | 0.9 | 0.1 | 0.3 | 1 | 1.1 |
 | Boreal forest | 0.55 | 1 | 0.25 | 0.7 | 1 | 0.85 | 0.25 | 0.2 | 0.4 | 1.3 | 1.4 |

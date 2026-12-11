@@ -164,11 +164,12 @@ is what adventuring means.
 
 **The family members that are added are persons of the playthrough too.** A child of the
 head needs a father and a mother. Where the household has a head and no husband or wife,
-the other parent is added: with a name, a sex, an age, looks and stats, drawn as section 7
-draws a husband or a wife, from streams of the playthrough. The same goes for the parents
-of a sibling of the head. The played data says where such a person is: in the household,
-dead, or gone. A reason can say it: the one who is missing of `missingKin` can be the
-parent that is added.
+the other parent is added: with a given name, the surname of the household, the other sex
+than the head and an age within the ages of section 7, from a stream of the playthrough.
+It has no looks and no stats yet. Nobody is added for a sibling of the head: its parents
+do not live in the household, as the model has it for any person. The played data says
+where a person that is added is. In the demo it is dead, and missing for `missingKin`:
+the one who is missing is the parent that is added.
 
 So no derived data is touched, a kingdom can be evicted and made again under the player,
 and the reference hashes hold. The household of the derived data and what the playthrough
@@ -193,7 +194,8 @@ The rule, with decisions 5, 7, 9 and 10. The score is a proposal:
 
 ```
 start       = the kingdom (0, 0)
-kingdoms    = the kingdoms that hold the race of the player, nearest to the start first
+kingdoms    = the kingdoms that hold the race of the player, within 8 rings of kingdoms
+              around the start, ring by ring and the nearest to the start first in a ring
 candidates  = the households that are of the race of the player
 
 a candidate fits when
@@ -203,24 +205,27 @@ a candidate fits when
     and it is what the reason asks for (see "The reasons")
 
 score of a candidate that fits, the highest wins:
-    what the reason prefers
-    the kingdom is nearer
-    nobody has to be added to the family but the player
-    a parent has the skin, the eye and the hair color the player chose
+    1000 · what the reason prefers, 0 to 1
+    + 10 · (40 − the rank of the kingdom)        the nearest kingdom that is searched has rank 0
+    + 5 where nobody has to be added to the family but the player
+    + 1 for each of the skin, the eye and the hair color of the player that a parent has
 
 first search    the first 10 kingdoms: the best candidate that fits is the home
-second search   none fits: a warning that it will take longer, then the next 10 kingdoms
+second search   none fits: a warning that it will take longer, then the next 10 kingdoms,
+                or as many as the 8 rings hold
 no home         none fits there either: an error message, and the creation ends
 ```
 
-A tie goes to the nearer kingdom, then to the lower slot of the household.
+A tie goes to the nearer kingdom, then to the lower slot of the household, then to a child
+before a sibling. For a sibling the parent that is read for the colors is the head, who
+has the same parents.
 
 - **A rare race waits longer.** The races of a kingdom are known at the Planned stage, so
   a kingdom without the race is passed by before it is peopled. But it is planned first,
   and a race that few kingdoms hold has many kingdoms planned for each one that is
-  searched. How long that takes is to be measured. The demo says that it is searching and
-  how far out it is.
-- **One error for every way to fail.** No kingdom holds the race within a limit of rings,
+  searched: 12 kingdoms for the Midlanders on the default seed, 222 for the Shoalfolk. The
+  wait is under "As built". The demo says that it is searching and how far out it is.
+- **One error for every way to fail.** No kingdom holds the race within the 8 rings,
   no household fits the reason, or the player can be neither a child nor a sibling of any
   head: the message says which.
 - The ages are those of section 7, so the player is a person the household rules could
@@ -229,7 +234,7 @@ A tie goes to the nearer kingdom, then to the lower slot of the household.
   colors from its father or its mother (section 9.7), so a family that looks like the
   player is the better find. Decision 11 lets the player look as it chose where no such
   family is found.
-- The numbers of the score are for the prototype to try. The demo shows the household
+- The numbers of the score are first values, for the prototype to try. The demo shows the household
   that was found, its score and the next best, behind a switch: the player is not to see
   it, and whoever tunes the find is.
 
@@ -256,7 +261,7 @@ to be fixed later.
 | `pilgrimage` | Prefers a family high in Faith | The holy places: the seats of the factions of the type Belief | Its surname |
 | `journeyman` | The head has a vocation of the sector Craft | The guild: a faction of the type Vocation. The foreign masters: persons of the vocation in other settlements | Its surname, its vocation and its guild |
 | `betrothal` | Any: the player is unmarried | The other family: a household of the same race with an unmarried person of the other sex | Its surname, and the surname of the other family |
-| `missingKin` | Prefers a head without a husband or a wife: the parent that is added is the one who is missing | The name of a town: a settlement down the travel network | Its surname, the name of the one who is missing, and the name of the town |
+| `missingKin` | The player is a child of a head without a husband or a wife: the parent that is added is the one who is missing | The name of a town: a settlement down the travel network | Its surname, the name of the one who is missing, and the name of the town |
 | `curse` | Any | Whoever can lift it: a Healer, a Priest, a Mage or a Seer of another kingdom | Its surname |
 | `amnesia` | Any | | Nothing. Its given name is a guess |
 | `orphan` | Prefers a city or a town | | The settlement it grew up in. Not its surname |
@@ -297,13 +302,14 @@ The player then moves them, with cp for the abilities.
 
 - **The household part of the convictions is that of the home household**, so the player
   believes what its family believes, before it adjusts. It is drawn from a stream of the
-  household and not kept on it, and `StatsRules` draws all persons of a household in one
-  method. The prototype needs a public method that gives the stats of one more person of a
-  household. It draws nothing new for any person of the world, so no hash moves.
-- **Picking instead of adjusting** is the same sheet without the draw: every ability at
-  the start of the rule.
+  household and not kept on it. `StatsRules.StatsOfOneMore` gives the stats of one more
+  person of a household, from the streams of a slot past its persons (section 10). It
+  draws nothing new for any person of the world, so no hash moved.
+- **The height and the weight are those the player chose**, not those of the draw.
+- **Picking instead of adjusting** would be the same sheet without the draw: every ability
+  at the start of the rule. The demo only adjusts.
 - **The sheet says something about the secret.** The convictions lean as the family and
-  its faction do, and the vocations on offer fit its wealth. That is in the spirit of
+  its faction do, and the vocations on offer fit its wealth and the tier of its settlement. That is in the spirit of
   "mostly secret": the player can sense where it comes from.
 
 **What 10 cp buys.** A grown human with a vocation has 7 in eight abilities before the
@@ -343,13 +349,15 @@ A new project beside `MapDemo`, here called `StartDemo`: a small web app, as `Ma
   model: the player and the played data are types of its own, since only the generator
   writes the model, and the played data of the domain is not decided. The one change it
   asks of the generator is the method of "The generated stats".
-- **It holds one world and one player.** The player is kept in memory, or as a small JSON
-  file beside the app: the seed, the choices, the home household, what the player is to
-  its head, and what the player knows. A playthrough store is phase 2.
-- **The map.** `MapRenderer` is in `WorldGenerator`, so the project can draw tiles of its
-  own. The host of the map demo (`WorldHost`, with the tile cache and the eviction) is in
-  `MapDemo/Program.cs`. Either the new project copies the little it needs, or the host
-  moves to a place both read. Copy first: the prototype is to be thrown away or rewritten.
+- **It holds one world and one player.** The player is kept in memory: the choices, the
+  home household, what the player is to its head, and what the player knows. A restart
+  starts over, and so does a new seed. A playthrough store is phase 2.
+- **The map.** `MapRenderer` is in `WorldGenerator`, and the demo has it draw one picture
+  of the start: the biomes, the borders and the rivers around the place the player stands
+  at, its home and the places of its story. It has no tiles, and nothing of the host of
+  the map demo.
+- **The icons.** The page shows the icons and the glyphs of `Icons` beside the words they
+  stand for, as the map demo does.
 - **The find and the draws are pure.** They are functions of the foundation and the
   choices, so the same seed and the same choices give the same family and the same sheet.
   Every draw goes through `Hashing` with a purpose of its own.
@@ -412,8 +420,8 @@ For the user to rule on:
   grandparent a reason names), and whether a person that is added lives in the household
   or is dead or gone, is not said.
 - **How far the search goes for a race** before it gives up. Decision 7 sets 20 kingdoms
-  for the reason. For a race that almost no kingdom holds there is no limit yet, and no
-  measurement of the wait.
+  for the reason. The 8 rings of the demo are a number of the prototype: every race is
+  within them on the default seed, and another seed can leave a race out.
 - **The looks and the family.** The proposal reads decision 11 so that the colors of the
   player are a preference of the find and never a demand, and that the outfit is not held
   to the wealth of the family.
@@ -464,5 +472,11 @@ what was measured:
 - **The map of the start** is one picture of the biomes with the borders and the rivers,
   drawn by `MapRenderer`. The demo has no tiles and no host of the map demo.
 - **The player is kept in memory.** No file is written.
-- **Not built**: the skills, the weights of the needs, a portrait, an authored text, the
+- **The vocation is picked from cards**, each with its glyph and the icons of the two
+  abilities it trains. The page shows the icons of the facets, the biomes and the races
+  and the glyphs of the convictions, the looks, the household roles, the settlement kinds
+  and the faction types beside their words.
+- **The start page** names the player, its vocation and its wealth. It does not repeat
+  the looks or the stats.
+- **Not built**: picking the abilities without the draw, the skills, the weights of the needs, a portrait, an authored text, the
   cost of the sex by the player's own, and how the secret comes out in play.
