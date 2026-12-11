@@ -2,6 +2,7 @@
   <Project Path="Icons/Icons.csproj" />
   <Project Path="MapDemo/MapDemo.csproj" />
   <Project Path="model/WorldDomain.csproj" />
+  <Project Path="StartDemo/StartDemo.csproj" />
   <Project Path="WorldGenerator.Tests/WorldGenerator.Tests.csproj" />
   <Project Path="WorldGenerator/WorldGenerator.csproj" />
 </Solution>

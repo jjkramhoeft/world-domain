@@ -60,6 +60,7 @@ travel network for the villages no road passes, and the tools and the emblems of
 | `WorldGenerator` | `WorldGenerator` | The algorithms of docs/map-generation.md and docs/society-generation.md, one folder per layer. `World` is the entry point |
 | `Icons` | `Icons` | An SVG icon for every race, biome, resource, ability and facet, one file per value: `IconSet` gives the icon of a value |
 | `MapDemo` | `MapDemo` | The demo app: a web map viewer on top of the generator, and a page that shows the icons |
+| `StartDemo` | `StartDemo` | A prototype of the creation of the player and of the start of play, on top of the generator. See [docs/plans/player-start.md](docs/plans/player-start.md) |
 | `WorldGenerator.Tests` | `WorldGenerator.Tests` | Tests of the generator and of the icon set |
 
 ## Concepts
@@ -626,3 +627,24 @@ and the final biomes. The Prospects and the names plan the kingdom, which builds
 settles the kingdoms in view and the kingdoms around them, which plans one ring more: it is the slowest layer.
 Households peoples only the kingdom that is clicked. The app holds 1,000 kingdoms at the most: past that it evicts
 the kingdoms that were looked at longest ago, and they are made again when the map comes back to them.
+
+### The start demo
+
+```powershell
+dotnet run --project StartDemo -c Release
+```
+
+Then open http://localhost:5289. It is a prototype of the creation of the player and of the start of play, as
+[docs/plans/player-start.md](docs/plans/player-start.md) has it, in four steps:
+
+1. **Who you are**: the player picks a race, a sex, an age, a weight, a height, a reason to be adventuring and its
+   looks, and pays for some of it with its 10 creation points.
+2. **The find**: the game looks through the kingdoms around the kingdom (0, 0) for the household the player comes
+   from. The player is told only what its reason lets it know.
+3. **The sheet**: the abilities, the facets and the convictions a child of that household would have, the wealth and a
+   vocation, each to adjust.
+4. **The start**: where the player stands, what it knows, what it is after and where it can go, with a map. A switch
+   shows the secret: the home that was found, its score and the next best.
+
+The player and what the playthrough adds to the world are types of the demo. Nothing of it is played data of the
+domain yet, and nothing is stored: a restart of the app starts over.

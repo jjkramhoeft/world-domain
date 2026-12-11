@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start demo</title>
+<style>
+  :root {
+    --bg: #f4f2ec; --panel: #fbfaf6; --ink: #1f2328; --muted: #646b73; --line: #d9d5c9;
+    --accent: #2f6f4f; --accent-ink: #ffffff; --field: #ffffff; --warn: #9a3412; --secret: #6b4a9a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --panel: #1c2026; --ink: #e6e3da; --muted: #9aa1a9; --line: #313741;
+      --accent: #6fbf94; --accent-ink: #10231a; --field: #12151a; --warn: #f0a070; --secret: #b79be0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 12px 20px; background: var(--panel);
+           border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  h1 { font-size: 17px; margin: 0; }
+  h2 { font-size: 15px; margin: 26px 0 4px; }
+  h2 small { font-weight: 400; color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+  h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 6px; }
+  p { margin: 4px 0 8px; }
+  .note { color: var(--muted); font-size: 12.5px; }
+  .error { color: var(--warn); }
+  nav { display: flex; gap: 4px; }
+  nav button { border-radius: 999px; }
+  nav button[aria-current=step] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .seed { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+  .seed input { width: 130px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 4px 20px 60px; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  aside { position: sticky; top: 70px; align-self: start; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+          padding: 12px 14px; margin-top: 22px; }
+  aside .points { font-size: 26px; font-weight: 700; line-height: 1.1; }
+  aside .points.over { color: var(--warn); }
+  aside table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+  aside td { padding: 2px 0; vertical-align: top; }
+  aside td:last-child { text-align: right; padding-left: 8px; font-variant-numeric: tabular-nums; }
+  input[type=text], select { background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+           padding: 6px 8px; font: inherit; max-width: 100%; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 6px;
+           padding: 6px 12px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.small { padding: 1px 8px; min-width: 28px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .card { display: flex; gap: 8px; align-items: center; text-align: left; padding: 6px 8px; }
+  .card svg { width: 26px; height: 26px; flex: none; }
+  .card small, .pick small { color: var(--muted); margin-left: auto; white-space: nowrap; }
+  .card[aria-pressed=true], .pick[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--field)); }
+  .picks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pick { display: flex; gap: 8px; align-items: baseline; }
+  .reasons { display: grid; gap: 6px; }
+  .reasons .pick { display: block; text-align: left; }
+  .reasons .pick b { margin-right: 8px; }
+  .reasons .pick span { color: var(--muted); font-size: 12.5px; }
+  .reasons .pick p { margin: 4px 0 0; display: none; }
+  .reasons .pick[aria-pressed=true] p { display: block; }
+  .slider { display: grid; grid-template-columns: 110px minmax(120px, 340px) auto; gap: 10px; align-items: center; margin: 3px 0; }
+  .slider output { font-variant-numeric: tabular-nums; }
+  .slider .ends { grid-column: 2; display: flex; justify-content: space-between; color: var(--muted); font-size: 11.5px; margin-top: -6px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .fields { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 10px; align-items: center; max-width: 620px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 4px; }
+  .swatch { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--line); position: relative; }
+  .swatch[aria-pressed=true] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
+  .swatch.other::after { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); border: 1px solid var(--panel); }
+  .portrait { background: var(--panel); border-left: 3px solid var(--line); padding: 8px 12px; color: var(--muted); font-size: 12.5px; max-width: 760px; }
+  .actions { margin-top: 24px; display: flex; gap: 10px; align-items: center; }
+  table.stats { border-collapse: collapse; }
+  table.stats td, table.stats th { padding: 3px 10px 3px 0; text-align: left; vertical-align: middle; }
+  table.stats th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  table.stats svg { width: 22px; height: 22px; vertical-align: middle; margin-right: 6px; }
+  table.stats .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 6px; margin-left: 6px; }
+  .progress { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; max-width: 640px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0; }
+  .bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+  ul.plain { margin: 4px 0; padding-left: 18px; }
+  .map { position: relative; max-width: 900px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .map img { display: block; width: 100%; height: auto; }
+  .marker { position: absolute; transform: translate(-50%, -50%); width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff;
+            box-shadow: 0 0 0 1px #000; background: #d33; }
+  .marker.home { background: #2b6fd6; }
+  .marker.part { background: #e0a020; }
+  .marker.secret { outline: 2px dashed var(--secret); outline-offset: 2px; }
+  .marker span { position: absolute; left: 14px; top: -5px; white-space: nowrap; font-size: 12px; font-weight: 600; color: #111;
+                 background: rgba(255,255,255,.85); padding: 0 5px; border-radius: 4px; }
+  .secret-box { border: 1px dashed var(--secret); border-radius: 8px; padding: 10px 14px; margin-top: 10px; max-width: 900px; }
+  .secret-box h3 { color: var(--secret); margin-top: 4px; }
+  .secret-text { color: var(--secret); font-size: 12.5px; }
+  .who { display: flex; gap: 12px; align-items: center; }
+  .who svg { width: 40px; height: 40px; flex: none; }
+  .who b { font-size: 16px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Start demo</h1>
+  <nav id="steps" aria-label="Steps of the creation"></nav>
+  <form class="seed" id="seedForm">
+    <label for="seed">Seed</label>
+    <input type="text" id="seed" autocomplete="off">
+    <button>Set</button>
+  </form>
+</header>
+<div class="layout">
+  <main id="main" aria-live="polite"></main>
+  <aside>
+    <h3 style="margin-top:0">Creation points left</h3>
+    <div class="points" id="points">10</div>
+    <table id="costs"></table>
+    <p class="note" id="missing"></p>
+  </aside>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NO_BODY = { HeightCm: null, WeightKg: null };
+const NO_LOOKS = { Hairstyle: null, Outfit: null, Accessories: [], GivenName: null };
+const STEPS = ["Who you are", "The find", "The sheet", "The start"];
+
+let ref, view, sheet, start, find;
+let step = 0, showSecret = false, poll = null;
+let choices = { Accessories: [], NameRoll: 0 };
+let sheetInput = { Bought: {}, Facets: {}, Convictions: {}, WealthUp: 0, Vocation: null };
+
+async function api(method, url, body) {
+  const response = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  if (!response.ok) return null;
+  return response.json();
+}
+
+// ───────── The frame: the steps and the creation points ─────────
+
+function renderFrame() {
+  const reach = [true, !!view?.Ready, find?.Phase === "done", find?.Phase === "done" && !!sheet?.Ready];
+  $("steps").innerHTML = STEPS.map((name, i) =>
+    `<button data-step="${i}" ${i === step ? 'aria-current="step"' : ""} ${reach[i] ? "" : "disabled"}>${i + 1}. ${name}</button>`).join("");
+  const costs = step >= 2 && sheet ? sheet : view;
+  const left = costs ? costs.Left : ref.Points;
+  $("points").textContent = left;
+  $("points").classList.toggle("over", left < 0);
+  $("costs").innerHTML = (costs?.Costs ?? []).map(c => `<tr><td>${esc(c.What)}</td><td>${c.Points}</td></tr>`).join("");
+  const missing = view?.Missing ?? [];
+  $("missing").textContent = left < 0 ? "You have spent more than you have." : step === 0 && missing.length ? "Still to pick: " + missing.join(", ") + "." : "";
+}
+
+$("steps").addEventListener("click", e => {
+  const button = e.target.closest("button[data-step]");
+  if (button) go(+button.dataset.step);
+});
+
+async function go(to) {
+  step = to;
+  if (step === 1 && !find) return startFind();
+  if (step === 2) sheet = await api("POST", "/api/sheet", sheetInput);
+  if (step === 3) {
+    start = await api("GET", "/api/start");
+    if (start) start.loaded = Date.now();   // the map of this start, not one the browser kept
+  }
+  render();
+}
+
+function render() {
+  renderFrame();
+  [renderChoices, renderFind, renderSheet, renderStart][step]();
+}
+
+// ───────── Step 1: who you are ─────────
+
+async function choose(change) {
+  Object.assign(choices, change);
+  view = await api("POST", "/api/choices", choices);
+  find = null; sheet = null; start = null;
+  sheetInput = { Bought: {}, Facets: {}, Convictions: {}, WealthUp: 0, Vocation: null };
+  // What the server settled on is what is chosen: a default is a choice too.
+  if (view.Body) Object.assign(choices, { HeightCm: view.Body.HeightCm, WeightKg: view.Body.WeightKg });
+  render();
+}
+
+const option = (o, chosen, cost) =>
+  `<option value="${o.Id}" ${o.Id === chosen ? "selected" : ""}>${esc(o.Name)}${cost ? ` (+${cost} point)` : ""}</option>`;
+
+function renderChoices() {
+  const v = view ?? {};
+  const groups = ["Human", "Classic", "New"];
+  let html = `<h2>Race <small>Human 1 point, classic 2, new 3</small></h2>`;
+  for (const group of groups)
+    html += `<h3>${group}</h3><div class="cards">` + ref.Races.filter(r => r.Group === group).map(r =>
+      `<button class="card" data-set="Race" data-value="${r.Id}" aria-pressed="${r.Id === v.Race}">${r.Svg}<span>${esc(r.Name)}</span><small>${r.Cost}</small></button>`).join("") + `</div>`;
+  const race = ref.Races.find(r => r.Id === v.Race);
+  if (race) html += `<p class="note" style="margin-top:8px">${esc(race.Description)}</p>`;
+
+  html += `<h2>Sex <small>1 point</small></h2><div class="picks">` + ref.Sexes.map(s =>
+    `<button class="pick" data-set="Sex" data-value="${s.Id}" aria-pressed="${s.Id === v.Sex}">${esc(s.Name)}</button>`).join("") + `</div>`;
+
+  html += `<h2>Age</h2><div class="picks">` + ref.Ages.map(a =>
+    `<button class="pick" data-age="${Math.round((a.FirstAge + a.LastAge) / 2)}" aria-pressed="${a.Id === v.Stage}">${esc(a.Name)} <small>${a.FirstAge} to ${a.LastAge} · ${a.Cost} point${a.Cost > 1 ? "s" : ""}</small></button>`).join("") + `</div>`;
+  const stage = ref.Ages.find(a => a.Id === v.Stage);
+  if (stage) html += slider("Age", "Age", v.Age, stage.FirstAge, stage.LastAge, "years") + `<p class="note">${esc(stage.Description)}</p>`;
+
+  if (v.Body) {
+    const b = v.Body;
+    html += `<h2>Weight</h2>` + slider("Weight", "WeightKg", b.WeightKg, b.LowWeight, b.HighWeight, "kg")
+      + `<h2>Height</h2>` + slider("Height", "HeightCm", b.HeightCm, b.LowHeight, b.HighHeight, "cm")
+      + `<p class="note">${b.Grown ? "The range of the weight follows the height." : `Fully grown. At ${v.Age} you are ${b.HeightNow} cm and ${b.WeightNow} kg.`}</p>`;
+  } else html += `<h2>Weight and height</h2><p class="note">Pick a race, a sex and an age first.</p>`;
+
+  html += `<h2>Reason to be adventuring</h2><div class="reasons">` + ref.Reasons.map(r =>
+    `<button class="pick" data-set="Reason" data-value="${r.Id}" aria-pressed="${r.Id === v.Reason}"><b>${esc(r.Name)}</b><span>${r.FamilyKnown ? "You know your family" : "You do not know your family"}</span><p>${esc(r.Text)}</p></button>`).join("") + `</div>`;
+
+  html += `<h2>Looks <small>A color that is not of your race costs 1 point</small></h2>`;
+  if (v.Looks) {
+    const l = v.Looks;
+    const swatches = (field, chosen) => `<div class="swatches">` + l.Colors.map(c =>
+      `<button class="swatch ${c.OfRace ? "" : "other"}" data-set="${field}" data-value="${c.Id}" aria-pressed="${c.Id === chosen}" style="background:${c.Hex}" title="${esc(c.Name)}${c.OfRace ? "" : ", not a color of your race"}" aria-label="${esc(c.Name)}"></button>`).join("") + `</div>`;
+    html += `<div class="fields">
+      <label for="f-Skin">Skin</label><select id="f-Skin" data-field="Skin">${l.Skins.map(o => option(o, l.Skin)).join("")}</select>
+      <label for="f-Eyes">Eyes</label><select id="f-Eyes" data-field="Eyes">${l.EyeColors.map(o => option(o, l.Eyes, o.OfRace ? 0 : 1)).join("")}</select>
+      ${l.HairColors ? `<label for="f-Hair">Hair</label><select id="f-Hair" data-field="Hair">${l.HairColors.map(o => option(o, l.Hair, o.OfRace ? 0 : 1)).join("")}</select>
+      <label for="f-Hairstyle">Hairstyle</label><select id="f-Hairstyle" data-field="Hairstyle">${l.Hairstyles.map(o => option(o, l.Hairstyle)).join("")}</select>` : `<span>Hair</span><span class="note">Your race has no hair.</span>`}
+      <label for="f-Outfit">Outfit</label><select id="f-Outfit" data-field="Outfit">${l.Outfits.map(o => `<option value="${o.Id}" ${o.Id === l.Outfit ? "selected" : ""}>${esc(o.Name)} (${esc(o.Wealth.toLowerCase())})</option>`).join("")}</select>
+      ${l.OutfitFixesColors ? `<span>Colors</span><span class="note">This outfit has its own colors.</span>` : `<span>Main color</span>${swatches("MainColor", l.MainColor)}<span>Accent color</span>${swatches("AccentColor", l.AccentColor)}`}
+      <span>Accessories</span><div class="picks">${l.AllAccessories.map(a =>
+        `<button class="pick" data-accessory="${a.Id}" aria-pressed="${l.Accessories.includes(a.Id)}">${esc(a.Name)}</button>`).join("") || `<span class="note">None fits.</span>`}</div>
+      <label for="f-GivenName">Given name</label><div class="picks"><input type="text" id="f-GivenName" data-field="GivenName" value="${esc(l.GivenName)}" autocomplete="off"><button data-roll>Another</button></div>
+    </div>
+    ${l.PresenceBonus ? `<p class="note">A color that is not of your race draws the eye: Presence +${l.PresenceBonus}.</p>` : ""}
+    <h3>What a portrait is drawn from</h3><p class="portrait">${esc(l.Portrait)}</p>`;
+  } else html += `<p class="note">Pick a race, a sex and an age first.</p>`;
+
+  html += `<div class="actions"><button class="primary" data-find ${v.Ready ? "" : "disabled"}>Find where I come from</button>
+    <span class="note">The game looks for your family in the world. You do not choose it.</span></div>`;
+  $("main").innerHTML = html;
+}
+
+function slider(label, field, value, low, high, unit) {
+  return `<div class="slider"><label for="s-${field}">${label}</label>
+    <input type="range" id="s-${field}" data-field="${field}" min="${low}" max="${high}" value="${value}">
+    <output>${value} ${unit}</output><div class="ends"><span>${low}</span><span>${high}</span></div></div>`;
+}
+
+// ───────── Step 2: the find ─────────
+
+async function startFind() {
+  step = 1;
+  find = await api("POST", "/api/find");
+  render();
+  clearInterval(poll);
+  poll = setInterval(async () => {
+    find = await api("GET", "/api/find");
+    if (!find || find.Phase === "done" || find.Phase === "failed") clearInterval(poll);
+    if (step === 1) render();
+  }, 700);
+}
+
+function renderFind() {
+  const f = find;
+  if (!f) { $("main").innerHTML = `<h2>The find</h2><p class="note">Nothing to find yet.</p>`; return; }
+  const race = ref.Races.find(r => r.Id === view.Race)?.Name ?? "your race";
+  let html = `<h2>The find</h2><div class="progress">`;
+  if (f.Phase === "searching" || f.Phase === "second")
+    html += `<p><b>Searching for your family…</b></p>
+      <div class="bar"><i style="width:${Math.min(100, f.Holding * 5)}%"></i></div>
+      <p>${f.Planned} kingdom${f.Planned === 1 ? "" : "s"} looked at, out to ring ${f.Ring} of ${f.MaxRing}. ${f.Holding} of them hold the ${esc(race)} and are searched.</p>
+      <p class="note">A rare race has its home further away, and the search takes longer.</p>`;
+  if (f.Warning) html += `<p class="error" role="alert">${esc(f.Warning)}</p>`;
+  if (f.Phase === "failed")
+    html += `<p class="error" role="alert"><b>No home was found.</b> ${esc(f.Error)}</p>
+      <p class="note">${f.Planned} kingdoms looked at in ${f.Seconds} s.</p>
+      <div class="actions"><button data-step-to="0">Back to the choices</button></div>`;
+  if (f.Phase === "done")
+    html += `<p><b>You come from somewhere.</b> The game has found your family: ${f.Holding} kingdoms searched, ${f.Planned} looked at, in ${f.Seconds} s.</p>
+      <h3>What you know of it</h3><ul class="plain">${f.Knows.map(k => `<li>${esc(k)}</li>`).join("")}</ul>
+      <p class="note">The rest is for you to find out.</p>
+      <div class="actions"><button class="primary" data-step-to="2">To the sheet</button></div>`;
+  $("main").innerHTML = html + `</div>`;
+}
+
+// ───────── Step 3: the sheet ─────────
+
+async function adjust() {
+  sheet = await api("POST", "/api/sheet", sheetInput);
+  render();
+}
+
+function renderSheet() {
+  const s = sheet;
+  if (!s) { $("main").innerHTML = `<h2>The sheet</h2><p class="note">Find your home first.</p>`; return; }
+  const byId = list => Object.fromEntries(list.map(x => [x.Id, x]));
+  const [A, F, C] = [byId(ref.Abilities), byId(ref.Facets), byId(ref.Convictions)];
+  let html = `<h2>Abilities <small>1 point for each step. The average grown human has 7</small></h2>
+    <p class="note">These are the abilities the game gives you: those a child of your family would have.</p>
+    <table class="stats"><tr><th>Ability</th><th class="num">Given</th><th></th><th class="num">Yours</th><th></th></tr>` +
+    s.Abilities.map(a => `<tr><td title="${esc(A[a.Id].Description)}">${A[a.Id].Svg}${esc(A[a.Id].Name)}${a.Trained ? `<span class="tag">${a.Trained} of your vocation</span>` : ""}</td>
+      <td class="num">${a.Generated}</td>
+      <td><button class="small" data-buy="${a.Id}" data-by="-1" ${a.Bought > 0 ? "" : "disabled"} aria-label="${esc(A[a.Id].Name)} one less">−</button>
+          <button class="small" data-buy="${a.Id}" data-by="1" ${s.Left > 0 && a.Grown < 20 ? "" : "disabled"} aria-label="${esc(A[a.Id].Name)} one more">+</button></td>
+      <td class="num"><b>${a.Grown}</b></td>
+      <td class="note">${a.Now !== a.Grown ? `${a.Now} now, as ${esc(s.Stage.toLowerCase())}` : ""}</td></tr>`).join("") + `</table>`;
+
+  html += `<h2>Wealth <small>1 point for a level</small></h2>
+    <p><b>${esc(s.Wealth.Level)}</b>. ${esc(s.Wealth.Description)}
+      <button class="small" data-wealth="-1" ${s.Wealth.Up > 0 ? "" : "disabled"} aria-label="One level of wealth less">−</button>
+      <button class="small" data-wealth="1" ${s.Left > 0 && s.Wealth.CanRaise ? "" : "disabled"} aria-label="One level of wealth more">+</button></p>
+    <p class="note">You left home with what your reason and your family allowed: ${esc(s.Wealth.Start.toLowerCase())}.</p>`;
+
+  const vocation = s.Vocations.find(x => x.Id === s.Vocation);
+  html += `<h2>Vocation <small>1 point</small></h2>` + (s.VocationGiven
+    ? `<p><b>${esc(vocation?.Name ?? s.Vocation)}</b>. A journeyman has the trade of its family, and pays nothing for it.</p>`
+    : `<select id="vocation" aria-label="Vocation"><option value="">None</option>${s.Vocations.map(x =>
+        `<option value="${x.Id}" ${x.Id === s.Vocation ? "selected" : ""}>${esc(x.Name)}: ${esc(x.Main)} and ${esc(x.Secondary.toLowerCase())}</option>`).join("")}</select>`)
+    + (vocation ? `<p class="note">${esc(vocation.Description)}</p>` : `<p class="note">The vocations on offer are those somebody of your family could hold. A vocation trains two abilities.</p>`);
+
+  html += `<h2>Facets <small>How you tend to act. Free to move</small></h2>` + s.Facets.map(f =>
+    stat("Facets", f, F[f.Id].Name, 0, 100, F[f.Id].LowEnd, F[f.Id].HighEnd, F[f.Id].Description)).join("");
+  html += `<h2>Convictions <small>What you believe. Free to move</small></h2>
+    <p class="note">You start out believing much of what your family believes.</p>` + s.Convictions.map(c =>
+    stat("Convictions", c, C[c.Id].Name, -50, 50, "rejects it", "holds it fully", C[c.Id].Description)).join("");
+
+  html += `<div class="actions"><button class="primary" data-step-to="3" ${s.Ready ? "" : "disabled"}>Start</button>
+    ${s.Ready ? "" : `<span class="error">You have spent more points than you have.</span>`}</div>`;
+  $("main").innerHTML = html;
+}
+
+function stat(kind, x, name, low, high, lowEnd, highEnd, description) {
+  return `<div class="slider" title="${esc(description)}"><label for="t-${x.Id}">${esc(name)}</label>
+    <input type="range" id="t-${x.Id}" data-stat="${kind}" data-id="${x.Id}" min="${low}" max="${high}" value="${x.Value}">
+    <output>${x.Value}${x.Value !== x.Generated ? ` <span class="note">(given ${x.Generated})</span>` : ""}</output>
+    <div class="ends"><span>${esc(lowEnd)}</span><span>${esc(highEnd)}</span></div></div>`;
+}
+
+// ───────── Step 4: the start ─────────
+
+function renderStart() {
+  const s = start;
+  if (!s) { $("main").innerHTML = `<h2>The start</h2><p class="note">Find your home first.</p>`; return; }
+  const p = s.Player, w = s.Where, x = s.Secret;
+  let html = `<h2>The start</h2>
+    <div class="who">${p.RaceSvg}<div><b>${esc(p.Name)}</b><br>${esc(p.Race)}, ${esc(p.Sex.toLowerCase())}, ${p.Age} (${esc(p.Stage.toLowerCase())}), ${p.HeightCm} cm, ${p.WeightKg} kg<br>
+      ${esc(p.Vocation ?? "No vocation")} · ${esc(p.Wealth)}</div></div>
+    <h3>${esc(p.Reason)}</h3><p style="max-width:760px">${esc(p.ReasonText)}</p>
+    <h3>Where you stand</h3><p>${esc(w.Settlement)}, ${w.Kind === "capital" ? "the capital" : "a " + esc(w.Kind)} of ${esc(w.Kingdom)}: ${w.Persons} persons.
+      ${w.Ruler ? `The kingdom is ruled by ${esc(w.Ruler.replace(" (ruling)", ""))}.` : ""}</p>
+    <h3>What you know of your home</h3><ul class="plain">${s.Knows.map(k => `<li>${esc(k)}</li>`).join("")}</ul>
+    <h3>What you are after</h3><ul class="plain">${s.After.map(a =>
+      `<li><b>${esc(a.Role)}.</b> ${esc(a.Known)}${showSecret ? `<br><span class="secret-text">${esc(a.Secret)}</span>` : ""}</li>`).join("") || "<li>Nothing yet.</li>"}</ul>
+    <h3>Where you can go</h3><ul class="plain">${s.Links.map(l => `<li>${esc(l.Kind)} to ${esc(l.To)}${l.Kingdom && l.Kingdom !== w.Kingdom ? ` in ${esc(l.Kingdom)}` : ""}</li>`).join("") || `<li>No route of the travel network starts here.</li>`}</ul>
+    <h3>The map <span style="text-transform:none;letter-spacing:0">(${s.Map.KmPerPixel} km a pixel)</span></h3>
+    <div class="map"><img src="/api/map.png?t=${s.loaded}" width="${s.Map.Width}" height="${s.Map.Height}" alt="The land around the place you stand at">
+      ${s.Markers.filter(m => showSecret || !m.Secret).map(m =>
+        `<div class="marker ${m.Kind} ${m.Secret ? "secret" : ""}" style="left:${m.X / s.Map.Width * 100}%;top:${m.Y / s.Map.Height * 100}%"><span>${esc(m.Kind === "start" ? "You: " + m.Label : m.Kind === "home" ? "Home: " + m.Label : m.Label)}</span></div>`).join("")}</div>
+    <p style="margin-top:14px"><label><input type="checkbox" id="secret" ${showSecret ? "checked" : ""}> Show the secret: what the game knows and the player does not</label></p>`;
+  if (showSecret)
+    html += `<div class="secret-box"><h3>The home that was found</h3>
+      <p><b>${esc(x.Household)}</b>, in ${esc(x.Place)}${x.Faction ? `, of ${esc(x.Faction)}` : ""}. ${esc(x.Relation)}. Kingdom ${x.KingdomRank} of ${x.Searched.length} searched.</p>
+      <table class="stats"><tr><th>Person</th><th class="num">Age</th><th>Sex</th><th>Role</th><th>Vocation</th></tr>
+        ${x.Persons.map(q => `<tr><td>${esc(q.Name)}</td><td class="num">${q.Age}</td><td>${esc(q.Sex)}</td><td>${esc(q.Role)}</td><td>${esc(q.Vocation ?? "")}</td></tr>`).join("")}
+        ${x.Added ? `<tr><td>${esc(x.Added.Name)}</td><td class="num">${x.Added.Age}</td><td>${esc(x.Added.Sex)}</td><td>${esc(x.Added.Role)} <span class="tag">added, ${esc(x.Added.State)}</span></td><td></td></tr>` : ""}
+        <tr><td>${esc(p.Name.split(" ")[0])}</td><td class="num">${p.Age}</td><td>${esc(p.Sex)}</td><td>${x.Relation.includes("child") ? "Child" : "Sibling"} <span class="tag">the player</span></td><td>${esc(p.Vocation ?? "")}</td></tr></table>
+      <h3>The score</h3><p>${score(x.Score)}</p>
+      <p class="note">Next best: ${x.Next ? `${esc(x.Next.Household)}, in ${esc(x.Next.Place)}. ${score(x.Next.Score)}` : "none"}</p>
+      <h3>The search</h3><p class="note">${x.Planned} kingdoms looked at in ${x.Seconds} s. Searched, nearest first: ${x.Searched.map(esc).join(", ")}.</p></div>`;
+  html += `<div class="actions"><button data-step-to="0">Start over with other choices</button></div>`;
+  $("main").innerHTML = html;
+}
+
+const score = c => `${c.Total}: the reason prefers it by ${c.Prefers}, kingdom ${c.Rank + 1}, ${c.AddsParent ? "a parent is added" : "nobody is added"}, ${c.Colors} of 3 colors of a parent, as a ${c.Relation}.`;
+
+// ───────── The events ─────────
+
+$("main").addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  // Another race or sex has other looks and another body: what was picked for the old one is dropped.
+  if (t.dataset.set === "Race") return choose({ Race: t.dataset.value, ...NO_BODY, ...NO_LOOKS, Skin: null, Eyes: null, Hair: null, MainColor: null, AccentColor: null });
+  if (t.dataset.set === "Sex") return choose({ Sex: t.dataset.value, ...NO_BODY, ...NO_LOOKS });
+  if (t.dataset.set) return choose({ [t.dataset.set]: t.dataset.value });
+  if (t.dataset.age) return choose({ Age: +t.dataset.age });
+  if (t.dataset.accessory) {
+    const id = t.dataset.accessory, worn = view.Looks.Accessories;
+    return choose({ Accessories: worn.includes(id) ? worn.filter(a => a !== id) : [...worn, id] });
+  }
+  if ("roll" in t.dataset) return choose({ GivenName: null, NameRoll: (choices.NameRoll ?? 0) + 1 });
+  if ("find" in t.dataset) { find = null; return startFind(); }
+  if (t.dataset.stepTo) return go(+t.dataset.stepTo);
+  if (t.dataset.buy) {
+    sheetInput.Bought[t.dataset.buy] = Math.max(0, (sheetInput.Bought[t.dataset.buy] ?? 0) + +t.dataset.by);
+    return adjust();
+  }
+  if (t.dataset.wealth) { sheetInput.WealthUp = Math.max(0, sheet.Wealth.Up + +t.dataset.wealth); return adjust(); }
+});
+
+// A slider says its number while it moves, and is sent when it is let go.
+$("main").addEventListener("input", e => {
+  if (e.target.type !== "range") return;
+  const out = e.target.parentElement.querySelector("output");
+  out.textContent = e.target.value + (out.textContent.match(/ (years|kg|cm)/)?.[0] ?? "");
+});
+
+$("main").addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "secret") { showSecret = t.checked; return render(); }
+  if (t.id === "vocation") { sheetInput.Vocation = t.value || null; return adjust(); }
+  if (t.dataset.stat) { sheetInput[t.dataset.stat][t.dataset.id] = +t.value; return adjust(); }
+  if (t.dataset.field) return choose({ [t.dataset.field]: t.type === "range" ? +t.value : t.value });
+});
+
+$("seedForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const next = await api("PUT", "/api/seed", { Seed: $("seed").value });
+  if (!next) return;
+  ref = next;
+  choices = { Accessories: [], NameRoll: 0 };
+  view = find = sheet = start = null;
+  step = 0;
+  await choose({});
+});
+
+(async () => {
+  ref = await api("GET", "/api/reference");
+  $("seed").value = ref.Seed;
+  await choose({});
+})();
+</script>
+</body>
+</html>

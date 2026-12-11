@@ -31,6 +31,20 @@
       ],
       "port": 5290,
       "autoPort": false
+    },
+    {
+      "name": "start-demo",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "StartDemo",
+        "-c",
+        "Release",
+        "--launch-profile",
+        "http"
+      ],
+      "port": 5289
     }
   ]
 }
