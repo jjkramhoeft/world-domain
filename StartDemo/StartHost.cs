@@ -119,7 +119,17 @@ public sealed class StartHost
         Abilities = Ability.All.Select(a => new { a.Id, a.Name, a.Description, Group = a.Group.Name, Svg = IconSet.Svg(a) }),
         Facets = Facet.All.Select(f => new { f.Id, f.Name, f.LowEnd, f.HighEnd, f.Description, Svg = IconSet.Svg(f) }),
         Convictions = Conviction.All.Select(c => new { c.Id, c.Name, c.Description }),
+        // The icons of the biomes, and every glyph by its group and its id: the page shows one beside the word it stands for.
+        Biomes = Biome.All.ToDictionary(b => b.Id, b => IconSet.Svg(b)),
+        Glyphs = IconSet.GlyphFiles.GroupBy(g => g.Group).ToDictionary(g => g.Key, g => g.ToDictionary(x => x.Id, x => IconSet.Glyph(x.Group, x.Id))),
     };
+
+    /// <summary>The id of the glyph of a settlement: that of the capital, or that of its kind.</summary>
+    private static string KindIdOf(Settlement settlement) => settlement.Capital ? "capital" : settlement.Kind.Id;
+
+    /// <summary>The biome a settlement stands in: that of its hamlet.</summary>
+    private static object? BiomeOf(Kingdom kingdom, Settlement settlement) =>
+        kingdom.Hamlets.FirstOrDefault(h => h.Id == settlement.Hamlet)?.Biome is { } biome ? new { biome.Id, biome.Name } : null;
 
     // ───────────────────────── Part one: the player chooses ─────────────────────────
 
@@ -435,7 +445,7 @@ public sealed class StartHost
                     CanRaise = startWealth.Index + wealthUp < WealthLevel.All.Count - 1,
                 },
                 Vocation = vocation?.Id, VocationGiven = VocationGiven(r),
-                Vocations = offered.Select(v => new { v.Id, v.Name, Sector = v.Sector.Name, Main = v.MainAbility.Name, Secondary = v.SecondaryAbility.Name, v.Description }),
+                Vocations = offered.Select(v => new { v.Id, v.Name, Sector = v.Sector.Name, Main = v.MainAbility.Name, MainId = v.MainAbility.Id, Secondary = v.SecondaryAbility.Name, SecondaryId = v.SecondaryAbility.Id, v.Description }),
                 Stage = player.Stage.Name,
                 Costs = costs.Select(c => new { c.What, c.Points }), Spent = spent, Left = Costs.Points - spent,
                 Ready = spent <= Costs.Points,
@@ -467,8 +477,13 @@ public sealed class StartHost
                 {
                     var (otherKingdom, otherHamlet) = route.From == r.StartSettlement.Hamlet ? (route.ToKingdom, route.To) : (route.FromKingdom, route.From);
                     var there = _world.Find(otherKingdom);
-                    var name = there?.Prospects.FirstOrDefault(p => p.Hamlet == otherHamlet)?.Name;
-                    return new { Kind = route.Kind.Name, To = name ?? "a place without a name", Kingdom = there?.Name };
+                    var end = there?.Prospects.FirstOrDefault(p => p.Hamlet == otherHamlet);
+                    var capital = there?.Seat?.Hamlet == otherHamlet;
+                    return new
+                    {
+                        Kind = route.Kind.Name, To = end?.Name ?? "a place without a name", Kingdom = there?.Name,
+                        ToKind = capital ? "capital" : end?.For.Id,
+                    };
                 })
                 .DistinctBy(l => (l.Kind, l.To)).ToList();
 
@@ -489,12 +504,13 @@ public sealed class StartHost
                     Race = player.Race.Name, RaceSvg = IconSet.Svg(player.Race), Sex = player.Sex.Name, player.Age, Stage = player.Stage.Name,
                     HeightCm = StatsRules.HeightAt(player.GrownHeightCm, player.Age),
                     WeightKg = StatsRules.WeightAt(player.GrownWeightKg, player.GrownHeightCm, player.Age),
-                    Vocation = vocation?.Name, Wealth = wealth.Name, Reason = player.Reason.Name, ReasonText = player.Reason.Text,
+                    Vocation = vocation?.Name, VocationId = vocation?.Id, Wealth = wealth.Name, Reason = player.Reason.Name, ReasonText = player.Reason.Text,
                 },
                 Where = new
                 {
-                    Settlement = r.StartSettlement.Name, Kind = Stories.KindOf(r.StartSettlement), Kingdom = r.Start.Name,
-                    Ruler = ruling is null ? null : Stories.Describe(ruling), r.StartSettlement.Persons,
+                    Settlement = r.StartSettlement.Name, Kind = Stories.KindOf(r.StartSettlement), KindId = KindIdOf(r.StartSettlement), Kingdom = r.Start.Name,
+                    Ruler = ruling is null ? null : Stories.Describe(ruling), RulerType = ruling?.Type.Id, r.StartSettlement.Persons,
+                    Biome = BiomeOf(r.Start, r.StartSettlement),
                 },
                 Links = links,
                 story.Knows,
@@ -504,11 +520,13 @@ public sealed class StartHost
                 Secret = new
                 {
                     Household = $"{household.Surname}, {household.Wealth.Name.ToLowerInvariant()}, {household.Race.Name}",
-                    Place = Stories.PlaceOf(home.Settlement, home.Kingdom),
+                    Place = Stories.PlaceOf(home.Settlement, home.Kingdom), PlaceKind = KindIdOf(home.Settlement),
+                    Biome = BiomeOf(home.Kingdom, home.Settlement),
                     Faction = Stories.FactionOf(home.Kingdom, household.Faction) is { } f ? Stories.Describe(f) : null,
+                    FactionType = Stories.FactionOf(home.Kingdom, household.Faction)?.Type.Id,
                     Relation = home.Relation == Relation.Child ? "A new child of the head" : "A new sibling of the head",
                     KingdomRank = home.Rank + 1,
-                    Persons = household.Persons.Select(p => new { p.Name, p.Age, Sex = p.Sex.Name, Role = p.Role.Name, Vocation = p.Vocation?.Name }),
+                    Persons = household.Persons.Select(p => new { p.Name, p.Age, Sex = p.Sex.Name, Role = p.Role.Name, RoleId = p.Role.Id, Vocation = p.Vocation?.Name, VocationId = p.Vocation?.Id }),
                     Added = r.Parent is { } parent ? new { parent.Name, parent.Age, Sex = parent.Sex.Name, parent.Role, parent.State } : null,
                     Score = Describe(home),
                     Next = r.Next is { } next

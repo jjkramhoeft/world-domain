@@ -61,11 +61,11 @@
   .reasons .pick span { color: var(--muted); font-size: 12.5px; }
   .reasons .pick p { margin: 4px 0 0; display: none; }
   .reasons .pick[aria-pressed=true] p { display: block; }
-  .slider { display: grid; grid-template-columns: 110px minmax(120px, 340px) auto; gap: 10px; align-items: center; margin: 3px 0; }
+  .slider { display: grid; grid-template-columns: 150px minmax(120px, 340px) auto; gap: 10px; align-items: center; margin: 3px 0; }
   .slider output { font-variant-numeric: tabular-nums; }
   .slider .ends { grid-column: 2; display: flex; justify-content: space-between; color: var(--muted); font-size: 11.5px; margin-top: -6px; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
-  .fields { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 10px; align-items: center; max-width: 620px; }
+  .fields { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 10px; align-items: center; max-width: 620px; }
   .swatches { display: flex; flex-wrap: wrap; gap: 4px; }
   .swatch { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--line); position: relative; }
   .swatch[aria-pressed=true] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
@@ -97,6 +97,15 @@
   .who { display: flex; gap: 12px; align-items: center; }
   .who svg { width: 40px; height: 40px; flex: none; }
   .who b { font-size: 16px; }
+  /* An icon beside the word it stands for: never smaller than 20 pixels, and in the color of the text. */
+  .i { display: inline-flex; vertical-align: middle; margin-right: 6px; }
+  .i svg { width: 22px; height: 22px; }
+  h2 .i svg, .big .i svg { width: 26px; height: 26px; }
+  .slider label, .fields > label, .fields > span:nth-child(odd) { display: flex; align-items: center; }
+  .card .i { margin-right: 0; }
+  .card .abilities { margin-left: auto; display: flex; gap: 2px; color: var(--muted); }
+  .card .abilities .i { margin: 0; }
+  .card .abilities svg { width: 20px; height: 20px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -123,6 +132,10 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// The glyph of a group, or the icon of a list, wrapped to stand beside its word. Empty where the set has none.
+const wrap = svg => svg ? `<span class="i" aria-hidden="true">${svg}</span>` : "";
+const glyph = (group, id) => wrap(ref.Glyphs[group]?.[id]);
+const icon = (list, id) => wrap(ref[list].find?.(x => x.Id === id)?.Svg ?? ref[list][id]);
 const NO_BODY = { HeightCm: null, WeightKg: null };
 const NO_LOOKS = { Hairstyle: null, Outfit: null, Accessories: [], GivenName: null };
 const STEPS = ["Who you are", "The find", "The sheet", "The start"];
@@ -209,8 +222,8 @@ function renderChoices() {
 
   if (v.Body) {
     const b = v.Body;
-    html += `<h2>Weight</h2>` + slider("Weight", "WeightKg", b.WeightKg, b.LowWeight, b.HighWeight, "kg")
-      + `<h2>Height</h2>` + slider("Height", "HeightCm", b.HeightCm, b.LowHeight, b.HighHeight, "cm")
+    html += `<h2>${glyph("Persons", "weight")}Weight</h2>` + slider("Weight", "WeightKg", b.WeightKg, b.LowWeight, b.HighWeight, "kg")
+      + `<h2>${glyph("Persons", "stature")}Height</h2>` + slider("Height", "HeightCm", b.HeightCm, b.LowHeight, b.HighHeight, "cm")
       + `<p class="note">${b.Grown ? "The range of the weight follows the height." : `Fully grown. At ${v.Age} you are ${b.HeightNow} cm and ${b.WeightNow} kg.`}</p>`;
   } else html += `<h2>Weight and height</h2><p class="note">Pick a race, a sex and an age first.</p>`;
 
@@ -223,15 +236,15 @@ function renderChoices() {
     const swatches = (field, chosen) => `<div class="swatches">` + l.Colors.map(c =>
       `<button class="swatch ${c.OfRace ? "" : "other"}" data-set="${field}" data-value="${c.Id}" aria-pressed="${c.Id === chosen}" style="background:${c.Hex}" title="${esc(c.Name)}${c.OfRace ? "" : ", not a color of your race"}" aria-label="${esc(c.Name)}"></button>`).join("") + `</div>`;
     html += `<div class="fields">
-      <label for="f-Skin">Skin</label><select id="f-Skin" data-field="Skin">${l.Skins.map(o => option(o, l.Skin)).join("")}</select>
-      <label for="f-Eyes">Eyes</label><select id="f-Eyes" data-field="Eyes">${l.EyeColors.map(o => option(o, l.Eyes, o.OfRace ? 0 : 1)).join("")}</select>
-      ${l.HairColors ? `<label for="f-Hair">Hair</label><select id="f-Hair" data-field="Hair">${l.HairColors.map(o => option(o, l.Hair, o.OfRace ? 0 : 1)).join("")}</select>
-      <label for="f-Hairstyle">Hairstyle</label><select id="f-Hairstyle" data-field="Hairstyle">${l.Hairstyles.map(o => option(o, l.Hairstyle)).join("")}</select>` : `<span>Hair</span><span class="note">Your race has no hair.</span>`}
-      <label for="f-Outfit">Outfit</label><select id="f-Outfit" data-field="Outfit">${l.Outfits.map(o => `<option value="${o.Id}" ${o.Id === l.Outfit ? "selected" : ""}>${esc(o.Name)} (${esc(o.Wealth.toLowerCase())})</option>`).join("")}</select>
+      <label for="f-Skin">${glyph("Persons", "skin")}Skin</label><select id="f-Skin" data-field="Skin">${l.Skins.map(o => option(o, l.Skin)).join("")}</select>
+      <label for="f-Eyes">${glyph("Persons", "eyes")}Eyes</label><select id="f-Eyes" data-field="Eyes">${l.EyeColors.map(o => option(o, l.Eyes, o.OfRace ? 0 : 1)).join("")}</select>
+      ${l.HairColors ? `<label for="f-Hair">${glyph("Persons", "hair")}Hair</label><select id="f-Hair" data-field="Hair">${l.HairColors.map(o => option(o, l.Hair, o.OfRace ? 0 : 1)).join("")}</select>
+      <label for="f-Hairstyle">Hairstyle</label><select id="f-Hairstyle" data-field="Hairstyle">${l.Hairstyles.map(o => option(o, l.Hairstyle)).join("")}</select>` : `<span>${glyph("Persons", "hair")}Hair</span><span class="note">Your race has no hair.</span>`}
+      <label for="f-Outfit">${glyph("Persons", "outfit")}Outfit</label><select id="f-Outfit" data-field="Outfit">${l.Outfits.map(o => `<option value="${o.Id}" ${o.Id === l.Outfit ? "selected" : ""}>${esc(o.Name)} (${esc(o.Wealth.toLowerCase())})</option>`).join("")}</select>
       ${l.OutfitFixesColors ? `<span>Colors</span><span class="note">This outfit has its own colors.</span>` : `<span>Main color</span>${swatches("MainColor", l.MainColor)}<span>Accent color</span>${swatches("AccentColor", l.AccentColor)}`}
-      <span>Accessories</span><div class="picks">${l.AllAccessories.map(a =>
+      <span>${glyph("Persons", "accessory")}Accessories</span><div class="picks">${l.AllAccessories.map(a =>
         `<button class="pick" data-accessory="${a.Id}" aria-pressed="${l.Accessories.includes(a.Id)}">${esc(a.Name)}</button>`).join("") || `<span class="note">None fits.</span>`}</div>
-      <label for="f-GivenName">Given name</label><div class="picks"><input type="text" id="f-GivenName" data-field="GivenName" value="${esc(l.GivenName)}" autocomplete="off"><button data-roll>Another</button></div>
+      <label for="f-GivenName">${glyph("Persons", "person")}Given name</label><div class="picks"><input type="text" id="f-GivenName" data-field="GivenName" value="${esc(l.GivenName)}" autocomplete="off"><button data-roll>Another</button></div>
     </div>
     ${l.PresenceBonus ? `<p class="note">A color that is not of your race draws the eye: Presence +${l.PresenceBonus}.</p>` : ""}
     <h3>What a portrait is drawn from</h3><p class="portrait">${esc(l.Portrait)}</p>`;
@@ -307,7 +320,7 @@ function renderSheet() {
       <td class="num"><b>${a.Grown}</b></td>
       <td class="note">${a.Now !== a.Grown ? `${a.Now} now, as ${esc(s.Stage.toLowerCase())}` : ""}</td></tr>`).join("") + `</table>`;
 
-  html += `<h2>Wealth <small>1 point for a level</small></h2>
+  html += `<h2>${glyph("Persons", "wealth")}Wealth <small>1 point for a level</small></h2>
     <p><b>${esc(s.Wealth.Level)}</b>. ${esc(s.Wealth.Description)}
       <button class="small" data-wealth="-1" ${s.Wealth.Up > 0 ? "" : "disabled"} aria-label="One level of wealth less">−</button>
       <button class="small" data-wealth="1" ${s.Left > 0 && s.Wealth.CanRaise ? "" : "disabled"} aria-label="One level of wealth more">+</button></p>
@@ -315,16 +328,17 @@ function renderSheet() {
 
   const vocation = s.Vocations.find(x => x.Id === s.Vocation);
   html += `<h2>Vocation <small>1 point</small></h2>` + (s.VocationGiven
-    ? `<p><b>${esc(vocation?.Name ?? s.Vocation)}</b>. A journeyman has the trade of its family, and pays nothing for it.</p>`
-    : `<select id="vocation" aria-label="Vocation"><option value="">None</option>${s.Vocations.map(x =>
-        `<option value="${x.Id}" ${x.Id === s.Vocation ? "selected" : ""}>${esc(x.Name)}: ${esc(x.Main)} and ${esc(x.Secondary.toLowerCase())}</option>`).join("")}</select>`)
-    + (vocation ? `<p class="note">${esc(vocation.Description)}</p>` : `<p class="note">The vocations on offer are those somebody of your family could hold. A vocation trains two abilities.</p>`);
+    ? `<p class="big">${glyph("Vocations", s.Vocation)}<b>${esc(vocation?.Name ?? s.Vocation)}</b>. A journeyman has the trade of its family, and pays nothing for it.</p>`
+    : `<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">
+        <button class="card" data-vocation="" aria-pressed="${!s.Vocation}"><span>None</span></button>${s.Vocations.map(x =>
+        `<button class="card" data-vocation="${x.Id}" aria-pressed="${x.Id === s.Vocation}" aria-label="${esc(x.Name)}: trains ${esc(x.Main)} and ${esc(x.Secondary.toLowerCase())}">${glyph("Vocations", x.Id)}<span>${esc(x.Name)}</span><span class="abilities" title="Trains ${esc(x.Main)} and ${esc(x.Secondary.toLowerCase())}">${icon("Abilities", x.MainId)}${icon("Abilities", x.SecondaryId)}</span></button>`).join("")}</div>`)
+    + (vocation ? `<p class="note" style="margin-top:8px">${esc(vocation.Description)} It trains ${esc(vocation.Main)} and ${esc(vocation.Secondary.toLowerCase())}.</p>` : `<p class="note">The vocations on offer are those somebody of your family could hold. A vocation trains two abilities.</p>`);
 
   html += `<h2>Facets <small>How you tend to act. Free to move</small></h2>` + s.Facets.map(f =>
-    stat("Facets", f, F[f.Id].Name, 0, 100, F[f.Id].LowEnd, F[f.Id].HighEnd, F[f.Id].Description)).join("");
+    stat("Facets", f, icon("Facets", f.Id) + esc(F[f.Id].Name), 0, 100, F[f.Id].LowEnd, F[f.Id].HighEnd, F[f.Id].Description)).join("");
   html += `<h2>Convictions <small>What you believe. Free to move</small></h2>
     <p class="note">You start out believing much of what your family believes.</p>` + s.Convictions.map(c =>
-    stat("Convictions", c, C[c.Id].Name, -50, 50, "rejects it", "holds it fully", C[c.Id].Description)).join("");
+    stat("Convictions", c, glyph("Convictions", c.Id) + esc(C[c.Id].Name), -50, 50, "rejects it", "holds it fully", C[c.Id].Description)).join("");
 
   html += `<div class="actions"><button class="primary" data-step-to="3" ${s.Ready ? "" : "disabled"}>Start</button>
     ${s.Ready ? "" : `<span class="error">You have spent more points than you have.</span>`}</div>`;
@@ -332,7 +346,7 @@ function renderSheet() {
 }
 
 function stat(kind, x, name, low, high, lowEnd, highEnd, description) {
-  return `<div class="slider" title="${esc(description)}"><label for="t-${x.Id}">${esc(name)}</label>
+  return `<div class="slider" title="${esc(description)}"><label for="t-${x.Id}">${name}</label>
     <input type="range" id="t-${x.Id}" data-stat="${kind}" data-id="${x.Id}" min="${low}" max="${high}" value="${x.Value}">
     <output>${x.Value}${x.Value !== x.Generated ? ` <span class="note">(given ${x.Generated})</span>` : ""}</output>
     <div class="ends"><span>${esc(lowEnd)}</span><span>${esc(highEnd)}</span></div></div>`;
@@ -346,14 +360,15 @@ function renderStart() {
   const p = s.Player, w = s.Where, x = s.Secret;
   let html = `<h2>The start</h2>
     <div class="who">${p.RaceSvg}<div><b>${esc(p.Name)}</b><br>${esc(p.Race)}, ${esc(p.Sex.toLowerCase())}, ${p.Age} (${esc(p.Stage.toLowerCase())}), ${p.HeightCm} cm, ${p.WeightKg} kg<br>
-      ${esc(p.Vocation ?? "No vocation")} · ${esc(p.Wealth)}</div></div>
+      ${glyph("Vocations", p.VocationId)}${esc(p.Vocation ?? "No vocation")} · ${glyph("Persons", "wealth")}${esc(p.Wealth)}</div></div>
     <h3>${esc(p.Reason)}</h3><p style="max-width:760px">${esc(p.ReasonText)}</p>
-    <h3>Where you stand</h3><p>${esc(w.Settlement)}, ${w.Kind === "capital" ? "the capital" : "a " + esc(w.Kind)} of ${esc(w.Kingdom)}: ${w.Persons} persons.
-      ${w.Ruler ? `The kingdom is ruled by ${esc(w.Ruler.replace(" (ruling)", ""))}.` : ""}</p>
+    <h3>Where you stand</h3><p>${glyph(w.KindId === "capital" ? "Kingdoms" : "SettlementKinds", w.KindId)}${esc(w.Settlement)}, ${w.Kind === "capital" ? "the capital" : "a " + esc(w.Kind)} of ${esc(w.Kingdom)}: ${w.Persons} persons.
+      ${w.Biome ? `<br>${icon("Biomes", w.Biome.Id)}It stands in ${esc(w.Biome.Name.toLowerCase())}.` : ""}
+      ${w.Ruler ? `<br>${glyph("FactionTypes", w.RulerType)}The kingdom is ruled by ${esc(w.Ruler.replace(" (ruling)", ""))}.` : ""}</p>
     <h3>What you know of your home</h3><ul class="plain">${s.Knows.map(k => `<li>${esc(k)}</li>`).join("")}</ul>
     <h3>What you are after</h3><ul class="plain">${s.After.map(a =>
       `<li><b>${esc(a.Role)}.</b> ${esc(a.Known)}${showSecret ? `<br><span class="secret-text">${esc(a.Secret)}</span>` : ""}</li>`).join("") || "<li>Nothing yet.</li>"}</ul>
-    <h3>Where you can go</h3><ul class="plain">${s.Links.map(l => `<li>${esc(l.Kind)} to ${esc(l.To)}${l.Kingdom && l.Kingdom !== w.Kingdom ? ` in ${esc(l.Kingdom)}` : ""}</li>`).join("") || `<li>No route of the travel network starts here.</li>`}</ul>
+    <h3>Where you can go</h3><ul class="plain" style="list-style:none;padding-left:0">${s.Links.map(l => `<li>${place(l.ToKind)}${esc(l.Kind)} to ${esc(l.To)}${l.Kingdom && l.Kingdom !== w.Kingdom ? ` in ${esc(l.Kingdom)}` : ""}</li>`).join("") || `<li>No route of the travel network starts here.</li>`}</ul>
     <h3>The map <span style="text-transform:none;letter-spacing:0">(${s.Map.KmPerPixel} km a pixel)</span></h3>
     <div class="map"><img src="/api/map.png?t=${s.loaded}" width="${s.Map.Width}" height="${s.Map.Height}" alt="The land around the place you stand at">
       ${s.Markers.filter(m => showSecret || !m.Secret).map(m =>
@@ -361,17 +376,20 @@ function renderStart() {
     <p style="margin-top:14px"><label><input type="checkbox" id="secret" ${showSecret ? "checked" : ""}> Show the secret: what the game knows and the player does not</label></p>`;
   if (showSecret)
     html += `<div class="secret-box"><h3>The home that was found</h3>
-      <p><b>${esc(x.Household)}</b>, in ${esc(x.Place)}${x.Faction ? `, of ${esc(x.Faction)}` : ""}. ${esc(x.Relation)}. Kingdom ${x.KingdomRank} of ${x.Searched.length} searched.</p>
+      <p>${glyph("Persons", "household")}<b>${esc(x.Household)}</b><br>${place(x.PlaceKind)}In ${esc(x.Place)}${x.Biome ? `<br>${icon("Biomes", x.Biome.Id)}${esc(x.Biome.Name)}` : ""}${x.Faction ? `<br>${glyph("FactionTypes", x.FactionType)}Of ${esc(x.Faction)}` : ""}.<br> ${esc(x.Relation)}. Kingdom ${x.KingdomRank} of ${x.Searched.length} searched.</p>
       <table class="stats"><tr><th>Person</th><th class="num">Age</th><th>Sex</th><th>Role</th><th>Vocation</th></tr>
-        ${x.Persons.map(q => `<tr><td>${esc(q.Name)}</td><td class="num">${q.Age}</td><td>${esc(q.Sex)}</td><td>${esc(q.Role)}</td><td>${esc(q.Vocation ?? "")}</td></tr>`).join("")}
-        ${x.Added ? `<tr><td>${esc(x.Added.Name)}</td><td class="num">${x.Added.Age}</td><td>${esc(x.Added.Sex)}</td><td>${esc(x.Added.Role)} <span class="tag">added, ${esc(x.Added.State)}</span></td><td></td></tr>` : ""}
-        <tr><td>${esc(p.Name.split(" ")[0])}</td><td class="num">${p.Age}</td><td>${esc(p.Sex)}</td><td>${x.Relation.includes("child") ? "Child" : "Sibling"} <span class="tag">the player</span></td><td>${esc(p.Vocation ?? "")}</td></tr></table>
+        ${x.Persons.map(q => `<tr><td>${esc(q.Name)}</td><td class="num">${q.Age}</td><td>${esc(q.Sex)}</td><td>${glyph("HouseholdRoles", q.RoleId)}${esc(q.Role)}</td><td>${glyph("Vocations", q.VocationId)}${esc(q.Vocation ?? "")}</td></tr>`).join("")}
+        ${x.Added ? `<tr><td>${esc(x.Added.Name)}</td><td class="num">${x.Added.Age}</td><td>${esc(x.Added.Sex)}</td><td>${glyph("HouseholdRoles", "parent")}${esc(x.Added.Role)} <span class="tag">added, ${esc(x.Added.State)}</span></td><td></td></tr>` : ""}
+        <tr><td>${esc(p.Name.split(" ")[0])}</td><td class="num">${p.Age}</td><td>${esc(p.Sex)}</td><td>${glyph("HouseholdRoles", x.Relation.includes("child") ? "child" : "sibling")}${x.Relation.includes("child") ? "Child" : "Sibling"} <span class="tag">the player</span></td><td>${glyph("Vocations", p.VocationId)}${esc(p.Vocation ?? "")}</td></tr></table>
       <h3>The score</h3><p>${score(x.Score)}</p>
       <p class="note">Next best: ${x.Next ? `${esc(x.Next.Household)}, in ${esc(x.Next.Place)}. ${score(x.Next.Score)}` : "none"}</p>
       <h3>The search</h3><p class="note">${x.Planned} kingdoms looked at in ${x.Seconds} s. Searched, nearest first: ${x.Searched.map(esc).join(", ")}.</p></div>`;
   html += `<div class="actions"><button data-step-to="0">Start over with other choices</button></div>`;
   $("main").innerHTML = html;
 }
+
+// The glyph of a place: that of the capital, or that of the kind of its settlement.
+const place = kind => kind === "capital" ? glyph("Kingdoms", "capital") : glyph("SettlementKinds", kind);
 
 const score = c => `${c.Total}: the reason prefers it by ${c.Prefers}, kingdom ${c.Rank + 1}, ${c.AddsParent ? "a parent is added" : "nobody is added"}, ${c.Colors} of 3 colors of a parent, as a ${c.Relation}.`;
 
@@ -396,6 +414,7 @@ $("main").addEventListener("click", e => {
     sheetInput.Bought[t.dataset.buy] = Math.max(0, (sheetInput.Bought[t.dataset.buy] ?? 0) + +t.dataset.by);
     return adjust();
   }
+  if ("vocation" in t.dataset) { sheetInput.Vocation = t.dataset.vocation || null; return adjust(); }
   if (t.dataset.wealth) { sheetInput.WealthUp = Math.max(0, sheet.Wealth.Up + +t.dataset.wealth); return adjust(); }
 });
 
@@ -409,7 +428,6 @@ $("main").addEventListener("input", e => {
 $("main").addEventListener("change", e => {
   const t = e.target;
   if (t.id === "secret") { showSecret = t.checked; return render(); }
-  if (t.id === "vocation") { sheetInput.Vocation = t.value || null; return adjust(); }
   if (t.dataset.stat) { sheetInput[t.dataset.stat][t.dataset.id] = +t.value; return adjust(); }
   if (t.dataset.field) return choose({ [t.dataset.field]: t.type === "range" ? +t.value : t.value });
 });
