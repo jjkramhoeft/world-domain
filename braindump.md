@@ -65,3 +65,8 @@ For NPCs
 * Wealth / Coins
 * Gear / Dress / Looks / Cleanliness
 * Heroism/Reputation
+
+## Kindom
+
+What is left in: public IReadOnlyList<RacePersons> Rural { get; internal set; } The persons outside every settlement
+Isn't everybody in villages now?

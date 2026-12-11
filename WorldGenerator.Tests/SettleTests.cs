@@ -19,9 +19,9 @@ public class SettleTests(SettledWorld shared)
 
     /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
-    [InlineData(0, 0, "BF8008BC2CE6E4AC615DEC71A4D84806FC569B77497F9BE4FD2A39C86D36709C")]
-    [InlineData(1, 0, "1B9FE684ABCFCC66D76489A943FC60F4E1D5E51EF5983104916500F005F9C0C8")]
-    [InlineData(-2, 3, "0EB322F519C3E512228D93433F5FEE5F70006379755029ECCFF41249B09719FB")]
+    [InlineData(0, 0, "DC98AD655D829CE62A15E3225795184BF181A5E0CDCEBE4E289B64CF74F74C03")]
+    [InlineData(1, 0, "CE7A26F62FD134EC04E5B99BA1FA0C9AFD8ADC3B9B69B418F313AD1BE5593ABC")]
+    [InlineData(-2, 3, "684C52FC5FF8E16BDCD58EBD2A10D2D4BABEB5BEB70C3BD10D7B7D0494231B73")]
     public void A_settled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, SettleDigest.Hash(SharedWorld, new KingdomId(i, j)));
@@ -97,20 +97,18 @@ public class SettleTests(SettledWorld shared)
         });
     }
 
-    /// <summary>Every person of a kingdom lives in a settlement or outside them: nobody is lost, and with the default shares nobody is outside.</summary>
+    /// <summary>Every person of a kingdom lives in a settlement: nobody is lost.</summary>
     [Fact]
-    public void Every_person_of_a_kingdom_lives_somewhere()
+    public void Every_person_of_a_kingdom_lives_in_a_settlement()
     {
         Assert.All(Kingdoms, kingdom =>
         {
             var total = kingdom.Population!.Total;
-            Assert.Equal(total, kingdom.CityPersons + kingdom.TownPersons + kingdom.VillagePersons + kingdom.RuralPersons);
-            Assert.Equal(0, kingdom.RuralPersons);
+            Assert.Equal(total, kingdom.CityPersons + kingdom.TownPersons + kingdom.VillagePersons);
             foreach (var race in kingdom.Population.Races)
             {
                 var settled = kingdom.Settlements.Sum(s => s.Races.Where(r => r.Race == race.Race).Sum(r => r.Persons));
-                var rural = kingdom.Rural.Single(r => r.Race == race.Race).Persons;
-                Assert.Equal(race.Persons, settled + rural);
+                Assert.Equal(race.Persons, settled);
             }
         });
     }

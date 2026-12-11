@@ -61,7 +61,7 @@ and the travel network are its inputs.
 | The races of a kingdom and its potential population | Planned | Specified and implemented (section 3) |
 | Factions | Planned | Specified and implemented (section 4): a ruling faction, an opposition and lesser factions per kingdom |
 | The name of a kingdom | Planned | Specified and implemented (section 4.10): from the kingdom-name generator |
-| Cities, towns and villages | Settled; their races and their names Planned | Specified and implemented: the races of a city, a town or a village (section 5.1), which Prospects get one and how many persons live in each (section 5.2), and the name of each (section 5.3). A third of the persons live in the cities, a third in the towns and a third in the villages |
+| Cities, towns and villages | Settled; their races and their names Planned | Specified and implemented: the races of a city, a town or a village (section 5.1), which Prospects get one and how many persons live in each (section 5.2), and the name of each (section 5.3). A third of the persons live in the cities, a third in the towns and the rest in the villages |
 | Households | Housed | Specified and implemented (section 6): the households of the factions, then the others of the cities, the towns and the villages. Every person of a kingdom lives in one |
 | Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation, looks and stats |
 | Vocations | Peopled | The list is in the reference data. Every person gets a vocation by the rule of section 7, in a village with the work of the land at its full share. The rules of a place are decided in part and not specified (section 8) |
@@ -1063,12 +1063,15 @@ Prospects are the map's answer to where a settlement can lie (map-generation.md
 section 15). A kingdom has 20 Prospects for cities and towns by default, of which up to 4
 are for cities, and one Prospect for a village for every 75 persons: 25 in the mean
 kingdom. A settlement stands on every Prospect on show, and on no other. A third of the
-persons of a kingdom live in its cities, a third in its towns and a third in its villages,
-so nobody lives outside a settlement.
+persons of a kingdom live in its cities and a third in its towns, and the villages take the
+rest, so nobody lives outside a settlement.
 
 The villages were added on 2026-12-06, with the thirds, as planned in
 [plans/villages.md](plans/villages.md). Until then a tenth of the persons lived in the
-cities, a tenth in the towns and the rest on the land as a count per race.
+cities, a tenth in the towns and the rest on the land as a count per race. The villages had
+a share of their own until 2026-12-11, and the persons that the three shares left out lived
+outside the settlements; since then the villages take the rest, and there is no village
+share.
 
 Open:
 
@@ -1151,7 +1154,7 @@ hold what was measured and what was weighed.
 The parameters are `Settlement` in the Parameter Set.
 
 In the Settled stage the potential population of a kingdom becomes its persons. A third of
-them lives in its cities, a third in its towns and a third in its villages.
+them lives in its cities, a third in its towns and the rest in its villages.
 
 **Which Prospects get a settlement.**
 
@@ -1203,7 +1206,9 @@ townPersons = pool(town share, the number of towns)
 if cityPersons + townPersons > P:   cityPersons = min(cityPersons, P),  townPersons = P − cityPersons
 ```
 
-- Each share is clamped to 0–1. If the three sum to more than 1, all are divided by the sum.
+- Each share is clamped to 0–1. If the two sum to more than 1, both are divided by the sum.
+- In a kingdom without a village the shares are first scaled to sum to 1 (see "The persons
+  of the villages"), and the towns take `P − cityPersons`.
 - The pool is never smaller than the number of places that share it, so that no city or
   town stands empty. This lifts a pool only in a kingdom with very few persons per place.
 - A share of 0 leaves the cities, or the towns, standing with nobody in them.
@@ -1252,15 +1257,7 @@ its part, and the villages that are open to the race share it by the weight of t
 around each. So a village holds the persons that live around it.
 
 ```
-rest = Σ left(r)                                   # after the last town
-
-villagePersons = 0                                 if the kingdom has no village
-                 rest                              if city share + town share + village share ≥ 1
-                 min(rest, whole(village share)
-                           + max(0, whole(city share) − cityPersons)
-                           + max(0, whole(town share) − townPersons))      otherwise
-
-take(r) = the largest remainder of villagePersons over the races, by left(r)       # never more than left(r)
+take(r) = left(r)                                  # after the last town: every person left
 
 for each race r with take(r) > 0, in the order of the reference data:
     open     = the villages whose Prospect lists r (section 5.1)
@@ -1273,26 +1270,25 @@ persons(v) = Σ_r n(v, r)
 then, in the order of the Prospects: a village with nobody takes one person from the village with the most
      persons, of the race that village holds the most of, as long as that village holds two or more
 
-rank(v)  = the ranks after the towns, the village with the most persons first; ties in the order of the Prospects
-rural(r) = left(r) after the villages
+rank(v) = the ranks after the towns, the village with the most persons first; ties in the order of the Prospects
 ```
 
-- With the default shares the three sum to 1, so the villages take every person the
-  cities and towns leave and `rural(r)` is 0 for every race: nobody lives outside a
-  settlement.
+- The villages take every person the cities and towns leave, so nobody lives outside a
+  settlement, whatever the shares.
 - A kind that has no place in the kingdom leaves its share to the villages. A kingdom
   without a town has a third of its persons in its cities and two thirds in its villages.
-- A kingdom without a village keeps the persons the cities and towns leave outside its
-  settlements, as `rural(r)`. The default density gives every kingdom with persons a
-  village (map-generation.md section 15.7).
-- With shares that sum to less than 1 the part that is left out lives outside the
-  settlements, each race by its part.
+- A kingdom without a village has its cities and towns take every person: the city share
+  and the town share are scaled to sum to 1 (a kind without a place gets 0, and where both
+  are 0 the kinds with a place share equally), the cities take theirs, at least one person
+  each and never more than the kingdom holds, and the towns take the rest. The default
+  density gives every kingdom with persons a village (map-generation.md section 15.7), so
+  this holds only when the Prospects for villages find no hamlet.
 - A race that no village is open to still lives in the villages: it joins the list of the
   villages it is placed in, at the end. This holds 0.1 % of the persons of the villages.
 - A village lists the races that live in it: those of its Prospect in their order, then
   any other. A race of the Prospect that places nobody in the village is not in its list.
 - Every person of the kingdom is counted once: for every race,
-  `population(r) = the persons of r in the cities, the towns and the villages + rural(r)`.
+  `population(r) = the persons of r in the cities, the towns and the villages`.
 
 **The Stub** of a settlement holds:
 
@@ -1307,8 +1303,7 @@ rural(r) = left(r) after the villages
 | Persons | How many persons live in it |
 | Races | The persons of each race. A city or a town: in the order of the races of its Prospect. A village: the races that live in it |
 
-The result of a kingdom is its settlements by rank, and `rural(r)` for every race, in the
-order of the reference data.
+The result of a kingdom is its settlements by rank.
 
 With the defaults 33.3 % of all persons live in cities, 33.1 % in towns and 33.5 % in
 villages, and nobody outside a settlement (measured on 196 kingdoms: the 7 × 7 kingdoms

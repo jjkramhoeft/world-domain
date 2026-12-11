@@ -25,10 +25,9 @@ public static class SettleDigest
         var o = new StringBuilder();
         var kingdom = world.Advance(id, KingdomStage.Settled);
 
-        Line(o, $"== {world.Foundation.Seed.Text} kingdom {id.Coord.I},{id.Coord.J} city {kingdom.CityPersons} town {kingdom.TownPersons} village {kingdom.VillagePersons} rural {kingdom.RuralPersons}");
+        Line(o, $"== {world.Foundation.Seed.Text} kingdom {id.Coord.I},{id.Coord.J} city {kingdom.CityPersons} town {kingdom.TownPersons} village {kingdom.VillagePersons}");
         foreach (var s in kingdom.Settlements)
             Line(o, $"SET {s.Slot} {s.Name} {s.Kind.Id} {s.Capital} {s.Hamlet.Coord.I},{s.Hamlet.Coord.J} rank {s.Rank} persons {s.Persons} | {Races(s.Races)}");
-        Line(o, $"RUR {Races(kingdom.Rural)}");
         foreach (var r in kingdom.Routes)
         {
             Line(o, $"LNK {r.Kind.Id} {r.FromKingdom.Coord.I},{r.FromKingdom.Coord.J}/{r.From.Coord.I},{r.From.Coord.J}"

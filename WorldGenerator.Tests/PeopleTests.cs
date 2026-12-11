@@ -45,7 +45,7 @@ public class PeopleTests(SettledWorld shared)
                 foreach (var race in settlement.Races)
                     Assert.Equal(race.Persons, persons.Count(p => p.Race == race.Race));
             }
-            Assert.Equal(kingdom.Population!.Total - kingdom.RuralPersons, kingdom.Persons.Count());
+            Assert.Equal(kingdom.Population!.Total, kingdom.Persons.Count());
         });
     }
 

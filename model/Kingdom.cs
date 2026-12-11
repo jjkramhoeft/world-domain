@@ -70,12 +70,6 @@ public class Kingdom
     public IReadOnlyList<Settlement> Settlements { get; internal set; }
 
     /// <summary>
-    /// The persons outside every settlement: one entry for every race, in the order of
-    /// <see cref="Race.All"/>. With the default shares nobody. From the Settled stage on.
-    /// </summary>
-    public IReadOnlyList<RacePersons> Rural { get; internal set; }
-
-    /// <summary>
     /// The routes of the travel network that this kingdom decides: roads, river routes and sea
     /// lanes between the Prospects for cities and towns on show. A route can run to a Prospect
     /// of another kingdom. From the Settled stage on.
@@ -100,7 +94,6 @@ public class Kingdom
         Population = null;
         Factions = [];
         Settlements = [];
-        Rural = [];
         Routes = [];
         Households = [];
     }
@@ -119,9 +112,6 @@ public class Kingdom
 
     /// <summary>The persons that live in the villages of the kingdom.</summary>
     public long VillagePersons => Settlements.Where(s => s.IsVillage).Sum(s => s.Persons);
-
-    /// <summary>The persons that live outside every settlement.</summary>
-    public long RuralPersons => Rural.Sum(r => r.Persons);
 
     /// <summary>The ruling faction; null in a kingdom without persons.</summary>
     public Faction? Ruling => Factions.FirstOrDefault(f => f.Role == FactionRole.Ruling);

@@ -3,7 +3,10 @@
 Status: implemented 2026-12-06. The rules are in
 [map-generation.md](../map-generation.md) section 15.7 (the Prospects for villages) and
 [society-generation.md](../society-generation.md) sections 5.1, 5.2, 6 and 7, and the
-readme has the concepts under "Prospect" and "Settlement: city, town and village". This
+readme has the concepts under "Prospect" and "Settlement: city, town and village".
+Changed 2026-12-11: `VillageShare` and `Rural` are gone. The villages take every person the
+cities and towns leave, and a kingdom without a village has its cities and towns take them
+(decisions 5 and 8 below are as they were then). This
 document keeps what was asked, the decisions, the measurement and what was weighed. Where
 the two differ, the rule documents hold.
 

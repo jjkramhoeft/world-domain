@@ -479,7 +479,6 @@ namespace MapDemo
                                 Cities = kingdom.CityPersons,
                                 Towns = kingdom.TownPersons,
                                 Villages = kingdom.VillagePersons,
-                                Rural = kingdom.RuralPersons,
                                 Routes = kingdom.Routes.Count,
                                 Households = kingdom.Stage >= KingdomStage.Housed ? kingdom.Households.Count : (int?)null,
                             }

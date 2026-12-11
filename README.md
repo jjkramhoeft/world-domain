@@ -463,7 +463,8 @@ A place where the persons of a kingdom live. A settlement stands on every Prospe
 city, a town on a Prospect for a town and a village on a Prospect for a village. The capital of a kingdom is the
 settlement on the seat of its ruling faction, and it is a city whatever its Prospect is for.
 
-A third of the persons of a kingdom live in its cities, a third in its towns and a third in its villages, by default.
+A third of the persons of a kingdom live in its cities and a third in its towns, by default, and the villages hold the
+rest: every person of a kingdom lives in a settlement.
 The cities share their persons by rank, the capital first, and so do the towns. A village holds the persons that live
 on and around its hamlet. A settlement has the name and the races of its Prospect, and a number of persons of each of
 those races.

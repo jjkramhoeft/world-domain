@@ -14,13 +14,12 @@ public sealed class SettlementWork
     public required KingdomSettlements Places { get; init; }
 
     /// <summary>
-    /// Planned → Settled: gives the kingdom its cities, towns and villages, the persons outside
-    /// them and the routes of the travel network that it decides.
+    /// Planned → Settled: gives the kingdom its cities, towns and villages and the routes of the
+    /// travel network that it decides.
     /// </summary>
     public void ApplyTo(Kingdom kingdom)
     {
         kingdom.Settlements = [.. Places.Settlements];
-        kingdom.Rural = [.. Places.Rural];
         kingdom.Routes = [.. Links];
         kingdom.Stage = KingdomStage.Settled;
     }

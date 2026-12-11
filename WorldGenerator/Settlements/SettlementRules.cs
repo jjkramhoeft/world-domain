@@ -13,24 +13,22 @@ namespace WorldGenerator.Settlements;
 /// <param name="Weights">Per race of the kingdom, in the order of <see cref="KingdomRaces.Races"/>: its weight in a settlement on the Prospect.</param>
 public readonly record struct SettlementSite(int Slot, string Name, HamletId Hamlet, SettlementKind For, int[] Races, double[] Weights);
 
-/// <summary>The settlements of one kingdom, and the persons that live outside them.</summary>
+/// <summary>The settlements of one kingdom.</summary>
 public sealed class KingdomSettlements
 {
     /// <summary>The cities, towns and villages of the kingdom, by rank.</summary>
     public required Settlement[] Settlements { get; init; }
-    /// <summary>The persons outside every settlement: one entry for every race, in the order of <see cref="Race.All"/>.</summary>
-    public required RacePersons[] Rural { get; init; }
 
     public long CityPersons => Settlements.Where(s => s.Kind == SettlementKind.City).Sum(s => s.Persons);
     public long TownPersons => Settlements.Where(s => s.Kind == SettlementKind.Town).Sum(s => s.Persons);
     public long VillagePersons => Settlements.Where(s => s.Kind == SettlementKind.Village).Sum(s => s.Persons);
-    public long RuralPersons => Rural.Sum(r => r.Persons);
 }
 
 /// <summary>
 /// The settlements of a kingdom (society-generation.md section 5.2): a city, a town or a village
 /// on every Prospect on show, the persons of the kingdom that live in each, and their races. A
-/// third of the persons live in the cities, a third in the towns and a third in the villages.
+/// third of the persons live in the cities, a third in the towns, and the villages take the
+/// rest, so every person of the kingdom lives in a settlement.
 /// A pure function of the kingdom's own Prospects, races and capital: it holds no random choice
 /// and reads nothing from another kingdom.
 /// </summary>
@@ -51,19 +49,13 @@ public sealed class SettlementRules
     /// <summary>The share of the persons of a kingdom in its towns, after the clamp and the scaling of the two shares.</summary>
     public double TownShare => Shares().Town;
 
-    /// <summary>The share of the persons of a kingdom in its villages, after the clamp and the scaling of the three shares.</summary>
-    public double VillageShare => Shares().Village;
-
-    /// <summary>The three shares sum to this or more: the villages take every person the cities and towns leave.</summary>
-    private const double WholeKingdom = 1 - 1e-9;
-
-    /// <summary>Each share is clamped to 0–1, and all three are scaled down when they sum to more than 1.</summary>
-    private (double City, double Town, double Village) Shares()
+    /// <summary>Each share is clamped to 0–1, and both are scaled down when they sum to more than 1. The villages take the rest.</summary>
+    private (double City, double Town) Shares()
     {
         static double Clean(double share) => double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0;
-        var (city, town, village) = (Clean(_parameters.CityShare), Clean(_parameters.TownShare), Clean(_parameters.VillageShare));
-        var sum = city + town + village;
-        return sum > 1 ? (city / sum, town / sum, village / sum) : (city, town, village);
+        var (city, town) = (Clean(_parameters.CityShare), Clean(_parameters.TownShare));
+        var sum = city + town;
+        return sum > 1 ? (city / sum, town / sum) : (city, town);
     }
 
     /// <summary>The weight of a rank: the rank raised to minus the rank exponent. 1/rank for an exponent of 1.</summary>
@@ -102,11 +94,20 @@ public sealed class SettlementRules
         }
 
         // The persons of the cities and of the towns: a share of the kingdom, and one person
-        // for each where the kingdom has one. Together never more than the kingdom holds.
-        var (cityShare, townShare, villageShare) = Shares();
+        // for each where the kingdom has one. Together never more than the kingdom holds. A
+        // kingdom without a village has its cities and towns take every person, by their shares.
+        var (cityShare, townShare) = Shares();
+        if (villages.Count == 0)
+        {
+            if (cities.Count == 0) cityShare = 0;
+            if (towns.Count == 0) townShare = 0;
+            if (!(cityShare + townShare > 0)) (cityShare, townShare) = (cities.Count > 0 ? 1 : 0, towns.Count > 0 ? 1 : 0);
+            var sum = cityShare + townShare;
+            if (sum > 0) (cityShare, townShare) = (cityShare / sum, townShare / sum);
+        }
         var cityPool = Pool(cityShare, cities.Count, total);
         var townPool = Pool(townShare, towns.Count, total);
-        if (cityPool + townPool > total)
+        if (cityPool + townPool > total || (villages.Count == 0 && towns.Count > 0))
         {
             cityPool = Math.Min(cityPool, total);
             townPool = total - cityPool;
@@ -136,23 +137,12 @@ public sealed class SettlementRules
             });
         }
 
-        // The persons of the villages: their share of the kingdom, and the share of a kind that
-        // has no place in the kingdom. Where the three shares cover the kingdom the villages
-        // take every person the cities and towns leave.
+        // The villages take every person the cities and towns leave, and so the share of a kind
+        // that has no place in the kingdom.
         if (villages.Count > 0)
-        {
-            var rest = left.Sum();
-            var wanted = Whole(villageShare, total)
-                + Math.Max(0, Whole(cityShare, total) - cityPool) + Math.Max(0, Whole(townShare, total) - townPool);
-            if (cityShare + townShare + villageShare >= WholeKingdom) wanted = rest;
-            settlements.AddRange(Villages(kingdom, races, sites, villages, Math.Min(wanted, rest), left, settlements.Count));
-        }
+            settlements.AddRange(Villages(kingdom, races, sites, villages, left.Sum(), left, settlements.Count));
 
-        return new KingdomSettlements
-        {
-            Settlements = settlements.ToArray(),
-            Rural = _population.Races.Select((race, k) => new RacePersons(race, left[k])).ToArray(),
-        };
+        return new KingdomSettlements { Settlements = settlements.ToArray() };
     }
 
     /// <summary>A share of the kingdom in whole persons, half up.</summary>
@@ -168,7 +158,7 @@ public sealed class SettlementRules
     /// village holds the persons that live around it, and the villages are ranked by their persons.
     /// </summary>
     /// <param name="at">The Prospects for villages, as indexes into <paramref name="sites"/>.</param>
-    /// <param name="pool">The persons of the villages: never more than the persons that are left.</param>
+    /// <param name="pool">The persons of the villages: every person that is left.</param>
     /// <param name="left">The persons of each race, in the order of the list of races, that live in no city and no town. The persons of the villages are taken from it.</param>
     /// <param name="ranked">How many cities and towns the kingdom has: the villages continue their ranks.</param>
     private List<Settlement> Villages(

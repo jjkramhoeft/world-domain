@@ -693,7 +693,6 @@ function renderInspect(d) {
       ...kinds.map(([id, key, one, many]) => k.Living
         ? fact(G('SettlementKinds', id), key, `${k.Prospects[key]} · ${n(k.Living[key])}`, `${count(k.Prospects[key], one, many)}\n${count(k.Living[key], 'person lives', 'persons live')} in them`)
         : fact(G('SettlementKinds', id), key, k.Prospects[key], `${count(k.Prospects[key], one, many)} to come`)),
-      k.Living?.Rural ? fact(G('Kingdoms', 'rural'), 'Countryside', n(k.Living.Rural), `${count(k.Living.Rural, 'person lives', 'persons live')} outside the settlements`) : '',
       k.Living && fact(G('Map', 'route'), 'Travel routes', k.Living.Routes, `${count(k.Living.Routes, 'travel route', 'travel routes')} decided by this kingdom`),
     ]);
   if (k.Factions?.length)

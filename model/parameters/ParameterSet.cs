@@ -461,17 +461,13 @@ public sealed record KingdomNameParameters
 /// <summary>Parameters of the Settled stage: the cities, towns and villages of a kingdom (society-generation.md section 5.2).</summary>
 public sealed record SettlementParameters
 {
-    [Description("The share of the persons of a kingdom that live in its cities, 0 to 1: a third by default. A city stands on every Prospect on show for a city and on the capital of the kingdom, and the cities share these persons by their rank. A kingdom without a city leaves the share to its villages, and every city holds at least one person where the kingdom has one for it, so the share of a whole world lies near this number, not exactly on it. If the three shares sum to more than 1, all are scaled down (society §5.2).")]
+    [Description("The share of the persons of a kingdom that live in its cities, 0 to 1: a third by default. A city stands on every Prospect on show for a city and on the capital of the kingdom, and the cities share these persons by their rank. A kingdom without a city leaves the share to its villages, and every city holds at least one person where the kingdom has one for it, so the share of a whole world lies near this number, not exactly on it. If the city and the town share sum to more than 1, both are scaled down. The villages take the persons the cities and towns leave, and a kingdom without a village has its cities and towns take them, by their shares (society §5.2).")]
     [Range(0, 1)]
     public double CityShare { get; init; } = 1.0 / 3;
 
     [Description("The share of the persons of a kingdom that live in its towns, 0 to 1: a third by default. A town stands on every other Prospect on show for a city or a town, and the towns share these persons by their rank. A kingdom without a town leaves the share to its villages, and every town holds at least one person where the kingdom has one for it (society §5.2).")]
     [Range(0, 1)]
     public double TownShare { get; init; } = 1.0 / 3;
-
-    [Description("The share of the persons of a kingdom that live in its villages, 0 to 1: a third by default. A village stands on every Prospect for a village. The villages also take the persons of a share that has no city or no town to go to, and where the three shares sum to 1 they take every person the cities and towns leave, so that nobody lives outside a settlement. A village holds the persons of the races that live around it (society §5.2).")]
-    [Range(0, 1)]
-    public double VillageShare { get; init; } = 1.0 / 3;
 
     [Description("How unequal the cities and towns of a kingdom are: the weight of a city or a town is its rank in the kingdom raised to minus this. The capital has rank 1, then come the other cities, then the towns. With 1 the second city holds half the persons of the capital and the third a third; 0 gives all cities the same size and all towns the same size. The villages do not share by rank: each holds the persons around it (society §5.2).")]
     [Range(0, double.PositiveInfinity)]
