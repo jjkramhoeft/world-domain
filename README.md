@@ -50,7 +50,8 @@ The tests hold the result of the generator as reference hashes for the default s
 rendered views. A reference test that fails means every world has changed.
 
 Not generated yet: the names of the factions, the counties and the hamlets, the color of a kingdom, a way to the
-travel network for the villages no road passes, and the tools and the emblems of a person.
+travel network for the villages no road passes, the tools and the emblems of a person, and the
+[wonders](#wonder): the concept is decided, no rule places one yet and the domain model has no entity for it.
 
 Nothing of phase 2 is in the domain model. The start demo is a first prototype of it: the creation of the player and
 the start of play, with types of its own (see [The start demo](#the-start-demo)).
@@ -77,6 +78,7 @@ Foundation = seed + generator version + Parameter Set
    │  ├─ County                     elevation, bedrock; ocean counties form Seas
    │  ├─ Hamlet                     biome, flora and fauna, resources
    │  ├─ Kingdom                    rivers, lakes, height map, Prospects for cities, towns and villages, travel network
+   │  ├─ Wonder                     a natural, ancient or magical place worth the journey; not generated yet
    │  └─ Fields                     precipitation, initial temperature, prosperity, supernatural
    └─ Society                       docs/society-generation.md
       ├─ Race                       six of them share the potential population of a kingdom
@@ -397,6 +399,22 @@ route between Prospects in two kingdoms is decided by exactly one kingdom, so th
 the kingdoms are generated in. A `TravelRoute` is one such link, and its kind is a `TravelLink`: road, river route or
 sea lane.
 
+#### Wonder
+
+A place of the map that is worth a journey and is remembered: a stone forest, a great waterfall, a ring of standing
+stones. The generator places the wonders, to make some locations memorable and to give the world more variation. A
+wonder is natural, ancient or magical. Most are natural or ancient: an ancient wonder is very old remains, made or left
+so long ago that nobody living remembers the making. A few are magical. A wonder has a description, what one sees, and
+a lore, what people tell about it.
+
+A wonder is a concept of its own and not a Prospect: it is not a location for a settlement.
+
+Not generated yet. No rule places a wonder, and the domain model has no entity and no list for it. Still open: the list
+of wonders, how many a kingdom holds, what land a wonder needs, whether it shapes the land or is only told, what it
+gives, and how it stands to the Prospects, the settlements and the travel network.
+[docs/research/natural-and-ancient-wonders.md](docs/research/natural-and-ancient-wonders.md) is material for it: how
+other games place theirs, a catalogue of 150 invented wonders, and the open questions.
+
 ### The society
 
 Who lives on the map. The Stub of every entity in this group is derived data, and its presentation is authored. The
@@ -555,7 +573,7 @@ description of what a picture shows of a person of that stage, for the portrait.
 | [docs/adding-a-race.md](docs/adding-a-race.md) | The steps to add a race, and every place that changes with the list |
 | [docs/races-and-worldbuilding.md](docs/races-and-worldbuilding.md) | The framework the near-human races were built with |
 | [docs/plans/](docs/plans/) | One plan per change, with its status at the top. The implemented ones keep the measurements behind their rules |
-| [docs/research/](docs/research/) | 24 dated research notes with their sources: ten on the map, nine on the society, four on comics craft (one with its pictures in `comics-devices-library-pics`) and one on quest systems. The last five feed no rule |
+| [docs/research/](docs/research/) | 25 dated research notes with their sources: ten on the map, nine on the society, four on comics craft (one with its pictures in `comics-devices-library-pics`), one on quest systems and one on wonders. The last six feed no rule |
 | [docs/char-gen-stump.md](docs/char-gen-stump.md) | An early stub of principles for society and character generation, kept as written |
 | [braindump.md](braindump.md) | Notes in progress. Nothing in it is decided |
 | [model/parameters/ParameterSet.cs](model/parameters/ParameterSet.cs) | The Parameter Set, grouped by kingdom generation stage: the default, the description and the range of every parameter |
