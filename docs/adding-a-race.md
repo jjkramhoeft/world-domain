@@ -181,11 +181,17 @@ has no hair colors.
 What the race wears is not on the race. A hairstyle, an outfit and an accessory each name
 the races that wear them, in `WornBy.Races` (section 9.3). So a new race gets its dress by
 being named there: in entries that exist, or in new values of `Hairstyle`, `Outfit`
-and `Accessory` written for it. A race that is named nowhere wears only the entries
-that name no race, and the lists have none of those. The looks of every person are
-drawn from these lists in the Peopled stage (section 9.7): a person of a race that is named
-nowhere has no hairstyle, no outfit and no accessory, and one whose race lists no colors
-has none. The favourite colors of the race are the commonest colors of its outfits.
+and `Accessory` written for it. The looks of every person are
+drawn from these lists in the Peopled stage (section 9.7), and one whose race lists no colors
+has none.
+
+The race needs a hairstyle and an outfit for each sex, at each wealth and at every age:
+`LooksTests` fails until it has them. The child under 5 is given: a new race is in the four
+groups of `RaceGroups` that wear the baby's down, the small child's hair, the swaddling
+bands and the child's smock. Take it out of a group, as the Noonfolk are, when its babies
+are not covered or have no hair. From 5 on it wears what names it, so give each entry the
+lowest age its lore asks for (section 9.3, "The young"), and write an entry for the young
+where the only entry of the race belongs to a grown person. The favourite colors of the race are the commonest colors of its outfits.
 
 **The stats.** The stats of every person are drawn in the Peopled stage
 (society-generation.md section 10). A race gives its persons their height and their build,

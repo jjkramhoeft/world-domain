@@ -505,6 +505,8 @@ What a portrait of a person is to show: its skin, eye and hair color, its hairst
 accent color, and up to three accessories. The head, its siblings and its children take each color from their father
 or their mother; everybody else has the colors of the race. The hair greys with age. A hairstyle, an outfit and an
 accessory say who wears them: the sex, the races, the wealth, the vocations, the ages and whether married.
+The ages keep a child from the dress of a grown person: a baby is swaddled, a small child wears a smock, and what a
+rite gives, such as a topknot or a beard, comes at its age.
 
 #### Stats
 

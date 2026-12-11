@@ -6,6 +6,18 @@ namespace model;
 /// </summary>
 public static class RaceGroups
 {
+    /// <summary>The races that grow hair, whose babies have the down of a baby: every race but the Noonfolk. A new race is one of them.</summary>
+    public static readonly IReadOnlyList<Race> Haired = [.. Race.All.Except([Race.Noonfolk])];
+
+    /// <summary>The races whose small children wear the hair as it grows: those that grow hair, without the Widegaze, who bind it back before a child can walk.</summary>
+    public static readonly IReadOnlyList<Race> LooseHaired = [.. Haired.Except([Race.Widegaze])];
+
+    /// <summary>The races that swaddle a baby: every race but the two that never cover the body, the Noonfolk and the Hearthbloods. A new race is one of them.</summary>
+    public static readonly IReadOnlyList<Race> Swaddling = [.. Race.All.Except([Race.Noonfolk, Race.Hearthbloods])];
+
+    /// <summary>The races whose small children wear the common smock: those that swaddle, without the three whose dress a child wears from the start, the Twofold, the Lanternkin and the Duskreaders.</summary>
+    public static readonly IReadOnlyList<Race> Smocked = [.. Swaddling.Except([Race.Twofold, Race.Lanternkin, Race.Duskreaders])];
+
     /// <summary>The races that dress as the Midlanders do: the Midlanders and the races whose entry in races-basis.md names no dress of its own.</summary>
     public static readonly IReadOnlyList<Race> Midland = [Race.Midlanders, Race.Flinchless, Race.Stillfaces, Race.Amberbloods];
 

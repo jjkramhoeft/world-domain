@@ -14,9 +14,9 @@ public class PeopleTests(SettledWorld shared)
 
     /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
-    [InlineData(0, 0, "9B7703C2C23E7742251D0E617F417C285309B6AC2CC86DCBBA54B6F59F1A69B7")]
-    [InlineData(1, 0, "908D0CF592222EE9EB89D6F242B5D37801063444A71B8BD300EE2E5980713AC5")]
-    [InlineData(-2, 3, "4E65584595BD0EE3D9B867692454474C8B38174EDABD66B0C2FC1C4032652612")]
+    [InlineData(0, 0, "5D22C613D01DAC4B1B7D04C69F38D4613982E31F81C6B18E0F0A910F9894B522")]
+    [InlineData(1, 0, "830FC6C0EA853D7F106E20FAA9AB1299A811F316574C999AE85DC69F7487E9EA")]
+    [InlineData(-2, 3, "4D82FE52B58C5A666146ADA0723FB85238D2E356BD646C41B6ABF6A99EF661F5")]
     public void A_peopled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, PeopleDigest.Hash(SharedWorld, new KingdomId(i, j)));

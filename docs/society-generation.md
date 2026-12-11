@@ -2293,8 +2293,8 @@ no component by name:
 | `SkinColor` | 32 | A tone of skin, with the marking of the skin where that is the mark of a race | 9.2 |
 | `EyeColor` | 27 | A color of the eyes, with the pupil where that is the mark of a race | 9.2 |
 | `HairColor` | 23 | A color of the hair, and the color it turns into with age | 9.2 |
-| `Hairstyle` | 46 | How the hair is worn, with the beard or the head covering where that is the point | 9.3 |
-| `Outfit` | 72 | What is worn, from the head covering to the shoes | 9.4 |
+| `Hairstyle` | 52 | How the hair is worn, with the beard or the head covering where that is the point | 9.3 |
+| `Outfit` | 77 | What is worn, from the head covering to the shoes | 9.4 |
 | `Accessory` | 51 | A piece of jewellery, of one of eight kinds | 9.5 |
 
 The colors of an outfit are not a list of their own: they are two colors of the
@@ -2518,10 +2518,44 @@ person gets is the draw of section 9.7.
 The lowest wealth of a `WornBy` is not above its highest, and its ages are 0 or more and do
 not run backwards.
 
-**The default list** holds 46 hairstyles: 18 worn by women only, 11 by men only
-and 17 by both sexes. Every default race has a hairstyle for each sex, at each wealth,
-married or not. The limits of the defaults are the judgement of this
+**The default list** holds 52 hairstyles: 18 worn by women only, 13 by men only
+and 21 by both sexes. Every default race has a hairstyle for each sex, at each wealth and
+every age, married or not. The limits of the defaults are the judgement of this
 section and starting values.
+
+**The young.** A child is not dressed as a grown person. Since 2026-12-12 the default
+lists say so with the ages of `WornBy`, and the draw knows nothing of it: a child is drawn
+like everybody else, among the entries whose ages let it in. The ages follow the life
+stages of section 10:
+
+| Age | Hairstyle | Outfit | Accessories |
+|---|---|---|---|
+| 0 to 1 | Baby's down | Swaddling bands | None |
+| 2 to 4 | Small child's hair | Child's smock | Three pieces the lore gives a child that can walk: the blue glazed bead string, the belled anklets and the scented wrist cord |
+| 5 to 12 | The styles of its people a child can wear | The dress of its people cut small, without what marks rank or a rite | What the lore gives a child: beads, hoops, a first ivory figure |
+| 13 and over | As a grown person, without what a rite gives later | As a grown person | As a grown person, without what a rite, an office or a deed gives later |
+
+- An entry starts at 5 where a child can wear it and at 13 where the lore gives it to a
+  grown person. Where the lore names a rite, an office or a deed, it starts there: the
+  pinned high knot at 15, the topknot at 20, the archer's thumb ring at 14, the toga at 16.
+- The four hairstyles that carry a beard start at 18, for both sexes of the Dwarves too.
+- A child under 5 wears the same in every house: none of its entries asks for a wealth.
+- Not every race covers a child. The Noonfolk wear nothing that shades the back, and the
+  Hearthbloods hold that a coat is for the sick, so both wear the dress of their race from
+  birth, and the Noonfolk are hairless at every age. The Twofold tie the first sash on at
+  1, the Lanternkin and the Duskreaders wear their covering from 2, and the Widegaze bind
+  the hair back from 1. `RaceGroups` holds these four groups of races, and a new race is in
+  all of them.
+- Eleven entries are written for the young and for nobody else: the four of the table
+  above, and seven for the ages at which the one entry of a race belongs to a grown person
+  (section 9.6).
+- An entry for the married or for a vocation has no age of its own. Nobody is married
+  before 16 (section 7), and only a servant has a vocation below the working age.
+- No default limit of this kind is above 20, so the looks of a person of 20 or over are
+  what they were before the young had their own.
+
+Tests hold that every default race has a hairstyle and an outfit at every age, that nobody
+under 18 can wear a beard and that a child under 2 wears no accessory.
 
 ### 9.4 Outfits
 
@@ -2564,9 +2598,10 @@ and the colors of the faction of its household (section 9.7).
 
 A color an outfit names is a color of the `Color` list.
 
-**The default list** holds 72 outfits: 19 worn by women only, 16 by men only and
-37 by both sexes. 33 of them decide their main color and 39 leave it to the person. Every
-default race has an outfit for each sex at each of the five levels of wealth. Twenty
+**The default list** holds 77 outfits: 19 worn by women only, 17 by men only and
+41 by both sexes. 36 of them decide their main color and 41 leave it to the person. Every
+default race has an outfit for each sex at each of the five levels of wealth and at every
+age (section 9.3, "The young"). Twenty
 outfits are the dress of a vocation, among them the apron of the smith, the habit of the
 priest and the mail of the soldier.
 
@@ -2603,7 +2638,8 @@ The description writes one material into each piece, so that the text stays fixe
 the same piece is made cheaper or dearer, the lore says so.
 
 **The default list** holds 51 accessories: 44 drawn from history and 7 written for
-single races. Three races have none, since their dress leaves no place for one: the
+single races. 41 of them have a lowest age, from 2 to 18 (section 9.3, "The young"), and
+the other ten are for the married or for a vocation. Three races have none, since their dress leaves no place for one: the
 Duskreaders, the Boughwalkers and the Twofold.
 
 ### 9.6 The defaults and the note
@@ -2634,26 +2670,33 @@ holds the names against the tables of the note. What differs:
   coast dress goes to the Swiftborn, the fur parka and the herder tunic to the Northmen,
   the breast cloth and sarong to the Rainkeepers. The Flinchless, the Stillfaces and the
   Amberbloods, whose entry in races-basis.md names no dress, dress as the Midlanders do.
+- **The entries of the young.** Eleven entries are not in the note, which is written for
+  adults: six hairstyles (Baby's down, Small child's hair, Twin child knots, Tied uncut
+  hair, Long and tied back, Plain young plait) and five outfits (Swaddling bands, Child's
+  smock, Hide wrap and cord, Short coat and slate, Boy's bordered tunic). They are the last
+  of their lists. The ages of all entries are the reading of this section too: the note
+  names an age for a few (its section 14, point 2).
 - **The lore.** The note has lore for the accessories only. The lore of the hairstyles and
   the outfits is written in the default text files, from the columns "Worn by" of the note
   and from races-basis.md.
 
-What each default race wears:
+What each default race wears. The table leaves out the four entries of the child under 5,
+which nearly every race wears (section 9.3, "The young"):
 
 | Race | Hairstyles | Outfits | Accessories |
 |---|---|---|---|
-| Northmen | Single back braid, Crown braid, Knotted tail, Long and loose, Combed long with braided beard | Strap dress and brooches, Nun's habit, Fur parka, Banded herder tunic, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Smith's leather apron, Miner's hood and seat leather, Monk's habit, Padded jack and kettle hat, Shoulder-pinned cloak and tunic, Wizard's robe and pointed hat | Amber and glass bead string, Hammer amulet, Twisted neck ring, Penannular cloak brooch |
+| Northmen | Single back braid, Crown braid, Knotted tail, Long and loose, Combed long with braided beard, Long and tied back | Strap dress and brooches, Nun's habit, Fur parka, Banded herder tunic, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Smith's leather apron, Miner's hood and seat leather, Monk's habit, Padded jack and kettle hat, Shoulder-pinned cloak and tunic, Wizard's robe and pointed hat | Amber and glass bead string, Hammer amulet, Twisted neck ring, Penannular cloak brooch |
 | Midlanders | Loose with circlet, Single back braid, Twin long plaits, Crown braid, Veil and wimple, Netted side coils, Half-up side braids, Short crop, Bowl crop, Chin-length bob, Tonsure, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress | Twisted neck ring, Chain of office, Gold signet ring, Bronze seal ring, Clasped-hands ring, Cabochon stone ring, Bow fibula, Ring brooch, Garnet disc brooch, Pilgrim badge, Plain brow circlet, Oak-leaf wreath, Temple rings |
 | Saltroad folk | Nape knot, Tiered curls, Blunt braided wig, Shaved head, Short crop, Bare scalp, Oiled ringlets | Jewelled court collar, Linen sheath and broad collar, Desert body wrap, Court kaftan, Beggar's rags, Linen kilt and broad collar, Veil-turban and robe, Wide-sleeved grand robe | Blue glazed bead string, Silver amulet case, Plain hoop earrings, Pearl drop earrings, Single ear ring, Stacked glass bangles, Beast-head bangle, Serpent armlet, Gold signet ring, Scarab swivel ring, Chained triangle brooches, White cloth diadem, Gold nose ring, Belled anklets |
 | Sunlanders | Beaded cornrows, Ochre plaits, Shaved head, Tall headwrap, Bare scalp, Warrior braids, Pattern-shaved scalp, Clay and bead crown | Wrapper and blouse, Strip-woven royal cloth, Red herder cloth, Beggar's rags, Wide-sleeved grand robe, Indigo wrapped cotton | Tooth and bone string, Cowrie shell string, Red coral bead collar, Plain hoop earrings, Bronze upper-arm band, Open brass bangle, Beaded fringe crown |
 | Grass riders | Single back braid, Winged horns, Shaved crown with side braids | Wrapped riding coat, Beggar's rags, Lamellar coat | Twisted neck ring, Plain hoop earrings, Single ear ring, Archer's thumb ring, Gold stag plaque |
 | Rainkeepers | Single back braid, Flowered braid, Oiled long hair | Draped sari, Breast cloth and sarong, Beggar's rags, Waist cloth and shoulder cloth | Marriage thread, Plain hoop earrings, Filigree flower earrings, Bronze upper-arm band, Stacked glass bangles, Gold signet ring, Gold nose ring, Belled anklets, Forehead pendant |
-| Canal folk | Pinned high knot, Trailing court hair, Topknot | Jacket and high skirt, Layered court robes, Field jacket and straw hat, Beggar's rags, Lamellar coat, Official's badge robe, Crossed robe and sash | Archer's thumb ring, Phoenix crown, Jade belt pendant, Carved hair comb |
+| Canal folk | Pinned high knot, Trailing court hair, Topknot, Twin child knots, Tied uncut hair | Jacket and high skirt, Layered court robes, Field jacket and straw hat, Beggar's rags, Lamellar coat, Official's badge robe, Crossed robe and sash | Archer's thumb ring, Phoenix crown, Jade belt pendant, Carved hair comb |
 | Elves | Loose with circlet, Half-up side braids, Long and swept back | Woodland greys and greens | Plain brow circlet |
-| Dwarves | Ringed beard braids | Smith's leather apron, Miner's hood and seat leather, Thick wool and tool belt | Bronze upper-arm band, Gold signet ring, Bronze seal ring, Cabochon stone ring |
+| Dwarves | Ringed beard braids, Plain young plait | Smith's leather apron, Miner's hood and seat leather, Thick wool and tool belt | Bronze upper-arm band, Gold signet ring, Bronze seal ring, Cabochon stone ring |
 | Halflings | Curly mop | Beggar's rags, Bright waistcoat and wide hat | Gold signet ring, Bronze seal ring, Clasped-hands ring, Cabochon stone ring, Ring brooch |
-| Gnomes | White tufts, Pointed cap | Beggar's rags, Many-pocketed coat | Gold signet ring, Bronze seal ring, Cabochon stone ring |
-| Orcs | Coarse crest, Rough knot | Beggar's rags, Hide and won armour | Twisted neck ring, Tooth and bone string, Bronze upper-arm band, Banded tusks |
+| Gnomes | White tufts, Pointed cap | Beggar's rags, Many-pocketed coat, Short coat and slate | Gold signet ring, Bronze seal ring, Cabochon stone ring |
+| Orcs | Coarse crest, Rough knot | Beggar's rags, Hide and won armour, Hide wrap and cord | Twisted neck ring, Tooth and bone string, Bronze upper-arm band, Banded tusks |
 | Hoarkin | Dense close crop | Single sealskin | Tooth and bone string, Ivory amulet string |
 | Hearthbloods | Cropped short, Short crop | Kilt and open vest | Twisted neck ring, Bronze upper-arm band |
 | Widegaze | Hard tie-back | Plain long coat and cut-away hat | Twisted neck ring, Penannular cloak brooch, Garnet disc brooch, Signal mirror disc |
@@ -2663,7 +2706,7 @@ What each default race wears:
 | Noonfolk | Hairless | Hip wrap, bare back | Plain hoop earrings, Open brass bangle |
 | Boughwalkers | Flat skull braids | Short wraps and pouch belts | None |
 | Shoalfolk | Beaded cornrows, Cropped short, Short crop | Loincloth and dive belt | Cowrie shell string, Shell braid beads |
-| Swiftborn | Single back braid, Long and loose | Nun's habit, Pinned tunic and wrap, Priestess whites, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Smith's leather apron, Miner's hood and seat leather, Monk's habit, Padded jack and kettle hat, Citizen's toga, One-shoulder work tunic, Wizard's robe and pointed hat | Plain hoop earrings, Grooved relay ring |
+| Swiftborn | Single back braid, Long and loose, Long and tied back | Nun's habit, Pinned tunic and wrap, Priestess whites, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Smith's leather apron, Miner's hood and seat leather, Monk's habit, Padded jack and kettle hat, Citizen's toga, One-shoulder work tunic, Wizard's robe and pointed hat, Boy's bordered tunic | Plain hoop earrings, Grooved relay ring |
 | Flinchless | Loose with circlet, Single back braid, Twin long plaits, Crown braid, Veil and wimple, Netted side coils, Nape knot, Cropped short, Short crop, Bowl crop, Chin-length bob, Tonsure, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress | Chain of office, Gold signet ring, Bronze seal ring, Clasped-hands ring, Ring brooch |
 | Lanternkin | Single back braid, Nape knot, Short crop, Long and loose | Hood, long sleeves and gloves | Cabochon stone ring, Blood-lamp vial |
 | Stillfaces | Single back braid, Nape knot, Short crop, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress | Scented wrist cord |
@@ -2673,9 +2716,12 @@ What each default race wears:
 
 Open:
 
-- **Children.** The default lists are written for adults. What a child wears, and whether
-  the hairstyle of a person changes with its age, is open. A child is drawn like everybody
-  else (section 9.7), among the entries whose ages let it in.
+- **Children.** What a child wears is in section 9.3, "The young". Still open: three
+  entries are worn from 5 for want of another, though their lore is of a grown person
+  (Strap dress and brooches, Shoulder-pinned cloak and tunic, Pointed cap). Three belong to
+  older persons than 20 by their lore (White tufts, Clay and bead crown, Furred gown and
+  wound hood). And whether the looks of a person change as it grows older is a question of
+  play: the generator draws a person at one age.
 - **Clashes.** Two components can repeat or contradict each other: a veil and a crown, a
   hat in the outfit and a hairstyle that is a head wrap, a necklace under a beard. The note
   lists them in its section 9.4. They are not data yet: only the kind of an accessory is.
@@ -2818,7 +2864,12 @@ that many times:
 
 The looks hold the accessories in the order they were drawn.
 
-**Measured** on the same 676 kingdoms as section 7, 252,203 persons:
+**Measured** on the same 676 kingdoms as section 7, 252,203 persons, before the young had
+entries of their own (section 9.3). The rows on the accessories and on the most worn
+hairstyles and outfits are of that time and were not measured again: the topknot and the
+pinned high knot are no longer on a child. On the three kingdoms of the tests, 5396
+persons, the persons under 13 with an accessory fell from 501 of 1033 to 198, and no
+person of 20 or over changed:
 
 | Fact | Value |
 |---|---|
@@ -2835,14 +2886,18 @@ The looks hold the accessories in the order they were drawn.
 | The most worn hairstyles | Topknot 12.9 %, Pinned high knot 11.3 %, Short crop 6.7 %, Single back braid 6.7 % |
 | The most worn outfits | Crossed robe and sash 13.5 %, Field jacket and straw hat 7.7 %, Hide and won armour 5.5 %, Indigo wrapped cotton 5.4 % |
 
-Every default hairstyle, outfit and accessory is worn by somebody.
+Every default hairstyle, outfit and accessory of that time is worn by somebody. The eleven
+entries of the young were not counted there: on the three kingdoms of the tests nine of
+them are worn, and the two others are of races that do not live there, the Gnomes and the
+Swiftborn.
 
 Open:
 
-- **Children.** A child is drawn like an adult. The default lists hold few limits of age, so
-  a child of three can get the beard braids of the Dwarves or a signet ring (section 9.6).
-- **The ages of the races.** Every race greys as the human races do (section 7). A
-  Swiftborn of twenty-five is old, and an Elf shows no age.
+- **Children.** A child is drawn like an adult, and the ages of the default lists keep it
+  from what an adult wears (section 9.3, "The young").
+- **The ages of the races.** Every race greys as the human races do (section 7), and is
+  dressed by the same ages. A Swiftborn of twenty-five is old and is given the toga at 16,
+  and an Elf shows no age.
 - **Kin in another household.** The head of a branch of a house is a child or a sibling of
   the head of the first household (section 6). It does not take its colors from there: a
   household is drawn on its own.
