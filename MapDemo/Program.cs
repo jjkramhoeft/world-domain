@@ -40,12 +40,12 @@ app.MapPut("/api/foundation", async (HttpRequest request, WorldHost host) =>
 });
 
 app.MapGet("/api/tiles/{version:int}/{z:int}/{x:int}/{y:int}.png",
-    (int version, int z, int x, int y, string? mode, string? layers, WorldHost host, HttpResponse response) =>
+    (int version, int z, int x, int y, string? mode, string? layers, string? race, WorldHost host, HttpResponse response) =>
     {
         if (z < 0 || z > WorldHost.MaxZoom) return Results.NotFound();
         if (version != host.Version) return Results.NotFound();
         if (!Enum.TryParse<MapMode>(mode ?? "Map", ignoreCase: true, out var mapMode)) return Results.BadRequest();
-        var png = host.Tile(z, x, y, mapMode, WorldHost.ParseLayers(layers));
+        var png = host.Tile(z, x, y, mapMode, WorldHost.ParseLayers(layers, race));
         response.Headers.CacheControl = "public, max-age=3600";
         return Results.Bytes(png, "image/png");
     });
@@ -66,6 +66,12 @@ app.MapGet("/api/legend", () => Results.Json(new
     Prospects = ProspectClass.All.Reverse().Select(c => new { c.Name, Color = WorldHost.Hex(MapRenderer.ProspectColor(c)) }),
     Wonder = WorldHost.Hex(MapRenderer.WonderColor),
     Travel = TravelLink.All.Select(t => new { t.Name, Color = WorldHost.Hex(MapRenderer.TravelColor(t)) }),
+    // The population layer: how many persons a dot stands for, and the color of the dots of every race.
+    Population = new
+    {
+        MapRenderer.PersonsPerDot,
+        Races = Race.All.Select(r => new { r.Id, r.Name, Color = WorldHost.Hex(MapRenderer.RaceColor(r)) }),
+    },
     // Not a legend of the map: what the convictions of a person stand for, in the order they are sent in.
     Convictions = Conviction.All.Select(c => new { c.Id, c.Name, c.Description }),
 }, WorldHost.Json));
@@ -228,7 +234,8 @@ namespace MapDemo
             (FieldKind.Supernatural, "supernatural", "Supernatural", "index"),
         ];
 
-        public static MapLayers ParseLayers(string? layers)
+        /// <param name="race">The id of the one race the population layer shows; null or unknown for every race.</param>
+        public static MapLayers ParseLayers(string? layers, string? race = null)
         {
             var set = (layers ?? "mainborders,otherborders,rivers,lakes").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -246,6 +253,9 @@ namespace MapDemo
                 Precipitation = set.Contains("precipitation"),
                 Prosperity = set.Contains("prosperity"),
                 Supernatural = set.Contains("supernatural"),
+                Population = set.Contains("population"),
+                // Only where it is drawn and names a race, so the tiles of the other layers are cached once.
+                PopulationRace = set.Contains("population") ? Race.All.FirstOrDefault(r => r.Id == race)?.Id : null,
             };
         }
 

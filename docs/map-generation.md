@@ -2013,6 +2013,27 @@ the pixel's world position with `cellAt` and color it.
   `scale = 0.8`, and `zoom` = (2 km on screen in px) / 7 clamped to [0.45, 2.2]. Real
   rivers widen with about the square root of discharge (`b = 0.5`).
 - **Lakes**: their polygons, filled, drawn together with the rivers.
+- **Population** (optional on any mode): a dot for every 10 persons of a race in a hamlet,
+  in the color of the race, for all races or for one. The persons of a hamlet are those of
+  the city, town or village on it (society-generation.md section 5.2), so the layer takes
+  the kingdoms in view to the Settled stage and a hamlet without a settlement has no dot.
+  The dots of a settlement are spread over its whole hamlet. The places for a dot are a
+  lattice over the world with a spacing of a ninth of the hamlet grid size (889 m), so a
+  hamlet cell has 81 places, each moved up to 0.12 of the spacing off its point; a dot has a
+  radius of 0.36 of the spacing. Ten persons per dot was chosen on 2026-12-12 so that the
+  most populated hamlet is nearly full: of 12,264 settlements of 324 kingdoms (the 9 × 9
+  around (0, 0) of four seeds) the largest is a capital of 724 persons on one hamlet cell,
+  72 dots on 81 places; the median settlement holds 29 persons and 99 % less than 362. A
+  hamlet of 810 persons per hamlet cell and more is full. A place `(i, j)` in a hamlet has
+  the threshold `frac(0.7548776662 · i + 0.5698402910 · j)` (the R2 sequence, so the
+  thresholds are spread evenly), and holds a dot of the first race of the settlement whose
+  running sum of `persons / 10 / places of the hamlet` is above it, with the places of a
+  hamlet its number of hamlet cells × 81. A tile so needs nothing of a hamlet beyond the
+  place itself, a hamlet gets the dots of its persons to within one or two, and a race with
+  fewer than 10 persons in a hamlet has a dot in some of its hamlets. A race is drawn in its
+  first favourite color that no race before it in the list has taken; the five races that
+  find none take crimson and four colors of the renderer. A dot of 3 px radius and more has
+  a dark edge, and one below 0.7 px tints its pixel by its area.
 - **Prospects**: only the ones on show (15.6). A diamond for a city Prospect, a dot for
   a town Prospect and a smaller dot for a village Prospect, with a dark edge, colored by class: Rich in gold (244, 196, 48),
   Average in silver (228, 231, 236), Poor in bronze (170, 104, 50). The capital of a

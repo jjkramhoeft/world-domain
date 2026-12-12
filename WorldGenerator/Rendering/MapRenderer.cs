@@ -39,6 +39,13 @@ public sealed record MapLayers
     public bool Precipitation { get; init; } = false;
     public bool Prosperity { get; init; } = false;
     public bool Supernatural { get; init; } = false;
+    /// <summary>
+    /// The population: a dot for every ten persons of a race on a hamlet, the persons of the city, town or
+    /// village on it. It takes every kingdom in view to the Settled stage, and the kingdoms around them to Planned.
+    /// </summary>
+    public bool Population { get; init; } = false;
+    /// <summary>The id of the one race the population layer shows; null for every race.</summary>
+    public string? PopulationRace { get; init; }
 
     public bool Shows(FieldKind kind) => kind switch
     {
@@ -158,6 +165,8 @@ public static partial class MapRenderer
         if (layers.Rivers || layers.Lakes)
             foreach (var r in around.OrderBy(r => r.Key))
                 DrawWater(world, canvas, view, r, layers);
+        if (layers.Population)
+            DrawPopulation(world, canvas, view, Race.All.FirstOrDefault(r => r.Id == layers.PopulationRace));
         if (layers.Travel) DrawTravel(world, canvas, view, around);
         if (layers.Prospects) DrawProspects(world, canvas, view, kingdomsInView);
         return canvas;

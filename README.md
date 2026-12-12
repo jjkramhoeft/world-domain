@@ -647,19 +647,21 @@ Then open http://localhost:5288. The map pans by dragging and zooms with the whe
 * **Base map**: the elevation of the counties, the biomes of the hamlets, the height map, or a blank base.
 * **Layers**: the borders, the rivers and lakes, the Prospects on show with the wonders, the travel network, the names
   of the kingdoms, of their settlements and of their wonders, the households, an icon for the biome and for the resources of each hamlet, a hillshade,
-  the final biomes, and a tint for each of the four Fields.
-* **Under the pointer**: click the map to see the kingdom, the county and the hamlet at that point. With the Prospects
-  or the names on, it also shows the races and the factions of the kingdom, the Prospect of the hamlet and the wonder
+  the final biomes, a tint for each of the four Fields, and the population: a dot for every ten persons of a race in a
+  hamlet, in the color of the race, for all races or for one. The persons of a hamlet are those of its city, town or
+  village, and the most populated hamlet, a capital of 724 persons, is nearly filled with dots.
+* **Under the pointer**: click the map to see the kingdom, the county and the hamlet at that point. With the Prospects,
+  the names or the population on, it also shows the races and the factions of the kingdom, the Prospect of the hamlet and the wonder
   of the kingdom: where it stands, what one sees, what people tell, what this one has drawn and what it does. With the
-  travel network on, it shows the settlement of the hamlet with its persons. With Households on, it lists the
+  travel network or the population on, it shows the settlement of the hamlet with its persons. With Households on, it lists the
   households of that settlement and every person of them, with age, vocation, looks and stats.
 
 The link under the title opens http://localhost:5288/icons.html: the icon of every race, biome, resource, ability and facet, at
 a size from 20 to 96. With the tint on, a race stands on its first favourite color and a biome on its map color.
 
 A kingdom is only taken as far as something asks for. The height map is built for the Height base map, the hillshade
-and the final biomes. The Prospects and the names plan the kingdom, which builds its height map too. The travel network
-settles the kingdoms in view and the kingdoms around them, which plans one ring more: it is the slowest layer.
+and the final biomes. The Prospects and the names plan the kingdom, which builds its height map too. The travel network and the population
+settle the kingdoms in view and the kingdoms around them, which plans one ring more: it is the slowest layer.
 Households peoples only the kingdom that is clicked. The app holds 1,000 kingdoms at the most: past that it evicts
 the kingdoms that were looked at longest ago, and they are made again when the map comes back to them.
 

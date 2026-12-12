@@ -39,6 +39,9 @@
   .segmented label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
   .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
   .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .checks select { min-width: 0; background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+                   padding: 2px 4px; font: inherit; }
+  .checks select[hidden] { display: none; }
   .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
   .error { color: var(--warn); font-size: 12.5px; margin: 6px 0 0; min-height: 1em; }
 
@@ -174,11 +177,13 @@
     <label><input type="checkbox" value="precipitation">Precipitation</label>
     <label><input type="checkbox" value="prosperity">Prosperity</label>
     <label><input type="checkbox" value="supernatural">Supernatural</label>
+    <label><input type="checkbox" value="population">Population</label>
+    <select id="population-race" aria-label="The race the population layer shows" hidden><option value="">All races</option></select>
   </div>
-  <p class="note">Height, hillshade, final biomes, Prospects, names and travel build the height map of every kingdom in view, which takes a moment. Prospects and names also plan the kingdom: its races, its factions and its name. Travel settles it, and plans the kingdoms around it. Households changes nothing on the map: a click on a settlement then also lists its households and their persons. The biome and resource icons show only when the map is zoomed in, to a scale bar of 10 km or less: once on every hamlet its biome and its largest resources, all of them at the closest zoom, and none where a name stands. Point at an icon to read what it stands for.</p>
+  <p class="note">Height, hillshade, final biomes, Prospects, names, population and travel build the height map of every kingdom in view, which takes a moment. Prospects and names also plan the kingdom: its races, its factions and its name. Travel and the population settle it, and plan the kingdoms around it. The population draws a dot for every ten persons of a race in a hamlet, in the color of the race, for all races or for one: the persons of the city, town or village of the hamlet, spread over the hamlet. A hamlet without a settlement holds nobody, and a race with fewer than ten persons in a hamlet has a dot in some of its hamlets. Households changes nothing on the map: a click on a settlement then also lists its households and their persons. The biome and resource icons show only when the map is zoomed in, to a scale bar of 10 km or less: once on every hamlet its biome and its largest resources, all of them at the closest zoom, and none where a name stands. Point at an icon to read what it stands for.</p>
 
   <h2>Under the pointer</h2>
-  <div id="inspect"><p class="note">Click the map to see the kingdom, county and hamlet at that point. With the Prospects or the names on, it also shows the wonder of the kingdom.</p></div>
+  <div id="inspect"><p class="note">Click the map to see the kingdom, county and hamlet at that point. With the Prospects, the names or the population on, it also shows the wonder of the kingdom.</p></div>
 </aside>
 
 <main id="map" aria-label="Map">
@@ -205,11 +210,13 @@ const mpp = () => state.baseMpp / 2 ** state.zoom;
 // The layers the tiles draw. The names are not among them: the browser draws those itself.
 const layers = () => [...document.querySelectorAll('#layers input[value]:checked')].map(i => i.value);
 const namesOn = () => $('show-names').checked;
+// The one race the population layer shows; empty for every race, and when the layer is off.
+const populationRace = () => layers().includes('population') ? $('population-race').value : '';
 
 function draw() {
   const w = map.clientWidth, h = map.clientHeight, m = mpp(), span = state.tile * m;
   const left = state.cx - w / 2 * m, top = state.cy - h / 2 * m;
-  const query = `?mode=${state.mode}&layers=${layers().join(',')}`;
+  const query = `?mode=${state.mode}&layers=${layers().join(',')}${populationRace() ? '&race=' + populationRace() : ''}`;
   const wanted = new Set();
   for (let ty = Math.floor(top / span); ty <= Math.floor((top + h * m) / span); ty++)
     for (let tx = Math.floor(left / span); tx <= Math.floor((left + w * m) / span); tx++) {
@@ -555,6 +562,12 @@ function showLegend() {
   const on = layers();
   if (on.includes('prospects')) html += block('Prospect', legend.Prospects.map(c => [c.Color, c.Name])) + block('Wonder', [[legend.Wonder, 'A wonder', G('Map', 'wonder')]]);
   if (on.includes('travel')) html += block('Travel', legend.Travel.map(t => [t.Color, t.Name]));
+  if (on.includes('population')) {
+    const per = legend.Population.PersonsPerDot;
+    html += block(`Population (a dot: ${count(per, 'person', 'persons')})`, legend.Population.Races
+      .filter(r => !populationRace() || r.Id === populationRace())
+      .map(r => [r.Color, r.Name, I('race', r.Id)]));
+  }
   for (const field of legend.Fields)
     if (on.includes(field.Layer))
       html += block(`${field.Name} (${field.Unit})`, field.Bands.map(b => [b.Color, range(b)]));
@@ -564,6 +577,7 @@ function showLegend() {
 function viewChanged() {
   state.mode = document.querySelector('input[name=mode]:checked').value;
   $('mode-note').textContent = modeNotes[state.mode];
+  $('population-race').hidden = !layers().includes('population');
   showLegend();
   draw();
 }
@@ -582,8 +596,8 @@ async function inspect(p) {
   const final = state.mode === 'height' || layers().includes('final') || layers().includes('hillshade');
   // The Prospects and the factions need the kingdom planned: ask for them when the map shows them.
   const plan = layers().includes('prospects') || namesOn();
-  // The settlements need the kingdom settled: ask for them when the map shows the travel network.
-  const settle = layers().includes('travel');
+  // The settlements need the kingdom settled: ask for them when the map shows the travel network or the population.
+  const settle = layers().includes('travel') || layers().includes('population');
   // The households and the persons need the kingdom peopled: ask for them only when they are wanted.
   const people = $('show-people').checked;
   try {
@@ -804,6 +818,7 @@ $('seed-form').addEventListener('submit', async ev => {
   try {
     const [foundation, legend, icons] = await Promise.all([fetch('/api/foundation'), fetch('/api/legend'), fetch('/api/icons')]);
     state.legend = await legend.json();
+    $('population-race').append(...state.legend.Population.Races.map(r => new Option(r.Name, r.Id)));
     loadIcons(await icons.json());
     show(await foundation.json());
   } catch (e) {
