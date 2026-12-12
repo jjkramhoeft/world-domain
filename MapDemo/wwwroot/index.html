@@ -61,6 +61,7 @@
   #inspect .household > summary small { color: var(--muted); float: right; }
   #inspect summary .chip { margin-right: 4px; }
   #inspect .person { margin: 3px 0 3px 14px; }
+  #inspect a.page { color: var(--accent); font-size: 12px; white-space: nowrap; }
   #inspect .person .body { margin: 2px 0 10px 14px; font-size: 13px; }
   #inspect .traits { color: var(--ink); font-weight: 600; }
   #inspect .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid #0004; flex: none; }
@@ -714,7 +715,9 @@ function renderPerson(q, o) {
     (q.Vocation ? named('Vocations', q.Vocation, `${q.Vocation.Name}, a vocation of ${q.Vocation.Sector.Name.toLowerCase()}\n${q.Vocation.Description}`) : '') +
     (q.Race.Id !== o.Race.Id ? raceIcon(q.Race) : '') +
     // The belief of a person is written where it is not that of its household.
-    (q.Belief?.Key !== o.Belief?.Key ? (q.Belief ? beliefChip(q.Belief, 'Its belief: ' + q.Belief.Name) : '<span class="chip" tabindex="0" data-tip="It holds no belief">no belief</span>') : '');
+    (q.Belief?.Key !== o.Belief?.Key ? (q.Belief ? beliefChip(q.Belief, 'Its belief: ' + q.Belief.Name) : '<span class="chip" tabindex="0" data-tip="It holds no belief">no belief</span>') : '') +
+    // The page of the person, with its pictures, in a tab of its own.
+    ` <a class="page" href="person.html?i=${o.Kingdom.I}&j=${o.Kingdom.J}&household=${o.Slot}&slot=${q.Slot}" target="_blank" rel="noopener" data-tip="Open the page of ${esc(q.Name)}, with its pictures, in a new tab">page</a>`;
   if (!q.Looks && !q.Abilities && !q.Facets && !q.Convictions) return `<div class="person">${summary}</div>`;
   const ends = (q.Facets ?? []).map(f => f.End).filter(Boolean);
   return fold('person', summary, () => '<div class="body">' +

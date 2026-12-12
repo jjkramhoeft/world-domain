@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Person</title>
+<style>
+  :root {
+    --bg: #f4f2ec; --panel: #fbfaf6; --ink: #1f2328; --muted: #646b73; --line: #d9d5c9; --accent: #2f6f4f; --warn: #9a3412;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15181c; --panel: #1c2026; --ink: #e6e3da; --muted: #9aa1a9; --line: #313741; --accent: #6fbf94; --warn: #f0a070; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 28px 48px; background: var(--bg); color: var(--ink);
+         font: 14px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: baseline; margin-bottom: 20px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  a { color: var(--accent); }
+  p { margin: 0 0 8px; max-width: 72ch; }
+  .sub { margin: 0; max-width: none; color: var(--muted); flex-basis: 100%; }
+  .back { margin-left: auto; }
+  .pictures { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .frame { aspect-ratio: 1; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--muted); }
+  .frame.has { padding: 0; }
+  .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .frame .error { color: var(--warn); max-width: 44ch; }
+  figcaption { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 12px;
+               border-top: 1px solid var(--line); }
+  button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+           padding: 4px 10px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { color: var(--muted); cursor: default; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  dd small, li small { color: var(--muted); }
+  .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -1px; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li.self { font-weight: 600; }
+  .bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 5px 10px; align-items: center; }
+  .bars .v { font-variant-numeric: tabular-nums; text-align: right; }
+  .bar { position: relative; height: 6px; border-radius: 3px; background: var(--line); }
+  .bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); }
+  .bar.mid::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--muted); }
+  details p { margin-top: 6px; }
+  .wide { grid-column: 1 / -1; }
+  .error { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="name">Person</h1>
+    <a class="back" href="/">Back to the map</a>
+    <p class="sub" id="sub"></p>
+  </header>
+  <div id="body"><p class="sub">Fetching the person. The first person of a kingdom takes a few seconds: its kingdom is peopled first.</p></div>
+</main>
+
+<script>
+  // The page of one person of the map demo: what the generator holds of it, and its two pictures. A picture comes
+  // from the store when it is there and from ComfyUI when not, which takes some seconds.
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const query = new URLSearchParams(location.search);
+  const at = ['i', 'j', 'household', 'slot'].map(k => `${k}=${encodeURIComponent(query.get(k) ?? '')}`).join('&');
+  const pageOf = (p, slot) => `person.html?i=${p.Kingdom.I}&j=${p.Kingdom.J}&household=${p.Household.Slot}&slot=${slot}`;
+  const row = (term, value) => value ? `<dt>${esc(term)}</dt><dd>${value}</dd>` : '';
+  const described = (name, description) => `${esc(name)}${description ? ` <small>${esc(description)}</small>` : ''}`;
+  const swatch = c => c ? `<span class="swatch" style="background:${esc(c.Hex)}"></span> ${esc(c.Name.toLowerCase())}` : 'undyed';
+
+  const kinds = [
+    { id: 'portrait', name: 'Portrait' },
+    { id: 'fullbody', name: 'Full body', after: 'It is made from the portrait.' },
+  ];
+
+  async function loadPicture(kind, again) {
+    const frame = $(`frame-${kind.id}`), button = $(`again-${kind.id}`);
+    button.disabled = true;
+    frame.className = 'frame';
+    frame.innerHTML = `<p>${again ? 'Making the picture again.' : 'Fetching the picture.'} A new picture takes about ten seconds.</p>`;
+    let ok = false;
+    try {
+      const answer = await fetch(`/api/person/picture/${kind.id}?${at}${again ? '&again=true' : ''}`);
+      if (answer.ok) {
+        const img = new Image();
+        img.alt = `${kind.name} of ${$('name').textContent}`;
+        img.src = URL.createObjectURL(await answer.blob());
+        frame.className = 'frame has';
+        frame.replaceChildren(img);
+        ok = true;
+      } else {
+        const said = await answer.json().catch(() => null);
+        frame.innerHTML = `<p class="error">There is no stored picture, and a new one cannot be made now. ${esc(said?.error ?? `The server answered ${answer.status}.`)}</p>`;
+      }
+    } catch {
+      frame.innerHTML = '<p class="error">The map demo does not answer.</p>';
+    }
+    button.textContent = ok ? 'Make again' : 'Try again';
+    button.disabled = false;
+    return ok;
+  }
+
+  function bars(list, low, high, mid, signed) {
+    return `<div class="bars">${list.map(x => {
+      const share = (x.Value - low) / (high - low) * 100;
+      const fill = mid ? `left:${Math.min(share, 50)}%;width:${Math.abs(share - 50)}%` : `left:0;width:${share}%`;
+      const name = x.LowEnd ? `${esc(x.Name)} <small>${esc(x.LowEnd)} to ${esc(x.HighEnd)}</small>` : esc(x.Name);
+      return `<span title="${esc(x.Description ?? '')}">${name}</span><span class="bar${mid ? ' mid' : ''}"><i style="${fill}"></i></span><span class="v">${signed && x.Value > 0 ? '+' : ''}${String(x.Value).replace('-', '−')}</span>`;
+    }).join('')}</div>`;
+  }
+
+  function render(p) {
+    document.title = p.Name;
+    $('name').textContent = p.Name;
+    $('sub').textContent = [`${p.Age} years old`, p.Sex.toLowerCase(), p.Race.Name, p.Vocation?.Name,
+      p.Settlement ? `${p.Settlement.Name}, ${p.Kingdom.Name}` : p.Kingdom.Name].filter(Boolean).join(' · ');
+    const kin = (who, word) => who ? row(word, `<a href="${pageOf(p, who.Slot)}">${esc(who.Name)}</a>`) : '';
+    const l = p.Looks, h = p.Household;
+
+    $('body').innerHTML =
+      `<div class="pictures">${kinds.map(k => `
+        <figure>
+          <div class="frame" id="frame-${k.id}"></div>
+          <figcaption><span><b>${k.name}</b>${k.after ? ` <small>${k.after}</small>` : ''}</span><button id="again-${k.id}" disabled>Make again</button></figcaption>
+        </figure>`).join('')}</div>
+      <div class="cards">
+        <section>
+          <h2>Who</h2>
+          <dl>
+            ${row('Age', `${p.Age} <small>${esc(p.LifeStage.Name.toLowerCase())}</small>`)}
+            ${row('Sex', esc(p.Sex))}
+            ${row('Race', esc(p.Race.Name))}
+            ${row('Vocation', p.Vocation ? described(p.Vocation.Name, `${p.Vocation.Sector}. ${p.Vocation.Description}`) : 'none')}
+            ${row('Belief', p.Belief ? `<span class="swatch" style="background:${esc(p.Belief.Color)}"></span> ${esc(p.Belief.Name)}` : 'none')}
+            ${p.HeightCm != null ? row('Height', `${p.HeightCm} cm`) + row('Weight', `${p.WeightKg} kg`) : ''}
+            ${kin(p.Spouse, p.Sex === 'Male' ? 'Wife' : 'Husband')}
+            ${kin(p.Father, 'Father')}
+            ${kin(p.Mother, 'Mother')}
+            ${row('Identity', `<small>${esc(p.Id)}, seed ${esc(p.Seed)}</small>`)}
+          </dl>
+        </section>
+        <section>
+          <h2>Household</h2>
+          <dl>
+            ${row('Name', esc(h.Surname))}
+            ${row('Role', described(p.Role.Name, p.Role.Description))}
+            ${row('Home', p.Settlement ? `${esc(p.Settlement.Name)} <small>${esc(p.Settlement.Capital ? 'the capital' : p.Settlement.Kind.toLowerCase())} of ${esc(p.Kingdom.Name)}</small>` : esc(p.Kingdom.Name))}
+            ${row('Wealth', described(h.Wealth.Name, h.Wealth.Description))}
+            ${row('Faction', h.Faction ? esc(h.Faction) : '')}
+            ${row('Belief', h.Belief ? `<span class="swatch" style="background:${esc(h.Belief.Color)}"></span> ${esc(h.Belief.Name)}` : 'none')}
+            ${row('Persons', `<ul>${h.Persons.map(q => q.Slot === p.Slot
+              ? `<li class="self">${esc(q.Name)} <small>${q.Age}, ${esc(q.Role.toLowerCase())}</small></li>`
+              : `<li><a href="${pageOf(p, q.Slot)}">${esc(q.Name)}</a> <small>${q.Age}, ${esc(q.Role.toLowerCase())}</small></li>`).join('')}</ul>`)}
+          </dl>
+        </section>
+        ${l ? `<section class="wide">
+          <h2>Looks</h2>
+          <dl>
+            ${row('Skin', l.Skin && esc(l.Skin))}
+            ${row('Eyes', l.Eyes && esc(l.Eyes))}
+            ${row('Hair', l.HairColor && esc(l.HairColor))}
+            ${row('Hairstyle', l.Hairstyle && described(l.Hairstyle.Name, l.Hairstyle.Description))}
+            ${row('Outfit', l.Outfit && `${described(l.Outfit.Name, l.Outfit.Description)}<br>${swatch(l.Outfit.Main)} and ${swatch(l.Outfit.Accent)}`)}
+            ${l.Accessories.map(a => row(a.Kind, described(a.Name, a.Description))).join('')}
+            ${row('Race', `<small>${esc(p.Race.Description)}</small>`)}
+            ${row('Life stage', `<small>${esc(p.LifeStage.Description)}</small>`)}
+          </dl>
+        </section>` : ''}
+        ${p.Abilities ? `<section><h2>Abilities <small>of 20</small></h2>${bars(p.Abilities, 0, 20)}</section>` : ''}
+        ${p.Convictions ? `<section><h2>Convictions <small>−50 to +50</small></h2>${bars(p.Convictions, -50, 50, true, true)}</section>` : ''}
+        ${p.Facets ? `<section class="wide"><h2>Facets <small>of 100</small></h2>${bars(p.Facets, 0, 100, true)}</section>` : ''}
+        <section class="wide">
+          <h2>What the pictures are made from</h2>
+          <details><summary>The text of the portrait</summary><p>${esc(p.Texts.Portrait)}</p></details>
+          <details><summary>The text of the full-body picture</summary><p>${esc(p.Texts.FullBody)}</p></details>
+        </section>
+      </div>`;
+
+    for (const k of kinds) $(`again-${k.id}`).addEventListener('click', async () => {
+      const made = await loadPicture(k, true);
+      // A new portrait makes the full-body picture old: it is made from the portrait.
+      if (made && k.id === 'portrait') loadPicture(kinds[1], false);
+    });
+    // One after the other: the full-body picture waits for the portrait anyway.
+    loadPicture(kinds[0], false).then(ok => ok
+      ? loadPicture(kinds[1], false)
+      : ($(`frame-${kinds[1].id}`).innerHTML = '<p>It needs the portrait first.</p>', $(`again-${kinds[1].id}`).textContent = 'Try again', $(`again-${kinds[1].id}`).disabled = false));
+  }
+
+  fetch(`/api/person?${at}`)
+    .then(answer => answer.ok ? answer.json() : Promise.reject(answer.status))
+    .then(render)
+    .catch(status => {
+      $('body').innerHTML = `<p class="error">${status === 404 || status === 400
+        ? 'There is no such person. A person is named by its kingdom, its household and its slot, and belongs to the seed the map shows.'
+        : 'The person could not be fetched.'}</p>`;
+    });
+</script>
+</body>
+</html>

@@ -1,7 +1,6 @@
 using model;
 using Portraits;
 using WorldGenerator;
-using WorldGenerator.Basics;
 
 // The pictures of a person: its portrait, and a full-body picture made from the portrait.
 //   check                                        is ComfyUI up, and can it run each workflow
@@ -10,10 +9,6 @@ using WorldGenerator.Basics;
 //   fullbody <kingdom i> <j> <household> [slot]  the full-body picture, made from the portrait: the stored one, or a new one
 // Options: --seed <world seed>  --host <address>  --out <folder>  --workflow <id>  --picture-seed <number>
 //          --again makes the picture even when it is stored
-
-// A full-body picture made with the seed of its portrait comes out as the portrait again: each has its own.
-const uint PortraitSeedPurpose = 0x7b01;
-const uint FullBodySeedPurpose = 0x7b02;
 
 var words = new List<string>();
 var options = new Dictionary<string, string>();
@@ -48,60 +43,25 @@ switch (words[0])
         if (workflow.NeedsPortrait != full) return Fail($"The workflow '{workflow.Id}' {(full ? "takes no portrait" : "needs a portrait")}.");
         if (Person() is not { } person) return 1;
 
-        var portrait = full ? await Picture(person, ImageWorkflow.ForPortrait, false, null) : null;
-        if (full && portrait is null) return 1;
-        return await Picture(person, workflow, full, portrait) is null ? 1 : 0;
+        var store = new PictureStore(comfy, options.GetValueOrDefault("out") ?? PictureStore.DefaultFolder());
+        var started = DateTime.UtcNow;
+        try
+        {
+            var picture = await store.GetAsync(SeedText(), person, full ? PictureKind.FullBody : PictureKind.Portrait,
+                options.ContainsKey("again"), workflow, options.TryGetValue("picture-seed", out var given) ? uint.Parse(given) : null);
+            Console.WriteLine($"{person.Name}: {Path.GetFullPath(picture.File)} ({(picture.Made ? $"made, {picture.Why}, {(DateTime.UtcNow - started).TotalSeconds:0} s" : "stored")})");
+            return 0;
+        }
+        catch (PictureUnavailableException e)
+        {
+            return Fail($"{e.Message} Give the address of ComfyUI with --host or in {ComfyClient.AddressVariable}.");
+        }
     }
     default:
         return Usage();
 }
 
-// The picture of a person, from the folder of the world seed when it is there and still the picture that would be
-// made now, and from ComfyUI when not. A picture that was made is told from one that was found by its second value.
-// Null when ComfyUI cannot make it.
-async Task<(string File, bool Made)?> Picture(Person person, ImageWorkflow workflow, bool full, (string File, bool Made)? portrait)
-{
-    var folder = Path.Combine(options.GetValueOrDefault("out") ?? "pictures", SeedText());
-    var name = $"K{person.Id.Kingdom.Coord.I}_{person.Id.Kingdom.Coord.J}-H{person.Id.Household.Slot}-P{person.Slot}";
-    var file = Path.Combine(folder, $"{name}-{(full ? "fullbody" : "portrait")}.png");
-    var textFile = Path.ChangeExtension(file, ".txt");
-
-    var prompt = full ? PicturePrompt.FullBody(person) : PicturePrompt.Portrait(person);
-    var seed = options.TryGetValue("picture-seed", out var given) ? uint.Parse(given) : PictureSeed(person.Id, full ? FullBodySeedPurpose : PortraitSeedPurpose);
-    // The text file says what the picture was made from: the picture is reused while that is what it would be made from now.
-    var text = $"{person.Name} ({person.Id})\nworkflow {workflow.Id}, picture seed {seed}\n\n{prompt}\n";
-
-    var why = options.ContainsKey("again") && full == (words[0] == "fullbody") ? "asked for again"
-        : !File.Exists(file) ? null
-        : portrait is { Made: true } ? "its portrait is new"
-        : !File.Exists(textFile) || await File.ReadAllTextAsync(textFile) != text ? "its text, workflow or seed has changed"
-        : "";
-    if (why == "")
-    {
-        Console.WriteLine($"{person.Name}: {Path.GetFullPath(file)} (stored)");
-        return (file, false);
-    }
-
-    if (!await Check([workflow])) return null;
-    var uploaded = portrait is { } from ? await comfy.UploadAsync(await File.ReadAllBytesAsync(from.File), $"world-domain-{SeedText()}-{name}-portrait.png") : null;
-    var started = DateTime.UtcNow;
-    var picture = await comfy.MakeAsync(workflow.Fill(prompt, seed, $"world-domain/{name}-{(full ? "fullbody" : "portrait")}", uploaded), TimeSpan.FromMinutes(10));
-    Directory.CreateDirectory(folder);
-    await File.WriteAllBytesAsync(file, picture);
-    await File.WriteAllTextAsync(textFile, text);
-    Console.WriteLine($"{person.Name}: {Path.GetFullPath(file)} ({(why is null ? "made" : $"made again: {why}")}, {(DateTime.UtcNow - started).TotalSeconds:0} s)");
-    return (file, true);
-}
-
 string SeedText() => options.GetValueOrDefault("seed") ?? Seed.DefaultText;
-
-// The same person gets the same picture: the seed of a picture follows from the world and the identity of the person.
-uint PictureSeed(PersonId id, uint purpose)
-{
-    var world = Seed.FromText(SeedText()).Value;
-    var kingdom = Hashing.Hash4(world, purpose, id.Kingdom.Coord.I, id.Kingdom.Coord.J);
-    return Hashing.Hash4(kingdom, purpose, id.Household.Slot, id.Slot);
-}
 
 Person? Person()
 {

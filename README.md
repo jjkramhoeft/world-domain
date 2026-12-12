@@ -722,8 +722,9 @@ domain yet, and nothing is stored: a restart of the app starts over.
 
 ### The portraits
 
-The pictures of a person are made on a machine of the local network that runs ComfyUI. Give its address in the
-environment variable `COMFYUI_URL` or with `--host`; without one, ComfyUI is looked for on this machine, on port 8188.
+The pictures of a person are made on a machine of the local network that runs ComfyUI. Its address is
+`http://192.168.0.191:8188`, written in `Portraits/ComfyClient.cs`; the environment variable `COMFYUI_URL` or `--host`
+names another.
 
 ```powershell
 dotnet run --project Portraits -c Release -- check
@@ -750,6 +751,12 @@ when what it would be made from has changed, when its portrait is new, or when `
 the folder. The seed of a picture follows from the world seed and the identity of the person, so a picture that is
 lost comes back the same. `--seed` names another world, `--picture-seed` another picture of the same person,
 `--workflow` another entry of the list and `--out` another folder than `pictures`.
+
+The map demo shows the same pictures. With the layer Households on, every person of a household has a link
+"page" that opens the page of the person in a new tab: who it is, its household, its looks, its stats and its two
+pictures. A stored picture is shown at once, and one that is not stored is made when the page asks for it, which
+takes about ten seconds; "Make again" makes a new one. Without ComfyUI the page shows the stored
+pictures only.
 
 The text of a picture is written from the person alone, as
 [docs/society-generation.md](docs/society-generation.md) section 9 has it: its age and sex, the description of its

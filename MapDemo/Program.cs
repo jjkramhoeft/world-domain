@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using Icons;
 using MapDemo;
 using model;
+using Portraits;
 using WorldGenerator;
 using WorldGenerator.Rendering;
 
@@ -17,6 +18,11 @@ CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<WorldHost>();
+// The pictures of the persons: the address of ComfyUI is COMFYUI_URL, from the environment, the command line or
+// the app settings. The store is the one the Portraits command fills.
+builder.Services.AddSingleton(new PictureStore(
+    new ComfyClient(builder.Configuration[ComfyClient.AddressVariable] ?? ComfyClient.DefaultAddress),
+    builder.Configuration[PictureStore.FolderVariable] ?? PictureStore.DefaultFolder()));
 var app = builder.Build();
 
 app.UseDefaultFiles();
@@ -118,6 +124,30 @@ app.MapGet("/api/hamlets", (double left, double top, double width, double height
     return host.HamletIcons(left, top, width, height, final ?? false) is { } hamlets
         ? Results.Json(hamlets, WorldHost.Json)
         : Results.BadRequest();
+});
+
+// A person for its own page, by its kingdom, its household and its slot in the household.
+app.MapGet("/api/person", (int i, int j, int household, int slot, WorldHost host) =>
+    host.DescribePerson(i, j, household, slot) is { } person ? Results.Json(person, WorldHost.Json) : Results.NotFound());
+
+// A picture of a person: the stored one, or a new one from ComfyUI, which takes some seconds. With again=true it is
+// made even when it is stored. Without ComfyUI a picture that is not stored cannot be had: the answer says why.
+app.MapGet("/api/person/picture/{kind}", async (string kind, int i, int j, int household, int slot, bool? again,
+    WorldHost host, PictureStore store, HttpResponse response, CancellationToken stop) =>
+{
+    PictureKind? wanted = kind switch { "portrait" => PictureKind.Portrait, "fullbody" => PictureKind.FullBody, _ => null };
+    if (wanted is null || host.FindPerson(i, j, household, slot) is not { } found) return Results.NotFound();
+    try
+    {
+        var picture = await store.GetAsync(found.Seed, found.Person, wanted.Value, again ?? false, stop: stop);
+        // The address of a picture does not change when the picture is made again.
+        response.Headers.CacheControl = "no-store";
+        return Results.Bytes(await File.ReadAllBytesAsync(picture.File, stop), "image/png");
+    }
+    catch (Exception e) when (e is PictureUnavailableException or InvalidOperationException or TimeoutException or HttpRequestException)
+    {
+        return Results.Json(new { error = e.Message }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
 });
 
 app.Run();
@@ -437,6 +467,97 @@ namespace MapDemo
         /// Prospects and factions are, to Settled when its settlements are, or to Peopled when
         /// its households and persons are.
         /// </summary>
+        /// <summary>
+        /// A person by its identity, with the text of the seed of its world. Looking takes its kingdom to
+        /// Peopled. Null when the kingdom has no such household or the household no such person.
+        /// </summary>
+        public (string Seed, Person Person)? FindPerson(int i, int j, int household, int slot)
+        {
+            lock (_gate)
+            {
+                var kingdom = _world.Advance(new KingdomId(i, j), KingdomStage.Peopled);
+                var person = household < 0 || slot < 0 ? null : kingdom.Households.ElementAtOrDefault(household)?.Persons.ElementAtOrDefault(slot);
+                Relieve();
+                return person is null ? null : (_world.Foundation.Seed.Text, person);
+            }
+        }
+
+        /// <summary>
+        /// A person for its own page: who it is, its household and the others in it, its looks in the words a
+        /// picture is drawn from, its stats, and the two texts of its pictures. Null when there is no such person.
+        /// </summary>
+        public object? DescribePerson(int i, int j, int household, int slot)
+        {
+            lock (_gate)
+            {
+                var kingdom = _world.Advance(new KingdomId(i, j), KingdomStage.Peopled);
+                var home = household < 0 ? null : kingdom.Households.ElementAtOrDefault(household);
+                var p = slot < 0 ? null : home?.Persons.ElementAtOrDefault(slot);
+                if (home is null || p is null) return null;
+
+                var beliefs = _world.BeliefsIn(kingdom.Id);
+                object? BeliefRef(BeliefId? held) =>
+                    held is { } known && beliefs.Beliefs.FirstOrDefault(b => b.Belief.Id == known) is { } own
+                        ? new { own.Belief.Name, Color = own.Belief.Color.Hex }
+                        : null;
+                object? Kin(PersonId? id) =>
+                    id is { } known && home.Persons.FirstOrDefault(q => q.Id == known) is { } kin ? new { kin.Slot, kin.Name } : null;
+                var settlement = kingdom.Settlements.FirstOrDefault(t => t.Id == home.Settlement);
+                var faction = home.Faction is { } fid ? kingdom.Factions.FirstOrDefault(f => f.Id == fid) : null;
+                var looks = p.Looks;
+                var main = looks?.Outfit is null ? null : looks.Outfit.MainColor ?? looks.OutfitMainColor;
+                var accent = looks?.Outfit is null ? null : looks.Outfit.AccentColor ?? looks.OutfitAccentColor;
+                var seed = _world.Foundation.Seed.Text;
+                Relieve();
+                return new
+                {
+                    Seed = seed,
+                    Id = p.Id.ToString(),
+                    Kingdom = new { kingdom.Id.Coord.I, kingdom.Id.Coord.J, kingdom.Name },
+                    Settlement = settlement is null ? null : new { settlement.Name, Kind = settlement.Kind.Name, settlement.Capital },
+                    Household = new
+                    {
+                        home.Slot,
+                        home.Surname,
+                        Race = home.Race.Name,
+                        Wealth = new { home.Wealth.Name, home.Wealth.Description },
+                        Faction = faction is null ? null : faction.Kind is { } kind ? WorldGenerator.Factions.FactionRules.KindName(kind) : faction.Form.Name,
+                        Belief = BeliefRef(home.Belief),
+                        Persons = home.Persons.Select(q => new { q.Slot, q.Name, q.Age, Role = q.Role.Name }),
+                    },
+                    p.Slot,
+                    p.Name,
+                    p.Age,
+                    Sex = p.Sex.Name,
+                    Role = new { p.Role.Name, p.Role.Description },
+                    Race = new { p.Race.Id, p.Race.Name, p.Race.Description },
+                    LifeStage = new { LifeStage.Of(p.Age).Name, LifeStage.Of(p.Age).Description },
+                    Vocation = p.Vocation is { } vocation ? new { vocation.Name, vocation.Description, Sector = vocation.Sector.Name } : null,
+                    Belief = BeliefRef(p.Belief),
+                    Spouse = Kin(p.Spouse),
+                    Father = Kin(p.Father),
+                    Mother = Kin(p.Mother),
+                    Looks = looks is null ? null : new
+                    {
+                        Skin = looks.SkinColor?.Description,
+                        Eyes = looks.EyeColor?.Description,
+                        HairColor = looks.HairColor?.Description,
+                        Hairstyle = looks.Hairstyle is { } hairstyle ? new { hairstyle.Name, hairstyle.Description } : null,
+                        Outfit = looks.Outfit is { } outfit
+                            ? new { outfit.Name, Description = looks.OutfitDescription, Main = main is null ? null : new { main.Name, main.Hex }, Accent = accent is null ? null : new { accent.Name, accent.Hex } }
+                            : null,
+                        Accessories = looks.Accessories.Select(a => new { a.Name, Kind = a.Kind.Name, a.Description }),
+                    },
+                    p.Stats?.HeightCm,
+                    p.Stats?.WeightKg,
+                    Abilities = p.Stats is { } abilities ? Ability.All.Select(a => new { a.Name, a.Description, Value = abilities.Of(a) }) : null,
+                    Facets = p.Stats is { } facets ? Facet.All.Select(f => new { f.Name, f.LowEnd, f.HighEnd, f.Description, Value = facets.Of(f) }) : null,
+                    Convictions = p.Stats is { } convictions ? Conviction.All.Select(c => new { c.Name, c.Description, Value = convictions.Of(c) }) : null,
+                    Texts = new { Portrait = Portraits.PicturePrompt.Portrait(p), FullBody = Portraits.PicturePrompt.FullBody(p) },
+                };
+            }
+        }
+
         public object Inspect(WorldPoint point, bool final, bool plan, bool settle, bool people)
         {
             lock (_gate)
@@ -649,6 +770,9 @@ namespace MapDemo
                             households.Count,
                             Shown = households.Take(MaxHouseholdsShown).Select(h => new
                             {
+                                // Where the page of a person of the household is found.
+                                Kingdom = new { h.Id.Kingdom.Coord.I, h.Id.Kingdom.Coord.J },
+                                h.Slot,
                                 h.Surname,
                                 Race = new { h.Race.Id, h.Race.Name },
                                 Wealth = new { h.Wealth.Name, h.Wealth.Value, h.Wealth.Description },
@@ -658,6 +782,7 @@ namespace MapDemo
                                     : null,
                                 Persons = h.Persons.Select(p => new
                                 {
+                                    p.Slot,
                                     p.Name,
                                     p.Age,
                                     Sex = p.Sex.Name,

@@ -10,8 +10,11 @@ namespace Portraits;
 /// </summary>
 public sealed class ComfyClient(string address) : IDisposable
 {
-    /// <summary>The address when none is given: ComfyUI on this machine, on its own port.</summary>
-    public const string DefaultAddress = "http://127.0.0.1:8188";
+    /// <summary>
+    /// The address when none is given: the ComfyUI machine of the local network. ComfyUI listens
+    /// there on 0.0.0.0, which is every address of that machine and not one a client can call.
+    /// </summary>
+    public const string DefaultAddress = "http://192.168.0.191:8188";
 
     /// <summary>The environment variable that names the address.</summary>
     public const string AddressVariable = "COMFYUI_URL";
