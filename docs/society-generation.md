@@ -3525,7 +3525,7 @@ when it stands in sections 1 to 9.
 | [races-and-worldbuilding.md](races-and-worldbuilding.md) | The framework the new races of the proposal were built with | Section 2 |
 | [map-generation-research.md](map-generation-research.md) §10.7 | Why the race and potential population rules are as they are, and what was weighed against them | Sections 2, 3 |
 | [research/races.md](research/races.md) | 41 race archetypes from RPGs, fantasy settings and strategy games, and the habitat weights of the first default list of 23 races. The classic races and the Catfolk keep their weights from it. The races that were left out are still described there | Section 2, Appendix A |
-| [research/human-races.md](research/human-races.md) | An earlier candidate list in which every race looks like a regular human or nearly so. Not adopted | Section 2 |
+| [archive/human-races.md](archive/human-races.md) | An earlier candidate list in which every race looks like a regular human or nearly so. Not adopted | Section 2 |
 | [research/factions.md](research/factions.md) | Faction archetypes, their axes and relations, and a design note | Section 4 |
 | [research/faction-generation.md](research/faction-generation.md) | How generators and games compute the kind of ruler of a land, and the scholarship on what decides a ruler, an opposition and guilds | Section 4 |
 | [plans/kingdom-factions.md](plans/kingdom-factions.md) | The plan behind the factions of a kingdom: the proposal, its test on 1,154 kingdoms, what was weighed and what changed when it was implemented | Section 4 |

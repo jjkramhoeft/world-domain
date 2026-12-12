@@ -5,7 +5,7 @@
 section 5 is the reference data: `WonderType` (`model/static/WonderType.cs`) holds every entry with its texts, its
 site, its variants and its influence, in the order of the numbers. Change an entry here and there together. The
 document is built from section 4 of
-[research/natural-and-ancient-wonders.md](research/natural-and-ancient-wonders.md), a catalogue of 150 invented
+[archive/natural-and-ancient-wonders.md](archive/natural-and-ancient-wonders.md), a catalogue of 150 invented
 wonders, fitted to the rulings of the user of 2026-12-12 (section 1): 140 wonders are kept (section 5) and 10 are
 deleted (section 6). The texts are rewritten, not copied, and every entry names its number in the note. Sections 2,
 3 and 4 are the proposals the implementation started from, kept as written: "As built" below says where the generator

@@ -40,11 +40,11 @@ The names in this document follow the [readme](../README.md). The notes themselv
 
 | Key | Note | Date | Covers | Used in |
 |---|---|---|---|---|
-| CELLS | [procedural-cell-generation.md](research/procedural-cell-generation.md) | 2026-11-07 | First survey: Voronoi and Delaunay partitions, grids and chunks, hashing, cellular automata, Wave Function Collapse, noise, erosion, and a recommended architecture | §3, §4 |
-| GAPS | [readme-topics-gaps.md](research/readme-topics-gaps.md) | 2026-11-07 | Second pass: space colonization, distance functions, line networks from noise, deterministic noise in the browser, GitHub Pages delivery | §3, §4, §5 |
-| RIVERS | [space-colonization-branch-variants.md](research/space-colonization-branch-variants.md) | 2026-11-07 | 22 techniques that change the branching and look of space-colonization rivers, each with a hook in the river code | §5 |
-| HEIGHT | [heightmap-from-biomes-and-rivers.md](research/heightmap-from-biomes-and-rivers.md) | 2026-11-07 | Methods that fit a height map to an existing map and river network; three pipelines (A, B, C) | §6 |
-| TILES | [sandbox4-tiling.md](research/sandbox4-tiling.md) | 2026-11-07 | Generating the map tile by tile; measurements; required changes | §7 |
+| CELLS | [procedural-cell-generation.md](archive/procedural-cell-generation.md) | 2026-11-07 | First survey: Voronoi and Delaunay partitions, grids and chunks, hashing, cellular automata, Wave Function Collapse, noise, erosion, and a recommended architecture | §3, §4 |
+| GAPS | [readme-topics-gaps.md](archive/readme-topics-gaps.md) | 2026-11-07 | Second pass: space colonization, distance functions, line networks from noise, deterministic noise in the browser, GitHub Pages delivery | §3, §4, §5 |
+| RIVERS | [space-colonization-branch-variants.md](archive/space-colonization-branch-variants.md) | 2026-11-07 | 22 techniques that change the branching and look of space-colonization rivers, each with a hook in the river code | §5 |
+| HEIGHT | [heightmap-from-biomes-and-rivers.md](archive/heightmap-from-biomes-and-rivers.md) | 2026-11-07 | Methods that fit a height map to an existing map and river network; three pipelines (A, B, C) | §6 |
+| TILES | [sandbox4-tiling.md](archive/sandbox4-tiling.md) | 2026-11-07 | Generating the map tile by tile; measurements; required changes | §7 |
 | BIOMES | [biomes-and-climate.md](research/biomes-and-climate.md) | 2026-11-08 | Biome schemes (Whittaker, Holdridge, Köppen, WWF, IUCN), aridity, lapse rates, treeline, azonal biomes; a classifier design | §8 |
 | CHARTS | [biome-climate-charts.md](research/biome-climate-charts.md) | 2026-11-12 | A catalogue of temperature × precipitation charts and rule tables, with data availability and licences | §8 |
 | RES | [patch-resources.md](research/patch-resources.md) | 2026-11-10 | A catalogue of about 370 natural resources and 28 fantasy resources keyed to the map's fields; missing map features; a bedrock attribute; generation rules | §9 |
