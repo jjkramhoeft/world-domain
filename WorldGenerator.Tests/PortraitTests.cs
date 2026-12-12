@@ -1,0 +1,99 @@
+using model;
+using Portraits;
+
+namespace WorldGenerator.Tests;
+
+/// <summary>
+/// The texts the pictures of a person are drawn from (society-generation.md section 9) and the
+/// list of workflows, without ComfyUI: no test makes a picture.
+/// </summary>
+[Collection(SettledWorld.Collection)]
+public class PortraitTests(SettledWorld settled)
+{
+    private IEnumerable<Person> Persons() =>
+        settled.World.Advance(new KingdomId(0, 0), KingdomStage.Peopled).Persons;
+
+    [Fact]
+    public void APortraitHoldsThePersonItsRaceAndEveryComponentOfItsLooks()
+    {
+        var seen = 0;
+        foreach (var person in Persons())
+        {
+            var looks = person.Looks!;
+            var prompt = PicturePrompt.Portrait(person);
+            Assert.StartsWith(PicturePrompt.Style, prompt);
+            Assert.Contains($"{person.Age}-year-old", prompt);
+            Assert.Contains(LifeStage.Of(person.Age).Description, prompt);
+            Assert.Contains(person.Race.Description, prompt);
+            foreach (var text in new[] { looks.SkinColor?.Description, looks.EyeColor?.Description, looks.HairColor?.Description, looks.Hairstyle?.Description })
+                if (text is not null) Assert.Contains(text, prompt);
+            if (looks.OutfitDescription is { } outfit)
+                Assert.Contains(outfit.Split(PicturePrompt.BelowMark)[0], prompt);
+            seen++;
+        }
+        Assert.True(seen > 100);
+    }
+
+    [Fact]
+    public void APortraitShowsNothingBelowTheShoulders()
+    {
+        foreach (var person in Persons())
+        {
+            var prompt = PicturePrompt.Portrait(person);
+            Assert.DoesNotContain(PicturePrompt.BelowMark, prompt);
+            foreach (var accessory in person.Looks!.Accessories.Where(a => a.Kind.In(AccessoryType.Ring, AccessoryType.Bracelet, AccessoryType.BodyJewellery)))
+                Assert.DoesNotContain(accessory.Description, prompt);
+        }
+    }
+
+    [Fact]
+    public void AFullBodyPictureHoldsTheWholeOutfitAndEveryAccessory()
+    {
+        foreach (var person in Persons())
+        {
+            var looks = person.Looks!;
+            var prompt = PicturePrompt.FullBody(person);
+            Assert.Contains(PicturePrompt.PortraitMark, prompt);
+            if (looks.OutfitDescription is { } outfit) Assert.Contains(outfit, prompt);
+            foreach (var accessory in looks.Accessories) Assert.Contains(accessory.Description, prompt);
+        }
+    }
+
+    [Fact]
+    public void NoPromptHoldsAMarkOfAnOutfitColor()
+    {
+        foreach (var person in Persons())
+            foreach (var prompt in new[] { PicturePrompt.Portrait(person), PicturePrompt.FullBody(person) })
+            {
+                Assert.DoesNotContain(Outfit.MainColorMark, prompt);
+                Assert.DoesNotContain(Outfit.AccentColorMark, prompt);
+            }
+    }
+
+    [Fact]
+    public void EveryWorkflowHasItsFileAndTheInputsItNames()
+    {
+        Assert.Equal(ImageWorkflow.All.Count, ImageWorkflow.All.Select(w => w.Id).Distinct().Count());
+        foreach (var workflow in ImageWorkflow.All)
+        {
+            Assert.Empty(workflow.Unknown());
+            Assert.Equal(workflow.NeedsPortrait, workflow.PortraitWord is not null);
+        }
+        Assert.False(ImageWorkflow.ForPortrait.NeedsPortrait);
+        Assert.True(ImageWorkflow.ForFullBody.NeedsPortrait);
+    }
+
+    [Fact]
+    public void AFilledWorkflowHoldsTheTextTheSeedAndThePortrait()
+    {
+        var edit = ImageWorkflow.ForFullBody;
+        var filled = edit.Fill($"The person in {PicturePrompt.PortraitMark} stands.", 7, "name", "portrait.png");
+        Assert.Equal($"The person in {edit.PortraitWord} stands.", filled[edit.Prompt.Node]!["inputs"]![edit.Prompt.Input]!.GetValue<string>());
+        Assert.Equal(7u, filled[edit.Seed.Node]!["inputs"]![edit.Seed.Input]!.GetValue<uint>());
+        Assert.Equal("portrait.png", filled[edit.Portrait!.Node]!["inputs"]![edit.Portrait.Input]!.GetValue<string>());
+        // The export is not changed by a picture.
+        Assert.NotEqual("name", edit.Load()[edit.FilePrefix.Node]!["inputs"]![edit.FilePrefix.Input]!.GetValue<string>());
+        Assert.Throws<ArgumentException>(() => edit.Fill("text", 7, "name"));
+        Assert.Throws<ArgumentException>(() => ImageWorkflow.ForPortrait.Fill("text", 7, "name", "portrait.png"));
+    }
+}

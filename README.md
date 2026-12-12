@@ -65,6 +65,7 @@ the start of play, with types of its own (see [The start demo](#the-start-demo))
 | `Icons` | `Icons` | An SVG icon for every race, biome, resource, ability and facet, one file per value, and the glyphs the demos show beside their words: `IconSet` gives the icon of a value and a glyph of a group |
 | `MapDemo` | `MapDemo` | The map demo: a web map viewer on top of the generator, and a page that shows the icons |
 | `StartDemo` | `StartDemo` | A prototype of the creation of the player and of the start of play, on top of the generator. See [docs/plans/player-start.md](docs/plans/player-start.md) |
+| `Portraits` | `Portraits` | The pictures of a person, made on a ComfyUI machine: the text of a picture from the looks of the person, the list of workflows, and a command that makes the portrait and a full-body picture |
 | `WorldGenerator.Tests` | `WorldGenerator.Tests` | Tests of the generator and of the icon set |
 
 ## Concepts
@@ -718,3 +719,40 @@ types.
 
 The player and what the playthrough adds to the world are types of the demo. Nothing of it is played data of the
 domain yet, and nothing is stored: a restart of the app starts over.
+
+### The portraits
+
+The pictures of a person are made on a machine of the local network that runs ComfyUI. Give its address in the
+environment variable `COMFYUI_URL` or with `--host`; without one, ComfyUI is looked for on this machine, on port 8188.
+
+```powershell
+dotnet run --project Portraits -c Release -- check
+```
+
+says whether ComfyUI is up and whether it has the node types and the model files each workflow needs. A person is
+named by its kingdom, its household and its slot in the household, 0 the head:
+
+```powershell
+dotnet run --project Portraits -c Release -- portrait 0 0 17
+```
+
+```powershell
+dotnet run --project Portraits -c Release -- fullbody 0 0 17
+```
+
+`portrait` gives the portrait, and `fullbody` a full-body picture made from the portrait; it makes the portrait first
+when there is none. `prompt` prints the two texts and needs no ComfyUI.
+
+A picture is stored and made once. It is a file of 1024 by 1024 pixels in `pictures/<world seed>/`, named by the
+person (`K0_0-H17-P0-portrait.png`), with a text file beside it that says what it was made from: the text, the
+workflow and the seed of the picture. A picture that is stored is given back without ComfyUI. It is made again only
+when what it would be made from has changed, when its portrait is new, or when `--again` asks for it. Git ignores
+the folder. The seed of a picture follows from the world seed and the identity of the person, so a picture that is
+lost comes back the same. `--seed` names another world, `--picture-seed` another picture of the same person,
+`--workflow` another entry of the list and `--out` another folder than `pictures`.
+
+The text of a picture is written from the person alone, as
+[docs/society-generation.md](docs/society-generation.md) section 9 has it: its age and sex, the description of its
+life stage and its race, and the description of each component of its looks. The list of workflows is
+`Portraits/ImageWorkflow.cs`: an entry names a workflow that ComfyUI exported in its API format and the inputs a
+picture sets in it. Nothing is stored in the model: a person is still a Stub, and no generation state is kept.

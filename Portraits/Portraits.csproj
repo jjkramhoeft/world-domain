@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\model\WorldDomain.csproj" />
+    <ProjectReference Include="..\WorldGenerator\WorldGenerator.csproj" />
+  </ItemGroup>
+
+  <!-- The workflows of ImageWorkflow, as ComfyUI exports them in its API format. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\docs\image_flux3_klein_distilled_t2i.json" LogicalName="Portraits.Workflows.image_flux3_klein_distilled_t2i.json" />
+    <EmbeddedResource Include="..\docs\image_flux3_klein_distilled_image_edit.json" LogicalName="Portraits.Workflows.image_flux3_klein_distilled_image_edit.json" />
+  </ItemGroup>
+
+</Project>

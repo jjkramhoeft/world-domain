@@ -2,36 +2,44 @@
 
 This document contains unstructured parts of prompts for futurer work
 
-## Belief System
+## Portraits
 
-Names and Terms
+On the local network is a machine with ComfyUI setup, and when it is up and running it can be used to generate images and text.
+For each person the main image is a portrait.
+The rest of the images can be full person images and will vary with gear and dress. 
+These will also take the portrait for input for consistent looks.
 
-* **OK:** Temple, Shrine, Alter, Faith, Belief
-* **Not OK:** Church, Religion, Islam, Hindu, Thor, Athena, Zeus etc. Current and historic names should be avoided
+ComfyUI is a GUI for Stable Diffusion, and it can be used to generate images from text prompts. It can also be used to generate images from other images, which is useful for generating consistent looks for characters.
+But it updates frequently same is models, nodes and workflows, so keep most of the prompt generation here in this repo, and only use the ComfyUI machine for generating images.
 
-More like an ideology, less like a religion.
-A belief system focuses on one aspect of God’s nature above all else and regards it as the only thing that matters. Other aspects are seen as less important or even irrelevant.
-In a sense all the belief system of world-domain is monotheistic, but the different belief systems are polytheistic in nature. God are seen as multi-faceted and each belief system focuses on one aspect of the God.
-Some of the belief systems are more focused on the human practice of the belief system, while others are more focused on the metaphysical nature of the God.
-To a degree where some beleif systems are purely ideology or political and could almost be mistaken for ateism. 
-The belief systems are not necessarily mutually exclusive, but they are often in conflict with each other.
+It listens to port 8188 on 0.0.0.0
 
-Example of focuses:
+Other older solutions also use ComfyUI - one can be found here:
+C:\Workspace\jjk\IdleGame\Generator\PictureGenerator.cs
 
-Justice, Honor, Courage, Wisdom, Knowledge, Love, Compassion, Mercy, Forgiveness, 
-Patience, Humility, Selflessness, Sacrifice, Duty, Loyalty, Faithfulness, Obedience, 
-Piety, Devotion, Worship, Prayer, Meditation, Contemplation, Asceticism, Mysticism, 
-Magic, Pleasure, Sensuality, Wealth, Fertility, Procreation, Family, Community, Society, 
-Civilization, Order, Time, Space, Life, Death, Transformation, Change,
-Creation, Nature, Wilderness, Animals, Plants, Elements, Weather, Seasons, The Sun, The Moon, 
-The Stars, The Planets, The Universe, The Divine, The Ocean, The Sky, The Earth, The Mountains, 
-The Rivers, The Forests, The Deserts, The Plains, The Tundra, The Swamps, The Caves, The Volcanoes, 
-The Winds, The Rain, The Snow, The Ice
+Keep the textual prompt with the description of the picture separate from the ComfyUI workflow - to make it easyer to change model and workflow.
 
-The naming of beleif system can take content from the focus of the belief system, the name of the founder, or the place of origin. (city, kingdom, temple, cave or near by wonder)
+All Images are 1024 x 1024 for now.
 
-Beleif system are not world spanning, but rather local to a region of kingdoms. 
-They are not necessarily dominant in any one area.
+Make a set/list of models/workflows that can be used for generating portraits, and keep them in a separate file. 
+This will make it easy to switch between different models and workflows as needed.
+
+Include some functionality to test if ComfyUI is up and running.
+and some functionality to test if the model is loaded and ready to generate images.
+
+I currently plan on useing the following workflows
+
+* For portraits: image_flux3_klein_destilled_t2i
+
+  "C:\Workspace\world-domain\docs\image_flux3_klein_distilled_t2i.json"
+
+  I have it from the ComfyUI template named: FLUX 3 Image Klein Distilled: Text to Image
+
+* For full body:  image-flux3_klein_destilled_image_edit
+
+  "C:\Workspace\world-domain\docs\image_flux3_klein_distilled_image_edit.json"
+
+  I have it from the ComfyUI template named: FLUX 3 Image Klein Distilled: Image Edit
 
 ## War and Strife
 
