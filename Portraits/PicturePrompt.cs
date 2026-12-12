@@ -26,6 +26,13 @@ public static class PicturePrompt
     public const string FullBodyFrame =
         "The person in " + PortraitMark + " is shown in a full-body shot, standing, facing the viewer, the whole figure from the top of the head to the feet in the frame.";
 
+    /// <summary>
+    /// The last words of a full-body picture: the frame once more. After the long description
+    /// of a race, which is mostly about the head, the model otherwise repeats the portrait.
+    /// </summary>
+    public const string FullBodyClose =
+        "The picture is a full-body shot taken from a distance: the whole standing figure is in the frame, with the legs and the feet on the ground and empty space above the head.";
+
     /// <summary>Stands in a prompt for the portrait a picture is made from. The workflow has its own word for it.</summary>
     public const string PortraitMark = "{portrait}";
 
@@ -48,8 +55,10 @@ public static class PicturePrompt
 
     /// <summary>
     /// The prompt of a full-body picture of a person, made from its portrait: its height and
-    /// its weight, the whole outfit and every accessory. The face, the colors and the hair are
-    /// those of the portrait and are not said again.
+    /// its weight, the description of its race, the whole outfit and every accessory. The race
+    /// is said again because the portrait alone does not hold the face of a race that is far
+    /// from human, such as the Catfolk: the model draws a human face on the whole figure
+    /// without it. The colors and the hair are those of the portrait and are not said again.
     /// </summary>
     public static string FullBody(Person person)
     {
@@ -57,8 +66,10 @@ public static class PicturePrompt
         var who = $"{Pronoun(person)} is a {person.Age}-year-old {Noun(person)} of the {person.Race.Name}";
         return Join([FullBodyFrame,
             person.Stats is { } stats ? $"{who}, {stats.HeightCm} cm tall and {stats.WeightKg} kg in weight" : who,
+            person.Race.Description,
             Wears(person, looks?.OutfitDescription),
-            .. looks?.Accessories.Select(a => a.Description) ?? []]);
+            .. looks?.Accessories.Select(a => a.Description) ?? [],
+            FullBodyClose]);
     }
 
     /// <summary>What a portrait says of the person itself: who it is, its life stage, its race, its colors and its hair.</summary>

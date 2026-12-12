@@ -47,13 +47,14 @@ public class PortraitTests(SettledWorld settled)
     }
 
     [Fact]
-    public void AFullBodyPictureHoldsTheWholeOutfitAndEveryAccessory()
+    public void AFullBodyPictureHoldsTheRaceTheWholeOutfitAndEveryAccessory()
     {
         foreach (var person in Persons())
         {
             var looks = person.Looks!;
             var prompt = PicturePrompt.FullBody(person);
             Assert.Contains(PicturePrompt.PortraitMark, prompt);
+            Assert.Contains(person.Race.Description, prompt);
             if (looks.OutfitDescription is { } outfit) Assert.Contains(outfit, prompt);
             foreach (var accessory in looks.Accessories) Assert.Contains(accessory.Description, prompt);
         }
