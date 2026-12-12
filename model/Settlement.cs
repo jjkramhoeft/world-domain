@@ -35,9 +35,16 @@ public class Settlement
     /// </summary>
     public IReadOnlyList<RacePersons> Races { get; init; }
 
+    /// <summary>
+    /// The temples and the shrines of a city or a town, the belief of the most households first
+    /// (society-generation.md section 11.6). From the Housed stage of the kingdom on. A village has none.
+    /// </summary>
+    public IReadOnlyList<Temple> Temples { get; internal set; }
+
     public Settlement()
     {
         Races = [];
+        Temples = [];
     }
 
     /// <summary>The slot of the settlement in its kingdom.</summary>

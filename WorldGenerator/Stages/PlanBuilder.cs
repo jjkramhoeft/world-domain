@@ -4,6 +4,7 @@ using WorldGenerator.Factions;
 using WorldGenerator.Names;
 using WorldGenerator.Races;
 using WorldGenerator.Resources;
+using WorldGenerator.Beliefs;
 using WorldGenerator.Wonders;
 
 namespace WorldGenerator.Stages;
@@ -65,6 +66,12 @@ public sealed class PlanWork
     /// <summary>The wonder of the kingdom; null in a kingdom without one.</summary>
     public required Wonder? Wonder { get; init; }
 
+    /// <summary>The beliefs that reach the kingdom, with their shares (society-generation.md section 11.3).</summary>
+    public required KingdomBeliefs Beliefs { get; init; }
+
+    /// <summary>The holy places of the beliefs that began in the kingdom (section 11.4).</summary>
+    public required IReadOnlyList<HolyPlace> HolyPlaces { get; init; }
+
     /// <summary>The county of each land hamlet of the kingdom, by the key of its root cell.</summary>
     public required IReadOnlyDictionary<long, GridCoord> CountyOfHamlet { get; init; }
 
@@ -80,6 +87,9 @@ public sealed class PlanWork
     /// </summary>
     public void ApplyTo(Kingdom kingdom)
     {
+        kingdom.Beliefs = Beliefs.Beliefs;
+        kingdom.Unbound = Beliefs.Unbound;
+        kingdom.HolyPlaces = HolyPlaces;
         kingdom.Wonder = Wonder;
         kingdom.Prospects = [.. Prospects];
         kingdom.Population = Population;
@@ -386,9 +396,18 @@ internal static class PlanBuilder
         var named = prospects.Select((prospect, i) => Named(prospect, names[i].Name, prospectRaces[i])).ToArray();
         var places = seats.Select((seat, i) => seat with { Prospect = named[i] }).ToArray();
 
+        // society-generation.md 11 The beliefs: those that reach the kingdom, the belief of each
+        // faction of the type Belief, and the holy places of the beliefs that began here. The
+        // beliefs need the foundation only, so nothing is read from another kingdom.
+        var beliefs = world.BeliefRules.In(kingdom);
+        world.BeliefRules.HoldFactions(kingdom, beliefs, factions.Factions);
+        var holyPlaces = world.BeliefRules.HolyPlaces(kingdom, factions.Factions, named, wonder);
+
         return new PlanWork
         {
             Kingdom = kingdom,
+            Beliefs = beliefs,
+            HolyPlaces = holyPlaces,
             Scores = scores,
             Prospects = named,
             Races = races,

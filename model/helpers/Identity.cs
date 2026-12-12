@@ -56,6 +56,15 @@ public readonly record struct FactionId(KingdomId Kingdom, int Slot)
     public override string ToString() => $"{Kingdom}/F{Slot}";
 }
 
+/// <summary>
+/// A belief = the square of kingdoms it is drawn in + its slot in the square. A belief belongs to
+/// no kingdom: it is found in every kingdom it reaches.
+/// </summary>
+public readonly record struct BeliefId(GridCoord Square, int Slot)
+{
+    public override string ToString() => $"B{Square}/{Slot}";
+}
+
 /// <summary>A settlement (a city, a town or a village) = its kingdom + its slot: the index of its Prospect among the Prospects of the kingdom.</summary>
 public readonly record struct SettlementId(KingdomId Kingdom, int Slot)
 {

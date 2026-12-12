@@ -20,6 +20,12 @@ public class Household
     /// <summary>The faction the household belongs to. Null for a household of no faction.</summary>
     public FactionId? Faction { get; init; }
 
+    /// <summary>
+    /// The belief of the household: one of the beliefs of its kingdom (society-generation.md
+    /// section 11.6). Null for a household that holds none.
+    /// </summary>
+    public BeliefId? Belief { get; internal set; }
+
     /// <summary>The race of the family.</summary>
     public required Race Race { get; init; }
 

@@ -179,8 +179,10 @@
     <label><input type="checkbox" value="supernatural">Supernatural</label>
     <label><input type="checkbox" value="population">Population</label>
     <select id="population-race" aria-label="The race the population layer shows" hidden><option value="">All races</option></select>
+    <label><input type="checkbox" value="beliefs">Beliefs</label>
+    <select id="belief-shown" aria-label="The belief the belief layer shows" hidden><option value="">The largest of each kingdom</option></select>
   </div>
-  <p class="note">Height, hillshade, final biomes, Prospects, names, population and travel build the height map of every kingdom in view, which takes a moment. Prospects and names also plan the kingdom: its races, its factions and its name. Travel and the population settle it, and plan the kingdoms around it. The population draws a dot for every ten persons of a race in a hamlet, in the color of the race, for all races or for one: the persons of the city, town or village of the hamlet, spread over the hamlet. A hamlet without a settlement holds nobody, and a race with fewer than ten persons in a hamlet has a dot in some of its hamlets. Households changes nothing on the map: a click on a settlement then also lists its households and their persons. The biome and resource icons show only when the map is zoomed in, to a scale bar of 10 km or less: once on every hamlet its biome and its largest resources, all of them at the closest zoom, and none where a name stands. Point at an icon to read what it stands for.</p>
+  <p class="note">Height, hillshade, final biomes, Prospects, names, population and travel build the height map of every kingdom in view, which takes a moment. Prospects and names also plan the kingdom: its races, its factions and its name. Travel and the population settle it, and plan the kingdoms around it. The population draws a dot for every ten persons of a race in a hamlet, in the color of the race, for all races or for one: the persons of the city, town or village of the hamlet, spread over the hamlet. A hamlet without a settlement holds nobody, and a race with fewer than ten persons in a hamlet has a dot in some of its hamlets. Beliefs tints the land of every kingdom in the color of its largest belief, stronger with its share, and needs no stage. Click a kingdom to list its beliefs: one of them can then be picked, and the map shows how far it reaches and how much of each kingdom it holds. Households changes nothing on the map: a click on a settlement then also lists its households and their persons. The biome and resource icons show only when the map is zoomed in, to a scale bar of 10 km or less: once on every hamlet its biome and its largest resources, all of them at the closest zoom, and none where a name stands. Point at an icon to read what it stands for.</p>
 
   <h2>Under the pointer</h2>
   <div id="inspect"><p class="note">Click the map to see the kingdom, county and hamlet at that point. With the Prospects, the names or the population on, it also shows the wonder of the kingdom.</p></div>
@@ -202,7 +204,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const map = $('map'), tilesEl = $('tiles');
-const state = { version: 0, tile: 256, baseMpp: 2000, maxZoom: 6, hamletSize: 8000, zoom: 2, cx: 192000, cy: 192000, mode: 'map', pinned: null, legend: null };
+const state = { version: 0, tile: 256, baseMpp: 2000, maxZoom: 6, hamletSize: 8000, zoom: 2, cx: 192000, cy: 192000, mode: 'map', pinned: null, legend: null, beliefs: [] };
 const tiles = new Map();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -212,11 +214,13 @@ const layers = () => [...document.querySelectorAll('#layers input[value]:checked
 const namesOn = () => $('show-names').checked;
 // The one race the population layer shows; empty for every race, and when the layer is off.
 const populationRace = () => layers().includes('population') ? $('population-race').value : '';
+// The one belief the belief layer shows; empty for the largest of each kingdom, and when the layer is off.
+const beliefShown = () => layers().includes('beliefs') ? $('belief-shown').value : '';
 
 function draw() {
   const w = map.clientWidth, h = map.clientHeight, m = mpp(), span = state.tile * m;
   const left = state.cx - w / 2 * m, top = state.cy - h / 2 * m;
-  const query = `?mode=${state.mode}&layers=${layers().join(',')}${populationRace() ? '&race=' + populationRace() : ''}`;
+  const query = `?mode=${state.mode}&layers=${layers().join(',')}${populationRace() ? '&race=' + populationRace() : ''}${beliefShown() ? '&belief=' + beliefShown() : ''}`;
   const wanted = new Set();
   for (let ty = Math.floor(top / span); ty <= Math.floor((top + h * m) / span); ty++)
     for (let tx = Math.floor(left / span); tx <= Math.floor((left + w * m) / span); tx++) {
@@ -568,6 +572,12 @@ function showLegend() {
       .filter(r => !populationRace() || r.Id === populationRace())
       .map(r => [r.Color, r.Name, I('race', r.Id)]));
   }
+  if (on.includes('beliefs')) {
+    // The beliefs are those of the kingdom that was clicked last: the world has no list of them all.
+    const known = state.beliefs.filter(b => !beliefShown() || b.Key === beliefShown());
+    html += block(beliefShown() ? 'Belief (stronger with its share)' : 'Largest belief (stronger with its share)',
+      known.length ? known.map(b => [b.Color, b.Name]) : [['transparent', 'Click a kingdom to name its beliefs']]);
+  }
   for (const field of legend.Fields)
     if (on.includes(field.Layer))
       html += block(`${field.Name} (${field.Unit})`, field.Bands.map(b => [b.Color, range(b)]));
@@ -578,6 +588,7 @@ function viewChanged() {
   state.mode = document.querySelector('input[name=mode]:checked').value;
   $('mode-note').textContent = modeNotes[state.mode];
   $('population-race').hidden = !layers().includes('population');
+  $('belief-shown').hidden = !layers().includes('beliefs');
   showLegend();
   draw();
 }
@@ -606,6 +617,7 @@ async function inspect(p) {
     const d = await response.json();
     if (run !== inspectRun) return;
     box.innerHTML = renderInspect(d);
+    knowBeliefs(d.Kingdom.Beliefs);
     // The text stands below the layers: bring its heading into view, so a click shows what it found.
     box.previousElementSibling.scrollIntoView({ block: 'start', behavior: 'smooth' });
   } catch (e) {
@@ -615,6 +627,31 @@ async function inspect(p) {
     if (run === inspectRun) box.classList.remove('stale');
   }
 }
+
+// The beliefs the page knows: those of the kingdom that was clicked last, and the one the layer shows. The list of
+// the belief layer offers them, and the legend names them.
+function knowBeliefs(beliefs) {
+  const select = $('belief-shown'), shown = select.value;
+  const kept = state.beliefs.filter(b => b.Key === shown && !beliefs.some(o => o.Key === b.Key));
+  state.beliefs = [...beliefs, ...kept];
+  select.replaceChildren(select.options[0], ...state.beliefs.map(b => new Option(b.Name, b.Key)));
+  select.value = shown;
+  showLegend();
+}
+// A belief in a line: its color and its name. The tip says what it is called by those who hold it.
+const beliefChip = (b, tip = '') => b ? `<span class="chip"${tipped(tip || b.Name)}>${swatch(b.Color)} ${esc(b.Name)}</span>` : '';
+const percent = share => `${Math.round(share * 100)} %`;
+// A belief of a kingdom: its name and its share, what it holds and where it began.
+const renderBelief = b =>
+  `<div class="faction" style="border-left-color:${esc(b.Color)}">` +
+  `<b>${esc(b.Name)}</b> <small data-tip="It could hold ${percent(b.Share)} of the kingdom" tabindex="0">${percent(b.Share)}</small>` +
+  `<small class="chips">` +
+  `<span class="chip"${tipped(`Its aspect of God: ${b.Aspect.Name}, of the group ${b.Aspect.Group}\n${b.Aspect.Description}\n${b.Aspect.Lore}`)}>${esc(b.Aspect.Name)}</span>` +
+  `<span class="chip"${tipped(`${b.Bent.Name}\n${b.Bent.Description}`)}>${esc(b.Bent.Name.toLowerCase())}</span>` +
+  `<span class="chip"${tipped(`It calls God ${b.Epithet}. Its faithful are ${b.Faithful}, and its head is ${b.Head}. Others call it ${b.Byname}.`)}>${esc(b.Faithful)}</span>` +
+  `${chip(I('race', b.FoundingRace.Id), `Founded by ${b.Founder}, of the ${b.FoundingRace.Name}`, b.Founder)}` +
+  `<span class="chip"${tipped(`Its holy place: ${b.HolyPlace}${b.HolyPlaceAt ? ', ' + b.HolyPlaceAt : ''}\nIt began in ${b.BeganHere ? 'this kingdom' : b.Origin} and reaches ${b.Reach} kingdoms from there`)}>` +
+  `${esc(b.HolyPlace)}${b.BeganHere ? ', here' : ''}</span></small></div>`;
 
 // The text under the pointer. A fact is written in words, with the icon of what it is beside them: an icon of the
 // set for a race, a biome, a resource, an ability or a facet, and a glyph of the set for the rest. A tip says more.
@@ -675,7 +712,9 @@ function renderPerson(q, o) {
   const summary = `<b>${esc(q.Name)}</b> <span data-tip="${q.Age} years old">${q.Age}</span> ` +
     named('HouseholdRoles', q.Role, `${q.Role.Name} of the household\n${q.Role.Description}`) +
     (q.Vocation ? named('Vocations', q.Vocation, `${q.Vocation.Name}, a vocation of ${q.Vocation.Sector.Name.toLowerCase()}\n${q.Vocation.Description}`) : '') +
-    (q.Race.Id !== o.Race.Id ? raceIcon(q.Race) : '');
+    (q.Race.Id !== o.Race.Id ? raceIcon(q.Race) : '') +
+    // The belief of a person is written where it is not that of its household.
+    (q.Belief?.Key !== o.Belief?.Key ? (q.Belief ? beliefChip(q.Belief, 'Its belief: ' + q.Belief.Name) : '<span class="chip" tabindex="0" data-tip="It holds no belief">no belief</span>') : '');
   if (!q.Looks && !q.Abilities && !q.Facets && !q.Convictions) return `<div class="person">${summary}</div>`;
   const ends = (q.Facets ?? []).map(f => f.End).filter(Boolean);
   return fold('person', summary, () => '<div class="body">' +
@@ -725,6 +764,8 @@ function renderInspect(d) {
     fact(G('Map', 'sea'), 'Sea access', k.HasSeaAccess ? 'yes' : 'no', k.HasSeaAccess ? 'The kingdom has sea access' : 'The kingdom is landlocked: no sea access', k.HasSeaAccess ? '' : 'minor'),
   ]);
   if (k.Races?.length) html += '<h4>Races <small>persons</small></h4>' + raceFacts(k.Races);
+  if (k.Beliefs?.length)
+    html += `<h4>Beliefs <small>share of the kingdom, ${percent(k.Unbound)} hold none</small></h4>` + k.Beliefs.map(renderBelief).join('');
   if (k.Prospects)
     html += `<h4>Settlements <small>${k.Living ? 'count, persons living in them' : 'to come'}</small></h4>` + facts([
       ...kinds.map(([id, key, one, many]) => k.Living
@@ -740,19 +781,26 @@ function renderInspect(d) {
       `${named('FactionTypes', f.Type, `A faction of ${f.Type.Name.toLowerCase()}\n${f.Type.Description}`)}` +
       `${f.Ground ? named('OppositionGrounds', f.Ground, `It stands on: ${f.Ground.Name.toLowerCase()}\n${f.Ground.Description}`) : ''}` +
       `${f.Seat ? chip(G('Factions', 'seat'), 'Its seat: ' + f.Seat, f.Seat) : ''}` +
-      `${chip(G('Factions', 'grip'), `Grip ${f.Grip.toFixed(2)}, from 0 to 1`, 'grip ' + f.Grip.toFixed(2))}</small></div>`).join('');
+      `${chip(G('Factions', 'grip'), `Grip ${f.Grip.toFixed(2)}, from 0 to 1`, 'grip ' + f.Grip.toFixed(2))}` +
+      `${beliefChip(f.Belief, f.Belief && 'It holds the belief: ' + f.Belief.Name)}</small></div>`).join('');
   if (d.Wonder && !d.Wonder.Here) html += wonderBlock();
   if (t)
     html += `<h3>${esc(t.Name)} <small>${kindChip(t.Kind)}</small></h3>` + facts([
       fact(G('Persons', 'person'), 'Persons', n(t.Persons)),
       fact(G('Kingdoms', 'rank'), 'Rank', t.Rank, `Rank ${t.Rank} among the settlements of the kingdom`),
       s && fact(G('Map', 'prospect'), 'Prospect', `${s.Class.toLowerCase()}, ${s.Score}`, `Its Prospect: ${s.Class.toLowerCase()}, score ${s.Score}`, prospectMark(s)),
-    ]) + '<h4>Races <small>persons</small></h4>' + raceFacts(t.Races);
+    ]) + '<h4>Races <small>persons</small></h4>' + raceFacts(t.Races) +
+      (t.Temples?.length ? '<h4>Temples and shrines <small>households of the belief</small></h4>' + t.Temples.map(m =>
+        `<div class="faction" style="border-left-color:${esc(m.Belief?.Color ?? 'var(--line)')}">` +
+        `<b>${esc(m.Name[0].toUpperCase() + m.Name.slice(1))}</b> <small>${m.Households}</small>` +
+        `<small class="chips"><span class="chip"${tipped(m.HolyPlace ? 'The holy place of the belief: it began here' : `A ${m.Kind.toLowerCase()} of the belief`)}>${m.HolyPlace ? 'holy place' : esc(m.Kind.toLowerCase())}</span>` +
+        `${beliefChip(m.Belief)}</small></div>`).join('') : '');
   if (d.Households)
     html += `<h3>Households <small>${d.Households.Shown.length < d.Households.Count ? `first ${d.Households.Shown.length} of ` : ''}${n(d.Households.Count)}</small></h3>` +
       d.Households.Shown.map(o => fold('household',
         `<b>${esc(o.Surname)}</b> ${raceIcon(o.Race)}` +
         `${chip(G('Persons', 'wealth'), `${o.Wealth.Name}, wealth ${o.Wealth.Value} of 4\n${o.Wealth.Description}`, o.Wealth.Name.toLowerCase())}${o.Faction ? esc(o.Faction) : ''} ` +
+        `${o.Belief ? beliefChip(o.Belief, 'The belief of the household: ' + o.Belief.Name) : ''} ` +
         `<small>${chip(G('Persons', 'person'), count(o.Persons.length, 'person', 'persons'), o.Persons.length)}</small>`,
         () => o.Persons.map(q => renderPerson(q, o)).join(''))).join('');
   if (!t && s)
@@ -796,6 +844,8 @@ function show(f) {
   clearNames();
   clearIcons();
   state.pinned = null;
+  state.beliefs = [];
+  $('belief-shown').replaceChildren($('belief-shown').options[0]);
   $('inspect').innerHTML = '<p class="note">Click the map to see the kingdom, county and hamlet at that point.</p>';
   viewChanged();
 }

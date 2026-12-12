@@ -116,7 +116,7 @@ rules work with are the reference data.
 
 The lists of what the world is made of: the elevations, the bedrocks, the biomes, the flora, the fauna,
 the resources and the crops, and for the society the races, the vocations, the tools, the colors, the looks, the
-abilities, the facets, the convictions and the life stages.
+abilities, the facets, the convictions, the life stages and the aspects of the beliefs.
 Each list is a type in `model/static` with one value per entry, written out in code: `Biome.Tundra`, `Resource.Grain`.
 Every type has `All`, the values in the order they are written, and `FromId`. A value has an `Id`, a `Name` and an
 `Index`, its place in `All`.
@@ -184,6 +184,7 @@ All structural identities are deterministic. No database generated ids appear in
 * Kingdom, county cell and hamlet cell = coordinate in the grid of its level
 * County and hamlet = the identity of its root cell (see County)
 * Faction = its kingdom + a slot index: 0 the ruling faction, 1 the opposition, 2 and up the lesser factions
+* Belief = the square of kingdoms it is drawn in + a slot index. A belief belongs to no kingdom
 * Settlement = its kingdom + a slot index: the index of its Prospect among the Prospects of the kingdom
 * Household = its kingdom + a slot index: the index among the households of the kingdom
 * Person = its household + a slot index: 0 the head, then the family, then the servants
@@ -209,10 +210,10 @@ kingdom never moves backwards. Evicting derived data from storage and recomputin
 | Outlined | Counties linked, expanded and merged. Sea access | All kingdoms within the link range + 5 rings Sited (7 rings at the defaults) |
 | Detailed | Hamlet mergers, rivers, lakes. Estimated biomes and resources | All bordering kingdoms Outlined |
 | Elevated | Height map. Final biomes and resources | All bordering kingdoms Detailed, and the kingdoms the height map asks for: up to 3 rings out |
-| Planned | The wonder of the kingdom, where it holds one. Factions and Prospects for cities, towns and villages. The races of the kingdom, their potential population, and the races and the name of a settlement on each Prospect. The name of the kingdom | The kingdom Elevated |
+| Planned | The wonder of the kingdom, where it holds one. Factions and Prospects for cities, towns and villages. The races of the kingdom, their potential population, and the races and the name of a settlement on each Prospect. The name of the kingdom. The beliefs that reach the kingdom, the belief of each faction of the type Belief and the holy places | The kingdom Elevated |
 | Settled | Travel network. Actual cities, towns and villages | The kingdom and all bordering kingdoms Planned |
-| Housed | The households of the settlements: those of the factions, then the others of the cities, of the towns and of the villages | The kingdom Settled |
-| Peopled | The persons of every household: name, sex, age, vocation, family relations, looks and stats | The kingdom Housed |
+| Housed | The households of the settlements: those of the factions, then the others of the cities, of the towns and of the villages. The belief of each household, and the temples and shrines of the cities and towns | The kingdom Settled |
+| Peopled | The persons of every household: name, sex, age, vocation, family relations, looks, stats and belief | The kingdom Housed |
 
 Sited is not a state a kingdom is in. It needs only the foundation, so it is a pure function that can be calculated for
 any kingdom at any time. Stored kingdoms start at Outlined.
@@ -470,7 +471,7 @@ village and the others. Change them with it.
 #### Faction
 
 An organized group of people of one kingdom with a common purpose. A faction has a type, which says what binds its
-members: Family, Race, Vocation, Belief, Magic or Place. It has a role: Ruling, Opposition or Lesser. The form is the
+members: Family, Race, Vocation, Belief, Magic or Place. A faction of the type Belief holds a [belief](#belief-and-aspect). It has a role: Ruling, Opposition or Lesser. The form is the
 name of a type in a role: a crown, a horde, a guild, a sect. A faction has a lead race, a seat on a Prospect on show
 for a city or a town, a grip from 0 to 1, and a main and a secondary color. A type stands for a conviction, which the
 persons of the households of the faction hold more than others do.
@@ -482,6 +483,27 @@ the leanings of the races and from what the land says for each type. A kingdom h
 high: rough land, a rival seat, precious finds, poor land, or a land that would as well carry another kind of ruler.
 The lesser factions live under the ruler: guilds of one trade, an order, a circle, a great house, a chartered town, an
 enclave.
+
+#### Belief and aspect
+
+There is one God, and God has many aspects: Justice, Mercy, Order, Death, the Sun, the Ocean. A belief holds one aspect
+above all the others and sees it as the only one that matters. It is more an ideology than a religion. A belief has a
+bent: it is a Mystery, about what God is, a Practice, about how a person is to live, or a Doctrine, about how people
+are to be ordered, which could be taken for a party. The aspects are a list of the reference data, 40 of them, each with
+other wordings, epithets for God, a symbol and, for some, an opposite.
+
+A belief is local to a region of kingdoms: it began in one kingdom, with a founder and a holy place, and reaches a few
+kingdoms out. It has a share in every kingdom it reaches, and it need not be the largest anywhere. A share of every
+kingdom holds no belief. A belief is not a faction and belongs to no kingdom: it is a pure function of the foundation
+with no stage, like a field, so a kingdom knows its beliefs without any other kingdom being generated.
+
+A faction of the type Belief holds a belief of its kingdom. A household holds one or none, and so does a person: mostly
+that of its household, and never more than one. A belief has a temple or a shrine in the cities and the towns where
+enough households hold it. Two beliefs are opposed, rivals or indifferent, and none excludes the other.
+
+A text of a belief uses belief, faith, temple, shrine and altar. It does not use church or religion, or any name of a
+god or a faith of the real world. The rules are in [docs/society-generation.md](docs/society-generation.md) section
+11. No rule reads the belief of a faction, a household or a person yet.
 
 #### Kingdom name
 
@@ -649,12 +671,18 @@ Then open http://localhost:5288. The map pans by dragging and zooms with the whe
   of the kingdoms, of their settlements and of their wonders, the households, an icon for the biome and for the resources of each hamlet, a hillshade,
   the final biomes, a tint for each of the four Fields, and the population: a dot for every ten persons of a race in a
   hamlet, in the color of the race, for all races or for one. The persons of a hamlet are those of its city, town or
-  village, and the most populated hamlet, a capital of 724 persons, is nearly filled with dots.
-* **Under the pointer**: click the map to see the kingdom, the county and the hamlet at that point. With the Prospects,
+  village, and the most populated hamlet, a capital of 724 persons, is nearly filled with dots. The beliefs tint the
+  land of every kingdom in the color of its largest belief, stronger with its share, or show one belief: how far it
+  reaches and how much of each kingdom it holds. The beliefs of the kingdom that was clicked last can be picked.
+* **Under the pointer**: click the map to see the kingdom, the county and the hamlet at that point, and the beliefs
+  that reach the kingdom with their shares: the aspect, the bent, the faithful, the founder and the holy place of
+  each. With the Prospects,
   the names or the population on, it also shows the races and the factions of the kingdom, the Prospect of the hamlet and the wonder
   of the kingdom: where it stands, what one sees, what people tell, what this one has drawn and what it does. With the
   travel network or the population on, it shows the settlement of the hamlet with its persons. With Households on, it lists the
-  households of that settlement and every person of them, with age, vocation, looks and stats.
+  households of that settlement and every person of them, with age, vocation, looks and stats. A faction of the type
+  Belief then stands with its belief, a city or a town with its temples and shrines, a household with its belief, and a
+  person with its own where it is not that of its household.
 
 The link under the title opens http://localhost:5288/icons.html: the icon of every race, biome, resource, ability and facet, at
 a size from 20 to 96. With the tint on, a race stands on its first favourite color and a biome on its map color.
@@ -662,6 +690,7 @@ a size from 20 to 96. With the tint on, a race stands on its first favourite col
 A kingdom is only taken as far as something asks for. The height map is built for the Height base map, the hillshade
 and the final biomes. The Prospects and the names plan the kingdom, which builds its height map too. The travel network and the population
 settle the kingdoms in view and the kingdoms around them, which plans one ring more: it is the slowest layer.
+The beliefs need no stage, so their layer takes no kingdom further.
 Households peoples only the kingdom that is clicked. The app holds 1,000 kingdoms at the most: past that it evicts
 the kingdoms that were looked at longest ago, and they are made again when the map comes back to them.
 

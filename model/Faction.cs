@@ -53,6 +53,12 @@ public class Faction
     /// <summary>0 to 1. The ruling faction: 1 − the tension of the kingdom. The opposition: the tension. A lesser faction: its fit.</summary>
     public double Grip { get; init; }
 
+    /// <summary>
+    /// The belief the faction holds: one of the beliefs of its kingdom, for a faction of the type
+    /// Belief (society-generation.md section 11.5). Null for a faction of another type.
+    /// </summary>
+    public BeliefId? Belief { get; internal set; }
+
     /// <summary>Its main color: the field of its banner and the cloth of its livery.</summary>
     public Color? MainColor { get; init; }
 

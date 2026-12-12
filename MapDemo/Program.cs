@@ -40,12 +40,12 @@ app.MapPut("/api/foundation", async (HttpRequest request, WorldHost host) =>
 });
 
 app.MapGet("/api/tiles/{version:int}/{z:int}/{x:int}/{y:int}.png",
-    (int version, int z, int x, int y, string? mode, string? layers, string? race, WorldHost host, HttpResponse response) =>
+    (int version, int z, int x, int y, string? mode, string? layers, string? race, string? belief, WorldHost host, HttpResponse response) =>
     {
         if (z < 0 || z > WorldHost.MaxZoom) return Results.NotFound();
         if (version != host.Version) return Results.NotFound();
         if (!Enum.TryParse<MapMode>(mode ?? "Map", ignoreCase: true, out var mapMode)) return Results.BadRequest();
-        var png = host.Tile(z, x, y, mapMode, WorldHost.ParseLayers(layers, race));
+        var png = host.Tile(z, x, y, mapMode, WorldHost.ParseLayers(layers, race, belief));
         response.Headers.CacheControl = "public, max-age=3600";
         return Results.Bytes(png, "image/png");
     });
@@ -235,7 +235,8 @@ namespace MapDemo
         ];
 
         /// <param name="race">The id of the one race the population layer shows; null or unknown for every race.</param>
-        public static MapLayers ParseLayers(string? layers, string? race = null)
+        /// <param name="belief">The key of the one belief the belief layer shows; null or no key for the largest belief of every kingdom.</param>
+        public static MapLayers ParseLayers(string? layers, string? race = null, string? belief = null)
         {
             var set = (layers ?? "mainborders,otherborders,rivers,lakes").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -256,6 +257,9 @@ namespace MapDemo
                 Population = set.Contains("population"),
                 // Only where it is drawn and names a race, so the tiles of the other layers are cached once.
                 PopulationRace = set.Contains("population") ? Race.All.FirstOrDefault(r => r.Id == race)?.Id : null,
+                Beliefs = set.Contains("beliefs"),
+                // Written anew from what was read, so one belief has one tile address.
+                Belief = set.Contains("beliefs") && MapRenderer.ParseBeliefKey(belief) is { } shown ? MapRenderer.BeliefKey(shown) : null,
             };
         }
 
@@ -456,6 +460,13 @@ namespace MapDemo
                     ? null
                     : kingdom.Households.Where(h => h.Settlement == settlement.Id).ToList();
 
+                // The beliefs need no stage: they are shown for every kingdom, with what its stage adds.
+                var beliefs = _world.BeliefsIn(id);
+                object? BeliefRef(BeliefId? held) =>
+                    held is { } known && beliefs.Beliefs.FirstOrDefault(b => b.Belief.Id == known) is { } own
+                        ? new { Key = MapRenderer.BeliefKey(known), own.Belief.Name, Color = own.Belief.Color.Hex }
+                        : null;
+
                 // What is read below is held by the answer itself, so it can be evicted now.
                 Relieve();
                 return new
@@ -477,6 +488,32 @@ namespace MapDemo
                         Persons = kingdom.Population?.Total,
                         Capital = capital?.Name,
                         Wonder = kingdom.Wonder?.Type.Name,
+                        Unbound = Math.Round(beliefs.Unbound, 3),
+                        Beliefs = beliefs.Beliefs.Select(b => new
+                        {
+                            Key = MapRenderer.BeliefKey(b.Belief.Id),
+                            b.Belief.Name,
+                            b.Belief.ShortName,
+                            Share = Math.Round(b.Share, 3),
+                            Color = b.Belief.Color.Hex,
+                            Aspect = new { b.Belief.Aspect.Id, b.Belief.Aspect.Name, b.Belief.Aspect.Description, b.Belief.Aspect.Lore, Group = b.Belief.Aspect.Group.Name },
+                            Bent = new { b.Belief.Bent.Id, b.Belief.Bent.Name, b.Belief.Bent.Description },
+                            b.Belief.Epithet,
+                            b.Belief.Faithful,
+                            b.Belief.Head,
+                            b.Belief.Byname,
+                            b.Belief.Founder,
+                            FoundingRace = new { b.Belief.FoundingRace.Id, b.Belief.FoundingRace.Name },
+                            b.Belief.HolyPlace,
+                            Origin = b.Belief.Origin.ToString(),
+                            BeganHere = b.Belief.Origin == id,
+                            Reach = Math.Round(b.Belief.Reach, 1),
+                            // Where its holy place stands, once the kingdom it began in is planned and is this one.
+                            HolyPlaceAt = kingdom.HolyPlaces.FirstOrDefault(p => p.Belief == b.Belief.Id) is { } place
+                                ? place.AtWonder ? "at the wonder of the kingdom"
+                                    : "in " + (kingdom.Prospects.FirstOrDefault(p => p.Hamlet == place.Hamlet)?.Name ?? place.Hamlet.ToString())
+                                : null,
+                        }),
                         Races = kingdom.Population?.Races
                             .Where(r => r.Standing != RaceStanding.Absent)
                             .OrderByDescending(r => r.Persons)
@@ -512,6 +549,7 @@ namespace MapDemo
                                 Seat = f.Seat is { } seat ? kingdom.Prospects.FirstOrDefault(p => p.Hamlet == seat)?.Name : null,
                                 Ground = f.Ground is { } ground ? new { ground.Id, ground.Name, ground.Description } : null,
                                 Grip = Math.Round(f.Grip, 2),
+                                Belief = BeliefRef(f.Belief),
                                 MainColor = f.MainColor?.Hex,
                                 SecondaryColor = f.SecondaryColor?.Hex,
                             })
@@ -598,6 +636,10 @@ namespace MapDemo
                             settlement.Rank,
                             settlement.Persons,
                             Races = settlement.Races.Where(r => r.Persons > 0).Select(r => new { r.Race.Id, r.Race.Name, r.Persons }),
+                            // From the Housed stage on: the temples and the shrines of a city or a town.
+                            Temples = kingdom.Stage >= KingdomStage.Housed
+                                ? settlement.Temples.Select(t => new { t.Name, Kind = t.Kind.Name, t.Households, t.HolyPlace, Belief = BeliefRef(t.Belief) })
+                                : null,
                         },
                     // The households of the settlement, the first ones only: a city holds hundreds.
                     Households = households is null
@@ -610,6 +652,7 @@ namespace MapDemo
                                 h.Surname,
                                 Race = new { h.Race.Id, h.Race.Name },
                                 Wealth = new { h.Wealth.Name, h.Wealth.Value, h.Wealth.Description },
+                                Belief = BeliefRef(h.Belief),
                                 Faction = h.Faction is { } fid && kingdom.Factions.FirstOrDefault(f => f.Id == fid) is { } faction
                                     ? faction.Kind is { } kind ? WorldGenerator.Factions.FactionRules.KindName(kind) : faction.Form.Name
                                     : null,
@@ -620,6 +663,7 @@ namespace MapDemo
                                     Sex = p.Sex.Name,
                                     Role = new { p.Role.Id, p.Role.Name, p.Role.Description },
                                     Race = new { p.Race.Id, p.Race.Name },
+                                    Belief = BeliefRef(p.Belief),
                                     Vocation = p.Vocation is { } vocation
                                         ? new { vocation.Id, vocation.Name, vocation.Description, Sector = new { vocation.Sector.Id, vocation.Sector.Name } }
                                         : null,

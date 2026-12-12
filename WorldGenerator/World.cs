@@ -1,4 +1,5 @@
 using model;
+using WorldGenerator.Beliefs;
 using WorldGenerator.Biomes;
 using WorldGenerator.Cells;
 using WorldGenerator.Factions;
@@ -75,6 +76,7 @@ public sealed class World
         LooksRules = new LooksRules(foundation.Seed.Value);
         StatsRules = new StatsRules(foundation.Parameters, foundation.Seed.Value);
         PersonRules = new PersonRules(foundation.Parameters, LooksRules, StatsRules, foundation.Seed.Value);
+        BeliefRules = new BeliefRules(foundation, Cells, Fields, BiomeRules);
         RiverBeds = new RiverBeds(this);
     }
 
@@ -98,6 +100,19 @@ public sealed class World
     public PersonRules PersonRules { get; }
     public LooksRules LooksRules { get; }
     public StatsRules StatsRules { get; }
+    public BeliefRules BeliefRules { get; }
+
+    /// <summary>
+    /// A belief by its identity (society-generation.md section 11); null when its square draws
+    /// no such slot. A belief has no stage: it needs the foundation only.
+    /// </summary>
+    public Belief? BeliefOf(BeliefId id) => BeliefRules.Find(id);
+
+    /// <summary>
+    /// The beliefs that reach a kingdom, with their shares. It needs the foundation only, so it
+    /// can be asked for any kingdom at any time, and it takes no kingdom to a stage.
+    /// </summary>
+    public KingdomBeliefs BeliefsIn(KingdomId id) => BeliefRules.In(id.Coord);
 
     /// <summary>
     /// The river bed profiles of the height maps (map-generation.md section 12.2), cached per
@@ -229,7 +244,7 @@ public sealed class World
     /// <summary>
     /// Clears the caches of the cell map when they hold more than <paramref name="cellLimit"/>
     /// entries. They are keyed by cell, not by kingdom, so they are cleared as one: what a held
-    /// kingdom or a new one needs of them is made again.
+    /// kingdom or a new one needs of them is made again. The belief squares are cleared with them.
     /// </summary>
     /// <returns>True when the caches were cleared.</returns>
     public bool Trim(int cellLimit = DefaultCellLimit)
@@ -239,6 +254,7 @@ public sealed class World
         Cells.ClearCaches();
         _riverPoor.Clear();
         _riverPoor.TrimExcess();
+        BeliefRules.ClearCache();
         return true;
     }
 
@@ -345,12 +361,16 @@ public sealed class World
                 slot.Settlement.ApplyTo(kingdom);
                 break;
             case KingdomStage.Housed:
-                kingdom.Households = HouseholdBuilder.Build(this, slot.Plan!, kingdom.Settlements);
+                var households = HouseholdBuilder.Build(this, slot.Plan!, kingdom.Settlements);
+                BeliefRules.HoldHouseholds(id.Coord, slot.Plan!.Beliefs, kingdom.Factions, kingdom.Settlements, households);
+                BeliefRules.BuildTemples(slot.Plan!.Beliefs, kingdom.Factions, slot.Plan!.HolyPlaces, kingdom.Settlements, households);
+                kingdom.Households = households;
                 kingdom.Stage = KingdomStage.Housed;
                 break;
             case KingdomStage.Peopled:
                 var people = PeopleBuilder.Build(this, slot.Plan!, kingdom.Settlements, kingdom.Households);
                 for (var h = 0; h < people.Count; h++) kingdom.Households[h].Persons = [.. people[h]];
+                BeliefRules.HoldPersons(id.Coord, slot.Plan!.Beliefs, kingdom.Factions, kingdom.Settlements, kingdom.Households);
                 kingdom.Stage = KingdomStage.Peopled;
                 break;
             default:

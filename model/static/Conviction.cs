@@ -11,7 +11,7 @@ public sealed class Conviction : StaticType<Conviction>
     public static readonly Conviction Tradition = new("tradition", "Tradition", "The old ways are right.");
     public static readonly Conviction Family = new("family", "Family", "Kin come first.");
     public static readonly Conviction Wealth = new("wealth", "Wealth", "Money is the measure of worth.");
-    public static readonly Conviction Faith = new("faith", "Faith", "The gods are real and watching.");
+    public static readonly Conviction Faith = new("faith", "Faith", "God is real and is watching.");
     public static readonly Conviction Knowledge = new("knowledge", "Knowledge", "Learning is sacred.");
     public static readonly Conviction Power = new("power", "Power", "Strength earns the right to rule.");
     public static readonly Conviction Freedom = new("freedom", "Freedom", "No one should be ruled.");

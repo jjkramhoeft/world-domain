@@ -32,6 +32,12 @@ public class Person
     /// <summary>The vocation of the person. Null for a child and where no vocation fits.</summary>
     public Vocation? Vocation { get; init; }
 
+    /// <summary>
+    /// The belief of the person: one of the beliefs of its kingdom (society-generation.md section
+    /// 11.6). A person holds one belief at most. Null for a person that holds none.
+    /// </summary>
+    public BeliefId? Belief { get; internal set; }
+
     /// <summary>The husband or the wife. Null without one in the household.</summary>
     public PersonId? Spouse { get; init; }
 

@@ -2385,7 +2385,7 @@ sin(x), cos(x):
 Every purpose number of the generation. Each belongs to one rule only, also where two rules
 hash cells of different levels. A new rule takes a number that is not in this list and is
 added to it. "sfc32" marks a number whose hash seeds a sequence; the others give one value
-per cell. The last five rows are the numbers of society-generation.md.
+per cell. The last six rows are the numbers of society-generation.md.
 
 | Purpose | Rule | Hashed over | Section |
 |---|---|---|---|
@@ -2425,6 +2425,7 @@ per cell. The last five rows are the numbers of society-generation.md.
 | 0x4c01 | The name of a settlement | | society 5.3 |
 | 0x4d01 to 0x4d03 | The households | | society 6 |
 | 0x4e01 to 0x4e09 | The persons, their looks and their stats | | society 7, 9.7, 10 |
+| 0x4f01, 0x4f03 to 0x4f08 | The beliefs: the beliefs of a square, their names, their shares, and the belief of a faction, a household and a person | | society 11 |
 
 Until 2026-12-08 the bedrock, the two salt gates, the two fur gates, the fur gate of an ocean
 hamlet and the pick of a variant name used the numbers of the ocean and merger steps (0x5e01

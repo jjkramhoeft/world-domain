@@ -400,6 +400,64 @@ public sealed record PlanningParameters
 
     [Description("The wonders: how many kingdoms hold one, how far apart two of one type stand and how much a wonder does to the game play (§20).")]
     public WonderParameters Wonders { get; init; } = new();
+
+    [Description("The beliefs: how large a region of kingdoms a belief is found in, how many beliefs a kingdom holds, and how the households and the persons take one (society §11).")]
+    public BeliefParameters Beliefs { get; init; } = new();
+}
+
+/// <summary>Parameters of the beliefs (society-generation.md section 11).</summary>
+public sealed record BeliefParameters
+{
+    [Description("The side of a belief square, in kingdoms. The kingdoms are cut into squares, and each square draws its beliefs from the seed alone. It must be at least the largest reach, so that a kingdom finds every belief that reaches it in its own square and the eight around it (society §11.2).")]
+    [Range(1, int.MaxValue)]
+    public int SquareSize { get; init; } = 6;
+
+    [Description("How many beliefs a square draws. A square holds fewer where a draw finds no aspect that is allowed in the square and fits the land of its kingdom of origin (society §11.2).")]
+    public IntRange BeliefsPerSquare { get; init; } = new(2, 4);
+
+    [Description("The shortest reach of a belief, in kingdoms from its kingdom of origin (society §11.2).")]
+    [Range(0, double.MaxValue)]
+    public double MinReach { get; init; } = 2;
+
+    [Description("The longest reach of a belief, in kingdoms. Not more than the side of a belief square (society §11.2).")]
+    [Range(0, double.MaxValue)]
+    public double MaxReach { get; init; } = 5;
+
+    [Description("The lowest strength of a belief. The strength is drawn between this and 1, and the presence of a belief in a kingdom is its strength times what its distance leaves (society §11.3).")]
+    [Range(0, 1)]
+    public double MinStrength { get; init; } = 0.5;
+
+    [Description("An aspect is allowed in one square of every block of this many squares a side, so two beliefs of one aspect begin at least (this − 1) × the side of a square + 1 kingdoms apart. 1 allows every aspect everywhere (society §11.2).")]
+    [Range(1, int.MaxValue)]
+    public int AspectSpacing { get; init; } = 3;
+
+    [Description("How much the presence of a belief differs from kingdom to kingdom: its factor runs from 1 − this to 1 + this. It makes the edge of a reach ragged. 0 gives a circle (society §11.3).")]
+    [Range(0, 1)]
+    public double ShareJitter { get; init; } = 0.4;
+
+    [Description("The weight of holding no belief, beside the presences of the beliefs of a kingdom. 0 gives every household a belief (society §11.3).")]
+    [Range(0, double.MaxValue)]
+    public double UnboundWeight { get; init; } = 0.5;
+
+    [Description("The presence of the nearest belief in a kingdom that no belief reaches, as a share of its strength (society §11.3).")]
+    [Range(0, 1)]
+    public double FarPresence { get; init; } = 0.1;
+
+    [Description("The factor on the weight of a belief for a household in a settlement where a faction that holds the belief has its seat. 1 turns it off (society §11.6).")]
+    [Range(0, double.MaxValue)]
+    public double SeatFactor { get; init; } = 2;
+
+    [Description("The chance that a person of the family, other than the head and the children below the working age, holds the belief of its household. In the other cases it draws as a household does (society §11.6).")]
+    [Range(0, 1)]
+    public double FamilyKeeps { get; init; } = 0.85;
+
+    [Description("The share of the households of a city or a town a belief must hold to have a temple there. Below it the belief has a shrine (society §11.6).")]
+    [Range(0, 1)]
+    public double TempleShare { get; init; } = 0.25;
+
+    [Description("How many households of a city or a town must hold a belief for it to have a shrine there (society §11.6).")]
+    [Range(1, int.MaxValue)]
+    public int ShrineHouseholds { get; init; } = 3;
 }
 
 /// <summary>Parameters of the wonders (map-generation.md section 20).</summary>

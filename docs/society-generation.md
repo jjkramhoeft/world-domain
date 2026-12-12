@@ -15,7 +15,8 @@ the households (section 7), the tools of the vocations (section 8.1) and the loo
 persons (section 9): the portrait components, which are the lists of the reference data
 that the looks are picked from, and the draw of the looks of every person (section 9.7),
 and the stats of the persons (section 10): their abilities, facets, convictions, height
-and weight.
+and weight, and the beliefs (section 11): the beliefs of the world, and the belief of a
+faction, a household and a person, with the temples and the shrines.
 The rest of sections 8 and 9 holds what is decided and what is still open.
 
 Where this document says "the reference data", it means the lists of `model/static`, each
@@ -43,6 +44,7 @@ Sections 2 and 3 and Appendix A were section 19 and Appendix E of map-generation
 8. [Vocations](#8-vocations)
 9. [Looks](#9-looks)
 10. [Stats](#10-stats)
+11. [Beliefs](#11-beliefs)
 
 Appendices: [A. The default races](#appendix-a-the-default-races) ·
 [B. Source material](#appendix-b-source-material)
@@ -68,6 +70,7 @@ and the travel network are its inputs.
 | Tools | none: a list in the reference data | Specified (section 8.1): the tools of each vocation and their emblem weights. Nothing draws a tool yet |
 | Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the six lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colors of its father or its mother |
 | Stats | Peopled; the abilities, the facets, the convictions and the life stages none: lists in the reference data | Specified and implemented (section 10): the abilities, the facets, the convictions, the height and the weight of every person |
+| Beliefs | none for the beliefs; Planned, Housed and Peopled for who holds one | Specified and implemented (section 11): the beliefs of the world, the beliefs of a kingdom with their shares, the belief of a faction of the type Belief, of a household and of a person, the holy places and the temples and shrines of the cities and towns. No rule reads a belief yet |
 
 ### 1.1 What holds for every step
 
@@ -520,7 +523,7 @@ The type of a faction is what binds its members. Each type rests on a fact of a 
 | **Family** | blood and marriage: a house and its household | family links |
 | **Race** | a people: one race, its clans and its customs | race |
 | **Vocation** | work: a trade, its masters and its monopoly | vocation |
-| **Belief** | a faith: a temple, an order, a sect | belief (not a concept of the readme yet) |
+| **Belief** | a faith: a temple, an order, a sect | belief (section 11) |
 | **Magic** | the arcane: a college, a circle, a cabal | the supernatural vocations |
 | **Place** | a home: a town or a valley that rules itself | home |
 
@@ -868,8 +871,7 @@ them has persons and a ruling faction.
 
 Open:
 
-- A Belief faction has no faith to believe in: belief is not a concept of the readme.
-- Factions that cross kingdoms (a church, a merchant league, a horde), and how factions
+- Factions that cross kingdoms (a merchant league, a horde; a belief crosses them, section 11), and how factions
   stand to each other across kingdom borders. Both need the bordering kingdoms, so they
   belong to the Settled stage.
 - Whether the rule should read the land around each Prospect instead of the whole kingdom,
@@ -3002,7 +3004,7 @@ The abilities stand group by group in the list: the body, the mind, then the bea
 | Tradition | The old ways are right |
 | Family | Kin come first |
 | Wealth | Money is the measure of worth |
-| Faith | The gods are real and watching |
+| Faith | God is real and is watching |
 | Knowledge | Learning is sacred |
 | Power | Strength earns the right to rule |
 | Freedom | No one should be ruled |
@@ -3275,6 +3277,377 @@ Open:
   be the first: the strong become smiths.
 - The numbers are first values, and the leanings of the races and the vocations are
   judgement.
+
+---
+
+## 11. Beliefs
+
+Stage: none for the beliefs themselves. Planned for the beliefs of a kingdom, the belief of
+a faction and the holy places, Housed for the belief of a household and the temples and
+shrines, Peopled for the belief of a person. It was adopted on 2026-12-12, as planned in
+[plans/belief-system.md](plans/belief-system.md), which holds what was weighed.
+
+There is one God, and God has many aspects. A **belief** holds one aspect above all the
+others and sees it as the only one that matters. It is more an ideology than a religion.
+A belief began in one kingdom and is found in the kingdoms around it, a few kingdoms out:
+it does not span the world, and it need not be the largest belief anywhere. A belief is
+not a faction: a faction lives in one kingdom, and a belief crosses the borders. A faction
+of the type Belief holds a belief, and so can a household and a person. A person holds one
+belief at most.
+
+A belief is made as a Field is: it is a pure function of the foundation, it belongs to no
+kingdom and it has no stage. So a kingdom finds the beliefs that reach it without any
+other kingdom being generated, and no result depends on the order of the kingdoms.
+
+**Words.** A text of a belief uses belief, faith, temple, shrine and altar. It does not
+use church or religion, a word that belongs to one faith of the real world, or the name of
+a real god or faith, living or dead (`BeliefNameGenerator.Barred`). God has no name: a
+belief calls God by an epithet of its aspect.
+
+| Parameter | Default |
+|---|---|
+| Belief square | 6 kingdoms a side |
+| Beliefs a square draws | 2 to 4 |
+| Reach | 2 to 5 kingdoms |
+| Lowest strength | 0.5 |
+| Aspect spacing | 3 squares |
+| Share jitter | 0.4 |
+| Unbound weight | 0.5 |
+| Far presence | 0.1 |
+| Seat factor | 2 |
+| Family keeps the belief | 0.85 |
+| Temple share | 0.25 |
+| Households for a shrine | 3 |
+
+The parameters are `Planning.Beliefs` in the Parameter Set. The code is
+`WorldGenerator/Beliefs` (`BeliefRules`) and `BeliefNameGenerator` in
+`WorldGenerator/Names`. The draws use the hash purposes 0x4f01 and 0x4f03 to 0x4f08.
+
+### 11.1 The lists
+
+Five lists of the reference data: `Aspect`, `AspectGroup`, `BeliefBent`, `BeliefRelation`
+and `HolyPlaceKind`, with `TempleKind` for section 11.6.
+
+**The aspects.** 40 aspects in eight groups. They are the 72 focuses of the user's notes,
+merged: a focus that is no aspect of its own is another wording of one, and the name of a
+belief can use it.
+
+| Aspect | Other wordings | Opposite | Holy place | Begins more often where |
+|---|---|---|---|---|
+| **Virtue**: how a person is to be | | | | |
+| Justice | Judgement, Fairness | Mercy | temple | |
+| Honor | Courage, Valor, the Kept Word | | temple | |
+| Wisdom | Patience, Prudence | | temple | |
+| Love | the Heart, Affection | Duty | temple | |
+| Mercy | Compassion, Forgiveness | Justice | shrine | poor |
+| Humility | Selflessness, Modesty | Wealth | shrine | poor |
+| Sacrifice | the Offering, the Gift | | temple | |
+| **Bond**: what ties people to each other | | | | |
+| Duty | Obedience, Service | Love | temple | rich |
+| Loyalty | Faithfulness, the Oath | | temple | |
+| Family | Kinship, the Hearth, the Forebears | | temple | |
+| Community | Society, Fellowship, the Commons | | temple | poor |
+| Civilization | the City, the Wall, Craft | Wilderness | temple | rich |
+| Order | Rank, the Pattern | Change | temple | rich |
+| **Devotion**: how God is to be met | | | | |
+| Devotion | Piety, Worship, Prayer | | shrine | |
+| Contemplation | Meditation, Stillness, Silence | | cave | rough |
+| Asceticism | Fasting, the Empty Bowl, Want | Pleasure | cave | poor, dry |
+| Mysticism | the Hidden, Vision, the Veil | Knowledge | cave | arcane |
+| **Worldly**: the goods of this life | | | | |
+| Knowledge | Learning, Truth | Mysticism | temple | rich |
+| Magic | the Art, the Weave | | temple | arcane only |
+| Pleasure | Sensuality, Joy, the Feast | Asceticism | temple | rich |
+| Wealth | Plenty, Fortune, Trade | Humility | temple | rich |
+| Fertility | Procreation, the Harvest, Birth | | temple | wet |
+| **Course**: how all things begin, run and end | | | | |
+| Time | the Seasons, the Hours, Memory | | temple | |
+| Life | Breath, Growth, Health | Death | spring | wet |
+| Death | the End, Rest, the Last Door | Life | cave | cold, rough |
+| Change | Transformation, Chance, the Road | Order | shrine | |
+| Creation | the Making, the Beginning | | temple | |
+| **Living world**: what grows, hunts and burns | | | | |
+| Nature | the Green, the Forests, the Grove, Plants | | grove | wet |
+| Wilderness | the Wild, the Hunt, Animals, the Beasts | Civilization | grove | poor, rough |
+| The Elements | Fire, the Volcanoes, the Four | | peak | rough, hot |
+| **Heavens**: what stands over the world | | | | |
+| The Sun | the Day, the Dawn, Light | The Moon | peak | dry, hot |
+| The Moon | the Night, Dreams | The Sun | peak | sea |
+| The Stars | the Planets, Space, the Far Fires | | peak | dry, rough |
+| The Divine | the Whole, the Universe, the One | | temple | |
+| **Land**: the land, the water and the weather | | | | |
+| The Ocean | the Sea, the Tide, the Deep | The Wastes | shrine | sea only |
+| The Earth | the Mountains, the Caves, the Stone | The Winds | cave | rough only |
+| The Waters | the Rivers, the Rain, the Swamps, the Springs | | spring | wet only |
+| The Wastes | the Deserts, the Plains, the Empty Land | The Ocean | shrine | dry only |
+| The Winds | the Sky, the Storm, Weather | The Earth | peak | sea, dry |
+| The Cold | the Ice, the Snow, the Tundra, Winter | | peak | cold only |
+
+An aspect also holds two or three **epithets** (what a belief of it calls God: "Even
+Scale"), a **symbol** that no other aspect has ("Scale"), a word for its **faithful**
+("Weighers"), a **byname** its rivals use ("the Scale-counters"), a **conviction**, a
+description and a lore. The conviction is the one a belief of the aspect stands for, and
+no rule reads it yet. The Divine is the belief that will not choose an aspect. The
+wordings and the epithets are drawn by their place in their list, so a new one goes last.
+
+**The bent** says what a belief is about:
+
+| Bent | What the belief is about |
+|---|---|
+| Mystery | What God is: temples, rites and seers |
+| Practice | How a person is to live: rules, vows and teachers |
+| Doctrine | How people are to be ordered: halls and schools. God is a word for the idea, or is not spoken of |
+
+The group of the aspect gives the weights of the three, Mystery, Practice and Doctrine:
+Virtue 1, 3, 2 · Bond 0.5, 2, 3.5 · Devotion 2, 4, 0 · Worldly 2, 2, 2 · Course 4, 1.5,
+0.5 · Living world 3, 2.5, 0.5 · Heavens 5, 1, 0 · Land 4, 2, 0.
+
+**The relation** of two beliefs is a function of the two and is not stored
+(`Belief.RelationTo`). No relation excludes the other belief.
+
+| Relation | When |
+|---|---|
+| Opposed | Their aspects are opposites |
+| Rival | Their aspects are of one group, or both are a Doctrine |
+| Indifferent | Otherwise |
+
+### 11.2 The beliefs of a square
+
+The kingdoms are cut into squares of `n` by `n` kingdoms (6): kingdom (i, j) lies in the
+square (⌊i / n⌋, ⌊j / n⌋). The identity of a belief is its square and its slot in it
+(`BeliefId`).
+
+```
+rng   = sfc32(hash4(seed, 0x4f01, I, J))                       # (I, J) the square
+count = between(2, 4, rng())
+for each of the count draws:
+    origin   = the kingdom (I·n + ⌊rng()·n⌋, J·n + ⌊rng()·n⌋)
+    reach    = 2 + rng() · 3
+    strength = 0.5 + rng() · 0.5
+    uAspect, uBent, uRace, uSex, uColor = rng(), five numbers, taken by every draw
+    fitting  = the aspects that are allowed in the square, are not taken by an earlier draw
+               and have a weight of 0.5 or more in the land of the origin
+    none fits:  the draw makes no belief
+    aspect   = one of the fitting by weight, with uAspect
+    bent     = by the weights of the group of the aspect, with uBent
+    race     = the founding race, by weight, with uRace
+    sex      = male below 0.5 of uSex, the sex of the founder
+    color    = the color ⌊uColor · the number of colors⌋ of the list of section 9.1
+```
+
+- The beliefs of a square take their slots in the order they are made, so the slots have
+  no gaps.
+- **Allowed.** The aspects are put in order by `hash4(seed, 0x4f08, aspect index, 0)`,
+  then by index, and dealt out one by one to the `m²` squares of a block of `m` by `m`
+  squares (the aspect spacing, 3): the aspect of rank `r` is allowed in the squares with
+  `(I mod m) + m · (J mod m) = r mod m²`. So a square has 4 or 5 aspects to draw from, and
+  the origins of two beliefs of one aspect are 13 kingdoms apart or more: their reaches
+  never meet.
+- **The land of the origin** is read from its Sited kingdom and the Fields at its site,
+  each as an index from 0 to 1:
+
+  | Index | Value |
+  |---|---|
+  | sea | the ocean seeds of the kingdom / 2, at most 1 |
+  | rough | (the county cells with the land type Hills + 1.5 · those with Mountains) / its county cells / 0.45, at most 1 |
+  | cold | (8 − t) / 12, clamped, with t the Initial Temperature |
+  | hot | (t − 18) / 8, clamped |
+  | dry | (700 − p) / 500, clamped, with p the Precipitation |
+  | wet | (p − 1200) / 1800, clamped |
+  | arcane | (the Supernatural field − 60) / 30, clamped |
+  | rich | the Prosperity field, 0 to 1; poor is 1 − rich |
+
+  The weight of an aspect is its base plus each of its factors times the index
+  (`Aspect.Land`). An aspect of no land has a base of 1. An aspect marked "only" in the
+  table has a base below 0.5, so it begins only where its land is: The Ocean in a kingdom
+  with an ocean seed, The Cold below about 7 °C.
+- **The founding race** has the weight (its leaning to the type Belief, at least 0, +
+  0.25) · (its frequency in the biome of the origin + 0.02). The biome is the one the two
+  climate fields give at the site of the origin, for lowland at its typical height.
+
+### 11.3 The beliefs of a kingdom
+
+A kingdom reads the beliefs of its own square and the eight around it: the largest reach
+is not more than a square.
+
+```
+d            = the distance from the site of the kingdom to the site of the origin, in kingdoms
+u            = toUnit(hash4(hash4(seed, 0x4f04, I, J) + slot, 0x4f04, i, j))
+presence(b)  = strength(b) · (1 − (d / reach(b))²) · (1 − jitter + 2 · jitter · u),   for d < reach(b)
+share(b)     = presence(b) / (the sum of the presences + the unbound weight)
+unbound      = the unbound weight / the same sum
+```
+
+- **Unbound** is the share of the kingdom that holds no belief.
+- A kingdom no belief reaches takes the belief with the nearest origin, at a presence of
+  its strength · the far presence (0.1). So every kingdom holds a belief.
+- The beliefs of a kingdom are listed by share, the largest first, then by square and
+  slot. `Kingdom.Beliefs` and `Kingdom.Unbound` hold them from the Planned stage on, and
+  `World.BeliefsIn` gives them for any kingdom without a stage.
+
+### 11.4 The holy place
+
+The holy place of a belief stands in its kingdom of origin. It is told, not shaped: it is
+laid onto what the Planned kingdom has, and it renames nothing.
+
+1. At the wonder of the kingdom, where it holds one.
+2. Else in the city or the town that is the seat of a faction that holds the belief.
+3. Else in the city or the town on show with the highest Supernatural field at its spot.
+
+A kingdom with none of these places none. `Kingdom.HolyPlaces` holds them. The kind of a
+holy place is that of its aspect, and its name is coined with the belief (section 11.7),
+so it is known before its kingdom is Planned: "the Cave of Morr Dun". An authored text
+can add the real names of the Planned kingdom around it.
+
+### 11.5 The factions
+
+Every faction of the type Belief holds one of the beliefs of its kingdom (`Faction.Belief`).
+A faction of another type holds none. The draws take one number each, in the order of the
+slots, from `sfc32(hash4(seed, 0x4f05, i, j))`.
+
+- **A ruling faction** is drawn by share squared.
+- **An opposition** under a ruler of the type Belief is drawn by share from the beliefs
+  Opposed to the ruler's, else from its Rivals, else from the others.
+- **Any other** is drawn by share from the beliefs no faction of the kingdom holds yet,
+  else from all.
+
+### 11.6 Households, persons, temples and shrines
+
+One draw of a belief, or of none:
+
+```
+weight(none) = unbound
+weight(b)    = share(b) · (the seat factor, in a settlement where a faction that holds b has its seat)
+```
+
+**A household** (`Household.Belief`). A household of a faction that holds a belief holds
+it. Any other draws, with `u = toUnit(key(0x4f06, household slot, 0))` and the key of
+section 6.
+
+**A person** (`Person.Belief`). Three numbers from `sfc32(key(0x4f07, household slot,
+person slot))`: keeps, own and again.
+
+- The head, and a child below the working age, hold the belief of the household.
+- Another person of the family holds it when keeps is below 0.85, and draws with own
+  otherwise.
+- A servant draws with own.
+- A Priest or a Seer that would hold none draws with again, without "none". So the head
+  of a household that holds none can hold a belief.
+
+Which belief a person holds and how much it believes are two facts: the conviction Faith
+(section 10) says how much, and nothing ties the two yet.
+
+**Temples and shrines** (`Settlement.Temples`). They stand in the cities and the towns,
+and a village has none. In a city or a town a belief has:
+
+- a **temple** where its holy place stands, where a faction that holds it has its seat,
+  or where it holds 3 households or more and a quarter of the households of the place;
+- a **shrine** where it holds 3 households or more;
+- nothing otherwise.
+
+A temple is named for the epithet of its belief, "the Temple of the Even Scale", and the
+holy place has its own name. The list is in the order of the households, the most first.
+
+### 11.7 Names
+
+A belief is named once, in the tongue of its founding race, and has that name in every
+kingdom it reaches. The names come from
+`sfc32(hash4(hash4(seed, 0x4f03, I, J), 0x4f03, slot, 0))`, in this order:
+
+1. **The founder**: a given name from the name generator (section 7), in the name style of
+   the founding race and of the drawn sex. A name of more than 10 letters, or a barred
+   one, is drawn again, 10 times at most.
+2. **The holy place**: a name from the settlement-name generator (section 5.3) with the
+   lexicon of the founding race, 20 draws at most. The site classes are those of the kind:
+   Hill and Delve for a cave, Hill for a peak, Wood for a grove, Mere, Ford and Meeting
+   for a spring, and Hill, Wood, Field, Mere, Ford and Waste for a temple or a shrine. So
+   it is the name of a place of the land and never of a town.
+3. **The wording**, **the epithet**, **the body** and **the word for the faithful**, each
+   as likely as the others in its list.
+4. **The pattern**, by the weights of the bent.
+5. A coined word, where the pattern asks for one.
+
+The body says what kind of thing the belief is, and shows its bent:
+
+| Bent | Body words |
+|---|---|
+| Mystery | Mystery, Faith, Vigil, Presence, Revelation, Calling |
+| Practice | Way, Path, Rule, Rite, Vow, Observance, Discipline |
+| Doctrine | Doctrine, Teaching, Measure, Reckoning, Accord, Cause, Charter |
+
+The words for the faithful of any belief: Keepers, Children, Witnesses, Servants,
+Watchers, Heirs.
+
+| Pattern | Mystery | Practice | Doctrine | Example | Short name | The faithful |
+|---|---|---|---|---|---|---|
+| the *body* of *wording* | 4 | 3 | 3 | the Mystery of Death | the symbol | of the aspect |
+| the *body* of the *epithet* | 4 | 2 | 1 | the Faith of the Knower | the symbol | of the aspect |
+| the *symbol* | 2 | 1 | 1 | the Empty Bowl | the symbol | of the aspect |
+| *founder*'s *body* | 0.5 | 4 | 3 | Sergiu's Reckoning | the founder's | the founder as an adjective |
+| the *founder as an adjective* *body* | 0.5 | 2 | 3 | the Edwarine Rule | the founder's | the founder as an adjective |
+| the *body* of *holy place* | 1.5 | 2 | 2 | the Rule of Ghatalt | the holy place | of the aspect |
+| the *faithful word* of the *epithet* | 2 | 1 | 0.5 | the Watchers of the Deep | the symbol | the faithful word |
+| a coined word | 1 | 1 | 0.5 | Torak | the word | of the aspect |
+
+- **A coined word** is a first part from the syllables of the first tongue of the founding
+  race that has syllables (section 5.3). A race without such a tongue never draws the
+  pattern, and a word outside 4 to 24 letters falls back to the first pattern.
+- **The founder as an adjective**: a name on -an or -en as it stands, on -a with -n, on
+  -e, -i or -y with -ine in their place, on -o or -u with -an, on a hard consonant with
+  -ite, else with -ine. "Noran", "Edwarine", "Alebite".
+- A name of more than 36 characters falls back to the first pattern, and then to the
+  symbol.
+- **The head** of a belief is "the Voice of the *epithet*" for a Mystery, "the Warden of
+  the *body*" for a Practice and "the Chair of the *body*" for a Doctrine.
+- **The byname** is that of the aspect, and "the Godless" for a Doctrine.
+- Two beliefs can have the same name, as two kingdoms can.
+- The lists are data: adding, removing or reordering a word changes the names of the
+  beliefs of every world.
+
+### 11.8 Measured
+
+The beliefs of the 30 × 30 kingdoms around (0, 0) and of 10 × 10 squares, for each of the
+seeds `cellgen`, `gameworld`, `atlas` and `north`, with the default Parameter Set
+(2026-12-12). The ranges are over the four seeds.
+
+- A square makes 2.8 to 3.1 beliefs: one for every 12 kingdoms.
+- A kingdom holds 3.0 to 3.5 beliefs in the mean, and 1 to 9. It holds one only in 9 to
+  15 % of the kingdoms. No belief reaches 1 to 5 % of the kingdoms, which take the nearest.
+- The largest share of a kingdom is 0.33 to 0.37 in the mean, and more than a half in 7 to
+  11 % of the kingdoms. The unbound share is 0.33 to 0.37 in the mean.
+- Two Opposed beliefs meet in 8 to 11 % of the kingdoms, and two Rivals in 31 to 46 %.
+- Mystery 41 to 44 % of the beliefs, Practice 33 to 39 %, Doctrine 18 to 23 %.
+- All 34 beliefs of The Ocean began in a kingdom with an ocean seed. Magic began 4 times
+  among about 1,200 beliefs: it needs a high Supernatural field at one point.
+- The Dwarves found the most beliefs (35 to 39 of about 300), then the Midlanders, the
+  Rainkeepers and the Sunlanders. 25 to 27 of the 28 races found one.
+- Of 282 to 313 names 272 to 299 are different. The longest has 36 characters and the
+  mean is 21.
+
+Five Peopled kingdoms of the default seed, (0, 0), (1, 0), (−2, 3), (−1, 0) and (0, 1):
+
+- 49 to 81 % of the households hold a belief, and 51 to 81 % of the persons. 8 to 10 %
+  of the persons hold another belief than their household, or none where it holds one.
+- Their 66 cities and towns have 67 temples and 84 shrines. 4 have neither.
+- None of the five is the origin of a belief, so none has a holy place.
+
+Open:
+
+- **The readers.** Nothing reads the belief of a faction, a household or a person. The
+  conviction of the aspect on a person, a ground Faith for an opposition, the fit of the
+  type Belief, a temple state in the name of a kingdom and a holy place in the name of a
+  settlement each change every world, and are steps of their own
+  ([plans/belief-system.md](plans/belief-system.md)).
+- **The founders** come from the name models, of which there are three: most founders
+  have a British given name.
+- **The Dwarves found the most beliefs.** The weight reads the leaning of a race and its
+  frequency in one biome, and not how many of the race there are.
+- **The land of an origin** is read at one point. The Supernatural field is fine grained,
+  so Magic and Mysticism follow it weakly.
+- **A wonder that is a holy place** has no tie to the aspect: a great falls can be holy to
+  The Wastes.
+- **History.** A belief has a founder and no age. What it split from waits for a calendar.
+- The numbers are first values.
 
 ---
 

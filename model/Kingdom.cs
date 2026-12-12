@@ -60,6 +60,21 @@ public class Kingdom
     /// </summary>
     public Wonder? Wonder { get; internal set; }
 
+    /// <summary>
+    /// The beliefs that reach the kingdom, the largest share first (society-generation.md
+    /// section 11.3). From the Planned stage on. Every kingdom holds at least one.
+    /// </summary>
+    public IReadOnlyList<KingdomBelief> Beliefs { get; internal set; }
+
+    /// <summary>The share of the kingdom that holds no belief, 0 to 1. From the Planned stage on.</summary>
+    public double Unbound { get; internal set; }
+
+    /// <summary>
+    /// The holy places of the beliefs that began in the kingdom, where it has a wonder, a city
+    /// or a town for them to stand in. From the Planned stage on.
+    /// </summary>
+    public IReadOnlyList<HolyPlace> HolyPlaces { get; internal set; }
+
     /// <summary>The potential population of the kingdom, per race. From the Planned stage on.</summary>
     public PotentialPopulation? Population { get; internal set; }
 
@@ -98,6 +113,8 @@ public class Kingdom
         Lakes = [];
         Prospects = [];
         Population = null;
+        Beliefs = [];
+        HolyPlaces = [];
         Factions = [];
         Settlements = [];
         Routes = [];
@@ -106,6 +123,9 @@ public class Kingdom
 
     /// <summary>The persons of every household of the kingdom, by household and by slot in it. Empty before the Peopled stage.</summary>
     public IEnumerable<Person> Persons => Households.SelectMany(h => h.Persons);
+
+    /// <summary>A belief of the kingdom by its identity; null when the belief does not reach the kingdom.</summary>
+    public Belief? BeliefOf(BeliefId? id) => id is { } known ? Beliefs.FirstOrDefault(b => b.Belief.Id == known)?.Belief : null;
 
     /// <summary>The capital of the kingdom; null in a kingdom without a ruling faction or without a Prospect on show.</summary>
     public Settlement? Capital => Settlements.FirstOrDefault(s => s.Capital);

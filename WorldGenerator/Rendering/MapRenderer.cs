@@ -46,6 +46,16 @@ public sealed record MapLayers
     public bool Population { get; init; } = false;
     /// <summary>The id of the one race the population layer shows; null for every race.</summary>
     public string? PopulationRace { get; init; }
+    /// <summary>
+    /// The beliefs (society-generation.md section 11): the land of every kingdom is tinted in the color of its
+    /// largest belief, stronger with its share. It needs the foundation only and takes no kingdom to a stage.
+    /// </summary>
+    public bool Beliefs { get; init; } = false;
+    /// <summary>
+    /// The key of the one belief the belief layer shows (<see cref="MapRenderer.BeliefKey"/>): the kingdoms it
+    /// reaches are tinted by its share, and the others are not. Null for the largest belief of every kingdom.
+    /// </summary>
+    public string? Belief { get; init; }
 
     public bool Shows(FieldKind kind) => kind switch
     {
@@ -116,6 +126,8 @@ public static partial class MapRenderer
         // Base color, then the field layers on the land.
         var fields = FieldLayers(layers);
         var hamletColor = new Dictionary<long, Rgb>();
+        var shownBelief = ParseBeliefKey(layers.Belief);
+        var beliefTint = new Dictionary<long, (Rgb Color, double Strength)?>();
         for (var y = 0; y < view.Height; y++)
             for (var x = 0; x < view.Width; x++)
             {
@@ -140,6 +152,12 @@ public static partial class MapRenderer
                     var wy = view.Top + (y + 0.5) * mpp;
                     foreach (var kind in fields)
                         color = color.Multiply(FieldColor(kind, world.Fields.Sample(kind, wx, wy)));
+                }
+                if (layers.Beliefs && !c.Ocean)
+                {
+                    if (!beliefTint.TryGetValue(c.Kingdom.Key, out var tint))
+                        beliefTint[c.Kingdom.Key] = tint = BeliefTint(world, c.Kingdom, shownBelief);
+                    if (tint is { } t) color = Rgb.Lerp(color, t.Color, t.Strength);
                 }
                 if (layers.Hillshade && heights != null)
                     color = color.Scale(Shade(heights, bw, x + margin, y + margin, mpp));

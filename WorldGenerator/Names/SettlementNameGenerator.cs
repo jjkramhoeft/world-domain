@@ -215,6 +215,13 @@ public static class SettlementNameGenerator
 
     private static int Index(double u, int count) => Math.Min(count - 1, (int)(u * count));
 
+    /// <summary>
+    /// A coined word of the lexicon: a first part from the syllables of its first tongue that has
+    /// syllables. Null for a lexicon without one. The name of a belief can be such a word.
+    /// </summary>
+    internal static string? Coined(Sfc32 rng, SettlementNameLexicon lexicon) =>
+        lexicon.Tongues.FirstOrDefault(t => t.Syllables is not null) is { } tongue ? Coin(tongue, rng) : null;
+
     /// <summary>A first part in the tongue: from its syllables, or from the surname model of its name style.</summary>
     private static string Coin(NameTongue tongue, Sfc32 rng)
     {

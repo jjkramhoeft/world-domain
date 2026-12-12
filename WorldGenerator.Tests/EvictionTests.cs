@@ -12,13 +12,14 @@ public class EvictionTests
 {
     private static readonly KingdomId Home = new(0, 0);
 
-    /// <summary>The four digests of a kingdom: everything the generator makes for it, at every stage.</summary>
+    /// <summary>The five digests of a kingdom: everything the generator makes for it, at every stage.</summary>
     private static string[] Digests(World world, KingdomId id) =>
     [
         KingdomDigest.Hash(world, id),
         PlanDigest.Hash(world, id),
         SettleDigest.Hash(world, id),
         PeopleDigest.Hash(world, id),
+        BeliefDigest.Hash(world, id),
     ];
 
     /// <summary>A small view inside the home kingdom, with the Prospects drawn: it reads the cells and the Planned data.</summary>
