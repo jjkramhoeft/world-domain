@@ -407,13 +407,23 @@ wonder is natural, ancient or magical. Most are natural or ancient: an ancient w
 so long ago that nobody living remembers the making. A few are magical. A wonder has a description, what one sees, and
 a lore, what people tell about it.
 
-A wonder is a concept of its own and not a Prospect: it is not a location for a settlement.
+A wonder is a concept of its own and not a Prospect: it is not a location for a settlement. It fits in one hamlet.
+Wonders are few: about one for every second kingdom, and a kingdom holds at most one. A wonder is uncommon or rare.
+They are placed after the biomes and before the Prospects.
+
+The same wonder stands in many places of the world, far apart, so it varies from place to place. Every wonder has
+some influence on the game play: it can raise the wealth of the households of a settlement in its hamlet or a
+neighbouring one, add a resource to its hamlet, change abilities of the persons living in its county, or tie in to a
+quest line, a later feature. Some wonders also favour one of the less well represented races, and make it more common
+in the county of the wonder.
 
 Not generated yet. No rule places a wonder, and the domain model has no entity and no list for it. Still open: the list
-of wonders, how many a kingdom holds, what land a wonder needs, whether it shapes the land or is only told, what it
-gives, and how it stands to the Prospects, the settlements and the travel network.
-[docs/research/natural-and-ancient-wonders.md](docs/research/natural-and-ancient-wonders.md) is material for it: how
-other games place theirs, a catalogue of 150 invented wonders, and the open questions.
+of wonders, what land each needs, how each varies, the size of its influence, and how a wonder stands to the Prospects,
+the settlements and the travel network.
+[docs/wonders-adjusted-to-world-domain.md](docs/wonders-adjusted-to-world-domain.md) is the proposal: the concept and
+a catalogue of wonders, each with its variants and its influence. It is built from
+[docs/research/natural-and-ancient-wonders.md](docs/research/natural-and-ancient-wonders.md), which also holds how
+other games place theirs.
 
 ### The society
 
@@ -573,6 +583,7 @@ description of what a picture shows of a person of that stage, for the portrait.
 | [docs/adding-a-race.md](docs/adding-a-race.md) | The steps to add a race, and every place that changes with the list |
 | [docs/races-and-worldbuilding.md](docs/races-and-worldbuilding.md) | The framework the near-human races were built with |
 | [docs/plans/](docs/plans/) | One plan per change, with its status at the top. The implemented ones keep the measurements behind their rules |
+| [docs/wonders-adjusted-to-world-domain.md](docs/wonders-adjusted-to-world-domain.md) | A proposal for the wonders: the concept, and a catalogue of wonders that each fit in one hamlet, with a description, a lore, a placement, variants and an influence on the game play. No rule reads it yet |
 | [docs/research/](docs/research/) | 25 dated research notes with their sources: ten on the map, nine on the society, four on comics craft (one with its pictures in `comics-devices-library-pics`), one on quest systems and one on wonders. The last six feed no rule |
 | [docs/char-gen-stump.md](docs/char-gen-stump.md) | An early stub of principles for society and character generation, kept as written |
 | [braindump.md](braindump.md) | Notes in progress. Nothing in it is decided |
