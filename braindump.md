@@ -9,10 +9,9 @@ Names and Terms
 * **OK:** Temple, Shrine, Alter, Faith, Belief
 * **Not OK:** Church, Religion, Islam, Hindu, Thor, Athena, Zeus etc. Current and historic names should be avoided
 
-## Player Charactor Creation
-
+Player Charactor Creation in StartDemo need some changes:
 * A pre start screen to select what the player have unlocked in previous playthroughs.
-* Chose wealth after reason to be adventuring - so that it can infuense the clothing options.
+* Choose wealth after reason to be adventuring - so that it can infuense the clothing options.
 * Limit options for race,reason to be adventuring and vocation, so not to overwell the player with too many choices. and forster replayability
 * at age selection mention the effect it has on the number of vocation options
 * at age adult and middle age the vocation is initially picked, but it should be changeable 

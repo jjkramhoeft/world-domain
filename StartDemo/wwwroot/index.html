@@ -29,7 +29,8 @@
   nav { display: flex; gap: 4px; }
   nav button { border-radius: 999px; }
   nav button[aria-current=step] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-  .seed { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+  .show { margin-left: auto; }
+  .seed { display: flex; gap: 6px; align-items: center; }
   .seed input { width: 130px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 4px 20px 60px; }
   @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
@@ -106,6 +107,10 @@
   .card .abilities { margin-left: auto; display: flex; gap: 2px; color: var(--muted); }
   .card .abilities .i { margin: 0; }
   .card .abilities svg { width: 20px; height: 20px; }
+  .card.off small { white-space: normal; text-align: right; font-size: 11.5px; }
+  .reasons .pick.off span { float: right; }
+  .unlock { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; }
+  .show { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -113,6 +118,7 @@
 <header>
   <h1>Start demo</h1>
   <nav id="steps" aria-label="Steps of the creation"></nav>
+  <label class="show" title="For the tester: what is locked or does not fit is shown greyed out instead of left out"><input type="checkbox" id="showHidden"> Show what is not available</label>
   <form class="seed" id="seedForm">
     <label for="seed">Seed</label>
     <input type="text" id="seed" autocomplete="off">
@@ -138,12 +144,18 @@ const glyph = (group, id) => wrap(ref.Glyphs[group]?.[id]);
 const icon = (list, id) => wrap(ref[list].find?.(x => x.Id === id)?.Svg ?? ref[list][id]);
 const NO_BODY = { HeightCm: null, WeightKg: null };
 const NO_LOOKS = { Hairstyle: null, Outfit: null, Accessories: [], GivenName: null };
-const STEPS = ["Who you are", "The find", "The sheet", "The start"];
+const STEPS = ["Unlocked", "Who you are", "The find", "The sheet", "The start"];
+const [UNLOCK, WHO, FIND, SHEET, START] = [0, 1, 2, 3, 4];
+const NEW_SHEET = () => ({ Bought: {}, Facets: {}, Convictions: {}, Vocation: null, VocationPicked: false, SecondVocation: null });
+// What the tester has set is kept by the browser: the server holds it in memory only.
+const stored = key => { try { return JSON.parse(localStorage.getItem("startDemo." + key)); } catch { return null; } };
+const store = (key, value) => { try { localStorage.setItem("startDemo." + key, JSON.stringify(value)); } catch { } };
 
 let ref, view, sheet, start, find;
-let step = 0, showSecret = false, poll = null;
+let step = UNLOCK, showSecret = false, poll = null;
+let unlocked, showHidden = stored("showHidden") === true;
 let choices = { Accessories: [], NameRoll: 0 };
-let sheetInput = { Bought: {}, Facets: {}, Convictions: {}, WealthUp: 0, Vocation: null };
+let sheetInput = NEW_SHEET();
 
 async function api(method, url, body) {
   const response = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
@@ -154,16 +166,16 @@ async function api(method, url, body) {
 // ───────── The frame: the steps and the creation points ─────────
 
 function renderFrame() {
-  const reach = [true, !!view?.Ready, find?.Phase === "done", find?.Phase === "done" && !!sheet?.Ready];
+  const reach = [true, true, !!view?.Ready, find?.Phase === "done", find?.Phase === "done" && !!sheet?.Ready];
   $("steps").innerHTML = STEPS.map((name, i) =>
     `<button data-step="${i}" ${i === step ? 'aria-current="step"' : ""} ${reach[i] ? "" : "disabled"}>${i + 1}. ${name}</button>`).join("");
-  const costs = step >= 2 && sheet ? sheet : view;
+  const costs = step >= SHEET && sheet ? sheet : view;
   const left = costs ? costs.Left : ref.Points;
   $("points").textContent = left;
   $("points").classList.toggle("over", left < 0);
   $("costs").innerHTML = (costs?.Costs ?? []).map(c => `<tr><td>${esc(c.What)}</td><td>${c.Points}</td></tr>`).join("");
   const missing = view?.Missing ?? [];
-  $("missing").textContent = left < 0 ? "You have spent more than you have." : step === 0 && missing.length ? "Still to pick: " + missing.join(", ") + "." : "";
+  $("missing").textContent = left < 0 ? "You have spent more than you have." : step === WHO && missing.length ? "Still to pick: " + missing.join(", ") + "." : "";
 }
 
 $("steps").addEventListener("click", e => {
@@ -173,9 +185,9 @@ $("steps").addEventListener("click", e => {
 
 async function go(to) {
   step = to;
-  if (step === 1 && !find) return startFind();
-  if (step === 2) sheet = await api("POST", "/api/sheet", sheetInput);
-  if (step === 3) {
+  if (step === FIND && !find) return startFind();
+  if (step === SHEET) sheet = await api("POST", "/api/sheet", sheetInput);
+  if (step === START) {
     start = await api("GET", "/api/start");
     if (start) start.loaded = Date.now();   // the map of this start, not one the browser kept
   }
@@ -184,7 +196,38 @@ async function go(to) {
 
 function render() {
   renderFrame();
-  [renderChoices, renderFind, renderSheet, renderStart][step]();
+  [renderUnlocked, renderChoices, renderFind, renderSheet, renderStart][step]();
+}
+
+// ───────── Before the creation: what is unlocked ─────────
+
+const UNLOCKS = [["Races", "Races"], ["Reasons", "Reasons to be adventuring"], ["Vocations", "Vocations"]];
+
+function renderUnlocked() {
+  const same = (a, b) => UNLOCKS.every(([list]) => a[list].length === b[list].length && a[list].every(id => b[list].includes(id)));
+  let html = `<h2>What you have unlocked <small>In earlier playthroughs</small></h2>
+    <p class="note" style="max-width:760px">The creation offers only the races, the reasons to be adventuring and the vocations that are unlocked: few at first, so the choice is not too wide, and more with each playthrough. How an entry is unlocked is not decided, so here you set it by hand. A change starts the creation over.</p>
+    <div class="unlock"><button data-preset="FirstPlaythrough" aria-pressed="${same(unlocked, ref.FirstPlaythrough)}">A first playthrough</button>
+      <button data-preset="Everything" aria-pressed="${same(unlocked, ref.Everything)}">Everything</button></div>`;
+  for (const [list, title] of UNLOCKS) {
+    const has = id => unlocked[list].includes(id);
+    html += `<h2>${title} <small>${unlocked[list].length} of ${ref[list].length} unlocked</small></h2>`;
+    const card = x => `<button class="card" data-unlock="${list}" data-value="${x.Id}" aria-pressed="${has(x.Id)}">${list === "Races" ? x.Svg : list === "Vocations" ? glyph("Vocations", x.Id) : ""}<span>${esc(x.Name)}</span></button>`;
+    const groups = list === "Races" ? ["Human", "Classic", "New"].map(g => [g, ref.Races.filter(r => r.Group === g)])
+      : list === "Vocations" ? [...new Set(ref.Vocations.map(v => v.Sector))].map(g => [g, ref.Vocations.filter(v => v.Sector === g)])
+      : [["", ref.Reasons]];
+    for (const [name, entries] of groups)
+      html += (name ? `<h3>${esc(name)}</h3>` : "") + `<div class="cards">${entries.map(card).join("")}</div>`;
+  }
+  html += `<div class="actions"><button class="primary" data-step-to="${WHO}">To the creation</button>
+    <span class="note">${unlocked.Races.length && unlocked.Reasons.length ? "" : "Without a race and a reason there is nothing to create."}</span></div>`;
+  $("main").innerHTML = html;
+}
+
+async function unlock(next) {
+  unlocked = await api("PUT", "/api/unlocked", next) ?? unlocked;
+  store("unlocked", unlocked);
+  await choose({});
 }
 
 // ───────── Step 1: who you are ─────────
@@ -193,7 +236,7 @@ async function choose(change) {
   Object.assign(choices, change);
   view = await api("POST", "/api/choices", choices);
   find = null; sheet = null; start = null;
-  sheetInput = { Bought: {}, Facets: {}, Convictions: {}, WealthUp: 0, Vocation: null };
+  sheetInput = NEW_SHEET();
   // What the server settled on is what is chosen: a default is a choice too.
   if (view.Body) Object.assign(choices, { HeightCm: view.Body.HeightCm, WeightKg: view.Body.WeightKg });
   render();
@@ -205,10 +248,21 @@ const option = (o, chosen, cost) =>
 function renderChoices() {
   const v = view ?? {};
   const groups = ["Human", "Classic", "New"];
+  // What is not unlocked is left out, or shown greyed out for the tester.
+  const open = (list, id) => unlocked[list].includes(id);
+  const offered = (list, entries) => entries.filter(x => showHidden || open(list, x.Id));
+  const hiddenNote = (list, what) => {
+    const locked = ref[list].length - unlocked[list].length;
+    return locked && !showHidden ? `<p class="note" style="margin-top:8px">${locked} more ${what} are not unlocked yet.</p>` : "";
+  };
   let html = `<h2>Race <small>Human 1 point, classic 2, new 3</small></h2>`;
-  for (const group of groups)
-    html += `<h3>${group}</h3><div class="cards">` + ref.Races.filter(r => r.Group === group).map(r =>
-      `<button class="card" data-set="Race" data-value="${r.Id}" aria-pressed="${r.Id === v.Race}">${r.Svg}<span>${esc(r.Name)}</span><small>${r.Cost}</small></button>`).join("") + `</div>`;
+  for (const group of groups) {
+    const races = offered("Races", ref.Races.filter(r => r.Group === group));
+    if (races.length) html += `<h3>${group}</h3><div class="cards">` + races.map(r => open("Races", r.Id)
+      ? `<button class="card" data-set="Race" data-value="${r.Id}" aria-pressed="${r.Id === v.Race}">${r.Svg}<span>${esc(r.Name)}</span><small>${r.Cost}</small></button>`
+      : `<button class="card off" disabled>${r.Svg}<span>${esc(r.Name)}</span><small>Not unlocked</small></button>`).join("") + `</div>`;
+  }
+  html += hiddenNote("Races", "races");
   const race = ref.Races.find(r => r.Id === v.Race);
   if (race) html += `<p class="note" style="margin-top:8px">${esc(race.Description)}</p>`;
 
@@ -216,7 +270,8 @@ function renderChoices() {
     `<button class="pick" data-set="Sex" data-value="${s.Id}" aria-pressed="${s.Id === v.Sex}">${esc(s.Name)}</button>`).join("") + `</div>`;
 
   html += `<h2>Age</h2><div class="picks">` + ref.Ages.map(a =>
-    `<button class="pick" data-age="${Math.round((a.FirstAge + a.LastAge) / 2)}" aria-pressed="${a.Id === v.Stage}">${esc(a.Name)} <small>${a.FirstAge} to ${a.LastAge} · ${a.Cost} point${a.Cost > 1 ? "s" : ""}</small></button>`).join("") + `</div>`;
+    `<button class="pick" data-age="${Math.round((a.FirstAge + a.LastAge) / 2)}" aria-pressed="${a.Id === v.Stage}">${esc(a.Name)} <small>${a.FirstAge} to ${a.LastAge} · ${a.Cost} point${a.Cost > 1 ? "s" : ""} · ${a.Vocations} vocations</small></button>`).join("") + `</div>
+    <p class="note" style="margin-top:8px">Your age decides how many vocations you get to choose from later: ${ref.Ages.map(a => `${a.Vocations} as ${a.Name.toLowerCase()}`).join(", ")}. ${ref.Ages.filter(a => a.HasVocation).map(a => a.Name).join(" and ").replace(/^(.)(.*)$/, (m, a, b) => a + b.toLowerCase())} characters start with a vocation at no cost, which you can change. A second vocation is open at any age.</p>`;
   const stage = ref.Ages.find(a => a.Id === v.Stage);
   if (stage) html += slider("Age", "Age", v.Age, stage.FirstAge, stage.LastAge, "years") + `<p class="note">${esc(stage.Description)}</p>`;
 
@@ -227,10 +282,20 @@ function renderChoices() {
       + `<p class="note">${b.Grown ? "The range of the weight follows the height." : `Fully grown. At ${v.Age} you are ${b.HeightNow} cm and ${b.WeightNow} kg.`}</p>`;
   } else html += `<h2>Weight and height</h2><p class="note">Pick a race, a sex and an age first.</p>`;
 
-  html += `<h2>Reason to be adventuring</h2><div class="reasons">` + ref.Reasons.map(r =>
-    `<button class="pick" data-set="Reason" data-value="${r.Id}" aria-pressed="${r.Id === v.Reason}"><b>${esc(r.Name)}</b><span>${r.FamilyKnown ? "You know your family" : "You do not know your family"}</span><p>${esc(r.Text)}</p></button>`).join("") + `</div>`;
+  html += `<h2>Reason to be adventuring</h2><div class="reasons">` + offered("Reasons", ref.Reasons).map(r => open("Reasons", r.Id)
+    ? `<button class="pick" data-set="Reason" data-value="${r.Id}" aria-pressed="${r.Id === v.Reason}"><b>${esc(r.Name)}</b><span>${r.FamilyKnown ? "You know your family" : "You do not know your family"}</span><p>${esc(r.Text)}</p></button>`
+    : `<button class="pick off" disabled><b>${esc(r.Name)}</b><span>Not unlocked</span></button>`).join("") + `</div>` + hiddenNote("Reasons", "reasons");
+
+  html += `<h2>${glyph("Persons", "wealth")}Wealth <small>1 point for each level above what your reason leaves you</small></h2>`;
+  if (v.Wealth) {
+    const w = v.Wealth, level = w.Levels.find(x => x.Id === w.Level);
+    html += `<div class="picks">` + w.Levels.map(x =>
+      `<button class="pick" data-set="Wealth" data-value="${x.Id}" aria-pressed="${x.Id === w.Level}">${esc(x.Name)} <small>${x.Cost ? `${x.Cost} point${x.Cost > 1 ? "s" : ""}` : x.Id === w.Free ? "your reason" : "free"}</small></button>`).join("") + `</div>
+      <p class="note" style="margin-top:8px">${esc(level.Description)} Your wealth decides which outfits you can wear, and the game looks for a family that such a person would have left.</p>`;
+  } else html += `<p class="note">Pick a reason first: it says what you left home with.</p>`;
 
   html += `<h2>Looks <small>A color that is not of your race costs 1 point</small></h2>`;
+  if (v.Looks && !v.Wealth) html += `<p class="note">Pick a reason: your wealth then limits the outfits.</p>`;
   if (v.Looks) {
     const l = v.Looks;
     const swatches = (field, chosen) => `<div class="swatches">` + l.Colors.map(c =>
@@ -240,7 +305,8 @@ function renderChoices() {
       <label for="f-Eyes">${glyph("Persons", "eyes")}Eyes</label><select id="f-Eyes" data-field="Eyes">${l.EyeColors.map(o => option(o, l.Eyes, o.OfRace ? 0 : 1)).join("")}</select>
       ${l.HairColors ? `<label for="f-Hair">${glyph("Persons", "hair")}Hair</label><select id="f-Hair" data-field="Hair">${l.HairColors.map(o => option(o, l.Hair, o.OfRace ? 0 : 1)).join("")}</select>
       <label for="f-Hairstyle">Hairstyle</label><select id="f-Hairstyle" data-field="Hairstyle">${l.Hairstyles.map(o => option(o, l.Hairstyle)).join("")}</select>` : `<span>${glyph("Persons", "hair")}Hair</span><span class="note">Your race has no hair.</span>`}
-      <label for="f-Outfit">${glyph("Persons", "outfit")}Outfit</label><select id="f-Outfit" data-field="Outfit">${l.Outfits.map(o => `<option value="${o.Id}" ${o.Id === l.Outfit ? "selected" : ""}>${esc(o.Name)} (${esc(o.Wealth.toLowerCase())})</option>`).join("")}</select>
+      <label for="f-Outfit">${glyph("Persons", "outfit")}Outfit</label><select id="f-Outfit" data-field="Outfit">${l.Outfits.filter(o => o.Fits || showHidden).map(o => `<option value="${o.Id}" ${o.Id === l.Outfit ? "selected" : ""} ${o.Fits ? "" : "disabled"}>${esc(o.Name)} (${esc(o.Wealth.toLowerCase())})</option>`).join("")}</select>
+      ${!showHidden && l.Outfits.some(o => !o.Fits) ? `<span></span><span class="note">${l.Outfits.filter(o => !o.Fits).length} more outfits are for another wealth than yours.</span>` : ""}
       ${l.OutfitFixesColors ? `<span>Colors</span><span class="note">This outfit has its own colors.</span>` : `<span>Main color</span>${swatches("MainColor", l.MainColor)}<span>Accent color</span>${swatches("AccentColor", l.AccentColor)}`}
       <span>${glyph("Persons", "accessory")}Accessories</span><div class="picks">${l.AllAccessories.map(a =>
         `<button class="pick" data-accessory="${a.Id}" aria-pressed="${l.Accessories.includes(a.Id)}">${esc(a.Name)}</button>`).join("") || `<span class="note">None fits.</span>`}</div>
@@ -264,14 +330,14 @@ function slider(label, field, value, low, high, unit) {
 // ───────── Step 2: the find ─────────
 
 async function startFind() {
-  step = 1;
+  step = FIND;
   find = await api("POST", "/api/find");
   render();
   clearInterval(poll);
   poll = setInterval(async () => {
     find = await api("GET", "/api/find");
     if (!find || find.Phase === "done" || find.Phase === "failed") clearInterval(poll);
-    if (step === 1) render();
+    if (step === FIND) render();
   }, 700);
 }
 
@@ -289,12 +355,12 @@ function renderFind() {
   if (f.Phase === "failed")
     html += `<p class="error" role="alert"><b>No home was found.</b> ${esc(f.Error)}</p>
       <p class="note">${f.Planned} kingdoms looked at in ${f.Seconds} s.</p>
-      <div class="actions"><button data-step-to="0">Back to the choices</button></div>`;
+      <div class="actions"><button data-step-to="${WHO}">Back to the choices</button></div>`;
   if (f.Phase === "done")
     html += `<p><b>You come from somewhere.</b> The game has found your family: ${f.Holding} kingdoms searched, ${f.Planned} looked at, in ${f.Seconds} s.</p>
       <h3>What you know of it</h3><ul class="plain">${f.Knows.map(k => `<li>${esc(k)}</li>`).join("")}</ul>
       <p class="note">The rest is for you to find out.</p>
-      <div class="actions"><button class="primary" data-step-to="2">To the sheet</button></div>`;
+      <div class="actions"><button class="primary" data-step-to="${SHEET}">To the sheet</button></div>`;
   $("main").innerHTML = html + `</div>`;
 }
 
@@ -313,26 +379,35 @@ function renderSheet() {
   let html = `<h2>Abilities <small>1 point for each step. The average grown human has 7</small></h2>
     <p class="note">These are the abilities the game gives you: those a child of your family would have.</p>
     <table class="stats"><tr><th>Ability</th><th class="num">Given</th><th></th><th class="num">Yours</th><th></th></tr>` +
-    s.Abilities.map(a => `<tr><td title="${esc(A[a.Id].Description)}">${A[a.Id].Svg}${esc(A[a.Id].Name)}${a.Trained ? `<span class="tag">${a.Trained} of your vocation</span>` : ""}</td>
+    s.Abilities.map(a => `<tr><td title="${esc(A[a.Id].Description)}">${A[a.Id].Svg}${esc(A[a.Id].Name)}${a.Trained.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</td>
       <td class="num">${a.Generated}</td>
       <td><button class="small" data-buy="${a.Id}" data-by="-1" ${a.Bought > 0 ? "" : "disabled"} aria-label="${esc(A[a.Id].Name)} one less">−</button>
           <button class="small" data-buy="${a.Id}" data-by="1" ${s.Left > 0 && a.Grown < 20 ? "" : "disabled"} aria-label="${esc(A[a.Id].Name)} one more">+</button></td>
       <td class="num"><b>${a.Grown}</b></td>
       <td class="note">${a.Now !== a.Grown ? `${a.Now} now, as ${esc(s.Stage.toLowerCase())}` : ""}</td></tr>`).join("") + `</table>`;
 
-  html += `<h2>${glyph("Persons", "wealth")}Wealth <small>1 point for a level</small></h2>
-    <p><b>${esc(s.Wealth.Level)}</b>. ${esc(s.Wealth.Description)}
-      <button class="small" data-wealth="-1" ${s.Wealth.Up > 0 ? "" : "disabled"} aria-label="One level of wealth less">−</button>
-      <button class="small" data-wealth="1" ${s.Left > 0 && s.Wealth.CanRaise ? "" : "disabled"} aria-label="One level of wealth more">+</button></p>
-    <p class="note">You left home with what your reason and your family allowed: ${esc(s.Wealth.Start.toLowerCase())}.</p>`;
+  html += `<h2>${glyph("Persons", "wealth")}Wealth</h2>
+    <p><b>${esc(s.Wealth.Level)}</b>. ${esc(s.Wealth.Description)} <span class="note">You picked it before the find.</span></p>`;
 
-  const vocation = s.Vocations.find(x => x.Id === s.Vocation);
-  html += `<h2>Vocation <small>1 point</small></h2>` + (s.VocationGiven
+  // The vocations on offer, and for the tester those that are not, greyed out with the reason.
+  const hand = s.Vocations.filter(x => !x.Why), off = showHidden ? s.Vocations.filter(x => x.Why) : [];
+  const vocation = s.Vocations.find(x => x.Id === s.Vocation), second = s.Vocations.find(x => x.Id === s.SecondVocation);
+  const trains = x => `trains ${esc(x.Main)} and ${esc(x.Secondary.toLowerCase())}`;
+  const cards = (attribute, chosen, among, rest = []) => `<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">
+    <button class="card" ${attribute}="" aria-pressed="${!chosen}"><span>None</span></button>${among.map(x =>
+      `<button class="card" ${attribute}="${x.Id}" aria-pressed="${x.Id === chosen}" aria-label="${esc(x.Name)}: ${trains(x)}">${glyph("Vocations", x.Id)}<span>${esc(x.Name)}</span><span class="abilities" title="${trains(x)}">${icon("Abilities", x.MainId)}${icon("Abilities", x.SecondaryId)}</span></button>`).join("")}${rest.map(x =>
+      `<button class="card off" disabled>${glyph("Vocations", x.Id)}<span>${esc(x.Name)}</span><small>${esc(x.Why)}</small></button>`).join("")}</div>`;
+  const stage = s.Stage.toLowerCase();
+  html += `<h2>Vocation <small>${s.VocationFree ? "Comes with your " + (s.VocationGiven ? "reason" : "age") + ", at no cost" : "1 point"}</small></h2>` + (s.VocationGiven
     ? `<p class="big">${glyph("Vocations", s.Vocation)}<b>${esc(vocation?.Name ?? s.Vocation)}</b>. A journeyman has the trade of its family, and pays nothing for it.</p>`
-    : `<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">
-        <button class="card" data-vocation="" aria-pressed="${!s.Vocation}"><span>None</span></button>${s.Vocations.map(x =>
-        `<button class="card" data-vocation="${x.Id}" aria-pressed="${x.Id === s.Vocation}" aria-label="${esc(x.Name)}: trains ${esc(x.Main)} and ${esc(x.Secondary.toLowerCase())}">${glyph("Vocations", x.Id)}<span>${esc(x.Name)}</span><span class="abilities" title="Trains ${esc(x.Main)} and ${esc(x.Secondary.toLowerCase())}">${icon("Abilities", x.MainId)}${icon("Abilities", x.SecondaryId)}</span></button>`).join("")}</div>`)
-    + (vocation ? `<p class="note" style="margin-top:8px">${esc(vocation.Description)} It trains ${esc(vocation.Main)} and ${esc(vocation.Secondary.toLowerCase())}.</p>` : `<p class="note">The vocations on offer are those somebody of your family could hold. A vocation trains two abilities.</p>`);
+    : `<p class="note">${s.VocationOfAge ? `At your age you have a vocation already: ${esc(vocation.Name.toLowerCase())}. You can change it. ` : ""}Your age (${esc(stage)}) gives you up to ${s.VocationsOfAge} vocations to choose from: ${hand.length} of those you have unlocked are ones somebody of your family could hold.</p>`
+      + cards("data-vocation", s.Vocation, hand, off))
+    + (vocation ? `<p class="note" style="margin-top:8px">${esc(vocation.Description)} It ${trains(vocation)}.</p>` : `<p class="note" style="margin-top:8px">A vocation trains two abilities.</p>`);
+
+  html += `<h2>Second vocation <small>1 point</small></h2>` + (vocation
+    ? `<p class="note">Work you do beside your vocation. It adds 1 to its main ability.</p>` + cards("data-second", s.SecondVocation, hand.filter(x => x.Id !== s.Vocation))
+      + (second ? `<p class="note" style="margin-top:8px">${esc(second.Description)} Its main ability is ${esc(second.Main)}.</p>` : "")
+    : `<p class="note">Pick a vocation first.</p>`);
 
   html += `<h2>Facets <small>How you tend to act. Free to move</small></h2>` + s.Facets.map(f =>
     stat("Facets", f, icon("Facets", f.Id) + esc(F[f.Id].Name), 0, 100, F[f.Id].LowEnd, F[f.Id].HighEnd, F[f.Id].Description)).join("");
@@ -340,7 +415,7 @@ function renderSheet() {
     <p class="note">You start out believing much of what your family believes.</p>` + s.Convictions.map(c =>
     stat("Convictions", c, glyph("Convictions", c.Id) + esc(C[c.Id].Name), -50, 50, "rejects it", "holds it fully", C[c.Id].Description)).join("");
 
-  html += `<div class="actions"><button class="primary" data-step-to="3" ${s.Ready ? "" : "disabled"}>Start</button>
+  html += `<div class="actions"><button class="primary" data-step-to="${START}" ${s.Ready ? "" : "disabled"}>Start</button>
     ${s.Ready ? "" : `<span class="error">You have spent more points than you have.</span>`}</div>`;
   $("main").innerHTML = html;
 }
@@ -360,7 +435,7 @@ function renderStart() {
   const p = s.Player, w = s.Where, x = s.Secret;
   let html = `<h2>The start</h2>
     <div class="who">${p.RaceSvg}<div><b>${esc(p.Name)}</b><br>${esc(p.Race)}, ${esc(p.Sex.toLowerCase())}, ${p.Age} (${esc(p.Stage.toLowerCase())}), ${p.HeightCm} cm, ${p.WeightKg} kg<br>
-      ${glyph("Vocations", p.VocationId)}${esc(p.Vocation ?? "No vocation")} · ${glyph("Persons", "wealth")}${esc(p.Wealth)}</div></div>
+      ${glyph("Vocations", p.VocationId)}${esc(p.Vocation ?? "No vocation")}${p.SecondVocation ? ` and ${glyph("Vocations", p.SecondVocationId)}${esc(p.SecondVocation.toLowerCase())}` : ""} · ${glyph("Persons", "wealth")}${esc(p.Wealth)}</div></div>
     <h3>${esc(p.Reason)}</h3><p style="max-width:760px">${esc(p.ReasonText)}</p>
     <h3>Where you stand</h3><p>${glyph(w.KindId === "capital" ? "Kingdoms" : "SettlementKinds", w.KindId)}${esc(w.Settlement)}, ${w.Kind === "capital" ? "the capital" : "a " + esc(w.Kind)} of ${esc(w.Kingdom)}: ${w.Persons} persons.
       ${w.Biome ? `<br>${icon("Biomes", w.Biome.Id)}It stands in ${esc(w.Biome.Name.toLowerCase())}.` : ""}
@@ -384,14 +459,14 @@ function renderStart() {
       <h3>The score</h3><p>${score(x.Score)}</p>
       <p class="note">Next best: ${x.Next ? `${esc(x.Next.Household)}, in ${esc(x.Next.Place)}. ${score(x.Next.Score)}` : "none"}</p>
       <h3>The search</h3><p class="note">${x.Planned} kingdoms looked at in ${x.Seconds} s. Searched, nearest first: ${x.Searched.map(esc).join(", ")}.</p></div>`;
-  html += `<div class="actions"><button data-step-to="0">Start over with other choices</button></div>`;
+  html += `<div class="actions"><button data-step-to="${WHO}">Start over with other choices</button></div>`;
   $("main").innerHTML = html;
 }
 
 // The glyph of a place: that of the capital, or that of the kind of its settlement.
 const place = kind => kind === "capital" ? glyph("Kingdoms", "capital") : glyph("SettlementKinds", kind);
 
-const score = c => `${c.Total}: the reason prefers it by ${c.Prefers}, kingdom ${c.Rank + 1}, ${c.AddsParent ? "a parent is added" : "nobody is added"}, ${c.Colors} of 3 colors of a parent, as a ${c.Relation}.`;
+const score = c => `${c.Total}: the reason prefers it by ${c.Prefers}, ${c.Wealth} of 4 for its wealth, kingdom ${c.Rank + 1}, ${c.AddsParent ? "a parent is added" : "nobody is added"}, ${c.Colors} of 3 colors of a parent, as a ${c.Relation}.`;
 
 // ───────── The events ─────────
 
@@ -399,8 +474,15 @@ $("main").addEventListener("click", e => {
   const t = e.target.closest("button");
   if (!t) return;
   // Another race or sex has other looks and another body: what was picked for the old one is dropped.
+  if (t.dataset.preset) return unlock(ref[t.dataset.preset]);
+  if (t.dataset.unlock) {
+    const list = t.dataset.unlock, id = t.dataset.value, has = unlocked[list];
+    return unlock({ ...unlocked, [list]: has.includes(id) ? has.filter(x => x !== id) : [...has, id] });
+  }
   if (t.dataset.set === "Race") return choose({ Race: t.dataset.value, ...NO_BODY, ...NO_LOOKS, Skin: null, Eyes: null, Hair: null, MainColor: null, AccentColor: null });
   if (t.dataset.set === "Sex") return choose({ Sex: t.dataset.value, ...NO_BODY, ...NO_LOOKS });
+  // Another reason leaves you with another wealth, and another wealth with other outfits.
+  if (t.dataset.set === "Reason") return choose({ Reason: t.dataset.value, Wealth: null });
   if (t.dataset.set) return choose({ [t.dataset.set]: t.dataset.value });
   if (t.dataset.age) return choose({ Age: +t.dataset.age });
   if (t.dataset.accessory) {
@@ -414,8 +496,12 @@ $("main").addEventListener("click", e => {
     sheetInput.Bought[t.dataset.buy] = Math.max(0, (sheetInput.Bought[t.dataset.buy] ?? 0) + +t.dataset.by);
     return adjust();
   }
-  if ("vocation" in t.dataset) { sheetInput.Vocation = t.dataset.vocation || null; return adjust(); }
-  if (t.dataset.wealth) { sheetInput.WealthUp = Math.max(0, sheet.Wealth.Up + +t.dataset.wealth); return adjust(); }
+  if ("vocation" in t.dataset) {
+    Object.assign(sheetInput, { Vocation: t.dataset.vocation || null, VocationPicked: true });
+    if (sheetInput.SecondVocation === sheetInput.Vocation) sheetInput.SecondVocation = null;
+    return adjust();
+  }
+  if ("second" in t.dataset) { sheetInput.SecondVocation = t.dataset.second || null; return adjust(); }
 });
 
 // A slider says its number while it moves, and is sent when it is let go.
@@ -432,6 +518,12 @@ $("main").addEventListener("change", e => {
   if (t.dataset.field) return choose({ [t.dataset.field]: t.type === "range" ? +t.value : t.value });
 });
 
+$("showHidden").addEventListener("change", e => {
+  showHidden = e.target.checked;
+  store("showHidden", showHidden);
+  render();
+});
+
 $("seedForm").addEventListener("submit", async e => {
   e.preventDefault();
   const next = await api("PUT", "/api/seed", { Seed: $("seed").value });
@@ -439,13 +531,17 @@ $("seedForm").addEventListener("submit", async e => {
   ref = next;
   choices = { Accessories: [], NameRoll: 0 };
   view = find = sheet = start = null;
-  step = 0;
+  step = WHO;
   await choose({});
 });
 
 (async () => {
   ref = await api("GET", "/api/reference");
   $("seed").value = ref.Seed;
+  $("showHidden").checked = showHidden;
+  // What the browser kept of the unlocked is sent to the server, which holds it to the lists.
+  const kept = stored("unlocked");
+  unlocked = kept && UNLOCKS.every(([list]) => Array.isArray(kept[list])) ? await api("PUT", "/api/unlocked", kept) ?? ref.Unlocked : ref.Unlocked;
   await choose({});
 })();
 </script>

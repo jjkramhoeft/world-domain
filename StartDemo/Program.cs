@@ -36,6 +36,10 @@ app.MapPut("/api/seed", async (HttpRequest request, StartHost host) =>
     }
 });
 
+// Before the creation: what the player has unlocked in earlier playthroughs. Another set starts the player over.
+app.MapPut("/api/unlocked", async (HttpRequest request, StartHost host) =>
+    await Read<Unlocked>(request) is { } unlocked ? Results.Json(host.Unlock(unlocked), StartHost.Json) : Results.BadRequest());
+
 // Part one: the choices of the player, held to what can be chosen, with what there is to choose from and the costs.
 app.MapPost("/api/choices", async (HttpRequest request, StartHost host) =>
     await Read<Choices>(request) is { } choices ? Results.Json(host.Choose(choices), StartHost.Json) : Results.BadRequest());

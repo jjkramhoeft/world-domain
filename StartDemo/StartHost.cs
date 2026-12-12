@@ -19,6 +19,8 @@ public sealed class Choices
     public int? WeightKg { get; set; }
     public int? HeightCm { get; set; }
     public string? Reason { get; set; }
+    /// <summary>The wealth of the player. Null for what its reason leaves it with.</summary>
+    public string? Wealth { get; set; }
     public string? Skin { get; set; }
     public string? Eyes { get; set; }
     public string? Hair { get; set; }
@@ -36,9 +38,11 @@ public sealed class Choices
 public sealed class SheetInput
 {
     public string? Vocation { get; set; }
+    /// <summary>Whether the player has picked its vocation, also where it picked none. Until then an adult has the one its age came with.</summary>
+    public bool VocationPicked { get; set; }
+    public string? SecondVocation { get; set; }
     /// <summary>The steps bought in each ability, by its id.</summary>
     public Dictionary<string, int> Bought { get; set; } = [];
-    public int WealthUp { get; set; }
     /// <summary>The facets the player has set, by id. One that is left out stays as generated.</summary>
     public Dictionary<string, int> Facets { get; set; } = [];
     public Dictionary<string, int> Convictions { get; set; } = [];
@@ -84,11 +88,23 @@ public sealed class StartHost
     private Player? _player;
     private FindJob? _job;
     private SheetInput _sheet = new();
+    private Unlocked _unlocked = Unlocked.FirstPlaythrough;
     private (int Version, byte[] Png, MapView View)? _map;
     private int _version;
 
     private uint SeedValue => _world.Foundation.Seed.Value;
     private PeopleParameters People => _world.Parameters.People;
+
+    /// <summary>What the player has unlocked in earlier playthroughs. Another set starts the player over; a new seed keeps it.</summary>
+    public object Unlock(Unlocked unlocked)
+    {
+        lock (_gate)
+        {
+            _unlocked = unlocked.Held();
+            (_player, _job, _sheet, _map) = (null, null, new(), null);
+            return _unlocked;
+        }
+    }
 
     /// <summary>A new seed discards the world and the player.</summary>
     public void Replace(string seedText)
@@ -114,8 +130,10 @@ public sealed class StartHost
             Color = r.FavouriteColors.FirstOrDefault()?.Hex,
         }),
         Sexes = Sex.All.Select(s => new { s.Id, s.Name, Cost = Costs.Sex }),
-        Ages = Costs.Ages.Select(a => new { a.Stage.Id, a.Stage.Name, a.Stage.FirstAge, a.Stage.LastAge, a.Cost, a.Stage.Description }),
+        Ages = Costs.Ages.Select(a => new { a.Stage.Id, a.Stage.Name, a.Stage.FirstAge, a.Stage.LastAge, a.Cost, a.Vocations, a.HasVocation, a.Stage.Description }),
         Reasons = Reason.All.Select(r => new { r.Id, r.Name, r.FamilyKnown, r.Estate, r.Text }),
+        Vocations = Vocation.All.Select(v => new { v.Id, v.Name, Sector = v.Sector.Name }),
+        Unlocked = _unlocked, Unlocked.FirstPlaythrough, Unlocked.Everything,
         Abilities = Ability.All.Select(a => new { a.Id, a.Name, a.Description, Group = a.Group.Name, Svg = IconSet.Svg(a) }),
         Facets = Facet.All.Select(f => new { f.Id, f.Name, f.LowEnd, f.HighEnd, f.Description, Svg = IconSet.Svg(f) }),
         Convictions = Conviction.All.Select(c => new { c.Id, c.Name, c.Description }),
@@ -144,21 +162,38 @@ public sealed class StartHost
 
     /// <summary>
     /// Takes the choices of the first part, holds them to what can be chosen, and says what there
-    /// is to choose from and what it costs. The wealth and the vocations an outfit names are not
-    /// read: the looks are the player's own.
+    /// is to choose from and what it costs. Only a race and a reason that are unlocked can be
+    /// chosen. The wealth of the player limits its outfits; the vocations an outfit names are not
+    /// read: the vocation comes after the looks.
     /// </summary>
     public object Choose(Choices c)
     {
         lock (_gate)
         {
-            var race = Pick(c.Race, Race.All);
+            var race = Pick(c.Race, Race.All.Where(r => _unlocked.Races.Contains(r.Id)));
             var sex = Pick(c.Sex, Sex.All);
             var age = c.Age is { } a ? Math.Clamp(a, Costs.Ages[0].Stage.FirstAge, Costs.Ages[^1].Stage.LastAge) : (int?)null;
-            var reason = Reason.FromId(c.Reason);
+            var reason = _unlocked.Reasons.Contains(c.Reason ?? "") ? Reason.FromId(c.Reason) : null;
             var costs = new List<(string What, int Points)>();
             if (race is not null) costs.Add(($"Race: {race.Name} ({Costs.GroupOf(race).ToLowerInvariant()})", Costs.Of(race)));
             if (sex is not null) costs.Add(($"Sex: {sex.Name.ToLowerInvariant()}", Costs.Sex));
-            if (age is { } years) costs.Add(($"Age: {LifeStage.Of(years).Name.ToLowerInvariant()}", Costs.Ages.First(x => x.Stage == LifeStage.Of(years)).Cost));
+            if (age is { } years) costs.Add(($"Age: {LifeStage.Of(years).Name.ToLowerInvariant()}", Costs.Of(LifeStage.Of(years)).Cost));
+
+            // The wealth: what the reason leaves the player with, or a level it picks. A level above that costs.
+            WealthLevel? wealth = null;
+            object? wealthView = null;
+            if (reason is not null)
+            {
+                var free = reason.FreeWealth;
+                wealth = Pick(c.Wealth, WealthLevel.All) ?? free;
+                if (wealth.Value > free.Value)
+                    costs.Add(($"Wealth: {wealth.Name.ToLowerInvariant()}, above {free.Name.ToLowerInvariant()}", (wealth.Value - free.Value) * Costs.WealthStep));
+                wealthView = new
+                {
+                    Level = wealth.Id, Free = free.Id, FreeName = free.Name,
+                    Levels = WealthLevel.All.Select(w => new { w.Id, w.Name, w.Description, Cost = Math.Max(0, w.Value - free.Value) * Costs.WealthStep }),
+                };
+            }
 
             object? body = null, looks = null;
             Player? player = null;
@@ -188,7 +223,9 @@ public sealed class StartHost
                 var outfits = Outfit.All.Where(o => Wears(o.WornBy, race, sex, now)).ToList();
                 var accessories = Accessory.All.Where(x => Wears(x.WornBy, race, sex, now)).ToList();
                 var hairstyle = hair is null ? null : Pick(c.Hairstyle, hairstyles) ?? hairstyles.FirstOrDefault();
-                var outfit = Pick(c.Outfit, outfits) ?? outfits.FirstOrDefault();
+                // An outfit is worn at some levels of wealth: that of the player, once it has one.
+                bool Affords(Outfit o) => wealth is null || (o.WornBy.LowestWealth.Value <= wealth.Value && wealth.Value <= o.WornBy.HighestWealth.Value);
+                var outfit = Pick(c.Outfit, outfits.Where(Affords)) ?? outfits.FirstOrDefault(Affords) ?? outfits.FirstOrDefault();
                 var favourites = race.FavouriteColors;
                 var main = outfit is null ? null : outfit.MainColor ?? Pick(c.MainColor, Color.All) ?? favourites.FirstOrDefault() ?? Color.All[0];
                 var accent = outfit is null ? null : outfit.AccentColor ?? Pick(c.AccentColor, Color.All) ?? favourites.Skip(1).FirstOrDefault() ?? Color.All[0];
@@ -219,7 +256,7 @@ public sealed class StartHost
                     Hairstyles = hairstyles.Select(h => new { h.Id, h.Name, h.Description }),
                     Outfits = outfits.Select(o => new
                     {
-                        o.Id, o.Name, FixedColors = o.MainColor is not null,
+                        o.Id, o.Name, FixedColors = o.MainColor is not null, Fits = Affords(o),
                         Wealth = o.WornBy.LowestWealth == o.WornBy.HighestWealth ? o.WornBy.LowestWealth.Name
                             : $"{o.WornBy.LowestWealth.Name} to {o.WornBy.HighestWealth.Name.ToLowerInvariant()}",
                     }),
@@ -234,7 +271,7 @@ public sealed class StartHost
                 };
 
                 if (reason is not null)
-                    player = new Player(race, sex, now, height, weight, reason, skin, eyes, hair, hairstyle, outfit, main, accent, worn, given,
+                    player = new Player(race, sex, now, height, weight, reason, wealth!, skin, eyes, hair, hairstyle, outfit, main, accent, worn, given,
                         costs.Sum(x => x.Points), presence);
             }
 
@@ -246,7 +283,7 @@ public sealed class StartHost
             return new
             {
                 Race = race?.Id, Sex = sex?.Id, Age = age, Stage = age is { } y ? LifeStage.Of(y).Id : null, Reason = reason?.Id,
-                Body = body, Looks = looks,
+                Wealth = wealthView, Body = body, Looks = looks,
                 Costs = costs.Select(x => new { x.What, x.Points }), Spent = spent, Left = Costs.Points - spent,
                 Ready = player is not null && spent <= Costs.Points,
                 Missing = new[] { race is null ? "a race" : null, sex is null ? "a sex" : null, age is null ? "an age" : null, reason is null ? "a reason" : null }.Where(m => m is not null),
@@ -386,8 +423,49 @@ public sealed class StartHost
 
     private HomeFound? Home => _job?.Result;
 
-    /// <summary>The cost of the vocation of the player: a journeyman has its vocation from its reason.</summary>
+    /// <summary>A journeyman has the vocation of the head of its household from its reason: it is not picked, and costs nothing.</summary>
     private static bool VocationGiven(HomeFound r) => r.Player.Reason.Id == "journeyman";
+
+    /// <summary>The vocations the player has to choose from, its vocation and its second vocation.</summary>
+    /// <param name="Hand">The vocations on offer, the trade of the family first.</param>
+    /// <param name="Why">Why a vocation is not on offer, for each that is not.</param>
+    /// <param name="Free">Whether the vocation costs nothing: it is given by the reason, or the age of the player came with one.</param>
+    private sealed record VocationPicks(IReadOnlyList<Vocation> Hand, IReadOnlyDictionary<Vocation, string> Why, Vocation? Vocation, Vocation? Second, bool Free);
+
+    /// <summary>
+    /// The vocations of the player. On offer are those that are unlocked, that somebody of the
+    /// home household could hold (its wealth and the tier of its settlement), and of them as many
+    /// as the age of the player allows: the trade of the head first, the rest in an order drawn
+    /// for the household. An adult starts with the first of them until the player picks.
+    /// </summary>
+    private VocationPicks VocationsOf(HomeFound r)
+    {
+        var (player, household) = (r.Player, r.Home.Household);
+        var tier = PersonRules.TierOf(r.Home.Settlement);
+        var age = Costs.Of(player.Stage);
+        var why = new Dictionary<Vocation, string>();
+        var fits = new List<Vocation>();
+        foreach (var v in Vocation.All)
+        {
+            if (!_unlocked.Vocations.Contains(v.Id)) why[v] = "Not unlocked";
+            else if (!PersonRules.Fits(v, household.Wealth)) why[v] = "Not for the wealth of your family";
+            else if (v.LowestTier.Index > tier.Index) why[v] = $"Needs a {v.LowestTier.Name.ToLowerInvariant()}";
+            else fits.Add(v);
+        }
+        var coord = household.Id.Kingdom.Coord;
+        var key = Hashing.Hash4(SeedValue, HomeFinder.VocationHandPurpose, coord.I, coord.J);
+        var ordered = fits.OrderBy(v => v == household.Head?.Vocation ? 0 : 1)
+            .ThenBy(v => Hashing.Hash4(key, HomeFinder.VocationHandPurpose, household.Slot, v.Index)).ToList();
+        foreach (var v in ordered.Skip(age.Vocations)) why[v] = $"Past the {age.Vocations} of your age";
+        var hand = ordered.Take(age.Vocations).ToList();
+
+        var given = VocationGiven(r);
+        var vocation = given ? household.Head!.Vocation
+            : _sheet.VocationPicked ? Pick(_sheet.Vocation, hand)
+            : age.HasVocation ? hand.FirstOrDefault() : null;
+        var second = vocation is null ? null : Pick(_sheet.SecondVocation, hand.Where(v => v != vocation));
+        return new VocationPicks(hand, why, vocation, second, given || age.HasVocation);
+    }
 
     /// <summary>
     /// The sheet: the stats a child of the home household would have, drawn as section 10 draws
@@ -400,9 +478,8 @@ public sealed class StartHost
             if (Home is not { } r) return null;
             if (input is not null) _sheet = input;
             var (player, household, kingdom) = (r.Player, r.Home.Household, r.Home.Kingdom);
-            var tier = PersonRules.TierOf(r.Home.Settlement);
-            var offered = Vocation.All.Where(v => PersonRules.Fits(v, household.Wealth) && v.LowestTier.Index <= tier.Index).ToList();
-            var vocation = VocationGiven(r) ? household.Head!.Vocation : Pick(_sheet.Vocation, offered);
+            var picks = VocationsOf(r);
+            var (vocation, second) = (picks.Vocation, picks.Second);
             // A wonder in the county of the home moves an ability of the player as it does of the others who live there.
             var wonder = WorldGenerator.Stages.PeopleBuilder.WonderAbilitiesAt(_world.PlanOf(kingdom.Id), r.Home.Settlement.Hamlet);
             var drawn = _world.StatsRules.StatsOfOneMore(
@@ -411,21 +488,25 @@ public sealed class StartHost
             var costs = new List<(string What, int Points)> { ("The choices before the find", player.Spent) };
             var abilities = Ability.All.Select(a =>
             {
-                var generated = Math.Min(Ability.Highest, drawn.Grown(a) + (a == Ability.Presence ? player.PresenceBonus : 0));
+                var generated = Math.Min(Ability.Highest, drawn.Grown(a) + (a == Ability.Presence ? player.PresenceBonus : 0)
+                    + (second?.MainAbility == a ? Costs.SecondVocationAbility : 0));
                 var bought = Math.Clamp(_sheet.Bought.GetValueOrDefault(a.Id), 0, Ability.Highest - generated);
                 if (bought > 0) costs.Add(($"{a.Name} +{bought}", bought * Costs.AbilityStep));
+                var trained = new[]
+                {
+                    vocation?.MainAbility == a ? "main of your vocation" : vocation?.SecondaryAbility == a ? "secondary of your vocation" : null,
+                    second?.MainAbility == a ? $"+{Costs.SecondVocationAbility} of your second vocation" : null,
+                }.Where(t => t is not null);
                 return new
                 {
                     a.Id, Generated = generated, Bought = bought, Grown = generated + bought,
                     Now = StatsRules.AbilityAt(a, generated + bought, player.Stage),
-                    Trained = vocation?.MainAbility == a ? "main" : vocation?.SecondaryAbility == a ? "secondary" : null,
+                    Trained = trained,
                 };
             }).ToList();
 
-            var startWealth = player.Reason.StartWealth(household.Wealth);
-            var wealthUp = Math.Clamp(_sheet.WealthUp, 0, WealthLevel.All.Count - 1 - startWealth.Index);
-            if (wealthUp > 0) costs.Add(($"Wealth +{wealthUp}", wealthUp * Costs.WealthStep));
-            if (vocation is not null && !VocationGiven(r)) costs.Add(($"Vocation: {vocation.Name.ToLowerInvariant()}", Costs.Vocation));
+            if (vocation is not null && !picks.Free) costs.Add(($"Vocation: {vocation.Name.ToLowerInvariant()}", Costs.Vocation));
+            if (second is not null) costs.Add(($"Second vocation: {second.Name.ToLowerInvariant()}", Costs.SecondVocation));
 
             var spent = costs.Sum(c => c.Points);
             return new
@@ -441,14 +522,18 @@ public sealed class StartHost
                     c.Id, Generated = drawn.Of(c),
                     Value = _sheet.Convictions.TryGetValue(c.Id, out var v) ? Math.Clamp(v, Conviction.Lowest, Conviction.Highest) : drawn.Of(c),
                 }),
-                Wealth = new
+                Wealth = new { Level = player.Wealth.Name, player.Wealth.Description },
+                Vocation = vocation?.Id, SecondVocation = second?.Id, VocationGiven = VocationGiven(r), VocationFree = picks.Free,
+                // Whether the vocation is the one the age of the player came with: the player has not picked yet.
+                VocationOfAge = !VocationGiven(r) && !_sheet.VocationPicked && vocation is not null,
+                VocationsOfAge = Costs.Of(player.Stage).Vocations,
+                // Every vocation, those on offer first: one that is not says why.
+                Vocations = picks.Hand.Concat(Vocation.All.Except(picks.Hand)).Select(v => new
                 {
-                    Start = startWealth.Name, Level = WealthLevel.All[startWealth.Index + wealthUp].Name,
-                    Description = WealthLevel.All[startWealth.Index + wealthUp].Description, Up = wealthUp,
-                    CanRaise = startWealth.Index + wealthUp < WealthLevel.All.Count - 1,
-                },
-                Vocation = vocation?.Id, VocationGiven = VocationGiven(r),
-                Vocations = offered.Select(v => new { v.Id, v.Name, Sector = v.Sector.Name, Main = v.MainAbility.Name, MainId = v.MainAbility.Id, Secondary = v.SecondaryAbility.Name, SecondaryId = v.SecondaryAbility.Id, v.Description }),
+                    v.Id, v.Name, Sector = v.Sector.Name, Main = v.MainAbility.Name, MainId = v.MainAbility.Id,
+                    Secondary = v.SecondaryAbility.Name, SecondaryId = v.SecondaryAbility.Id, v.Description,
+                    Why = picks.Why.GetValueOrDefault(v),
+                }),
                 Stage = player.Stage.Name,
                 Costs = costs.Select(c => new { c.What, c.Points }), Spent = spent, Left = Costs.Points - spent,
                 Ready = spent <= Costs.Points,
@@ -466,11 +551,8 @@ public sealed class StartHost
             if (Home is not { } r) return null;
             var (player, home, story) = (r.Player, r.Home, r.Story);
             var household = home.Household;
-            var tier = PersonRules.TierOf(home.Settlement);
-            var vocation = VocationGiven(r) ? household.Head!.Vocation
-                : Pick(_sheet.Vocation, Vocation.All.Where(v => PersonRules.Fits(v, household.Wealth) && v.LowestTier.Index <= tier.Index));
-            var startWealth = player.Reason.StartWealth(household.Wealth);
-            var wealth = WealthLevel.All[Math.Min(WealthLevel.All.Count - 1, startWealth.Index + Math.Max(0, _sheet.WealthUp))];
+            var picks = VocationsOf(r);
+            var (vocation, wealth) = (picks.Vocation, player.Wealth);
             var ruling = r.Start.Ruling;
 
             // The routes of the travel network that start or end where the player stands.
@@ -507,7 +589,8 @@ public sealed class StartHost
                     Race = player.Race.Name, RaceSvg = IconSet.Svg(player.Race), Sex = player.Sex.Name, player.Age, Stage = player.Stage.Name,
                     HeightCm = StatsRules.HeightAt(player.GrownHeightCm, player.Age),
                     WeightKg = StatsRules.WeightAt(player.GrownWeightKg, player.GrownHeightCm, player.Age),
-                    Vocation = vocation?.Name, VocationId = vocation?.Id, Wealth = wealth.Name, Reason = player.Reason.Name, ReasonText = player.Reason.Text,
+                    Vocation = vocation?.Name, VocationId = vocation?.Id, SecondVocation = picks.Second?.Name, SecondVocationId = picks.Second?.Id,
+                    Wealth = wealth.Name, Reason = player.Reason.Name, ReasonText = player.Reason.Text,
                 },
                 Where = new
                 {
@@ -543,7 +626,7 @@ public sealed class StartHost
 
     private static object Describe(Candidate c) => new
     {
-        Total = Math.Round(c.Score, 1), Prefers = Math.Round(c.Prefers, 2), c.Rank, c.AddsParent, c.Colors,
+        Total = Math.Round(c.Score, 1), Prefers = Math.Round(c.Prefers, 2), c.Wealth, c.Rank, c.AddsParent, c.Colors,
         Relation = c.Relation.ToString().ToLowerInvariant(),
     };
 

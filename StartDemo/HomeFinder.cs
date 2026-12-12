@@ -6,7 +6,7 @@ namespace StartDemo;
 
 /// <summary>What the player has chosen of itself, with every choice resolved: the first part of the creation.</summary>
 public sealed record Player(
-    Race Race, Sex Sex, int Age, int GrownHeightCm, int GrownWeightKg, Reason Reason,
+    Race Race, Sex Sex, int Age, int GrownHeightCm, int GrownWeightKg, Reason Reason, WealthLevel Wealth,
     SkinColor? Skin, EyeColor? Eyes, HairColor? Hair, Hairstyle? Hairstyle, Outfit? Outfit, Color? MainColor, Color? AccentColor,
     IReadOnlyList<Accessory> Accessories, string GivenName, int Spent, int PresenceBonus)
 {
@@ -31,14 +31,15 @@ public sealed record AddedPerson(string GivenName, string Surname, Sex Sex, int 
 /// <param name="AddsParent">The head has no husband or wife, so the other parent of the player is added.</param>
 /// <param name="Prefers">How much the reason prefers the household: 0 to 1.</param>
 /// <param name="Colors">How many of the skin, the eye and the hair color of the player a parent has: 0 to 3.</param>
+/// <param name="Wealth">How near the wealth of the household is to the one a player of that wealth and reason would have left: 4 the same, one less for each level off. 0 where the reason says nothing of it.</param>
 public sealed record Candidate(
-    Kingdom Kingdom, int Rank, Household Household, Settlement Settlement, Relation Relation, bool AddsParent, double Prefers, int Colors)
+    Kingdom Kingdom, int Rank, Household Household, Settlement Settlement, Relation Relation, bool AddsParent, double Prefers, int Colors, int Wealth)
 {
     /// <summary>
-    /// The score: what the reason prefers first, then a nearer kingdom, then a family nobody but
-    /// the player is added to, then the colors.
+    /// The score: what the reason prefers first, then a wealth that fits the one the player
+    /// chose, then a nearer kingdom, then a family nobody but the player is added to, then the colors.
     /// </summary>
-    public double Score => Prefers * 1000 + (40 - Rank) * 10 + (AddsParent ? 0 : 5) + Colors;
+    public double Score => Prefers * 1000 + Wealth * 50 + (40 - Rank) * 10 + (AddsParent ? 0 : 5) + Colors;
 }
 
 /// <summary>One part of the story of a reason: somebody or something of the world the player is after.</summary>
@@ -64,6 +65,8 @@ public static class HomeFinder
     public const uint AddedPersonPurpose = 0x7a01;
     /// <summary>Hash purpose of the draws for a suggested given name of the player. Of the prototype.</summary>
     public const uint GivenNamePurpose = 0x7a02;
+    /// <summary>Hash purpose of the order of the vocations a household has on offer for the player. Of the prototype.</summary>
+    public const uint VocationHandPurpose = 0x7a03;
 
     // The ages of society-generation.md section 7, as PersonRules has them.
     public const int ParentAgeGap = 16, MotherAgeSpan = 45, SiblingAgeSpread = 10, MinSiblingAge = 14, MaxAge = 90;
@@ -96,8 +99,9 @@ public static class HomeFinder
                     var addsParent = relation == Relation.Child && SpouseOf(household) is null;
                     if (Ask(player, kingdom, rank, household, settlement, head, relation, addsParent, hamlets) is not { } prefers) continue;
                     reasonFits++;
+                    var wealth = player.Reason.HomeWealth(player.Wealth) is { } left ? 4 - Math.Abs(household.Wealth.Value - left.Value) : 0;
                     var candidate = new Candidate(kingdom, rank, household, settlement, relation, addsParent,
-                        Math.Clamp(prefers, 0, 1), ColorsOf(player, household, head, relation));
+                        Math.Clamp(prefers, 0, 1), ColorsOf(player, household, head, relation), wealth);
                     // The first that is seen wins a tie: the nearer kingdom, the lower slot, a child before a sibling.
                     if (best is null || candidate.Score > best.Score) (best, next) = (candidate, best);
                     else if (next is null || candidate.Score > next.Score) next = candidate;

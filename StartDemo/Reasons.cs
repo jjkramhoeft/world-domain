@@ -9,8 +9,8 @@ namespace StartDemo;
 /// </summary>
 /// <param name="FamilyKnown">Whether the player knows its family at the start. Where it does not, the home is wholly secret.</param>
 /// <param name="Estate">What has become of the estate, as the source says it. Nothing reads it: a household has no property.</param>
-/// <param name="FixedWealth">The wealth the player starts with whatever its household has. Null where the household decides.</param>
-/// <param name="WealthDrop">How many levels below the wealth of its household the player starts.</param>
+/// <param name="FixedWealth">The wealth the reason leaves the player with whatever its household has. Null where the household decides.</param>
+/// <param name="WealthDrop">How many levels below the wealth of its household the player is.</param>
 /// <param name="Text">The text of the reason, said to the player.</param>
 public sealed record Reason(string Id, string Name, bool FamilyKnown, string Estate, WealthLevel? FixedWealth, int WealthDrop, string Text)
 {
@@ -52,9 +52,19 @@ public sealed record Reason(string Id, string Name, bool FamilyKnown, string Est
 
     public static Reason? FromId(string? id) => All.FirstOrDefault(r => r.Id == id);
 
-    /// <summary>The wealth the player starts with, from that of its home household: before it buys a level.</summary>
-    public WealthLevel StartWealth(WealthLevel household) =>
-        FixedWealth ?? WealthLevel.All[Math.Max(0, household.Index - WealthDrop)];
+    private static WealthLevel Level(int value) => WealthLevel.All.First(w => w.Value == Math.Clamp(value, 0, WealthLevel.Rich.Value));
+
+    /// <summary>
+    /// The wealth the reason leaves the player with at no cost: its fixed level, or that of a
+    /// common household less the drop. The player picks its wealth from here, and pays for a level above it.
+    /// </summary>
+    public WealthLevel FreeWealth => FixedWealth ?? Level(WealthLevel.Common.Value - WealthDrop);
+
+    /// <summary>
+    /// The wealth of the household a player of a wealth would have left: its own and the drop.
+    /// Null where the reason fixes the wealth, and so says nothing of the household.
+    /// </summary>
+    public WealthLevel? HomeWealth(WealthLevel player) => FixedWealth is null ? Level(player.Value + WealthDrop) : null;
 }
 
 /// <summary>
@@ -83,18 +93,72 @@ public static class Costs
     /// <summary>One more in an ability.</summary>
     public const int AbilityStep = 1;
 
-    /// <summary>One level of wealth more.</summary>
+    /// <summary>One level of wealth above what the reason leaves the player with.</summary>
     public const int WealthStep = 1;
 
+    /// <summary>A vocation, for a player whose age does not come with one.</summary>
     public const int Vocation = 1;
+
+    /// <summary>A second vocation.</summary>
+    public const int SecondVocation = 1;
+
+    /// <summary>What a second vocation adds to its main ability, fully grown.</summary>
+    public const int SecondVocationAbility = 1;
 
     public static int Of(Race race) => race.Human ? HumanRace : ClassicRaces.Contains(race) ? ClassicRace : NewRace;
 
     public static string GroupOf(Race race) => race.Human ? "Human" : ClassicRaces.Contains(race) ? "Classic" : "New";
 
-    /// <summary>The life stages a player can start in, with the cost of each.</summary>
-    public static readonly IReadOnlyList<(LifeStage Stage, int Cost)> Ages =
+    /// <summary>
+    /// The life stages a player can start in, with the cost of each, how many vocations it has to
+    /// choose from, and whether it starts with one: an adult has a vocation already, which the
+    /// player can change. The numbers are made up.
+    /// </summary>
+    public static readonly IReadOnlyList<(LifeStage Stage, int Cost, int Vocations, bool HasVocation)> Ages =
     [
-        (LifeStage.Teenager, 1), (LifeStage.Young, 1), (LifeStage.Adult, 2), (LifeStage.MiddleAged, 3),
+        (LifeStage.Teenager, 1, 3, false), (LifeStage.Young, 1, 5, false), (LifeStage.Adult, 2, 7, true), (LifeStage.MiddleAged, 3, 9, true),
     ];
+
+    public static (LifeStage Stage, int Cost, int Vocations, bool HasVocation) Of(LifeStage stage) => Ages.First(a => a.Stage == stage);
+}
+
+/// <summary>
+/// What the player has unlocked in earlier playthroughs: the races, the reasons and the vocations
+/// that are on offer in the creation, by id. A list of the prototype: what unlocks an entry is not decided.
+/// </summary>
+public sealed class Unlocked
+{
+    public List<string> Races { get; set; } = [];
+    public List<string> Reasons { get; set; } = [];
+    public List<string> Vocations { get; set; } = [];
+
+    /// <summary>What a player has before its first playthrough. Made up: a few of each, with a vocation for every wealth.</summary>
+    public static Unlocked FirstPlaythrough => new()
+    {
+        Races = [.. new[] { Race.Northmen, Race.Midlanders, Race.Sunlanders, Race.Elf, Race.Dwarf }.Select(r => r.Id)],
+        Reasons = ["famine", "tradition", "landless", "journeyman", "orphan", "missingKin"],
+        Vocations =
+        [
+            .. new[]
+            {
+                model.Vocation.Farmer, model.Vocation.Herder, model.Vocation.Fisher, model.Vocation.Hunter, model.Vocation.Miller,
+                model.Vocation.Baker, model.Vocation.Weaver, model.Vocation.Smith, model.Vocation.Carpenter, model.Vocation.Merchant,
+                model.Vocation.Carter, model.Vocation.Healer, model.Vocation.Servant, model.Vocation.Soldier, model.Vocation.Guard,
+                model.Vocation.Priest, model.Vocation.Scribe, model.Vocation.Labourer, model.Vocation.Beggar, model.Vocation.Thief,
+            }.Select(v => v.Id),
+        ],
+    };
+
+    public static Unlocked Everything => new()
+    {
+        Races = [.. Race.All.Select(r => r.Id)], Reasons = [.. Reason.All.Select(r => r.Id)], Vocations = [.. model.Vocation.All.Select(v => v.Id)],
+    };
+
+    /// <summary>The same with only the ids that exist, each once, in the order of its list.</summary>
+    public Unlocked Held() => new()
+    {
+        Races = [.. Race.All.Select(r => r.Id).Where(Races.Contains)],
+        Reasons = [.. Reason.All.Select(r => r.Id).Where(Reasons.Contains)],
+        Vocations = [.. model.Vocation.All.Select(v => v.Id).Where(Vocations.Contains)],
+    };
 }

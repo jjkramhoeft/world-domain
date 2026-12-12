@@ -1,7 +1,8 @@
 # Plan: the player's character and the start of play
 
-Status: the first cut is built 2026-12-11, as the project `StartDemo`: see "As built" at
-the end for where it differs from the plan. The user ruled that day on the order of the
+Status: the first cut is built 2026-12-11, as the project `StartDemo`, and changed on
+2026-12-12: see "As built" at the end for where it differs from the plan, and "The changes
+of 2026-12-12" there for what the user asked for that day. The user ruled that day on the order of the
 creation, on how the home of the player is found and on how the player joins its family:
 see "Decided". The rest is a reading of the character creation project against this
 domain, and a proposal for a demo project to prototype the start of play in. What is
@@ -438,6 +439,7 @@ For the user to rule on:
 - **Time.** The reasons speak of years, a final date and a wedding. The world has no
   calendar (readme, "Playthrough").
 - **The crystal structures** of the source as a picture of a character type: not read here.
+  [bravais-lattice.md](bravais-lattice.md) proposes them as a constraint on part three.
 
 ## As built
 
@@ -464,15 +466,14 @@ what was measured:
 - **The colors.** A hair or an eye color that is not of the race costs 1 cp each and adds
   1 to the grown Presence each. Of the outfit only the main color is held to the favourite
   colors of the race. There is no fabric.
-- **The wealth of the player** is that of its household less one or two levels by its
-  reason, or a fixed level for famine and for the four reasons without a known family
-  (`Reason.StartWealth`). The numbers are made up.
+- **The wealth of the player** was that of its household less one or two levels by its
+  reason. Since 2026-12-12 the player picks it before the find: see below.
 - **A journeyman has the vocation of the head** of its household and pays nothing for it.
 - **Facets and convictions move freely**, at no cost and without a limit.
 - **The map of the start** is one picture of the biomes with the borders and the rivers,
   drawn by `MapRenderer`. The demo has no tiles and no host of the map demo.
 - **The player is kept in memory.** No file is written.
-- **The vocation is picked from cards**, each with its glyph and the icons of the two
+- **A vocation is picked from cards**, each with its glyph and the icons of the two
   abilities it trains. The page shows the icons of the facets, the biomes and the races
   and the glyphs of the convictions, the looks, the household roles, the settlement kinds
   and the faction types beside their words.
@@ -480,3 +481,51 @@ what was measured:
   the looks or the stats.
 - **Not built**: picking the abilities without the draw, the skills, the weights of the needs, a portrait, an authored text, the
   cost of the sex by the player's own, and how the secret comes out in play.
+
+### The changes of 2026-12-12
+
+The user asked for seven changes to the creation. What each rule is and every number in it
+is made up for the prototype, where the user did not say it.
+
+- **A screen before the creation** sets what the player has unlocked in earlier
+  playthroughs: races, reasons and vocations (`Unlocked`). How an entry is unlocked is not
+  decided, so the tester sets it by hand, or takes one of two sets: a first playthrough (5
+  races, 6 reasons and 20 vocations, with a vocation for every wealth) or everything. The
+  browser keeps the set; the server holds it in memory and holds the choices to it. This
+  is against "every race is on offer" of "What was weighed": every race can be on offer,
+  and few are at first.
+- **The creation offers only what is unlocked.** A race or a reason that is not unlocked
+  is left out, with a line that says how many are.
+- **The wealth is picked after the reason and before the looks.** A reason leaves the
+  player with a level at no cost (`Reason.FreeWealth`): its fixed level, or that of a
+  common household less its drop, so Poor for a drop of 1 and Destitute for a drop of 2. A
+  level above it costs 1 cp, a level below it nothing. The sheet no longer moves the
+  wealth.
+- **The wealth limits the outfits**: an outfit is on offer when its `WornBy` holds the
+  wealth of the player. This changes decision 11 for the wealth. The vocations an outfit
+  names are still not read: the vocation comes after the looks.
+- **The find reads the wealth.** A reason that does not fix the wealth looks for a
+  household of the wealth of the player and its drop (`Reason.HomeWealth`). It is a
+  preference: `50 · (4 − the levels it is off)` in the score, so more than a nearer
+  kingdom and less than what the reason prefers.
+- **The age decides how many vocations are on offer**: 3 for a teenager, 5 for a young
+  person, 7 for an adult and 9 for a middle-aged one (`Costs.Ages`). The step of the age
+  says so. On offer are the vocations that are unlocked and that somebody of the home
+  household could hold (its wealth and the tier of its settlement, as before): the trade
+  of the head first, the rest in an order drawn for the household (purpose 0x7a03), and of
+  them as many as the age allows. So another home has other vocations.
+- **An adult and a middle-aged player start with a vocation** at no cost: the first on
+  offer, which is the trade of the head where that is on offer. The player can pick
+  another, or none, also at no cost. A teenager and a young person pay 1 cp for one. A
+  journeyman has the trade of the head as before, and cannot change it.
+- **A second vocation** costs 1 cp at any age, among the others on offer. It adds 1 to
+  its main ability, fully grown. It is the by-work the source calls a second profession;
+  what it means in the world is still open (section 8).
+- **A switch for the tester, "Show what is not available"**, shows what is left out
+  greyed out: the races and the reasons that are not unlocked, the outfits of another
+  wealth, and every vocation that is not on offer with the reason (not unlocked, not for
+  the wealth of the family, needs a larger settlement, or past the number of the age).
+
+What this leaves open, beside the list under "Open": what unlocks an entry, whether a
+playthrough should offer only a part of what is unlocked, whether the trade of the family
+should be on offer when it is not unlocked, and what a second vocation does.
