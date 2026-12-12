@@ -27,7 +27,7 @@ public sealed record MapLayers
     public bool OtherBorders { get; init; } = true;
     public bool Rivers { get; init; } = true;
     public bool Lakes { get; init; } = true;
-    /// <summary>The Prospects on show (section 15). They take every kingdom in view to the Planned stage.</summary>
+    /// <summary>The Prospects on show (section 15) and the wonders (section 20). They take every kingdom in view to the Planned stage.</summary>
     public bool Prospects { get; init; } = false;
     /// <summary>The travel network (section 16). It takes every kingdom in view and the kingdoms around them to the Settled stage.</summary>
     public bool Travel { get; init; } = false;

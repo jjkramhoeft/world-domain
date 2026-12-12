@@ -17,6 +17,9 @@ public class PeopleTests(SettledWorld shared)
     [InlineData(0, 0, "5D22C613D01DAC4B1B7D04C69F38D4613982E31F81C6B18E0F0A910F9894B522")]
     [InlineData(1, 0, "830FC6C0EA853D7F106E20FAA9AB1299A811F316574C999AE85DC69F7487E9EA")]
     [InlineData(-2, 3, "4D82FE52B58C5A666146ADA0723FB85238D2E356BD646C41B6ABF6A99EF661F5")]
+    // The wonder of (−1, 0) favours a race and moves an ability; the one of (0, 1) raises wealth.
+    [InlineData(-1, 0, "4D0F381784703FBCB0D066BC77F06C044974C9BC714DC957EF6E36E4A9482C1D")]
+    [InlineData(0, 1, "86E8F50C2920851E4BD4000A30F48BD2A115FE697867780970DC21EAED6C94E3")]
     public void A_peopled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, PeopleDigest.Hash(SharedWorld, new KingdomId(i, j)));

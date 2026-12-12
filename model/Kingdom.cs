@@ -54,6 +54,12 @@ public class Kingdom
     /// </summary>
     public IReadOnlyList<Prospect> Prospects { get; internal set; }
 
+    /// <summary>
+    /// The wonder of the kingdom (map-generation.md section 20). From the Planned stage on; null
+    /// in a kingdom without one: about every second kingdom holds a wonder, and none holds two.
+    /// </summary>
+    public Wonder? Wonder { get; internal set; }
+
     /// <summary>The potential population of the kingdom, per race. From the Planned stage on.</summary>
     public PotentialPopulation? Population { get; internal set; }
 

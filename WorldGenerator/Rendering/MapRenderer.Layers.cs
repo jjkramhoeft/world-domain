@@ -154,6 +154,7 @@ public static partial class MapRenderer
     /// A diamond for a city Prospect, a dot for a town Prospect and a small dot for a village
     /// Prospect, colored by class. Only Prospects on show are drawn. The capital of the kingdom, the seat of its ruling faction, is
     /// a larger diamond with a light ring, whatever its Prospect is for: the capital is a city.
+    /// The wonder of a kingdom is drawn with them, as a star.
     /// </summary>
     private static void DrawProspects(World world, Canvas canvas, MapView view, HashSet<GridCoord> kingdoms)
     {
@@ -191,7 +192,31 @@ public static partial class MapRenderer
                     canvas.Disc(x, y, 2.9 * zoom, color);
                 }
             }
+            if (plan.Wonder is { } wonder) DrawWonder(canvas, view, wonder, zoom);
         }
+    }
+
+    /// <summary>The color a wonder is drawn in.</summary>
+    public static readonly Rgb WonderColor = new(196, 150, 255);
+
+    /// <summary>A four-pointed star for the wonder of a kingdom (section 20).</summary>
+    private static void DrawWonder(Canvas canvas, MapView view, Wonder wonder, double zoom)
+    {
+        var x = view.ToPixelX(wonder.Spot.X);
+        var y = view.ToPixelY(wonder.Spot.Y);
+        canvas.FillPolygon(Star(x, y, 9.5 * zoom, 4.2 * zoom), MarkerEdge);
+        canvas.FillPolygon(Star(x, y, 7 * zoom, 2.6 * zoom), WonderColor);
+    }
+
+    /// <summary>A star of four points: the points up, right, down and left.</summary>
+    private static (double X, double Y)[] Star(double cx, double cy, double outer, double inner)
+    {
+        var i = inner * 0.7071067811865476;
+        return
+        [
+            (cx, cy - outer), (cx + i, cy - i), (cx + outer, cy), (cx + i, cy + i),
+            (cx, cy + outer), (cx - i, cy + i), (cx - outer, cy), (cx - i, cy - i),
+        ];
     }
 
     /// <summary>Gold for a Rich Prospect, silver for an Average one and bronze for a Poor one.</summary>

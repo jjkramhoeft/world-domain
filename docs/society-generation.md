@@ -303,6 +303,13 @@ share(r, hamlet)  = weight(r, hamlet) / Σ weight(q, hamlet)   over the races q
 
 So the races compete for the same land.
 
+**The race a wonder favours.** Where the wonder of the kingdom favours a race
+([map-generation.md](map-generation.md) section 20.5), the weight of that race is multiplied
+by the race shift (3) on the land hamlets of the county of the wonder, before the shares are
+taken. This holds for the plain shares and for the shares of section 3.4. The capacity of
+the hamlets is not changed, so the other races there give way. A race with the frequency 0
+in a biome stays out of it.
+
 **Height factor.** The height modifier of a race is a list of control points
 `(height in m, factor)`. A race without one has the factor 1 at every height.
 
@@ -346,13 +353,18 @@ main races:
 minority place z = 0 … b−1 of kingdom (i, j):
     eligible = the races that are not yet a race of the kingdom and have plain(r) > 0 and plain(r) ≥ 0.5
     turn     = order[(i + W·j + offset + z·⌊M / b⌋) mod M]
-    if turn is eligible:     turn takes the place
+    if z = b−1 and the race the wonder of the kingdom favours is eligible:   it takes the place
+    else if turn is eligible: turn takes the place
     else if any is eligible: one is drawn, each with the weight plain(r)
     else:                    the place stays empty
 ```
 
 - **The main races** follow the frequencies and the height modifiers alone: they are the
   races the land of the kingdom suits best.
+- **The race a wonder favours** takes the last minority place before the turn does, where
+  the kingdom holds a wonder that favours a race (map-generation.md section 20.5) and the
+  land feeds half a person of it, with the shift of section 3.2. The other place keeps its
+  turn. The number of the draw is taken for the place all the same.
 - **The turn** is how an under-represented race is boosted: it takes the place by its
   turn, not by its size. It only needs the land of the kingdom to feed half a person of it
   by the plain shares, so it takes no place where it has next to no land.
@@ -361,7 +373,9 @@ minority place z = 0 … b−1 of kingdom (i, j):
   shortest step between two such kingdoms is the longest, and the lowest such number. With
   28 races `W` is 6 and the steps are (−2, 5) and (4, 4) kingdoms, about 5.5 kingdoms or
   700 km. Every 6 × 5 block of kingdoms then holds a turn for every race, in each of the two
-  minority places.
+  minority places. A wonder that favours a race takes the last place from the turn in its
+  kingdom: about one kingdom in seven holds such a wonder, so there the turn holds for the
+  first place only.
 - **The draw** uses one sfc32 generator per kingdom, seeded with
   `hash4(seed, 0x4a02, i, j)`. It gives one number per minority place, in the order of the
   places, also for a place that is taken by turn. The eligible races are walked in the
@@ -1731,6 +1745,11 @@ while a person is left in s:
     family = min(size, left(s, race))            # size by the family size weights
     wealth = by the wealth weights of a city, of a town or of a village      # the capital is a city
 ```
+
+Where the wonder of the kingdom raises wealth (map-generation.md section 20.5) and the
+settlement stands in the hamlet of the wonder or in a neighbouring hamlet, the weights of
+Comfortable and Rich are multiplied by the wealth factor (1.5) for these households. The
+households of the factions keep their own weights.
 
 **What every household draws the same way.**
 
@@ -3147,8 +3166,10 @@ bell = u1 + u2 + u3 − 1.5        three numbers of a stream: −1.5 to 1.5, the
                                  often, with a standard deviation of 0.5
 round = the nearest whole number, a half goes up
 
-grown(a)   = round(ability average + race(a) + sex(a) + vocation(a) + ability spread · 2 · bell), within 1 to 20
+grown(a)   = round(ability average + race(a) + sex(a) + vocation(a) + wonder(a) + ability spread · 2 · bell), within 1 to 20
              sex(Might)  = male Might for a man, 0 otherwise and for every other ability
+             wonder(a)   = what the wonder of the kingdom adds to the ability (+1 or −1), for a person of a settlement
+                           in the county of the wonder; 0 otherwise (map-generation.md section 20.5)
              vocation(a) = the main ability bonus for the main ability of the vocation of the person,
                            the secondary ability bonus for its secondary ability, 0 otherwise and without a vocation
 ability    = round(grown(a) · factor(life stage of the person, group of a)), within 1 to 20

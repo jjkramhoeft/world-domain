@@ -58,8 +58,11 @@ public sealed class HouseholdRules
     /// <param name="factions">The factions of the kingdom, by slot.</param>
     /// <param name="settlements">The cities, towns and villages of the kingdom, by rank.</param>
     /// <param name="rulingHouse">The surname of the ruling house; null when the ruling faction is not of the type Family.</param>
+    /// <param name="richer">The hamlets where a wonder raises the wealth of the households of no faction, by the key of the root cell; null without one.</param>
+    /// <param name="wealthFactor">The factor on the weights of Comfortable and Rich there.</param>
     public List<Household> Build(
-        GridCoord kingdom, IReadOnlyList<Faction> factions, IReadOnlyList<Settlement> settlements, string? rulingHouse)
+        GridCoord kingdom, IReadOnlyList<Faction> factions, IReadOnlyList<Settlement> settlements, string? rulingHouse,
+        IReadOnlySet<long>? richer = null, double wealthFactor = 1)
     {
         // The persons of each settlement that are not yet in a household, per race of its list.
         var left = settlements.Select(s => s.Races.Select(r => Math.Max(0, r.Persons)).ToArray()).ToArray();
@@ -146,6 +149,12 @@ public sealed class HouseholdRules
                 : settlement.IsTown ? _parameters.TownWealth
                 : _parameters.VillageWealth;
             var hamlet = settlement.Hamlet.Coord;
+            // map-generation.md 20.5: a wonder near the settlement makes more of its households well off.
+            if (richer != null && richer.Contains(hamlet.Key))
+            {
+                var factor = Math.Max(0, wealthFactor);
+                levels = levels with { Comfortable = levels.Comfortable * factor, Rich = levels.Rich * factor };
+            }
             var rng = new Sfc32(Hashing.Hash4(_seed, SettlementPurpose, hamlet.I, hamlet.J));
             while (left[s].Sum() > 0)
             {

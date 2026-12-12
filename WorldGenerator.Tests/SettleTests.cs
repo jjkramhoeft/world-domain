@@ -22,14 +22,17 @@ public class SettleTests(SettledWorld shared)
     [InlineData(0, 0, "DC98AD655D829CE62A15E3225795184BF181A5E0CDCEBE4E289B64CF74F74C03")]
     [InlineData(1, 0, "CE7A26F62FD134EC04E5B99BA1FA0C9AFD8ADC3B9B69B418F313AD1BE5593ABC")]
     [InlineData(-2, 3, "684C52FC5FF8E16BDCD58EBD2A10D2D4BABEB5BEB70C3BD10D7B7D0494231B73")]
+    // The wonder of (−1, 0) favours a race and moves an ability; the one of (0, 1) raises wealth.
+    [InlineData(-1, 0, "6B9CFCC29639D937B27056BD39FBFF5A549BAE1ED24013A9C3743E8997A0E9AC")]
+    [InlineData(0, 1, "CA60071504D7805C2A8D53EA37A902DBD2895E633CFE8DEE8833D7A7214B98E7")]
     public void A_settled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, SettleDigest.Hash(SharedWorld, new KingdomId(i, j)));
     }
 
     [Theory]
-    [InlineData(MapMode.Map, "0B79B985CC7B8C65619F614F2A4EE85409BFFB8AFBDE3961B696E7AE8B0528FF")]
-    [InlineData(MapMode.Biomes, "A6461A70EB67921FEB7C1EF7CD9EDCAA4EE759BBE121C8E2B0C4603DB0FB7669")]
+    [InlineData(MapMode.Map, "C0478A4E115F8DD0CB8D72F0B97F642B0EDAD84D24B4E957715BA3A7D7CDEF65")]
+    [InlineData(MapMode.Biomes, "5CF574111219F044412B1338B6DA199FA1352244BD9EA9BEA51413C512F19188")]
     public void The_travel_network_is_drawn_as_the_reference_holds(MapMode mode, string hash)
     {
         var view = new MapView(-150_000, -120_000, 1000, 512, 384);

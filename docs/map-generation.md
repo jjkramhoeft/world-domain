@@ -2,7 +2,8 @@
 
 This document describes every step that turns a foundation seed into the map: the cell
 hierarchy, oceans, elevation types, fields, rivers, lakes, the height map, biomes, flora
-and fauna, resources, Prospects for cities, towns and villages and the travel network. It is
+and fauna, resources, Prospects for cities, towns and villages, the travel network and the
+wonders. It is
 the specification of the map generation algorithms. The [readme](../README.md) defines the
 concepts around them (foundation, Parameter Set, identity, kingdom generation stages), and
 the names in this document follow the readme. Default parameter values are given in
@@ -40,6 +41,7 @@ The algorithms were first worked out in an earlier prototype called Sandbox 4.
 17. [Drawing the map](#17-drawing-the-map)
 18. [Order of work and pitfalls](#18-order-of-work-and-pitfalls)
 19. [Races and potential population](#19-races-and-potential-population) (moved to society-generation.md)
+20. [Wonders](#20-wonders)
 
 Appendices: [A. Exact generators](#appendix-a-exact-generators) ·
 [B. Crop tables](#appendix-b-crop-tables) ·
@@ -2048,6 +2050,8 @@ the pixel's world position with `cellAt` and color it.
 10. Resources, Prospects, travel (sections 14–16), in that order.
 11. Potential population ([society-generation.md](society-generation.md) section 3). It
     only needs the height map and the final biomes and resources.
+12. Wonders (section 20). The placing only needs the final biomes and the height map. What a
+    wonder does to the races, the households and the persons comes with those layers.
 
 ### 18.2 What gives the map its look
 
@@ -2096,6 +2100,154 @@ the pixel's world position with `cellAt` and color it.
 Moved to [society-generation.md](society-generation.md): the races are its section 2 and
 the potential population its section 3. The numbers 19.1 and 19.2 are 3.1 and 3.2 there,
 and 19.3 is 3.4.
+
+---
+
+## 20. Wonders
+
+Stage: Planned, as its first step. A wonder is a place that is worth a journey and is
+remembered: a stone forest, a great falls, a ring of standing stones. A kingdom holds at
+most one, and about every second kingdom holds one. The types, with their texts, are the
+140 values of `WonderType` in the reference data; they are described one by one in
+[wonders-adjusted-to-world-domain.md](wonders-adjusted-to-world-domain.md).
+
+| Parameter | Default |
+|---|---|
+| Chance that a kingdom draws a wonder | 0.51 |
+| Type spacing, in kingdoms | 4 |
+| Race shift | 3 |
+| Wealth factor | 1.5 |
+| Resource amount | 0.5 |
+
+### 20.1 What holds for a wonder
+
+- **It fits in one hamlet**, a land hamlet of its kingdom. The hamlet is its identity.
+- **It is told, not shaped.** The wonder is laid onto land that already fits it. It changes
+  neither the height map, the rivers, the lakes, the biome nor the resources of its hamlet:
+  a kingdom only gains. A fall, a pit or a tower of rock is in the description of the
+  wonder and not in the height map, and water of its own (a pool, a brine pan) is not a
+  lake of the map.
+- **It is not a Prospect.** A hamlet can hold a wonder and a Prospect. The Prospect score
+  does not read the wonder.
+- **It reads its own kingdom only**, and of the land around it only what is Sited: the
+  elevation and the bedrock of the neighbouring counties. So it does not depend on the
+  order the kingdoms are generated in.
+- **It reads the final form**: the final biome of each hamlet and its mean height. The
+  wonder is placed before the races, the Prospects and the factions of the kingdom, so
+  they can read it. Of these only the races do (20.5).
+
+### 20.2 What a type needs of a hamlet
+
+Every type has a site: a list of needs. A hamlet fits when it meets every need of the
+site, or every need of the other site of the type where it has one ("a coastal hamlet or a
+`river`"). The needs, with the values they are read from:
+
+| Need | Read from |
+|---|---|
+| Bedrock is one of a list, or none of a list | the bedrock of the county (14.1) |
+| Elevation is one of a list | the elevation type of the county |
+| Biome is one of a list, or none of a list | the final biome of the hamlet (13) |
+| Coastal, or not coastal | one of the cells of the hamlet has a neighbour across the coast |
+| `harbour`, `lake` | the water site of the hamlet (14.1) |
+| `river` at least a number, or below a number, or none | `river` of the water site, in hamlets drained: any river is above 0, 8 is navigable, 80 a large river |
+| `mouth` at least a number | `mouth` of the water site |
+| Supernatural power above 0, above a half, or 1 | `power` of 14.1: 0 up to a Supernatural of 60, 1 from 90 |
+| Prosperity below 0.4, or above 0.6 | the Prosperity field at the site of the hamlet, 0 to 1 |
+| The county borders a land county with one of a list of elevations, or with none of them, or on a bedrock | the counties of the cells around the county cells of the county |
+| A tropical highland | at least 18 °C at sea level and the temperate belt at its height, as in 14.2 |
+| Relief: highest, steepest, summit or pass | the mean heights of the hamlet and of its neighbouring land hamlets |
+
+The relief:
+
+- **Summit**: the hamlet is higher than every neighbouring land hamlet of the kingdom, and
+  it has one.
+- **Pass**: two neighbouring land hamlets of the kingdom are higher than the hamlet and lie
+  on opposite sides of it: the directions from the site of the hamlet to their sites differ
+  by more than 120°.
+- **Highest** and **steepest** are no needs. They say which of the fitting hamlets is taken
+  (20.3): the highest, or the one that stands highest over its lowest neighbour, where a
+  neighbouring ocean hamlet lies at 0.
+- A type with a relief only takes hamlets that touch no land of another kingdom: the
+  heights across the border are not known when the kingdom is planned, and the border
+  carries a ridge.
+
+A magical type needs the Supernatural power, and no other type does. The six forests of
+"a forest" are the Boreal forest, the three temperate forests and the two tropical ones.
+
+### 20.3 Whether, which type and where
+
+```
+rng = sfc32(hash4(seed, 0x10d1, kingdom i, kingdom j));  uChance = rng();  uType = rng()
+if uChance ≥ chance:  the kingdom holds no wonder
+
+allowed(type) = (i + a) mod n = 0 and (j + b) mod n = 0        # n = the type spacing
+                a = hash4(seed, 0x10d2, type index, 0) mod n
+                b = hash4(seed, 0x10d2, type index, 1) mod n
+
+candidates = the types that are allowed in the kingdom and fit at least one of its land hamlets,
+             in the order of the reference data
+if there is none:  the kingdom holds no wonder
+type   = the candidate whose running sum of weights passes uType · the sum of the weights
+hamlet = of the hamlets that fit the type: the highest or the steepest where the type says so,
+         then the lowest hash4(seed, 0x10d3, hamlet i, hamlet j), then the lowest hamlet key
+```
+
+- **The weight** of a type is that of its rarity: 3 for an uncommon type, 1 for a rare one.
+  With one wonder for every second kingdom no type has a frequency of its own, so the
+  rarity only says how often a type is taken where it fits beside others. No type is common.
+- **The type spacing** keeps two wonders of one type apart without a kingdom reading
+  another: a type is allowed in one kingdom of every square of `n` by `n` kingdoms, so two
+  of one type are `n` kingdoms apart or more, in both directions. With the default of 4 a
+  kingdom has 8.75 types to choose from in the mean, and a spacing of 1 allows every type
+  everywhere.
+- **Measured** (2026-12-12, 511 kingdoms with land: 16 × 16 kingdoms around (0, 0) of the
+  seeds `cellgen` and `atlas`, with a chance of 1): 98.6 % of the kingdoms find a type that
+  fits. So a chance of 0.51 gives one wonder for every second kingdom with land. Of the 504
+  wonders 246 were natural and uncommon, 101 natural and rare, 98 ancient and uncommon, 34
+  ancient and rare, 11 magical and uncommon and 14 magical and rare: one wonder in twenty
+  is magical.
+
+### 20.4 The wonder
+
+- **The spot** is the site of the hamlet. Where that lies outside the hamlet (warp), in a
+  lake or within a quarter of a hamlet of the spot a Prospect of the hamlet would have
+  (15.1), it is the first of these that does not: the sites of the member cells in key
+  order, then the points a quarter, a half and three quarters of a hamlet from each of
+  them in the directions E, S, W, N, SE, SW, NW, NE. If none fits, the site.
+- **The variants.** A type has a few variant slots, each with a list of options: the
+  stone, the count, the tale. A wonder draws one option for each slot from
+  `sfc32(hash4(seed, 0x10d4, hamlet i, hamlet j))`, one number per slot in the order of the
+  slots: option `floor(u · the number of options)`. So two wonders of one type differ.
+- **The texts** of a wonder are those of its type: what one sees and what people tell.
+  The lore names no race. A name of its own for a wonder is not generated yet.
+
+### 20.5 What a wonder does
+
+A type does one or more of these. The numbers are parameters.
+
+- **A resource.** The wonder gives its hamlet a resource, with a variant where the list of
+  resources has a fitting one, at the resource amount (0.5). It is the wonder's own: the
+  resources of the hamlet, estimated and final, are not changed, and nothing that reads
+  them reads the wonder. Two types give an arcane material instead where the Supernatural
+  power of the hamlet is above 0: star metal at the Sky crater and dragonbone at the
+  Great bones.
+- **Wealth.** More households are well off in a settlement of the kingdom that stands in
+  the hamlet of the wonder or in a neighbouring hamlet: the wealth weights of Comfortable
+  and Rich are multiplied by the wealth factor (1.5) for its households of no faction
+  ([society-generation.md](society-generation.md) section 6). It does not cross a kingdom
+  border.
+- **An ability.** The persons of the settlements in the county of the wonder have an
+  ability one higher, or one lower, fully grown (society-generation.md section 10).
+- **A race.** 39 types favour one of the less well represented races. Its weight is
+  multiplied by the race shift (3) on the land hamlets of the county of the wonder, and it
+  takes the last minority place of the kingdom where it can (society-generation.md
+  sections 3.2 and 3.3). Measured on the kingdoms of 20.3: the favoured race became a race
+  of its kingdom for 134 of 137 such wonders.
+- **A quest.** A sentence of what a quest could be about. Quest lines are a later feature,
+  and nothing reads it.
+
+A wonder with no settlement in reach raises no wealth, and one with no person in its
+county moves no ability.
 
 ---
 
@@ -2243,6 +2395,10 @@ per cell. The last five rows are the numbers of society-generation.md.
 | 0x5e400 + kind, 0x5e800 + kind | A deposit kind is present, its richness | hamlet | 14.4 |
 | 0x10c1 | Ties among the Prospects for cities and towns | hamlet | 15.5 |
 | 0x10c2 | Ties among the Prospects for villages | hamlet | 15.7 |
+| 0x10d1 | Whether a kingdom holds a wonder, and its type (sfc32) | kingdom | 20.3 |
+| 0x10d2 | The offset of a type of wonder: the kingdoms it is allowed in | (type index, 0) and (type index, 1) | 20.3 |
+| 0x10d3 | Ties among the hamlets that fit a type of wonder | hamlet | 20.3 |
+| 0x10d4 | The variants of a wonder (sfc32) | hamlet | 20.4 |
 | 0x4a01 to 0x4a03 | The races of a kingdom and of a settlement | | society 3.3, 5.1 |
 | 0x4b01 to 0x4b08 | The factions, their colors and the name of a kingdom | | society 4 |
 | 0x4c01 | The name of a settlement | | society 5.3 |

@@ -8,7 +8,8 @@ namespace WorldGenerator.People;
 /// <summary>What the persons of a household read of its settlement.</summary>
 /// <param name="Tier">The tier of the place: Countryside for a village, Town, City or Capital.</param>
 /// <param name="OnWater">The place is on water: a harbour, a river mouth or a navigable river.</param>
-public readonly record struct HouseholdPlace(SettlementTier Tier, bool OnWater);
+/// <param name="Abilities">What a wonder in the county of the place adds to the abilities of its persons, fully grown; null without one.</param>
+public readonly record struct HouseholdPlace(SettlementTier Tier, bool OnWater, IReadOnlyDictionary<Ability, int>? Abilities = null);
 
 /// <summary>
 /// The persons of the households of a kingdom (society-generation.md section 7): for every
@@ -259,7 +260,7 @@ public sealed class PersonRules
         // them. A person is then made once more, complete, and never changed.
         var bare = Enumerable.Range(0, drafts.Count).Select(slot => Make(slot, null, null)).ToList();
         var looks = _looks.LooksOf(household, faction, bare);
-        var stats = _stats.StatsOf(household, faction, bare);
+        var stats = _stats.StatsOf(household, faction, bare, place.Abilities);
         return Enumerable.Range(0, drafts.Count).Select(slot => Make(slot, looks[slot], stats[slot])).ToList();
 
         Person Make(int slot, Looks? ofPerson, Stats? statsOfPerson)

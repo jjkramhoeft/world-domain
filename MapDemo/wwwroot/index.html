@@ -104,6 +104,7 @@
            text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px #000c; }
   .place.city { font-size: 12.5px; }
   .place.village { font-size: 10px; font-weight: 500; }
+  .place.wonder { font-size: 11px; font-style: italic; color: #e6d4ff; }
   .place.capital { font-size: 14px; font-weight: 700; letter-spacing: .02em; }
   .place.realm { transform: translate(-50%, -100%); font-size: 13px; font-weight: 700; font-variant: small-caps; letter-spacing: .06em; color: #ffe9a8; }
   #pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #fff; border-radius: 50%;
@@ -177,7 +178,7 @@
   <p class="note">Height, hillshade, final biomes, Prospects, names and travel build the height map of every kingdom in view, which takes a moment. Prospects and names also plan the kingdom: its races, its factions and its name. Travel settles it, and plans the kingdoms around it. Households changes nothing on the map: a click on a settlement then also lists its households and their persons. The biome and resource icons show only when the map is zoomed in, to a scale bar of 10 km or less: once on every hamlet its biome and its largest resources, all of them at the closest zoom, and none where a name stands. Point at an icon to read what it stands for.</p>
 
   <h2>Under the pointer</h2>
-  <div id="inspect"><p class="note">Click the map to see the kingdom, county and hamlet at that point.</p></div>
+  <div id="inspect"><p class="note">Click the map to see the kingdom, county and hamlet at that point. With the Prospects or the names on, it also shows the wonder of the kingdom.</p></div>
 </aside>
 
 <main id="map" aria-label="Map">
@@ -250,8 +251,8 @@ function draw() {
 // The names of the Prospects on show. They are asked for a moment after the view comes to rest, for the
 // view rounded out to whole tiles, so a small pan does not ask again.
 const placesEl = $('places');
-const markerRadius = { Capital: 10.5, City: 7.5, Town: 4.2, Village: 2.6 };
-const nameZoom = { Capital: 0, City: 1, Town: 2, Village: 3 };
+const markerRadius = { Capital: 10.5, City: 7.5, Town: 4.2, Village: 2.6, Wonder: 9.5 };
+const nameZoom = { Capital: 0, City: 1, Town: 2, Village: 3, Wonder: 1 };
 let names = [], namesKey = '', namesTimer = 0, namesRun = 0;
 function clearNames() {
   clearTimeout(namesTimer);
@@ -552,7 +553,7 @@ function showLegend() {
   if (state.mode === 'map') html += block('Elevation', legend.Elevations.map(e => [e.Color, e.Name, G('Elevations', e.Id)]));
   if (state.mode === 'biomes') html += block('Biome', legend.Biomes.map(b => [b.Color, b.Name, I('biome', b.Id)]));
   const on = layers();
-  if (on.includes('prospects')) html += block('Prospect', legend.Prospects.map(c => [c.Color, c.Name]));
+  if (on.includes('prospects')) html += block('Prospect', legend.Prospects.map(c => [c.Color, c.Name])) + block('Wonder', [[legend.Wonder, 'A wonder', G('Map', 'wonder')]]);
   if (on.includes('travel')) html += block('Travel', legend.Travel.map(t => [t.Color, t.Name]));
   for (const field of legend.Fields)
     if (on.includes(field.Layer))
@@ -591,6 +592,8 @@ async function inspect(p) {
     const d = await response.json();
     if (run !== inspectRun) return;
     box.innerHTML = renderInspect(d);
+    // The text stands below the layers: bring its heading into view, so a click shows what it found.
+    box.previousElementSibling.scrollIntoView({ block: 'start', behavior: 'smooth' });
   } catch (e) {
     if (run !== inspectRun) return;
     box.innerHTML = `<p class="error">${esc(e.message)}</p>`;
@@ -676,9 +679,29 @@ function renderInspect(d) {
   const k = d.Kingdom, c = d.County, h = d.Hamlet, s = d.Prospect, t = d.Settlement;
   const kinds = [['city', 'Cities', 'city', 'cities'], ['town', 'Towns', 'town', 'towns'], ['village', 'Villages', 'village', 'villages']];
   later = [];
-  let html = `<h3>${esc(k.Name ?? 'Kingdom')} <small>${esc(k.Id)}</small></h3>` + facts([
+  const wonderBlock = () => {
+    // The wonder of the kingdom: shown for every point of the kingdom, as its factions are.
+    const w = d.Wonder;
+    const signed = v => (v > 0 ? '+' : '−') + Math.abs(v);
+    const where = w.Here ? 'in this hamlet' : w.InCounty ? `in this county, ${w.Hamlet}` : `${w.Hamlet}, ${w.County}`;
+    return `<h3>${esc(w.Name)} <small>${chip(G('Map', 'wonder'), `The wonder of the kingdom: ${w.Kind.toLowerCase()}, ${w.Rarity.toLowerCase()}`, `${w.Kind.toLowerCase()} wonder, ${w.Rarity.toLowerCase()}`)}</small></h3>` +
+      facts([w.Hamlet && fact(G('Map', 'hamlet'), 'Stands', where, `The wonder stands in ${w.Hamlet} of ${w.County}`, 'wide')]) +
+      `<h4>What one sees</h4><p class="note">${esc(w.Description)}</p>` +
+      `<h4>What people tell</h4><p class="note">${esc(w.Lore)}</p>` +
+      '<h4>This one</h4><p class="note">' + w.Variants.map(v => `${esc(v.Name)}: ${esc(v.Option)}`).join('<br>') + '</p>' +
+      '<h4>Influence</h4>' + facts([
+        w.RaisesWealth && fact(G('Persons', 'wealth'), 'Wealth', 'raised', 'More households of a settlement in its hamlet or a neighbouring one are well off'),
+        w.Resource && fact(I('resource', w.Resource.Id), w.Resource.Name, w.Resource.Amount.toFixed(2), `The wonder gives its hamlet: ${w.Resource.Variant ?? w.Resource.Name.toLowerCase()}`),
+        ...w.Abilities.map(a => fact(I('ability', a.Id), a.Name, signed(a.Change), `${a.Name} ${signed(a.Change)} for the persons living in its county`)),
+        w.Race && fact(I('race', w.Race.Id), 'Favours', w.Race.Name, `${w.Race.Name} are more common in its county`),
+      ]) + (w.Quest ? `<h4>A quest</h4><p class="note">${esc(w.Quest)}</p>` : '') +
+      (w.Placement ? `<h4>Where it can stand</h4><p class="note">${esc(w.Placement.replaceAll('`', ''))}</p>` : '');
+  };
+  // A click on the hamlet of the wonder shows the wonder first.
+  let html = (d.Wonder?.Here ? wonderBlock() : '') + `<h3>${esc(k.Name ?? 'Kingdom')} <small>${esc(k.Id)}</small></h3>` + facts([
     fact(G('Kingdoms', 'stage'), 'Stage', `${k.Stage} ${k.StageNumber}/${k.Stages}`, `The stage of the kingdom: ${k.Stage}, stage ${k.StageNumber} of ${k.Stages}`),
     k.Capital && fact(G('Kingdoms', 'capital'), 'Capital', k.Capital, `The capital: ${k.Capital}`),
+    k.Prospects && fact(G('Map', 'wonder'), 'Wonder', k.Wonder ?? 'none', k.Wonder ? `The wonder of the kingdom: ${k.Wonder}` : 'The kingdom holds no wonder', k.Wonder ? '' : 'minor'),
     k.Persons != null && fact(G('Persons', 'person'), 'Persons', n(k.Persons)),
     k.Living?.Households != null && fact(G('Persons', 'household'), 'Households', n(k.Living.Households)),
     fact(G('Map', 'county'), 'Counties', k.Counties, `${count(k.Counties, 'county', 'counties')}, ${k.LandCounties} of them land`),
@@ -704,6 +727,7 @@ function renderInspect(d) {
       `${f.Ground ? named('OppositionGrounds', f.Ground, `It stands on: ${f.Ground.Name.toLowerCase()}\n${f.Ground.Description}`) : ''}` +
       `${f.Seat ? chip(G('Factions', 'seat'), 'Its seat: ' + f.Seat, f.Seat) : ''}` +
       `${chip(G('Factions', 'grip'), `Grip ${f.Grip.toFixed(2)}, from 0 to 1`, 'grip ' + f.Grip.toFixed(2))}</small></div>`).join('');
+  if (d.Wonder && !d.Wonder.Here) html += wonderBlock();
   if (t)
     html += `<h3>${esc(t.Name)} <small>${kindChip(t.Kind)}</small></h3>` + facts([
       fact(G('Persons', 'person'), 'Persons', n(t.Persons)),

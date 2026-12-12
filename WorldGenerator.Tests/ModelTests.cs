@@ -14,7 +14,7 @@ public class ModelTests
     [
         typeof(Kingdom), typeof(County), typeof(Hamlet), typeof(Prospect), typeof(Faction),
         typeof(Settlement), typeof(TravelRoute), typeof(Household), typeof(Person), typeof(Looks),
-        typeof(Stats),
+        typeof(Stats), typeof(Wonder),
     ];
 
     [Fact]
@@ -59,6 +59,7 @@ public class ModelTests
         world.Advance(home, KingdomStage.Planned);
         var prospects = kingdom.Prospects.ToArray();
         var factions = kingdom.Factions.ToArray();
+        var wonder = kingdom.Wonder;
 
         world.Advance(home, KingdomStage.Settled);
         var settlements = kingdom.Settlements.ToArray();
@@ -76,6 +77,7 @@ public class ModelTests
         Assert.Same(rivers, kingdom.Rivers);
         Assert.Same(heightMap, kingdom.HeightMap);
         Same(prospects, kingdom.Prospects);
+        Assert.Same(wonder, kingdom.Wonder);
         Same(factions, kingdom.Factions);
         Same(settlements, kingdom.Settlements);
         Same(households, kingdom.Households);

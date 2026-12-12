@@ -403,7 +403,10 @@ public sealed class StartHost
             var tier = PersonRules.TierOf(r.Home.Settlement);
             var offered = Vocation.All.Where(v => PersonRules.Fits(v, household.Wealth) && v.LowestTier.Index <= tier.Index).ToList();
             var vocation = VocationGiven(r) ? household.Head!.Vocation : Pick(_sheet.Vocation, offered);
-            var drawn = _world.StatsRules.StatsOfOneMore(household, Stories.FactionOf(kingdom, household.Faction), 0, player.Race, player.Sex, player.Age, vocation);
+            // A wonder in the county of the home moves an ability of the player as it does of the others who live there.
+            var wonder = WorldGenerator.Stages.PeopleBuilder.WonderAbilitiesAt(_world.PlanOf(kingdom.Id), r.Home.Settlement.Hamlet);
+            var drawn = _world.StatsRules.StatsOfOneMore(
+                household, Stories.FactionOf(kingdom, household.Faction), 0, player.Race, player.Sex, player.Age, vocation, wonder);
 
             var costs = new List<(string What, int Points)> { ("The choices before the find", player.Spent) };
             var abilities = Ability.All.Select(a =>

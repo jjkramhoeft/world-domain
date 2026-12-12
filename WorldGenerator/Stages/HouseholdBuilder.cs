@@ -13,7 +13,9 @@ public static class HouseholdBuilder
 {
     /// <param name="settlements">The cities, towns and villages of the kingdom, by rank.</param>
     public static List<Household> Build(World world, PlanWork plan, IReadOnlyList<Settlement> settlements) =>
-        world.HouseholdRules.Build(plan.Kingdom, plan.Factions.Factions, settlements, plan.Naming?.RulingHouse);
+        world.HouseholdRules.Build(
+            plan.Kingdom, plan.Factions.Factions, settlements, plan.Naming?.RulingHouse,
+            plan.WealthHamlets.Count > 0 ? plan.WealthHamlets : null, world.Parameters.Planning.Wonders.WealthFactor);
 }
 
 /// <summary>
@@ -33,5 +35,16 @@ public static class PeopleBuilder
     public static IReadOnlyDictionary<SettlementId, HouseholdPlace> PlacesOf(PlanWork plan, IReadOnlyList<Settlement> settlements) =>
         settlements.ToDictionary(
             s => s.Id,
-            s => new HouseholdPlace(PersonRules.TierOf(s), FactionRules.OnWater(plan.Prospects[s.Slot])));
+            s => new HouseholdPlace(
+                PersonRules.TierOf(s), FactionRules.OnWater(plan.Prospects[s.Slot]), WonderAbilitiesAt(plan, s.Hamlet)));
+
+    /// <summary>
+    /// What the wonder of the kingdom adds to the abilities of the persons living in a hamlet
+    /// (map-generation.md section 20.5): those of its type in the county of the wonder, null elsewhere.
+    /// </summary>
+    public static IReadOnlyDictionary<Ability, int>? WonderAbilitiesAt(PlanWork plan, HamletId hamlet) =>
+        plan.Wonder is { Type.Abilities.Count: > 0 } wonder
+        && plan.CountyOfHamlet.TryGetValue(hamlet.Coord.Key, out var county) && county == wonder.County.Coord
+            ? wonder.Type.Abilities
+            : null;
 }

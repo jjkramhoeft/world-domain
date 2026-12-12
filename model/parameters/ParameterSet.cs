@@ -397,6 +397,33 @@ public sealed record PlanningParameters
 
     [Description("The name of a kingdom: when a kingdom is small or large to the kingdom-name generator (society §4.10).")]
     public KingdomNameParameters Names { get; init; } = new();
+
+    [Description("The wonders: how many kingdoms hold one, how far apart two of one type stand and how much a wonder does to the game play (§20).")]
+    public WonderParameters Wonders { get; init; } = new();
+}
+
+/// <summary>Parameters of the wonders (map-generation.md section 20).</summary>
+public sealed record WonderParameters
+{
+    [Description("The chance that a kingdom draws a wonder. A kingdom holds at most one, and a kingdom where no allowed type finds a hamlet has none, so fewer kingdoms hold a wonder than this. With the defaults 98.6 % of the kingdoms that draw one find one, so every second kingdom with land holds a wonder (§20.3).")]
+    [Range(0, 1)]
+    public double Chance { get; init; } = 0.51;
+
+    [Description("A type of wonder is allowed in one kingdom of every square of this many kingdoms a side, so two wonders of one type stand at least this many kingdoms apart, less one. 1 allows every type everywhere (§20.3).")]
+    [Range(1, int.MaxValue)]
+    public int TypeSpacing { get; init; } = 4;
+
+    [Description("The factor on the weight of the race a wonder favours, on the land hamlets of the county of the wonder. 1 turns the shift off (§20.5, society §3.2).")]
+    [Range(0, double.MaxValue)]
+    public double RaceShift { get; init; } = 3;
+
+    [Description("The factor on the wealth weights of Comfortable and Rich for the households of no faction in a settlement in the hamlet of a wonder that raises wealth, or in a neighbouring hamlet. 1 turns it off (§20.5, society §6).")]
+    [Range(0, double.MaxValue)]
+    public double WealthFactor { get; init; } = 1.5;
+
+    [Description("The amount of the resource a wonder gives its hamlet, 0 to 1 (§20.5).")]
+    [Range(0, 1)]
+    public double ResourceAmount { get; init; } = 0.5;
 }
 
 public sealed record PopulationParameters

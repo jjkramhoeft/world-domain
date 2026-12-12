@@ -25,6 +25,10 @@ public static class PlanDigest
         var kingdom = world.Advance(id, KingdomStage.Planned);
 
         Line(o, $"== {world.Foundation.Seed.Text} kingdom {id.Coord.I},{id.Coord.J} name {kingdom.Name ?? "-"}");
+        if (kingdom.Wonder is { } w)
+            Line(o, $"WON {w.Hamlet.Coord.I},{w.Hamlet.Coord.J} county {w.County.Coord.I},{w.County.Coord.J} {D(w.Spot.X)},{D(w.Spot.Y)} {w.Type.Id}"
+                + $" [{string.Join(";", w.Variants.Select(v => v.Option))}]"
+                + $" res {(w.Resource is { } res ? $"{res.Resource.Id}:{res.Variant}:{D(res.Amount)}" : "-")} race {w.Race?.Id ?? "-"}");
         foreach (var r in kingdom.Population!.Races)
             Line(o, $"POP {r.Race.Id} {r.Persons} {r.Standing.Id}");
         foreach (var p in kingdom.Prospects)

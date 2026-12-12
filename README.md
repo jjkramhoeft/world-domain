@@ -43,15 +43,15 @@ The project is in phase 1.
 ## Status
 
 Every [kingdom generation stage](#kingdom-generation-stage) is implemented: the map from the cells to the resources,
-the Prospects and the travel network, and the society from the races of a kingdom to the looks and the stats of every
+the wonders, the Prospects and the travel network, and the society from the races of a kingdom to the looks and the stats of every
 person.
 
 The tests hold the result of the generator as reference hashes for the default seed: the map, every later stage and
 rendered views. A reference test that fails means every world has changed.
 
 Not generated yet: the names of the factions, the counties and the hamlets, the color of a kingdom, a way to the
-travel network for the villages no road passes, the tools and the emblems of a person, and the
-[wonders](#wonder): the concept is decided, no rule places one yet and the domain model has no entity for it.
+travel network for the villages no road passes, the tools and the emblems of a person, and a name of its own for a
+[wonder](#wonder).
 
 Nothing of phase 2 is in the domain model. The start demo is a first prototype of it: the creation of the player and
 the start of play, with types of its own (see [The start demo](#the-start-demo)).
@@ -60,7 +60,7 @@ the start of play, with types of its own (see [The start demo](#the-start-demo))
 
 | Project | Folder | What it is |
 | --- | --- | --- |
-| `WorldDomain` | `model` | The domain model: the entities (`Kingdom`, `County`, `Hamlet`, `Prospect`, `Faction`, `Settlement`, `TravelRoute`, `Household`, `Person`, `Looks`, `Stats`), the reference data in `model/static`, the foundation and the Parameter Set. No generation logic |
+| `WorldDomain` | `model` | The domain model: the entities (`Kingdom`, `County`, `Hamlet`, `Prospect`, `Wonder`, `Faction`, `Settlement`, `TravelRoute`, `Household`, `Person`, `Looks`, `Stats`), the reference data in `model/static`, the foundation and the Parameter Set. No generation logic |
 | `WorldGenerator` | `WorldGenerator` | The algorithms of docs/map-generation.md and docs/society-generation.md, one folder per layer. `World` is the entry point |
 | `Icons` | `Icons` | An SVG icon for every race, biome, resource, ability and facet, one file per value, and the glyphs the demos show beside their words: `IconSet` gives the icon of a value and a glyph of a group |
 | `MapDemo` | `MapDemo` | The map demo: a web map viewer on top of the generator, and a page that shows the icons |
@@ -78,7 +78,7 @@ Foundation = seed + generator version + Parameter Set
    │  ├─ County                     elevation, bedrock; ocean counties form Seas
    │  ├─ Hamlet                     biome, flora and fauna, resources
    │  ├─ Kingdom                    rivers, lakes, height map, Prospects for cities, towns and villages, travel network
-   │  ├─ Wonder                     a natural, ancient or magical place worth the journey; not generated yet
+   │  ├─ Wonder                     a natural, ancient or magical place worth the journey: at most one in a kingdom
    │  └─ Fields                     precipitation, initial temperature, prosperity, supernatural
    └─ Society                       docs/society-generation.md
       ├─ Race                       six of them share the potential population of a kingdom
@@ -209,7 +209,7 @@ kingdom never moves backwards. Evicting derived data from storage and recomputin
 | Outlined | Counties linked, expanded and merged. Sea access | All kingdoms within the link range + 5 rings Sited (7 rings at the defaults) |
 | Detailed | Hamlet mergers, rivers, lakes. Estimated biomes and resources | All bordering kingdoms Outlined |
 | Elevated | Height map. Final biomes and resources | All bordering kingdoms Detailed, and the kingdoms the height map asks for: up to 3 rings out |
-| Planned | Factions and Prospects for cities, towns and villages. The races of the kingdom, their potential population, and the races and the name of a settlement on each Prospect. The name of the kingdom | The kingdom Elevated |
+| Planned | The wonder of the kingdom, where it holds one. Factions and Prospects for cities, towns and villages. The races of the kingdom, their potential population, and the races and the name of a settlement on each Prospect. The name of the kingdom | The kingdom Elevated |
 | Settled | Travel network. Actual cities, towns and villages | The kingdom and all bordering kingdoms Planned |
 | Housed | The households of the settlements: those of the factions, then the others of the cities, of the towns and of the villages | The kingdom Settled |
 | Peopled | The persons of every household: name, sex, age, vocation, family relations, looks and stats | The kingdom Housed |
@@ -404,26 +404,25 @@ sea lane.
 A place of the map that is worth a journey and is remembered: a stone forest, a great waterfall, a ring of standing
 stones. The generator places the wonders, to make some locations memorable and to give the world more variation. A
 wonder is natural, ancient or magical. Most are natural or ancient: an ancient wonder is very old remains, made or left
-so long ago that nobody living remembers the making. A few are magical. A wonder has a description, what one sees, and
-a lore, what people tell about it.
+so long ago that nobody living remembers the making. A few are magical. A wonder has a type, one of 140, and the type
+has a description, what one sees, and a lore, what people tell about it.
 
-A wonder is a concept of its own and not a Prospect: it is not a location for a settlement. It fits in one hamlet.
-Wonders are few: about one for every second kingdom, and a kingdom holds at most one. A wonder is uncommon or rare.
-They are placed after the biomes and before the Prospects.
+A wonder is a concept of its own and not a Prospect: it is not a location for a settlement. It fits in one hamlet, a
+land hamlet of its kingdom. Wonders are few: about one for every second kingdom, and a kingdom holds at most one. A
+type is uncommon or rare. A wonder is placed when its kingdom is Planned, after the biomes and before the Prospects.
+It is told, not shaped: it stands on land that already fits its type, and it changes neither the height map, the
+rivers, the lakes nor the biome and the resources of its hamlet.
 
-The same wonder stands in many places of the world, far apart, so it varies from place to place. Every wonder has
-some influence on the game play: it can raise the wealth of the households of a settlement in its hamlet or a
-neighbouring one, add a resource to its hamlet, change abilities of the persons living in its county, or tie in to a
-quest line, a later feature. Some wonders also favour one of the less well represented races, and make it more common
-in the county of the wonder.
+The same type stands in many places of the world, far apart, so it varies from place to place: a wonder draws a
+variant for each of a few things that can differ, the stone, the count or the tale. Every wonder has some influence
+on the game play: it can raise the wealth of the households of a settlement in its hamlet or a neighbouring one, give
+its hamlet a resource of its own, change an ability of the persons living in its county, or tie in to a quest line, a
+later feature. Some wonders also favour one of the less well represented races, and make it more common in the county
+of the wonder.
 
-Not generated yet. No rule places a wonder, and the domain model has no entity and no list for it. Still open: the list
-of wonders, what land each needs, how each varies, the size of its influence, and how a wonder stands to the Prospects,
-the settlements and the travel network.
-[docs/wonders-adjusted-to-world-domain.md](docs/wonders-adjusted-to-world-domain.md) is the proposal: the concept and
-a catalogue of wonders, each with its variants and its influence. It is built from
-[docs/research/natural-and-ancient-wonders.md](docs/research/natural-and-ancient-wonders.md), which also holds how
-other games place theirs.
+The rules are in [docs/map-generation.md](docs/map-generation.md) section 20, and the types one by one in
+[docs/wonders-adjusted-to-world-domain.md](docs/wonders-adjusted-to-world-domain.md). Not generated yet: a name of
+its own for a wonder, and the quest lines.
 
 ### The society
 
@@ -583,7 +582,7 @@ description of what a picture shows of a person of that stage, for the portrait.
 | [docs/adding-a-race.md](docs/adding-a-race.md) | The steps to add a race, and every place that changes with the list |
 | [docs/races-and-worldbuilding.md](docs/races-and-worldbuilding.md) | The framework the near-human races were built with |
 | [docs/plans/](docs/plans/) | One plan per change, with its status at the top. The implemented ones keep the measurements behind their rules |
-| [docs/wonders-adjusted-to-world-domain.md](docs/wonders-adjusted-to-world-domain.md) | A proposal for the wonders: the concept, and a catalogue of wonders that each fit in one hamlet, with a description, a lore, a placement, variants and an influence on the game play. No rule reads it yet |
+| [docs/wonders-adjusted-to-world-domain.md](docs/wonders-adjusted-to-world-domain.md) | The wonders one by one: the concept as it was decided, and the catalogue of the 140 types, each with a description, a lore, a placement, variants and an influence on the game play. `WonderType` holds them; the rules are map-generation.md section 20 |
 | [docs/research/](docs/research/) | 25 dated research notes with their sources: ten on the map, nine on the society, four on comics craft (one with its pictures in `comics-devices-library-pics`), one on quest systems and one on wonders. The last six feed no rule |
 | [docs/char-gen-stump.md](docs/char-gen-stump.md) | An early stub of principles for society and character generation, kept as written |
 | [braindump.md](braindump.md) | Notes in progress. Nothing in it is decided |
@@ -646,11 +645,12 @@ Then open http://localhost:5288. The map pans by dragging and zooms with the whe
 
 * **Seed**: the seed text of the foundation. A new seed discards the world and builds another.
 * **Base map**: the elevation of the counties, the biomes of the hamlets, the height map, or a blank base.
-* **Layers**: the borders, the rivers and lakes, the Prospects on show, the travel network, the names of the kingdoms
-  and of their settlements, the households, an icon for the biome and for the resources of each hamlet, a hillshade,
+* **Layers**: the borders, the rivers and lakes, the Prospects on show with the wonders, the travel network, the names
+  of the kingdoms, of their settlements and of their wonders, the households, an icon for the biome and for the resources of each hamlet, a hillshade,
   the final biomes, and a tint for each of the four Fields.
 * **Under the pointer**: click the map to see the kingdom, the county and the hamlet at that point. With the Prospects
-  or the names on, it also shows the races and the factions of the kingdom and the Prospect of the hamlet. With the
+  or the names on, it also shows the races and the factions of the kingdom, the Prospect of the hamlet and the wonder
+  of the kingdom: where it stands, what one sees, what people tell, what this one has drawn and what it does. With the
   travel network on, it shows the settlement of the hamlet with its persons. With Households on, it lists the
   households of that settlement and every person of them, with age, vocation, looks and stats.
 

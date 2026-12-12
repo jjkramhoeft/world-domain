@@ -5,7 +5,7 @@ using WorldGenerator.Rendering;
 namespace WorldGenerator.Tests;
 
 /// <summary>
-/// The reference of the generator: the hashes below are what it gave on 2026-12-08, for the
+/// The reference of the generator: the hashes below are what it gave on 2026-12-12, for the
 /// default seed and the default Parameter Set. A test that fails here means the map of every
 /// world has changed. When that is meant, it is a new generator version: write the new hashes in.
 /// </summary>
@@ -25,10 +25,11 @@ public class ReferenceTests
     [Theory]
     [InlineData(0, 0, "64568C6DC6E8106000A8B28460CD26739937DC3F3D2D870D754323AC1A242CB0")]
     [InlineData(1, 0, "8141644FF9B85AB20CB82D42C47283C202067D14171C71E9DFD76EBB82FE846E")]
-    [InlineData(-2, 3, "CA8E2CFCA40442728EDEE027F5309050CF9A2A5EE3F956F202C467738CF0BBD1")]
-    [InlineData(2, 2, "FFBAFC0762BC978E4DF3E8C93180DBA40C9B1480623625F875C467285239CE27")]
+    [InlineData(-2, 3, "153F5DA28B4A149621E5248C1E4669456CA2DF1E5A704441C7D7A95DA6E71348")]
+    [InlineData(2, 2, "119B95F89FFAAEBFE2DBE179D51B4D2EB35D87E1B9D0D71C2E1B1B4A6BE7CF67")]
     [InlineData(-1, -1, "9D449C9D155DF5C6DACCC09D4DAAB0D40C4B57F6794561001A80D4C1CF2030FC")]
-    [InlineData(4, -3, "217117D18F356DBFCA40AE54AD4E99254B71B4E7AE08BDEB43ACC3CDCD3513BD")]
+    [InlineData(4, -3, "F84867AECFAACADFD7BA7832E44B7F54F65C950215175340DDAD5252F7BE0573")]
+    // (−2, 3), (2, 2) and (4, −3) hold a wonder; the one of (2, 2) favours a race.
     public void A_planned_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         var world = World.Create(Seed.DefaultText);
@@ -37,8 +38,8 @@ public class ReferenceTests
     }
 
     [Theory]
-    [InlineData(MapMode.Map, "9B86C309FC30F0C961D8E2738D98C6F3A761E496FF88537DFED2424279734800")]
-    [InlineData(MapMode.Biomes, "3EDF4ECAA57BAA6FEE17054CAC7DA00AD4487CE65730A144377BAB7FF6E7AA2B")]
+    [InlineData(MapMode.Map, "51B857DF1AED3CFED15610765A439AC59E41878B26D0B81311B400627C35DF40")]
+    [InlineData(MapMode.Biomes, "B243449CBD7D53E403D45A6E8A187330518FE973585FEA7A3FA361D7B7C4CC8D")]
     public void The_prospects_are_drawn_as_the_reference_holds(MapMode mode, string hash)
     {
         var world = World.Create(Seed.DefaultText);

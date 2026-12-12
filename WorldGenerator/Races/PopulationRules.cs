@@ -11,6 +11,16 @@ public readonly record struct PopulationHamlet(Biome Biome, double HeightM, doub
 }
 
 /// <summary>
+/// The race the wonder of a kingdom favours (map-generation.md section 20.5): its weight is
+/// multiplied on the land hamlets of the county of the wonder, and it takes the last minority
+/// place of the kingdom where it can.
+/// </summary>
+/// <param name="Race">The race, as an index into <see cref="PopulationRules.Races"/>.</param>
+/// <param name="InCounty">Per land hamlet, in the order given: whether it lies in the county of the wonder.</param>
+/// <param name="Shift">The factor on the weight of the race there.</param>
+public sealed record FavouredRace(int Race, bool[] InCounty, double Shift);
+
+/// <summary>
 /// The races of one kingdom and how they share its land (society-generation.md sections 3.3
 /// and 3.4): the working data behind the potential population. A race is an index into
 /// <see cref="PopulationRules.Races"/>.
@@ -214,9 +224,11 @@ public sealed class PopulationRules
     /// order: the main races are the largest by the plain shares, a minority place goes to the
     /// race whose turn it is or to a drawn one, and only the races of the kingdom share the land.
     /// </summary>
-    public KingdomRaces Share(GridCoord kingdom, IReadOnlyList<PopulationHamlet> landHamlets)
+    /// <param name="favoured">The race the wonder of the kingdom favours; null without one.</param>
+    public KingdomRaces Share(GridCoord kingdom, IReadOnlyList<PopulationHamlet> landHamlets, FavouredRace? favoured = null)
     {
         var count = _races.Length;
+        var shift = favoured != null ? Math.Max(0, favoured.Shift) : 1;
 
         // The plain shares: every race shares every hamlet.
         var capacity = new double[landHamlets.Count];
@@ -227,6 +239,7 @@ public sealed class PopulationRules
             var hamlet = landHamlets[p];
             shares[p] = Shares(hamlet.Biome, hamlet.HeightM);
             if (shares[p].Length == 0) continue;
+            if (favoured != null && favoured.InCounty[p]) Shift(shares[p], favoured.Race, shift);
             capacity[p] = Capacity(hamlet.AreaKm2, hamlet.Resources, hamlet.Prosperity);
             for (var k = 0; k < count; k++) plain[k] += capacity[p] * shares[p][k];
         }
@@ -252,6 +265,12 @@ public sealed class PopulationRules
                 .Where(k => plain[k] > 0 && plain[k] >= minimum && !races.Contains(k))
                 .ToArray();
             if (eligible.Length == 0) continue;
+            // The race a wonder favours takes the last place, before the turn.
+            if (favoured != null && place == minorityPlaces - 1 && Array.IndexOf(eligible, favoured.Race) >= 0)
+            {
+                races.Add(favoured.Race);
+                continue;
+            }
             var turn = TurnRace(kingdom, place);
             races.Add(Array.IndexOf(eligible, turn) >= 0 ? turn : Draw(eligible, k => plain[k], u));
         }
@@ -292,6 +311,17 @@ public sealed class PopulationRules
             HamletPersons = hamletPersons,
             Population = population,
         };
+    }
+
+    /// <summary>The shares of a hamlet with the weight of one race multiplied: they sum to 1 again.</summary>
+    private static void Shift(double[] shares, int race, double factor)
+    {
+        if (!(shares[race] > 0) || factor == 1) return;
+        shares[race] *= factor;
+        var sum = 0.0;
+        foreach (var s in shares) sum += s;
+        if (!(sum > 0)) return;
+        for (var k = 0; k < shares.Length; k++) shares[k] /= sum;
     }
 
     /// <summary>

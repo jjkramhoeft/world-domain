@@ -64,6 +64,7 @@ app.MapGet("/api/legend", () => Results.Json(new
         Bands = MapRenderer.FieldBands(f.Kind).Select(b => new { b.From, b.To, Color = WorldHost.Hex(b.Color) }),
     }),
     Prospects = ProspectClass.All.Reverse().Select(c => new { c.Name, Color = WorldHost.Hex(MapRenderer.ProspectColor(c)) }),
+    Wonder = WorldHost.Hex(MapRenderer.WonderColor),
     Travel = TravelLink.All.Select(t => new { t.Name, Color = WorldHost.Hex(MapRenderer.TravelColor(t)) }),
     // Not a legend of the map: what the convictions of a person stand for, in the order they are sent in.
     Convictions = Conviction.All.Select(c => new { c.Id, c.Name, c.Description }),
@@ -123,8 +124,11 @@ static Rgb BiomeColor(Biome biome)
 
 namespace MapDemo
 {
-    /// <summary>The label of a Prospect on show: where it is placed, the name of a settlement on it and what it is for.</summary>
-    /// <param name="Kind">Capital, City, Town or Village. The capital is the seat of the ruling faction, whatever its Prospect is for.</param>
+    /// <summary>
+    /// The label of a Prospect on show: where it is placed, the name of a settlement on it and what it is for.
+    /// The wonder of a kingdom has a label too: the name of its type.
+    /// </summary>
+    /// <param name="Kind">Capital, City, Town, Village or Wonder. The capital is the seat of the ruling faction, whatever its Prospect is for.</param>
     /// <param name="Realm">On a capital: the name of the kingdom. Null elsewhere.</param>
     public sealed record PlaceLabel(double X, double Y, string Name, string Kind, string? Realm);
 
@@ -336,6 +340,9 @@ namespace MapDemo
                             isCapital ? "Capital" : prospect.For.Name,
                             isCapital ? kingdom.Name : null));
                     }
+                    if (kingdom.Wonder is { } wonder
+                        && wonder.Spot.X >= left && wonder.Spot.X <= left + width && wonder.Spot.Y >= top && wonder.Spot.Y <= top + height)
+                        labels.Add(new PlaceLabel(wonder.Spot.X, wonder.Spot.Y, wonder.Type.Name, "Wonder", null));
                 }
                 Relieve();
                 return labels.ToArray();
@@ -459,6 +466,7 @@ namespace MapDemo
                         Lakes = kingdom.Lakes.Count,
                         Persons = kingdom.Population?.Total,
                         Capital = capital?.Name,
+                        Wonder = kingdom.Wonder?.Type.Name,
                         Races = kingdom.Population?.Races
                             .Where(r => r.Standing != RaceStanding.Absent)
                             .OrderByDescending(r => r.Persons)
@@ -533,6 +541,32 @@ namespace MapDemo
                         Flora = hamlet.Flora.Select(f => f.Name),
                         Fauna = hamlet.Fauna.Select(f => f.Name),
                     },
+                    // The wonder of the kingdom, wherever in the kingdom the point lies.
+                    Wonder = kingdom.Wonder is { } wonder
+                        ? new
+                        {
+                            wonder.Type.Name,
+                            // Whether it stands in the hamlet at the point, and where it stands.
+                            Here = wonder.Hamlet == hamlet.Id,
+                            Hamlet = wonder.Hamlet.ToString(),
+                            County = wonder.County.ToString(),
+                            InCounty = wonder.County == county.Id,
+                            wonder.Type.Placement,
+                            Kind = wonder.Type.Kind.Name,
+                            Rarity = wonder.Type.Rarity.Name,
+                            wonder.Type.Description,
+                            wonder.Type.Lore,
+                            Variants = wonder.Variants.Select(v => new { v.Name, v.Option }),
+                            wonder.Type.Influence,
+                            wonder.RaisesWealth,
+                            Resource = wonder.Resource is { } given
+                                ? new { given.Resource.Id, given.Resource.Name, given.Variant, given.Amount }
+                                : null,
+                            Abilities = wonder.Type.Abilities.Select(a => new { a.Key.Id, a.Key.Name, Change = a.Value }),
+                            Race = wonder.Race is { } favoured ? new { favoured.Id, favoured.Name } : null,
+                            wonder.Type.Quest,
+                        }
+                        : null,
                     Prospect = prospect is null
                         ? null
                         : new

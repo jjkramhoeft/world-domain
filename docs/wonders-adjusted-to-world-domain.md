@@ -1,12 +1,43 @@
 # Wonders adjusted to the world domain
 
-*Written 2026-12-12. Status: material and a proposal. The readme decides the domain model, and nothing here is
-implemented: no rule places a wonder, and the model has no entity and no list for one. The document is built from
-section 4 of [research/natural-and-ancient-wonders.md](research/natural-and-ancient-wonders.md), a catalogue of 150
-invented wonders. Here the wonders are fitted to the rulings of the user of 2026-12-12 (section 1): every wonder fits
-in one hamlet, varies from place to place and has an influence on the game play. 140 wonders are kept (section 5) and
-10 are deleted (section 6). The texts are rewritten, not copied, and the numbers are new: every entry names its number
-in the note. Sections 2, 3 and 4 are proposals in the terms of the generator. Section 8 lists what is open.*
+*Written 2026-12-12. Status: implemented on 2026-12-12. The rules of the generator are
+[map-generation.md](map-generation.md) section 20, and the readme has the concept under Wonder. The catalogue of
+section 5 is the reference data: `WonderType` (`model/static/WonderType.cs`) holds every entry with its texts, its
+site, its variants and its influence, in the order of the numbers. Change an entry here and there together. The
+document is built from section 4 of
+[research/natural-and-ancient-wonders.md](research/natural-and-ancient-wonders.md), a catalogue of 150 invented
+wonders, fitted to the rulings of the user of 2026-12-12 (section 1): 140 wonders are kept (section 5) and 10 are
+deleted (section 6). The texts are rewritten, not copied, and every entry names its number in the note. Sections 2,
+3 and 4 are the proposals the implementation started from, kept as written: "As built" below says where the generator
+differs, and section 8 lists the questions as they stood before it.*
+
+## As built
+
+What the generator does, where sections 2 to 4 and the questions of section 8 left a choice. The rules are in
+map-generation.md section 20.
+
+| Question | As built |
+|---|---|
+| The stage (question 1) | The first step of the Planned stage, on the final biomes and the height map. The Prospect score does not read the wonder, so the Prospects for cities and towns still read the estimated form only |
+| How a resource is added (2) | The wonder carries it as its own (`Wonder.Resource`), at an amount of 0.5. The resources of the hamlet are not changed, and nothing that reads them reads the wonder |
+| What a wonder is in the model (3, 4) | An entity `Wonder` on its kingdom (`Kingdom.Wonder`), with a type from the list `WonderType`. Its identity is its hamlet. The *Sight* and the *Lore* are the `Description` and the `Lore` of the type, and the variants are slots of the type. The types have no icons; the map has one glyph for a wonder |
+| Wealth (5, 6) | The wealth weights of Comfortable and Rich times 1.5 for the households of no faction, in a settlement of the kingdom in the hamlet of the wonder or a neighbouring one. It stops at the kingdom border |
+| The size of the effects (7) | One size for all types |
+| Abilities (8) | The grown value moves, so the value at the age follows. It holds for every person of a settlement in the county, servants too. The two effects that take away are kept |
+| A wonder with nobody in reach (9) | Accepted: the placing does not look for people |
+| Resources without a fitting variant (10) | No new variants: Sky crater and Thaw pit name the resource alone, Bloodsap trees the nearest variant. Great crossing and Water tunnels, whose variant depends on the biome, name the resource alone too |
+| Arcane materials (11) | As proposed: star metal and dragonbone only where the Supernatural power is above 0 |
+| The race effect (11a, 11b) | Both parts, with a shift of 3: the weight on the hamlets of the county, and the last minority place of the kingdom. The race of a type is fixed |
+| Ocean hamlets, Prospects in the hamlet (12, 13) | A wonder stands on a land hamlet. A hamlet can hold a wonder and a Prospect: the wonder keeps a quarter of a hamlet from the spot of the Prospect |
+| Told, not shaped (15) | Accepted for every type |
+| The volcanic wonders (14) | As the entries say: some take the Volcano biome only, some also the bedrock Volcanic arc |
+| The Old Realm bridge (16) | No route uses it |
+| The race in the lore (11c) | Not built: the lore names no race |
+| The count and the spacing (17, 18) | One draw per kingdom with a chance of 0.51, which gives one wonder for every second kingdom with land (measured). The lattice of section 2 with n = 4 |
+| The relief | Highest and steepest pick among the fitting hamlets by their mean height. Summit and pass are needs. A type with a relief keeps off the hamlets that touch another kingdom |
+| The variants | A wonder draws one option per slot. The slots and their options are read off the *Variants* line of an entry: a sentence "Name: option, option or option." A count such as "three, a dozen or forty" is three options, and a range such as "five to twenty towers" is one |
+| The form from the land, the lore by race, the name, the rewrite (section 3) | Not built: the texts of a wonder are those of its type |
+| Quest hooks | Kept as a text on the type. Nothing reads it |
 
 ## Contents
 

@@ -83,7 +83,9 @@ public sealed class StatsRules
     /// <param name="household">The household: the identity the draws are seeded from.</param>
     /// <param name="faction">The faction of the household: its type leans a conviction. Null for a household of no faction.</param>
     /// <param name="persons">The persons of the household, by slot. Their race, sex, age, role and vocation are read.</param>
-    public IReadOnlyList<Stats> StatsOf(Household household, Faction? faction, IReadOnlyList<Person> persons)
+    /// <param name="wonder">What a wonder in the county of the household adds to the abilities of its persons, fully grown; null without one.</param>
+    public IReadOnlyList<Stats> StatsOf(
+        Household household, Faction? faction, IReadOnlyList<Person> persons, IReadOnlyDictionary<Ability, int>? wonder = null)
     {
         var shared = SharedConvictions(household);
         var stats = new Stats[persons.Count];
@@ -91,7 +93,7 @@ public sealed class StatsRules
         {
             var person = persons[slot];
             stats[slot] = Draw(household, faction, shared, slot, person.Race, person.Sex, person.Age, person.Vocation,
-                person.Role != HouseholdRole.Servant);
+                person.Role != HouseholdRole.Servant, wonder);
         }
         return stats;
     }
@@ -104,11 +106,14 @@ public sealed class StatsRules
     /// person of the world has.
     /// </summary>
     /// <param name="extra">Which of the persons that are added: 0 the first.</param>
-    public Stats StatsOfOneMore(Household household, Faction? faction, int extra, Race race, Sex sex, int age, Vocation? vocation)
+    /// <param name="wonder">What a wonder in the county of the household adds to the abilities of its persons, fully grown; null without one.</param>
+    public Stats StatsOfOneMore(
+        Household household, Faction? faction, int extra, Race race, Sex sex, int age, Vocation? vocation,
+        IReadOnlyDictionary<Ability, int>? wonder = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(extra);
         var slot = checked((int)Math.Max(household.Size, household.Persons.Count)) + extra;
-        return Draw(household, faction, SharedConvictions(household), slot, race, sex, age, vocation, family: true);
+        return Draw(household, faction, SharedConvictions(household), slot, race, sex, age, vocation, family: true, wonder);
     }
 
     /// <summary>The part of each conviction that the family of a household has in common: one bell each.</summary>
@@ -122,7 +127,9 @@ public sealed class StatsRules
 
     /// <summary>The stats of the person of a slot of a household.</summary>
     /// <param name="family">Whether the person is of the family: a servant has no part in what the family believes.</param>
-    private Stats Draw(Household household, Faction? faction, double[] shared, int slot, Race race, Sex sex, int age, Vocation? vocation, bool family)
+    private Stats Draw(
+        Household household, Faction? faction, double[] shared, int slot, Race race, Sex sex, int age, Vocation? vocation, bool family,
+        IReadOnlyDictionary<Ability, int>? wonder = null)
     {
         var kingdom = household.Id.Kingdom.Coord;
         var p = _parameters;
@@ -140,6 +147,8 @@ public sealed class StatsRules
             if (ability == Ability.Might && sex == Sex.Male) value += p.MaleMight;
             if (vocation?.MainAbility == ability) value += p.MainAbilityBonus;
             else if (vocation?.SecondaryAbility == ability) value += p.SecondaryAbilityBonus;
+            // map-generation.md 20.5: a wonder in the county moves an ability of everyone who lives there.
+            if (wonder != null) value += wonder.GetValueOrDefault(ability);
             grown[ability.Index] = Math.Clamp(Rounded(value), Ability.Lowest, Ability.Highest);
             abilities[ability.Index] = AbilityAt(ability, grown[ability.Index], stage);
         }

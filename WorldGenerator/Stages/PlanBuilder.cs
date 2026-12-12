@@ -4,6 +4,7 @@ using WorldGenerator.Factions;
 using WorldGenerator.Names;
 using WorldGenerator.Races;
 using WorldGenerator.Resources;
+using WorldGenerator.Wonders;
 
 namespace WorldGenerator.Stages;
 
@@ -61,12 +62,25 @@ public sealed class PlanWork
     /// <summary>For each Prospect, in the order of <see cref="Prospects"/>: the name of a settlement on it, and what it was drawn from.</summary>
     public required SettlementNaming[] Names { get; init; }
 
+    /// <summary>The wonder of the kingdom; null in a kingdom without one.</summary>
+    public required Wonder? Wonder { get; init; }
+
+    /// <summary>The county of each land hamlet of the kingdom, by the key of its root cell.</summary>
+    public required IReadOnlyDictionary<long, GridCoord> CountyOfHamlet { get; init; }
+
     /// <summary>
-    /// Elevated → Planned: gives the kingdom its Prospects, its potential population, its
-    /// factions and its name.
+    /// The hamlets where the wonder of the kingdom raises the wealth of the households: its own
+    /// and the neighbouring ones, by the key of the root cell. Empty without such a wonder.
+    /// </summary>
+    public required IReadOnlySet<long> WealthHamlets { get; init; }
+
+    /// <summary>
+    /// Elevated → Planned: gives the kingdom its wonder, its Prospects, its potential
+    /// population, its factions and its name.
     /// </summary>
     public void ApplyTo(Kingdom kingdom)
     {
+        kingdom.Wonder = Wonder;
         kingdom.Prospects = [.. Prospects];
         kingdom.Population = Population;
         kingdom.Factions = [.. Factions.Factions];
@@ -76,6 +90,7 @@ public sealed class PlanWork
 }
 
 /// <summary>
+/// The wonder of the kingdom (map-generation.md section 20), placed first, then the
 /// Prospects for cities, towns and villages (map-generation.md section 15), the potential
 /// population (society-generation.md section 3), the races of a settlement on each Prospect
 /// (society-generation.md section 5.1), the factions of the kingdom (society-generation.md
@@ -283,10 +298,31 @@ internal static class PlanBuilder
 
         // society-generation.md 3.3 and 3.4 The races of the kingdom and its potential population:
         // every land hamlet of the kingdom in its final form, in key order.
+        // The wonder of the kingdom (section 20) is placed first: it reads the land only. The
+        // race it favours is weighted up on the land hamlets of its county.
         var rules = world.PopulationRules;
         var hamletKm = cells.HamletSize / 1000;
+        var wonderPlace = WonderBuilder.Place(world, detail, elevation);
+        FavouredRace? favoured = null;
+        if (wonderPlace?.Type.Race is { } favouredRace)
+        {
+            var county = elevation.Hamlets[wonderPlace.Hamlet].Hamlet.Shape.County;
+            favoured = new FavouredRace(
+                favouredRace.Index, elevation.Hamlets.Select(x => x.Hamlet.Shape.County == county).ToArray(), p.Planning.Wonders.RaceShift);
+        }
         var races = rules.Share(kingdom, elevation.Hamlets.Select(x => new PopulationHamlet(
-            x.Biome.Biome, x.HeightM, x.Hamlet.Shape.Cells.Length * hamletKm * hamletKm, x.Resources, x.Hamlet.Prosperity)).ToArray());
+            x.Biome.Biome, x.HeightM, x.Hamlet.Shape.Cells.Length * hamletKm * hamletKm, x.Resources, x.Hamlet.Prosperity)).ToArray(), favoured);
+        var wonder = wonderPlace == null ? null : WonderBuilder.Make(
+            world, wonderPlace, elevation.Hamlets[wonderPlace.Hamlet],
+            WonderSpot(world, detail, land[wonderPlace.Hamlet], scores[wonderPlace.Hamlet].Spot),
+            favoured != null && Array.IndexOf(races.Races, favoured.Race) >= 0);
+        var wealthHamlets = new HashSet<long>();
+        if (wonder is { RaisesWealth: true })
+        {
+            var shape = land[wonderPlace!.Hamlet].Shape;
+            wealthHamlets.Add(shape.Root.Key);
+            foreach (var nb in shape.Neighbours) wealthHamlets.Add(nb.Key);
+        }
 
         // 15.5 and 15.6 The Prospects for cities and towns, and 15.7 those for villages: where the
         // persons of the kingdom live, biome by biome in the final form.
@@ -361,6 +397,9 @@ internal static class PlanBuilder
             Factions = factions,
             Naming = naming,
             Names = names,
+            Wonder = wonder,
+            CountyOfHamlet = land.ToDictionary(x => x.Root.Key, x => x.Shape.County),
+            WealthHamlets = wealthHamlets,
         };
     }
 
@@ -409,6 +448,37 @@ internal static class PlanBuilder
                     if (Fits(x, y)) return new WorldPoint(x, y);
                 }
         }
+        return site;
+    }
+
+    /// <summary>
+    /// 20.4 Where in its hamlet a wonder stands: the site of the hamlet, or else the site of one
+    /// of its cells or a point around them, the first that lies in the hamlet, outside a lake and
+    /// a quarter of a hamlet or more from the spot a Prospect of the hamlet would have.
+    /// </summary>
+    private static WorldPoint WonderSpot(World world, DetailWork detail, HamletDetail hamlet, WorldPoint prospectSpot)
+    {
+        var cells = world.Cells;
+        var clear = cells.HamletSize / 4;
+        bool Fits(WorldPoint point) =>
+            cells.CellAt(point.X, point.Y).Hamlet == hamlet.Root && !detail.InLake(point.X, point.Y) && point.DistanceTo(prospectSpot) >= clear;
+
+        var site = hamlet.Shape.Site;
+        if (Fits(site)) return site;
+        var members = hamlet.Shape.Cells.Select(c => cells.Hamlets.Site(c)).ToArray();
+        foreach (var m in members)
+            if (Fits(m)) return m;
+
+        // E, S, W, N, SE, SW, NW, NE (y runs south).
+        (double X, double Y)[] directions =
+            [(1, 0), (0, 1), (-1, 0), (0, -1), (0.7, 0.7), (-0.7, 0.7), (-0.7, -0.7), (0.7, -0.7)];
+        for (var ring = 1; ring <= 3; ring++)
+            foreach (var m in members)
+                foreach (var (dx, dy) in directions)
+                {
+                    var point = new WorldPoint(m.X + dx * ring * clear, m.Y + dy * ring * clear);
+                    if (Fits(point)) return point;
+                }
         return site;
     }
 
