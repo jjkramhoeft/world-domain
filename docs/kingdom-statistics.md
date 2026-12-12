@@ -2,6 +2,8 @@
 
 Measured 2026-12-12 at generator version 1 with the default Parameter Set. What this note says about the generator was true on that date; a change of the rules changes the numbers.
 
+**Measured again after the races were rebalanced**, on the same day: a kingdom holds 7 races with 3 minorities where it held 6 with 2, Canal folk, Midlanders, Saltroad folk and Orcs are less common, and Elves, Dwarves and Catfolk more (society-generation.md section 3 and Appendix A). Everything from "Races and population" on was measured again on the same 200 kingdoms, with a tool that gave the numbers of the first measurement on the generator as it was. Geography, biomes, resources and wonders do not depend on the races and stand as first measured; that every wonder's favoured race lives in its kingdom was checked again.
+
 ## Method
 
 200 kingdoms were taken to the Peopled stage: 50 from each of the seeds `cellgen` (the default), `atlas`, `ember` and `tidewater`.
@@ -164,12 +166,12 @@ By group, the 277,813 listings are 40.4 % Food, 35.5 % Materials, 8.3 % Fuel, 7.
 
 ## Races and population
 
-Every kingdom holds exactly 6 races: 4 main races and 2 minorities. The average kingdom has 1,779 persons (median 1,678, p10 783, p90 2,970), from 31 to 4,639. The largest race holds 28 % of its kingdom on average (19 % to 36 %).
+Every kingdom holds exactly 7 races: 4 main races and 3 minorities. The average kingdom has 1,782 persons (median 1,691, p10 783, p90 3,025), from 32 to 4,523. The largest race holds 24 % of its kingdom on average (17 % to 32 %).
 
 | Measure (mean per kingdom) | cellgen | atlas | ember | tidewater | All |
 | --- | --- | --- | --- | --- | --- |
-| Persons | 1,774 | 1,760 | 1,829 | 1,753 | 1,779 |
-| Share of the largest race | 27 % | 27 % | 28 % | 29 % | 28 % |
+| Persons | 1,780 | 1,765 | 1,833 | 1,751 | 1,782 |
+| Share of the largest race | 23 % | 24 % | 24 % | 24 % | 24 % |
 
 The potential population of the Planned stage, the persons of the settlements and the persons generated at the Peopled stage are the same number in every one of the 200 kingdoms.
 
@@ -177,93 +179,99 @@ The potential population of the Planned stage, the persons of the settlements an
 
 | Race | cellgen | atlas | ember | tidewater | All |
 | --- | --- | --- | --- | --- | --- |
-| Midlanders | 21 | 21 | 12 | 20 | 74 |
-| Canal folk | 14 | 15 | 23 | 10 | 62 |
-| Saltroad folk | 5 | 7 | 10 | 7 | 29 |
-| Sunlanders | 6 | 5 | 5 | 10 | 26 |
-| Northmen | 2 | 1 | 0 | 2 | 5 |
-| Grass riders | 1 | 0 | 0 | 1 | 2 |
-| Orcs | 1 | 0 | 0 | 0 | 1 |
-| Rainkeepers | 0 | 1 | 0 | 0 | 1 |
+| Midlanders | 16 | 15 | 13 | 11 | 55 |
+| Sunlanders | 9 | 8 | 14 | 10 | 41 |
+| Saltroad folk | 5 | 7 | 10 | 11 | 33 |
+| Canal folk | 7 | 8 | 4 | 7 | 26 |
+| Northmen | 5 | 5 | 1 | 3 | 14 |
+| Rainkeepers | 2 | 3 | 1 | 3 | 9 |
+| Elves | 0 | 1 | 3 | 4 | 8 |
+| Orcs | 3 | 0 | 3 | 0 | 6 |
+| Grass riders | 2 | 0 | 0 | 1 | 3 |
+| Catfolk | 0 | 2 | 1 | 0 | 3 |
+| Dwarves | 0 | 1 | 0 | 0 | 1 |
+| Halflings | 1 | 0 | 0 | 0 | 1 |
 
 ### The 28 races
 
-Kingdoms = in how many of the 200 kingdoms the race lives; Main and Minority split that count by standing. Persons are all 355,825 persons of the sample.
+Kingdoms = in how many of the 200 kingdoms the race lives; Main and Minority split that count by standing. Persons are all 356,454 persons of the sample.
 
 | Race | Kingdoms | Main | Minority | Persons | Share of persons |
 | --- | --- | --- | --- | --- | --- |
-| Canal folk | 183 | 182 | 1 | 81,189 | 22.8 % |
-| Midlanders | 154 | 151 | 3 | 69,139 | 19.4 % |
-| Saltroad folk | 125 | 118 | 7 | 51,849 | 14.6 % |
-| Sunlanders | 127 | 120 | 7 | 46,273 | 13.0 % |
-| Rainkeepers | 89 | 82 | 7 | 25,468 | 7.2 % |
-| Orcs | 74 | 58 | 16 | 22,897 | 6.4 % |
-| Northmen | 60 | 45 | 15 | 14,670 | 4.1 % |
-| Halflings | 34 | 18 | 16 | 8,284 | 2.3 % |
-| Grass riders | 41 | 22 | 19 | 7,463 | 2.1 % |
-| Elves | 21 | 2 | 19 | 2,789 | 0.8 % |
-| Catfolk | 17 | 0 | 17 | 2,611 | 0.7 % |
-| Gnomes | 17 | 0 | 17 | 2,172 | 0.6 % |
-| Noonfolk | 20 | 0 | 20 | 2,036 | 0.6 % |
-| Stillfaces | 19 | 0 | 19 | 1,707 | 0.5 % |
-| Duskreaders | 18 | 0 | 18 | 1,680 | 0.5 % |
-| Lanternkin | 18 | 0 | 18 | 1,657 | 0.5 % |
-| Brinefolk | 19 | 0 | 19 | 1,565 | 0.4 % |
-| Amberbloods | 17 | 0 | 17 | 1,467 | 0.4 % |
-| Widegaze | 16 | 0 | 16 | 1,388 | 0.4 % |
-| Swiftborn | 15 | 0 | 15 | 1,346 | 0.4 % |
-| Flinchless | 16 | 0 | 16 | 1,331 | 0.4 % |
-| Dwarves | 15 | 0 | 15 | 1,169 | 0.3 % |
-| Twofold | 15 | 2 | 13 | 1,150 | 0.3 % |
-| Boughwalkers | 15 | 0 | 15 | 1,075 | 0.3 % |
-| Hoarkin | 14 | 0 | 14 | 966 | 0.3 % |
-| Bitterbloods | 15 | 0 | 15 | 880 | 0.2 % |
-| Hearthbloods | 13 | 0 | 13 | 849 | 0.2 % |
-| Shoalfolk | 13 | 0 | 13 | 755 | 0.2 % |
+| Canal folk | 139 | 128 | 11 | 49,169 | 13.8 % |
+| Midlanders | 127 | 119 | 8 | 48,221 | 13.5 % |
+| Sunlanders | 126 | 116 | 10 | 44,831 | 12.6 % |
+| Saltroad folk | 106 | 91 | 15 | 38,598 | 10.8 % |
+| Rainkeepers | 106 | 97 | 9 | 32,088 | 9.0 % |
+| Elves | 81 | 60 | 21 | 23,141 | 6.5 % |
+| Catfolk | 69 | 46 | 23 | 19,455 | 5.5 % |
+| Orcs | 55 | 29 | 26 | 16,402 | 4.6 % |
+| Northmen | 62 | 40 | 22 | 15,142 | 4.2 % |
+| Halflings | 47 | 17 | 30 | 12,532 | 3.5 % |
+| Grass riders | 50 | 28 | 22 | 11,373 | 3.2 % |
+| Dwarves | 52 | 29 | 23 | 10,784 | 3.0 % |
+| Gnomes | 28 | 0 | 28 | 4,783 | 1.3 % |
+| Stillfaces | 31 | 0 | 31 | 3,185 | 0.9 % |
+| Noonfolk | 26 | 0 | 26 | 2,813 | 0.8 % |
+| Swiftborn | 25 | 0 | 25 | 2,652 | 0.7 % |
+| Duskreaders | 29 | 0 | 29 | 2,568 | 0.7 % |
+| Widegaze | 23 | 0 | 23 | 2,391 | 0.7 % |
+| Brinefolk | 22 | 0 | 22 | 2,236 | 0.6 % |
+| Amberbloods | 25 | 0 | 25 | 2,095 | 0.6 % |
+| Flinchless | 24 | 0 | 24 | 2,000 | 0.6 % |
+| Twofold | 22 | 0 | 22 | 1,932 | 0.5 % |
+| Lanternkin | 23 | 0 | 23 | 1,866 | 0.5 % |
+| Bitterbloods | 20 | 0 | 20 | 1,413 | 0.4 % |
+| Hearthbloods | 21 | 0 | 21 | 1,290 | 0.4 % |
+| Boughwalkers | 22 | 0 | 22 | 1,274 | 0.4 % |
+| Shoalfolk | 19 | 0 | 19 | 1,113 | 0.3 % |
+| Hoarkin | 20 | 0 | 20 | 1,107 | 0.3 % |
 
-Nine races make 92 % of all persons. The other 19 live in 13 to 21 kingdoms each, nearly always as a minority; only Elves and Twofold are ever a main race (twice each).
+The seven human races hold 67.2 % of the persons, the five classic races 19.0 % and the sixteen new races 13.9 %; before the rebalance it was 83.2 %, 10.5 % and 6.3 %. 157 of the 200 kingdoms have a main race that is not human, where 76 had one. Twelve races are a main race somewhere and hold 90 % of all persons. The other 16 live in 19 to 31 kingdoms each, always as a minority.
 
 ## Factions
 
-A kingdom has 2.8 factions on average (1 to 6): the ruling faction, an opposition in 44.5 % of kingdoms and 1.3 lesser factions. The ruling faction holds a grip of 0.55 (p10 0.34, p90 0.76).
+A kingdom has 2.8 factions on average (1 to 6): the ruling faction, an opposition in 47.5 % of kingdoms and 1.3 lesser factions. The ruling faction holds a grip of 0.53 (p10 0.33, p90 0.75).
 
 | Measure | cellgen | atlas | ember | tidewater | All |
 | --- | --- | --- | --- | --- | --- |
-| Factions per kingdom | 2.92 | 2.84 | 2.70 | 2.60 | 2.77 |
-| Lesser factions per kingdom | 1.32 | 1.40 | 1.26 | 1.30 | 1.32 |
-| Kingdoms with an opposition | 30 | 22 | 22 | 15 | 89 (44.5 %) |
-| Grip of the ruling faction | 0.52 | 0.52 | 0.54 | 0.60 | 0.55 |
+| Factions per kingdom | 2.86 | 2.98 | 2.68 | 2.76 | 2.82 |
+| Lesser factions per kingdom | 1.30 | 1.46 | 1.26 | 1.36 | 1.35 |
+| Kingdoms with an opposition | 28 | 26 | 21 | 20 | 95 (47.5 %) |
+| Grip of the ruling faction | 0.51 | 0.50 | 0.55 | 0.57 | 0.53 |
 | Fit of a lesser faction | 0.86 | 0.86 | 0.88 | 0.87 | 0.87 |
 
-Tidewater has the fewest oppositions (15 of 50) and the firmest grip (0.60): the two go together, since an opposition rises with the tension of a kingdom and the grip is 1 − the tension.
+Tidewater has the fewest oppositions (20 of 50) and the firmest grip (0.57): the two go together, since an opposition rises with the tension of a kingdom and the grip is 1 − the tension.
 
 ### Type of faction by role
 
 | Type | Ruling | Opposition | Lesser |
 | --- | --- | --- | --- |
-| Family | 88 (44.0 %) | 33 (37.1 %) | 3 (1.1 %) |
-| Place | 35 (17.5 %) | 16 (18.0 %) | 9 (3.4 %) |
-| Belief | 30 (15.0 %) | 12 (13.5 %) | 26 (9.8 %) |
-| Race | 24 (12.0 %) | 12 (13.5 %) | 38 (14.4 %) |
-| Vocation | 19 (9.5 %) | 15 (16.9 %) | 177 (67.0 %) |
-| Magic | 4 (2.0 %) | 1 (1.1 %) | 11 (4.2 %) |
-| **Total** | 200 | 89 | 264 |
+| Family | 77 (38.5 %) | 20 (21.1 %) | 3 (1.1 %) |
+| Race | 47 (23.5 %) | 21 (22.1 %) | 50 (18.6 %) |
+| Place | 33 (16.5 %) | 29 (30.5 %) | 6 (2.2 %) |
+| Belief | 29 (14.5 %) | 12 (12.6 %) | 26 (9.7 %) |
+| Vocation | 9 (4.5 %) | 13 (13.7 %) | 172 (63.9 %) |
+| Magic | 5 (2.5 %) | 0 | 12 (4.5 %) |
+| **Total** | 200 | 95 | 269 |
+
+Before the races were rebalanced, 24 ruling factions were of the type Race and 19 of the type Vocation: Elves, Dwarves and Orcs form a group of their race first, the Canal folk a group of a vocation.
 
 ### Forms
 
-- **Ruling (200):** Crown 88, Temple state 30, Commune 21, Merchant republic 19, Free city 14, Horde 13, Clan 7, Hold 4, Magocracy 4.
-- **Opposition (89):** House 33, Guild 15, Free city 9, Order 7, Commune 7, Horde 6, Sect 5, Clan 4, Hold 2, Cabal 1.
-- **Lesser (264):** Guild 177, Enclave 38, Order 26, Circle 11, Chartered town 9, House 3.
-- **Kinds of lesser faction:** enclave 38, merchants 31, order 26, clothiers 26, salters 20, mariners 19, free company 16, victuallers 14, smiths 11, circle 11, chartered town 9, apothecaries 8, thieves 8, foresters 7, miners 5, goldsmiths 5, caravaneers 4, great house 3, builders 2, drovers 1.
-- **What an opposition stands on (89):** Contest 58 (65 %), Rough land 17, Rival seat 7, Poor land 5, Precious finds 2.
+- **Ruling (200):** Crown 77, Temple state 29, Commune 21, Horde 18, Clan 17, Free city 12, Hold 12, Merchant republic 9, Magocracy 5.
+- **Opposition (95):** House 20, Commune 18, Guild 13, Clan 11, Free city 11, Sect 9, Horde 6, Hold 4, Order 3.
+- **Lesser (269):** Guild 172, Enclave 50, Order 26, Circle 12, Chartered town 6, House 3.
+- **Kinds of lesser faction:** enclave 50, merchants 30, order 26, clothiers 26, mariners 18, free company 18, salters 17, victuallers 14, circle 12, smiths 10, apothecaries 7, thieves 7, foresters 7, chartered town 6, goldsmiths 6, miners 4, caravaneers 4, great house 3, builders 2, drovers 2.
+- **What an opposition stands on (95):** Contest 67 (71 %), Rough land 14, Rival seat 9, Poor land 3, Precious finds 2.
 
 ### Lead race
 
-The 553 factions are led by Midlanders 121 (21.9 %), Canal folk 108 (19.5 %), Saltroad folk 77 (13.9 %), Sunlanders 57 (10.3 %), Orcs 35, Rainkeepers 28, Elves 18, Northmen 18, Grass riders 17, Halflings 11, Dwarves 8, and 1 to 7 each for 16 other races. One race, Swiftborn, leads no faction in the sample.
+The 564 factions are led by Midlanders 88 (15.6 %), Saltroad folk 62 (11.0 %), Sunlanders 57 (10.1 %), Canal folk 54 (9.6 %), Orcs 41, Rainkeepers 40, Elves 29, Dwarves 28, Grass riders 25, Catfolk 23, Northmen 20, Gnomes 16, Halflings 16, Lanternkin 11, Brinefolk 8, and 1 to 5 each for the 13 other races. Every race leads a faction in the sample. A human race leads 346 of them (61 %); before the rebalance it was 426 of 553 (77 %).
 
 ### Households of the factions
 
-Only 1,106 of the 111,027 households (1.0 %) belong to a faction. They are Rich (46 %), Comfortable (38 %) or Common (15 %), never Poor or Destitute.
+Only 1,128 of the 111,092 households (1.0 %) belong to a faction. They are Rich (46 %), Comfortable (39 %) or Common (15 %), never Poor or Destitute.
 
 ## Settlements and travel network
 
@@ -271,23 +279,23 @@ The average kingdom has 37 settlements: 3.0 cities, 9.3 towns and 24.7 villages.
 
 | Measure (mean per kingdom) | cellgen | atlas | ember | tidewater | All | p10 – p90 | Min – max |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Prospects | 44.6 | 44.1 | 44.7 | 43.5 | 44.2 | 31 – 60 | 2 – 82 |
-| Settlements | 37.3 | 36.4 | 37.5 | 36.6 | 36.9 | 18 – 58 | 2 – 82 |
-| Cities | 3.00 | 2.88 | 3.14 | 2.92 | 2.98 | 2 – 4 | 1 – 5 |
-| Towns | 9.58 | 9.12 | 9.12 | 9.32 | 9.29 | 4 – 14 | 0 – 17 |
-| Villages | 24.7 | 24.4 | 25.2 | 24.3 | 24.7 | 11 – 40 | 1 – 62 |
-| Persons of the capital | 327 | 321 | 325 | 318 | 323 | 161 – 489 | 10 – 742 |
+| Prospects | 44.7 | 44.0 | 44.7 | 43.5 | 44.2 | 31 – 60 | 2 – 80 |
+| Settlements | 37.4 | 36.3 | 37.5 | 36.5 | 36.9 | 18 – 58 | 2 – 80 |
+| Cities | 3.00 | 2.92 | 3.12 | 2.98 | 3.01 | 2 – 4 | 1 – 5 |
+| Towns | 9.58 | 9.08 | 9.14 | 9.26 | 9.27 | 4 – 14 | 0 – 17 |
+| Villages | 24.8 | 24.3 | 25.3 | 24.3 | 24.7 | 11 – 40 | 1 – 60 |
+| Persons of the capital | 328 | 320 | 326 | 314 | 322 | 161 – 495 | 11 – 724 |
 | Routes | 25.9 | 24.9 | 25.3 | 25.7 | 25.5 | 11 – 40 | 1 – 53 |
 
 ### Size of a settlement
 
 | Kind | Settlements | Mean persons | Median | p10 – p90 | Min – max | Races living in it (mean) |
 | --- | --- | --- | --- | --- | --- | --- |
-| City | 597 | 199 | 160 | 80 – 377 | 10 – 742 | 4.9 of 5 |
-| Town | 1,857 | 63 | 56 | 31 – 107 | 13 – 245 | 4.0 of 4 |
-| Village | 4,934 | 24 | 22 | 12 – 39 | 1 – 133 | 3.0 of 3 |
+| City | 601 | 198 | 157 | 79 – 373 | 11 – 724 | 4.9 of 5 |
+| Town | 1,853 | 64 | 56 | 30 – 108 | 13 – 245 | 4.0 of 4 |
+| Village | 4,935 | 24 | 22 | 11 – 40 | 1 – 137 | 2.9 of 3 |
 
-A Prospect for a city lists 5 races, one for a town 4 and one for a village 3, in every case. The 597 cities include the 200 capitals, which are cities whatever their Prospect was for: 556 Prospects for cities are on show, so 41 capitals stand on a Prospect for a town.
+A Prospect for a city lists 5 races, one for a town 4 and one for a village 3, in every case, though a kingdom now holds 7. The 601 cities include the 200 capitals, which are cities whatever their Prospect was for: 556 Prospects for cities are on show, so 45 capitals stand on a Prospect for a town.
 
 ### Prospects
 
@@ -295,9 +303,9 @@ A Prospect for a city lists 5 races, one for a town 4 and one for a village 3, i
 | --- | --- | --- | --- |
 | City | 556 | 122 | 72.0 |
 | Town | 1,898 | 1,333 | 67.8 |
-| Village | 4,934 | 0 | — |
+| Village | 4,935 | 0 | — |
 
-Of the Prospects on show, 39 % of cities are Rich, 47 % Average and 13 % Poor; towns are 18 % Rich, 56 % Average and 26 % Poor; villages 12 % Rich, 37 % Average and 51 % Poor.
+Of the Prospects on show, 39 % of cities are Rich, 47 % Average and 13 % Poor; towns are 18 % Rich, 56 % Average and 26 % Poor; villages 12 % Rich, 37 % Average and 51 % Poor. The Prospects for cities and towns have the counts, the scores and the classes they had before the rebalance. There is one more village.
 
 ### Routes
 
@@ -307,34 +315,34 @@ Of the Prospects on show, 39 % of cities are Rich, 47 % Average and 13 % Poor; t
 | River route | 1,052 | 20.7 % | 30.2 | 28.0 | 23 – 41 |
 | Sea lane | 749 | 14.7 % | 41.7 | 40.9 | 29 – 55 |
 
-24.3 % of the 5,094 routes a kingdom decides run to another kingdom. The dearest road costs 569, the dearest river route 67.
+24.3 % of the 5,094 routes a kingdom decides run to another kingdom. The dearest road costs 569, the dearest river route 67. The routes have the counts and the costs they had before the rebalance.
 
 ## Households and persons
 
-The 200 kingdoms hold 111,027 households and 355,825 persons: 555 households of 3.2 persons each in the average kingdom. A household is a family of 3.05 and 0.15 servants; only Comfortable (0.47) and Rich (1.93) households keep servants.
+The 200 kingdoms hold 111,092 households and 356,454 persons: 555 households of 3.2 persons each in the average kingdom. A household is a family of 3.05 and 0.15 servants; only Comfortable (0.47) and Rich (1.94) households keep servants.
 
 | Measure | cellgen | atlas | ember | tidewater | All | p10 – p90 | Min – max |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Households per kingdom | 556 | 546 | 571 | 548 | 555 | 249 – 923 | 12 – 1,443 |
-| Persons per household | 3.19 | 3.23 | 3.20 | 3.20 | 3.20 | 1 – 6 | 1 – 11 |
-| Family per household | 3.04 | 3.07 | 3.05 | 3.04 | 3.05 | 1 – 5 | 1 – 8 |
-| Age of the head | 42.5 | 42.7 | 42.5 | 42.5 | 42.5 | 24 – 61 | 20 – 65 |
-| Age of a person | 33.2 | 33.4 | 33.3 | 33.3 | 33.3 | 5 – 60 | 0 – 90 |
+| Households per kingdom | 555 | 547 | 572 | 547 | 555 | 248 – 923 | 12 – 1,412 |
+| Persons per household | 3.21 | 3.23 | 3.20 | 3.20 | 3.21 | 1 – 6 | 1 – 11 |
+| Family per household | 3.05 | 3.07 | 3.05 | 3.05 | 3.05 | 1 – 5 | 1 – 8 |
+| Age of the head | 42.5 | 42.7 | 42.5 | 42.6 | 42.6 | 24 – 61 | 20 – 65 |
+| Age of a person | 33.3 | 33.4 | 33.2 | 33.3 | 33.3 | 5 – 60 | 0 – 90 |
 
-- **Head of the household:** male in 74.3 %, female in 25.7 %.
-- **Branches of a house:** 124 households (0.1 %).
+- **Head of the household:** male in 74.2 %, female in 25.8 %.
+- **Branches of a house:** 100 households (0.1 %).
 - **Family size by wealth:** 3.0 to 3.2 at every level; wealth changes the servants, not the family.
 
 ### Wealth
 
 | Wealth | All households | In a city | In a town | In a village | Servants (mean) |
 | --- | --- | --- | --- | --- | --- |
-| Rich | 3.8 % | 8.0 % | 3.2 % | 1.0 % | 1.93 |
+| Rich | 3.8 % | 7.9 % | 3.2 % | 1.0 % | 1.94 |
 | Comfortable | 17.2 % | 22.5 % | 19.8 % | 10.6 % | 0.47 |
-| Common | 41.9 % | 30.8 % | 38.3 % | 53.8 % | 0 |
-| Poor | 29.3 % | 25.7 % | 29.0 % | 32.4 % | 0 |
+| Common | 41.9 % | 30.9 % | 38.4 % | 53.8 % | 0 |
+| Poor | 29.3 % | 25.8 % | 28.9 % | 32.4 % | 0 |
 | Destitute | 7.9 % | 13.0 % | 9.7 % | 2.2 % | 0 |
-| **Households** | 111,027 | 33,415 | 36,121 | 41,491 | |
+| **Households** | 111,092 | 33,475 | 36,145 | 41,472 | |
 
 Cities spread wealth widest: they hold 8 times the share of Rich households of a village and 6 times its share of Destitute ones.
 
@@ -342,125 +350,127 @@ Cities spread wealth widest: they hold 8 times the share of Rich households of a
 
 | Role | Persons | Share |
 | --- | --- | --- |
-| Child | 120,487 | 33.9 % |
-| Head | 111,027 | 31.2 % |
-| Spouse | 67,352 | 18.9 % |
-| Sibling | 20,015 | 5.6 % |
-| Parent | 19,834 | 5.6 % |
-| Servant | 17,110 | 4.8 % |
+| Child | 120,800 | 33.9 % |
+| Head | 111,092 | 31.2 % |
+| Spouse | 67,299 | 18.9 % |
+| Sibling | 20,080 | 5.6 % |
+| Parent | 20,012 | 5.6 % |
+| Servant | 17,171 | 4.8 % |
 
 - **Sex:** 52.0 % male, 48.0 % female.
-- **Married:** 39.1 % have a spouse in the household.
-- **Age by race:** the mean age lies between 32.6 (Catfolk) and 35.5 (Flinchless) for every race; the oldest person is 90.
+- **Married:** 39.0 % have a spouse in the household.
+- **Age by race:** the mean age lies between 32.7 (Boughwalkers) and 34.3 (Stillfaces) for every race; the oldest person is 90.
 
 | Life stage | Ages | Persons | Share |
 | --- | --- | --- | --- |
-| Infant | 0 – 1 | 15,488 | 4.4 % |
-| Toddler | 2 – 4 | 17,343 | 4.9 % |
-| Child | 5 – 12 | 33,762 | 9.5 % |
-| Teenager | 13 – 17 | 21,014 | 5.9 % |
-| Young | 18 – 29 | 72,949 | 20.5 % |
-| Adult | 30 – 44 | 85,335 | 24.0 % |
-| Middle-aged | 45 – 59 | 71,176 | 20.0 % |
-| Senior | 60 – 74 | 30,467 | 8.6 % |
-| Very old | 75 + | 8,291 | 2.3 % |
+| Infant | 0 – 1 | 15,402 | 4.3 % |
+| Toddler | 2 – 4 | 17,336 | 4.9 % |
+| Child | 5 – 12 | 33,849 | 9.5 % |
+| Teenager | 13 – 17 | 21,263 | 6.0 % |
+| Young | 18 – 29 | 72,964 | 20.5 % |
+| Adult | 30 – 44 | 85,326 | 23.9 % |
+| Middle-aged | 45 – 59 | 71,425 | 20.0 % |
+| Senior | 60 – 74 | 30,688 | 8.6 % |
+| Very old | 75 + | 8,201 | 2.3 % |
 
 ### Vocations
 
-286,465 persons (80.5 %) have a vocation; the other 69,360 are all children. All 51 vocations appear.
+287,002 persons (80.5 %) have a vocation; the other 69,452 are all children. All 51 vocations appear.
 
 | Sector | Persons | Share of vocations |
 | --- | --- | --- |
-| Land and water | 65,002 | 22.7 % |
-| Margins | 64,602 | 22.6 % |
-| Service | 56,821 | 19.8 % |
-| Processing | 34,753 | 12.1 % |
-| Craft | 18,394 | 6.4 % |
-| Trade and transport | 15,278 | 5.3 % |
-| Faith and learning | 14,591 | 5.1 % |
-| Governance and war | 14,497 | 5.1 % |
-| Supernatural | 2,527 | 0.9 % |
+| Land and water | 65,254 | 22.7 % |
+| Margins | 65,109 | 22.7 % |
+| Service | 56,870 | 19.8 % |
+| Processing | 34,768 | 12.1 % |
+| Craft | 18,327 | 6.4 % |
+| Trade and transport | 15,181 | 5.3 % |
+| Governance and war | 14,512 | 5.1 % |
+| Faith and learning | 14,502 | 5.1 % |
+| Supernatural | 2,479 | 0.9 % |
 
-- **Most common:** Servant 16.9 %, Labourer 15.3 %, Farmer 15.1 %, Weaver 5.4 %, Beggar 4.9 %, Priest 4.5 %, Herder 3.5 %, Brewer 3.2 %, Soldier 2.1 %, Shopkeeper 1.9 %.
-- **Rarest:** Artificer 16, Mage 34, Glassmaker 93, Artist 100, Alchemist 122, Scholar 168, Jeweller 186 persons in all 200 kingdoms.
-- **Servant as a vocation:** 48,386 persons follow the vocation Servant, almost 3 times the 17,110 who hold the role of servant in a household.
+- **Most common:** Servant 16.8 %, Labourer 15.4 %, Farmer 15.2 %, Weaver 5.4 %, Beggar 4.8 %, Priest 4.4 %, Herder 3.4 %, Brewer 3.3 %, Soldier 2.0 %, Shopkeeper 1.8 %.
+- **Rarest:** Artificer 5, Mage 29, Glassmaker 102, Artist 119, Alchemist 126, Jeweller 195, Scholar 198 persons in all 200 kingdoms.
+- **Servant as a vocation:** 48,334 persons follow the vocation Servant, almost 3 times the 17,171 who hold the role of servant in a household.
 
 ### Looks
 
-Every person has a hairstyle and an outfit. A person wears 0.61 accessories on average (0 to 3). The commonest hair colours a picture shows are Black (42 %), Greying dark (14 %), Iron grey (9 %), Dark brown (8 %), White (6 %) and Soft black (5 %).
+Every person has a hairstyle and an outfit. A person wears 0.59 accessories on average (0 to 3). The commonest hair colours a picture shows are Black (37 %), Greying dark (13 %), Dark brown (10 %), Iron grey (8 %), White (5 %) and Soft black (5 %). Black was 42 % before the rebalance.
 
 ## Person stats
 
-The grown persons (268,218 of 18 and older) average 7.2 over the ten abilities, against the 7 the rules aim at for a grown person of a human race. Endurance (7.7) and Might (7.5) run highest, Agility (6.6) lowest. A person's vocation shows: its main ability stands 1.5 above the person's own mean of the ten.
+The grown persons (268,604 of 18 and older) average 7.2 over the ten abilities, against the 7 the rules aim at for a grown person of a human race. Endurance (7.8) and Insight (7.6) run highest, Agility (6.7) lowest. A person's vocation shows: its main ability stands 1.5 above the person's own mean of the ten.
 
 ### Abilities of grown persons
 
 | Ability | All | Human races | Other races | p10 – p90 | Max |
 | --- | --- | --- | --- | --- | --- |
-| Endurance | 7.74 | 7.62 | 8.32 | 5 – 11 | 17 |
-| Might | 7.54 | 7.45 | 7.99 | 5 – 11 | 18 |
-| Insight | 7.45 | 7.40 | 7.72 | 5 – 10 | 18 |
-| Attunement | 7.33 | 7.28 | 7.54 | 5 – 10 | 16 |
-| Presence | 7.23 | 7.23 | 7.18 | 5 – 10 | 15 |
-| Wits | 7.18 | 7.15 | 7.30 | 4 – 10 | 16 |
-| Magic | 7.06 | 7.06 | 7.07 | 4 – 10 | 15 |
-| Beauty | 6.99 | 6.98 | 7.05 | 4 – 10 | 15 |
-| Dexterity | 6.82 | 6.83 | 6.79 | 4 – 10 | 17 |
-| Agility | 6.62 | 6.58 | 6.82 | 4 – 9 | 16 |
+| Endurance | 7.79 | 7.62 | 8.14 | 5 – 11 | 17 |
+| Insight | 7.58 | 7.40 | 7.94 | 5 – 11 | 17 |
+| Attunement | 7.45 | 7.29 | 7.80 | 5 – 10 | 17 |
+| Might | 7.41 | 7.45 | 7.34 | 5 – 11 | 18 |
+| Wits | 7.26 | 7.15 | 7.46 | 5 – 10 | 17 |
+| Presence | 7.22 | 7.24 | 7.17 | 5 – 10 | 15 |
+| Magic | 7.06 | 7.06 | 7.05 | 4 – 10 | 15 |
+| Beauty | 7.06 | 6.99 | 7.19 | 4 – 10 | 15 |
+| Dexterity | 6.95 | 6.83 | 7.19 | 4 – 10 | 17 |
+| Agility | 6.68 | 6.57 | 6.88 | 4 – 9 | 17 |
 
-Human races: 222,702 grown persons, other races 45,516. The four seeds agree to within 0.04 on every ability. The lowest value is 1 for every ability; no grown person reaches 19 or 20.
+Human races: 180,102 grown persons, other races 88,502, where it was 222,702 and 45,516 before the rebalance. The human column is what it was. The other races are another mix: Orcs were the largest of them (17,210 of the 45,516) and are now third after Elves and Catfolk, so their Might fell from 7.99 to 7.34 and their Dexterity rose from 6.79 to 7.19. The four seeds agree to within 0.13 on every ability. The lowest value is 1 for every ability; no grown person reaches 19 or 20.
 
 ### Facets and convictions
 
-The ten facets centre on 50 (49.3 Greed to 51.2 Honesty) with p10 – p90 of 30 – 70. The convictions lean, on the scale of −50 to 50:
+Of the grown persons. The ten facets centre on 50 (49.2 Temper to 52.6 Honesty) with p10 – p90 of about 30 – 70. The convictions lean, on the scale of −50 to 50:
 
 | Conviction | Mean | p10 – p90 | Spread between seeds |
 | --- | --- | --- | --- |
-| Family | 9.9 | −17 – 37 | 9.8 – 10.1 |
-| Tradition | 9.2 | −18 – 37 | 8.8 – 9.8 |
-| Knowledge | 6.3 | −22 – 35 | 6.1 – 6.8 |
-| Faith | 4.4 | −22 – 32 | 4.2 – 4.6 |
-| Law | 3.5 | −23 – 31 | 3.2 – 3.6 |
-| Wealth | 1.7 | −26 – 29 | 1.1 – 2.1 |
-| Power | 1.6 | −25 – 29 | 1.5 – 1.7 |
-| Nature | 1.1 | −25 – 28 | 1.0 – 1.4 |
-| Pleasures | 1.1 | −25 – 28 | 1.1 – 1.2 |
-| Freedom | −0.9 | −28 – 26 | −1.3 – −0.6 |
+| Tradition | 10.1 | −18 – 39 | 9.8 – 10.5 |
+| Family | 8.0 | −19 – 35 | 7.9 – 8.3 |
+| Faith | 4.7 | −23 – 32 | 4.4 – 4.8 |
+| Law | 4.5 | −23 – 32 | 4.2 – 4.7 |
+| Knowledge | 4.5 | −23 – 32 | 4.2 – 4.8 |
+| Nature | 2.6 | −24 – 30 | 2.4 – 2.7 |
+| Pleasures | 1.5 | −25 – 28 | 1.3 – 1.9 |
+| Wealth | 1.3 | −26 – 29 | 0.9 – 1.7 |
+| Power | 1.3 | −26 – 28 | 1.0 – 1.5 |
+| Freedom | −0.6 | −28 – 27 | −0.8 – −0.4 |
+
+With the other mix of races, Family fell from 10.0, Knowledge from 6.4, and Nature rose from 1.2.
 
 ### Height and weight of grown persons
 
-Grown men stand 171.8 cm on average and grown women 159.8 cm, over all races.
+Grown men stand 170.0 cm on average and grown women 158.1 cm, over all races; it was 171.8 and 159.8 before the rebalance: there are more Dwarves, Halflings and Gnomes now.
 
 | Race | Grown persons | Height (cm) | p10 – p90 | Weight (kg) | p10 – p90 |
 | --- | --- | --- | --- | --- | --- |
-| Orcs | 17,210 | 191.5 | 178 – 205 | 103.0 | 84 – 123 |
-| Elves | 2,122 | 188.8 | 175 – 202 | 73.2 | 60 – 87 |
-| Noonfolk | 1,610 | 178.7 | 166 – 191 | 69.0 | 57 – 82 |
-| Widegaze | 1,068 | 176.8 | 165 – 189 | 65.9 | 54 – 78 |
-| Flinchless | 1,045 | 175.8 | 163 – 188 | 78.0 | 63 – 94 |
-| Northmen | 11,037 | 174.1 | 162 – 187 | 76.0 | 62 – 91 |
-| Sunlanders | 34,801 | 170.3 | 158 – 182 | 65.4 | 53 – 78 |
-| Saltroad folk | 38,892 | 169.2 | 157 – 181 | 61.8 | 50 – 74 |
-| Midlanders | 52,121 | 167.3 | 155 – 179 | 66.0 | 54 – 79 |
-| Catfolk | 1,944 | 166.5 | 155 – 178 | 61.3 | 50 – 73 |
-| Hearthbloods | 657 | 166.3 | 154 – 179 | 77.5 | 64 – 93 |
-| Amberbloods | 1,125 | 166.2 | 155 – 178 | 71.1 | 58 – 85 |
-| Bitterbloods | 704 | 164.8 | 153 – 176 | 58.3 | 48 – 70 |
-| Shoalfolk | 582 | 164.7 | 154 – 176 | 63.1 | 52 – 75 |
-| Stillfaces | 1,319 | 164.5 | 153 – 177 | 67.7 | 55 – 82 |
-| Twofold | 883 | 164.4 | 153 – 176 | 59.8 | 49 – 71 |
-| Brinefolk | 1,208 | 164.3 | 153 – 176 | 57.0 | 46 – 69 |
-| Canal folk | 61,016 | 163.5 | 152 – 175 | 59.0 | 48 – 70 |
-| Grass riders | 5,655 | 161.5 | 150 – 173 | 65.4 | 53 – 78 |
-| Rainkeepers | 19,180 | 161.4 | 150 – 173 | 56.2 | 46 – 67 |
-| Boughwalkers | 849 | 159.2 | 148 – 170 | 49.2 | 40 – 59 |
-| Duskreaders | 1,274 | 158.9 | 148 – 170 | 51.9 | 42 – 63 |
-| Lanternkin | 1,266 | 157.9 | 146 – 170 | 50.0 | 41 – 60 |
-| Hoarkin | 729 | 156.6 | 146 – 168 | 66.3 | 54 – 79 |
-| Swiftborn | 1,044 | 150.0 | 139 – 161 | 47.3 | 38 – 56 |
-| Dwarves | 899 | 125.3 | 116 – 135 | 59.9 | 49 – 71 |
-| Halflings | 6,274 | 96.7 | 90 – 104 | 25.3 | 21 – 30 |
-| Gnomes | 1,704 | 88.9 | 82 – 95 | 16.7 | 14 – 20 |
+| Orcs | 12,337 | 191.5 | 178 – 205 | 103.1 | 84 – 123 |
+| Elves | 17,508 | 188.6 | 175 – 202 | 73.1 | 60 – 87 |
+| Noonfolk | 2,118 | 178.7 | 166 – 192 | 68.7 | 56 – 82 |
+| Widegaze | 1,840 | 177.0 | 165 – 189 | 65.8 | 54 – 78 |
+| Flinchless | 1,552 | 175.8 | 163 – 188 | 77.5 | 63 – 93 |
+| Northmen | 11,289 | 174.1 | 162 – 186 | 76.0 | 62 – 91 |
+| Sunlanders | 33,790 | 170.3 | 158 – 182 | 65.4 | 53 – 78 |
+| Saltroad folk | 28,828 | 169.3 | 157 – 181 | 61.8 | 50 – 74 |
+| Midlanders | 36,387 | 167.4 | 156 – 180 | 66.0 | 54 – 79 |
+| Catfolk | 14,642 | 166.4 | 155 – 178 | 61.2 | 50 – 73 |
+| Amberbloods | 1,596 | 166.4 | 154 – 178 | 70.9 | 58 – 85 |
+| Hearthbloods | 974 | 165.8 | 154 – 178 | 77.7 | 63 – 92 |
+| Twofold | 1,457 | 164.7 | 153 – 176 | 59.8 | 49 – 71 |
+| Bitterbloods | 1,074 | 164.7 | 153 – 176 | 58.4 | 48 – 70 |
+| Brinefolk | 1,705 | 164.5 | 152 – 176 | 57.1 | 46 – 69 |
+| Stillfaces | 2,444 | 164.4 | 153 – 176 | 67.5 | 55 – 81 |
+| Shoalfolk | 854 | 164.3 | 153 – 176 | 62.3 | 51 – 76 |
+| Canal folk | 37,082 | 163.4 | 152 – 175 | 59.0 | 48 – 71 |
+| Rainkeepers | 24,238 | 161.6 | 150 – 173 | 56.3 | 46 – 67 |
+| Grass riders | 8,488 | 161.5 | 150 – 173 | 65.6 | 53 – 78 |
+| Boughwalkers | 949 | 159.7 | 148 – 171 | 50.1 | 41 – 60 |
+| Duskreaders | 1,968 | 158.6 | 147 – 170 | 51.9 | 42 – 62 |
+| Lanternkin | 1,415 | 157.9 | 147 – 169 | 50.1 | 41 – 60 |
+| Hoarkin | 848 | 156.6 | 145 – 168 | 66.4 | 54 – 80 |
+| Swiftborn | 1,991 | 150.0 | 140 – 161 | 47.3 | 39 – 57 |
+| Dwarves | 8,186 | 125.7 | 117 – 135 | 60.1 | 49 – 72 |
+| Halflings | 9,470 | 96.8 | 90 – 104 | 25.3 | 21 – 30 |
+| Gnomes | 3,574 | 88.9 | 83 – 95 | 16.6 | 14 – 20 |
 
 ## Differences between seeds and observations
 
@@ -471,12 +481,12 @@ The four seeds give the same world in aggregate: kingdom size, settlements, hous
 | Measure | cellgen | atlas | ember | tidewater | Spread |
 | --- | --- | --- | --- | --- | --- |
 | Kingdoms with a wonder (of 50) | 24 | 22 | 30 | 31 | 22 – 31 |
-| Kingdoms with an opposition (of 50) | 30 | 22 | 22 | 15 | 15 – 30 |
+| Kingdoms with an opposition (of 50) | 28 | 26 | 21 | 20 | 20 – 28 |
 | Mean height of land (m) | 222 | 210 | 190 | 190 | +17 % |
 | Highest hamlet (m, mean per kingdom) | 1005 | 945 | 839 | 846 | +20 % |
-| Saltroad folk (persons) | 10,477 | 14,601 | 12,673 | 14,098 | +39 % |
-| Rainkeepers (persons) | 8,080 | 4,493 | 6,705 | 6,190 | +80 % |
-| Kingdoms whose largest race is Canal folk | 14 | 15 | 23 | 10 | 10 – 23 |
+| Saltroad folk (persons) | 7,988 | 10,383 | 8,272 | 11,955 | +50 % |
+| Rainkeepers (persons) | 9,003 | 7,526 | 7,692 | 7,867 | +20 % |
+| Kingdoms whose largest race is Canal folk | 7 | 8 | 4 | 7 | 4 – 8 |
 | Hamlets of Boreal forest | 915 | 891 | 742 | 710 | +29 % |
 | Hamlets of Hot desert | 834 | 770 | 973 | 894 | +26 % |
 
@@ -484,20 +494,20 @@ The four seeds give the same world in aggregate: kingdom size, settlements, hous
 
 | Seed | Kingdom | Name | Land hamlets | Settlements | Capital (persons) | Persons | Wonder |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| tidewater | K(3, 0) | Neo-Kachari | 20 | 2 | Zanlene (10) | 31 | — |
+| tidewater | K(3, 0) | Neo-Kachari | 20 | 2 | Zanlene (11) | 32 | — |
 | atlas | K(-4, -1) | British Kingdom | 19 | 5 | Kumudaghat (52) | 155 | — |
 | cellgen | K(-5, 2) | North Siam | 65 | 6 | Tsast Ordu (68) | 203 | Stone eggs |
-| cellgen | K(-2, 1) | Lodrya | 375 | 74 | Alderbrigg (641) | 4,005 | Wind gate |
-| tidewater | K(2, 1) | North Babylonia | 252 | 78 | Tamour (687) | 4,293 | Stone roses |
-| ember | K(3, -1) | Turkic Nation | 369 | 82 | Emericburg (742) | 4,639 | Booming shore |
+| cellgen | K(-2, 1) | Lodrya | 375 | 76 | Jalaghat (667) | 4,169 | Wind gate |
+| tidewater | K(2, 1) | North Babylonia | 252 | 78 | Tamour (687) | 4,294 | Stone roses |
+| ember | K(3, -1) | Turkic Kingdom | 369 | 80 | Emericburg (724) | 4,523 | Booming shore |
 
 ### Observations
 
-1. **Fixed counts.** Every kingdom has exactly 4 main races and 2 minorities, and every Prospect lists 5 races for a city, 4 for a town and 3 for a village. No kingdom varies from this.
+1. **Fixed counts.** Every kingdom has exactly 4 main races and 3 minorities, and every Prospect lists 5 races for a city, 4 for a town and 3 for a village. No kingdom varies from this.
 2. **Persons in thirds.** Cities, towns and villages each hold one third of the persons (33.3 %, 33.0 %, 33.6 %) in every seed, though villages are 67 % of the settlements.
 3. **Factions are thin.** A faction holds 1 % of the households of its kingdom; 99 % of households belong to none.
-4. **Women head a quarter of households** (25.7 %), while the sexes are near even among persons (48 % women).
-5. **Wonder races always land.** All 25 wonders that favour a race found that race in their kingdom, though the 19 rarer races live in only 6 % to 11 % of kingdoms each. That is by the rule: the favoured race takes the last minority place of its kingdom (`PopulationRules`, map-generation.md section 20.5), so a wonder brings its race with it.
-6. **Kingdom names from the real world.** The kingdom-name generator gives names such as British Kingdom, Turkic Nation, North Babylonia, North Siam and Neo-Avar Nation, built on real peoples and states.
-7. **Very small kingdoms exist.** Tidewater K(3, 0) has 31 persons in 2 settlements, with a capital of 10; atlas K(-4, -1) has 155. Both have about 20 land hamlets.
-8. **Two kinds of servant.** 48,386 persons follow the vocation Servant, but only 17,110 hold the household role of servant.
+4. **Women head a quarter of households** (25.8 %), while the sexes are near even among persons (48 % women).
+5. **Wonder races always land.** All 25 wonders that favour a race found that race in their kingdom, though the 16 rarer races live in only 10 % to 16 % of kingdoms each. That is by the rule: the favoured race takes the last minority place of its kingdom (`PopulationRules`, map-generation.md section 20.5), so a wonder brings its race with it.
+6. **Kingdom names from the real world.** The kingdom-name generator gives names such as British Kingdom, Turkic Kingdom, North Babylonia, North Siam and Neo-Avar Nation, built on real peoples and states.
+7. **Very small kingdoms exist.** Tidewater K(3, 0) has 32 persons in 2 settlements, with a capital of 11; atlas K(-4, -1) has 155. Both have about 20 land hamlets.
+8. **Two kinds of servant.** 48,334 persons follow the vocation Servant, but only 17,171 hold the household role of servant.

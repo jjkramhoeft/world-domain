@@ -47,7 +47,7 @@ public sealed class Race : StaticType<Race>
 
     public static readonly Race Midlanders = new(
         "midlanders", "Midlanders",
-        common: 5,
+        common: 3.5,
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 1,
@@ -81,7 +81,7 @@ public sealed class Race : StaticType<Race>
 
     public static readonly Race SaltroadFolk = new(
         "saltroadFolk", "Saltroad folk",
-        common: 3,
+        common: 2.5,
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdDesert] = 2,
@@ -215,7 +215,7 @@ public sealed class Race : StaticType<Race>
 
     public static readonly Race CanalFolk = new(
         "canalFolk", "Canal folk",
-        common: 5,
+        common: 3.25,
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 1,
@@ -251,7 +251,7 @@ public sealed class Race : StaticType<Race>
 
     public static readonly Race Elf = new(
         "elf", "Elves",
-        common: 2,
+        common: 4,
         habitat: new Dictionary<Biome, int>
         {
             [Biome.BorealForest] = 2,
@@ -289,7 +289,7 @@ public sealed class Race : StaticType<Race>
 
     public static readonly Race Dwarf = new(
         "dwarf", "Dwarves",
-        common: 2.3,
+        common: 7,
         habitat: new Dictionary<Biome, int>
         {
             [Biome.IceAndSnow] = 1,
@@ -407,7 +407,7 @@ public sealed class Race : StaticType<Race>
 
     public static readonly Race Orc = new(
         "orc", "Orcs",
-        common: 2,
+        common: 1.75,
         habitat: new Dictionary<Biome, int>
         {
             [Biome.Tundra] = 1,
@@ -962,7 +962,7 @@ public sealed class Race : StaticType<Race>
 
     public static readonly Race Catfolk = new(
         "catfolk", "Catfolk",
-        common: 1,
+        common: 1.8,
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 1,
@@ -1135,7 +1135,7 @@ public sealed class Race : StaticType<Race>
             throw new ArgumentException($"Race '{id}' has a habitat weight outside 0 to 3.", nameof(habitat));
         Common = common;
         Habitat = habitat.Where(kv => kv.Value != 0).ToDictionary().AsReadOnly();
-        // Rounded, so that 3 · 2.3 is 6.9 and not 6.8999999999999995.
+        // Rounded, so that a product such as 3 · 2.3 is 6.9 and not 6.8999999999999995.
         BiomeFrequency = Habitat.ToDictionary(kv => kv.Key, kv => Math.Round(common * kv.Value, 10)).AsReadOnly();
         if (FactionType.All.Any(t => !leaning.ContainsKey(t)) || leaning.Values.Any(v => v is < 0 or > 3))
             throw new ArgumentException($"Race '{id}' needs a leaning from 0 to 3 for every faction type.", nameof(leaning));

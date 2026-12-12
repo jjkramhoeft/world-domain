@@ -56,11 +56,12 @@ frequency(race, biome) = habitat(race, biome) · common(race)
 ```
 
 - `habitat` is 0 avoided, 1 tolerated, 2 good or 3 native.
-- `common` is how common the race is in the world: 3 to 5 for the human races, 2 for
-  Elves, Halflings and Orcs, 2.3 for Dwarves, 1 for Gnomes, and 1 or 0.5 for the new races.
+- `common` is how common the race is in the world: 2.5 to 4 for the human races, 4 for
+  Elves, 7 for Dwarves, who live from 200 m and up only, 2 for Halflings, 1.75 for Orcs,
+  1 for Gnomes, 1.8 for Catfolk, and 1 or 0.5 for the other new races.
 
 Follow the same scheme, so the new race compares to the others. A race with `common` 1
-that is native to a biome gets 3 there, against 15 for Midlanders in Temperate grassland.
+that is native to a biome gets 3 there, against 10.5 for Midlanders in Temperate grassland.
 
 The biomes, in the order of `Biome.All`, are: `IceAndSnow`, `Tundra`, `ColdSteppe`,
 `BorealForest`, `ColdDesert`, `TemperateGrassland`, `WoodlandAndShrubland`,
@@ -211,11 +212,11 @@ With the 28 races the only such land by the plain shares is a Volcano hamlet bel
 and the Dwarves live on the Volcano from 200 m and up. In a world with fewer races a new
 race can add persons.
 
-**Where the new race shows up.** A kingdom holds six races: its four main races and two
+**Where the new race shows up.** A kingdom holds seven races: its four main races and three
 minority races (society-generation.md section 3.3). The new race is a race of a kingdom
 where it is among the four largest by the plain shares, or where it has its turn for a
 minority place and the land feeds at least half a person of it. A race that is never among the four
-largest is in about one kingdom in ten. Elsewhere it has 0 persons.
+largest is in about one kingdom in eight. Elsewhere it has 0 persons.
 
 **The turns move.** The order of the turns and the stride of the turn pattern follow from
 the races of the list. So one more race gives other minority races to kingdoms all over

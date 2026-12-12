@@ -438,11 +438,11 @@ public sealed record PopulationParameters
 
     [Description("The most races a kingdom holds: its main races and its minority races. Only they share the potential population of the kingdom. A number at or above the number of races, with no minority races, gives every race its plain share (society §3.3).")]
     [Range(0, int.MaxValue)]
-    public int RacesPerKingdom { get; init; } = 6;
+    public int RacesPerKingdom { get; init; } = 7;
 
     [Description("How many of the races of a kingdom are minority races: the last places, which go to the race whose turn it is in the kingdom. The other places go to the main races, the largest by their plain shares. Every race has one turn per place in every 6 × 5 block of kingdoms with the default 28 races (society §3.3).")]
     [Range(0, int.MaxValue)]
-    public int MinorityRacesPerKingdom { get; init; } = 2;
+    public int MinorityRacesPerKingdom { get; init; } = 3;
 
     [Description("The most races a city holds. They are races of its kingdom: the largest around the Prospect, and a last one drawn with the minority races weighted up (society §5.1).")]
     [Range(0, int.MaxValue)]

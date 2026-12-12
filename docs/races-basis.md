@@ -23,7 +23,8 @@ the parts "Way of life" and "Factions". They are in `Race.All` and not in this d
 [adding-a-race.md](adding-a-race.md) lists what must change with the list.
 
 The biome weights are judgement. The shares they give are measured on 1,079 kingdoms (see
-Measured shares), and the weights have not been tuned afterwards.
+Measured shares). The weights have not been tuned afterwards; `common` was tuned for seven
+races on 2026-12-12.
 
 Five races of the first version of this document were left out of the list and are not
 described here: Tinefolk, Hushfolk, Longsleepers, Eyrie folk and Lineminds. The Catfolk
@@ -239,7 +240,7 @@ often live among, and the one most likely to make laws about them.
 
 **Biomes.** Native (3): Temperate grassland, Temperate broadleaf forest. Good (2):
 Woodland & shrubland, Temperate mixed forest, Temperate rain forest. Tolerated (1):
-Cold steppe, Boreal forest. Height: no modifier. Common: 5. Also wants: a river for the
+Cold steppe, Boreal forest. Height: no modifier. Common: 3.5. Also wants: a river for the
 mill and deep soil for the plough.
 
 **Vocations.** Ploughman, shepherd, miller, brewer, vintner, mason, carpenter, weaver,
@@ -307,7 +308,7 @@ the trade of the cold deserts.
 
 **Biomes.** Native (3): Hot desert, Thorn scrub. Good (2): Cold desert, Woodland &
 shrubland, Savanna. Tolerated (1): Temperate grassland, Tropical dry forest. Height: no
-modifier. Common: 3. Also wants: a river or a well in the desert, and a place on a
+modifier. Common: 2.5. Also wants: a river or a well in the desert, and a place on a
 trade route.
 
 **Vocations.** Caravan master, guide, camel breeder, well digger, date gardener,
@@ -596,7 +597,7 @@ category, and tax each accordingly.
 **Biomes.** Native (3): Temperate broadleaf forest, Temperate rain forest. Good (2):
 Temperate grassland, Temperate mixed forest, Tropical dry forest. Tolerated (1): Cold
 steppe, Woodland & shrubland, Tropical rain forest, Mangrove. Height: no modifier.
-Common: 5. Also wants: a river plain. They are the race that most wants flat land by a
+Common: 3.25. Also wants: a river plain. They are the race that most wants flat land by a
 large river.
 
 **Vocations.** Paddy farmer, silk grower, tea grower, potter, canal engineer, boatman,
@@ -680,7 +681,7 @@ quite trust it.
 **Biomes.** Native (3): Temperate mixed forest, Temperate broadleaf forest, Temperate
 rain forest. Good (2): Boreal forest, Tropical rain forest. Tolerated (1): Temperate
 grassland, Woodland & shrubland, Tropical dry forest. Height: `(200, 1), (200, 0)`, only
-below 200 m. Common: 2. Also wants: old forest far from towns, and a high Supernatural
+below 200 m. Common: 4. Also wants: old forest far from towns, and a high Supernatural
 value.
 
 **Vocations.** Forester, tree shaper, bowyer, archer, ranger of the forest edge,
@@ -747,7 +748,7 @@ and hire out to the forges.
 **Biomes.** Native (3): Volcano. Good (2): Tundra, Boreal forest, Temperate mixed forest. Tolerated (1): Ice
 & snow, Cold steppe, Cold desert, Temperate grassland, Woodland & shrubland, Temperate
 broadleaf forest, Temperate rain forest. Height: `(200, 0), (200, 1)`, only from 200 m.
-Common: 2.3. Also wants: hill and mountain counties, and a bedrock with ore: fold belt,
+Common: 7. Also wants: hill and mountain counties, and a bedrock with ore: fold belt,
 granite or volcanic arc.
 
 **Vocations.** Miner, prospector, smith, armourer, mason, engineer, tunnel warden,
@@ -966,7 +967,7 @@ be ambushed, so Orcs make treaties with them and keep them.
 **Biomes.** Native (3): Cold steppe. Good (2): Cold desert, Temperate grassland,
 Woodland & shrubland, Hot desert, Thorn scrub, Savanna. Tolerated (1): Tundra, Boreal
 forest, Temperate mixed forest, Temperate broadleaf forest, Temperate rain forest,
-Tropical dry forest. Height: no modifier. Common: 2. Also wants: poor land, with a low
+Tropical dry forest. Height: no modifier. Common: 1.75. Also wants: poor land, with a low
 Prosperity value, and the borderland between kingdoms.
 
 **Vocations.** Warrior, soldier for hire, herder, hunter, scout, smith, butcher,
@@ -2206,7 +2207,7 @@ founder. Stillfaces find them restful.
 **Biomes.** Native (3): Savanna. Good (2): Temperate grassland, Hot desert, Thorn scrub,
 Tropical dry forest, Tropical rain forest. Tolerated (1): Cold steppe, Cold desert,
 Woodland & shrubland, Temperate mixed forest, Temperate broadleaf forest, Temperate rain
-forest, Mangrove. Height: no modifier. Common: 1. Also wants: open country with game, or
+forest, Mangrove. Height: no modifier. Common: 1.8. Also wants: open country with game, or
 a grain town to ward. The weights are those of the earlier default list.
 
 **Vocations.** Granary warden, ratcatcher, night watch, hunter, tracker, trapper,
@@ -2235,17 +2236,17 @@ The Volcano has no column: the Dwarves have the weight 3 there and every other r
 | # | Id | Common | Ice | Tun | CSt | Bor | CDs | TGr | WSh | TMx | TBl | TRn | HDs | Thn | Sav | TDf | TRf | Mgv |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | `Northmen` | 3 | 1 | 2 | 1 | 3 | 0 | 1 | 0 | 3 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 2 | `Midlanders` | 5 | 0 | 0 | 1 | 1 | 0 | 3 | 2 | 2 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| 3 | `SaltroadFolk` | 3 | 0 | 0 | 0 | 0 | 2 | 1 | 2 | 0 | 0 | 0 | 3 | 3 | 2 | 1 | 0 | 0 |
+| 2 | `Midlanders` | 3.5 | 0 | 0 | 1 | 1 | 0 | 3 | 2 | 2 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3 | `SaltroadFolk` | 2.5 | 0 | 0 | 0 | 0 | 2 | 1 | 2 | 0 | 0 | 0 | 3 | 3 | 2 | 1 | 0 | 0 |
 | 4 | `Sunlanders` | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 3 | 3 | 2 | 1 |
 | 5 | `GrassRiders` | 3 | 0 | 1 | 3 | 1 | 2 | 3 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | 6 | `Rainkeepers` | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 2 | 3 | 2 | 2 |
-| 7 | `CanalFolk` | 5 | 0 | 0 | 1 | 0 | 0 | 2 | 1 | 2 | 3 | 3 | 0 | 0 | 0 | 2 | 1 | 1 |
-| 8 | `Elf` | 2 | 0 | 0 | 0 | 2 | 0 | 1 | 1 | 3 | 3 | 3 | 0 | 0 | 0 | 1 | 2 | 0 |
-| 9 | `Dwarf` | 2.3 | 1 | 2 | 1 | 2 | 1 | 1 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 7 | `CanalFolk` | 3.25 | 0 | 0 | 1 | 0 | 0 | 2 | 1 | 2 | 3 | 3 | 0 | 0 | 0 | 2 | 1 | 1 |
+| 8 | `Elf` | 4 | 0 | 0 | 0 | 2 | 0 | 1 | 1 | 3 | 3 | 3 | 0 | 0 | 0 | 1 | 2 | 0 |
+| 9 | `Dwarf` | 7 | 1 | 2 | 1 | 2 | 1 | 1 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 10 | `Halfling` | 2 | 0 | 0 | 1 | 1 | 0 | 3 | 3 | 2 | 2 | 1 | 0 | 0 | 1 | 1 | 1 | 0 |
 | 11 | `Gnome` | 1 | 0 | 1 | 1 | 2 | 1 | 1 | 2 | 2 | 3 | 1 | 0 | 1 | 1 | 1 | 0 | 0 |
-| 12 | `Orc` | 2 | 0 | 1 | 3 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | 2 | 2 | 2 | 1 | 0 | 0 |
+| 12 | `Orc` | 1.75 | 0 | 1 | 3 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | 2 | 2 | 2 | 1 | 0 | 0 |
 | 13 | `Hoarkin` | 1 | 3 | 2 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 14 | `Hearthbloods` | 0.5 | 2 | 3 | 1 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 15 | `Widegaze` | 1 | 0 | 0 | 3 | 0 | 1 | 3 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 0 | 0 | 0 |
@@ -2261,7 +2262,7 @@ The Volcano has no column: the Dwarves have the weight 3 there and every other r
 | 25 | `Stillfaces` | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 1 | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 26 | `Twofold` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 3 | 2 | 1 |
 | 27 | `Bitterbloods` | 0.5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 3 | 3 |
-| 28 | `Catfolk` | 1 | 0 | 0 | 1 | 0 | 1 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 3 | 2 | 2 | 1 |
+| 28 | `Catfolk` | 1.8 | 0 | 0 | 1 | 0 | 1 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 3 | 2 | 2 | 1 |
 
 **Height modifiers.** Control points `(height in m, factor)`, as in
 [adding-a-race.md](adding-a-race.md).
@@ -2276,118 +2277,125 @@ The Volcano has no column: the Dwarves have the weight 3 there and every other r
 
 The other 23 races have none.
 
-**`common`.** 3 to 5 for the human races, 2 for Elves, Halflings and Orcs, 2.3 for the
-Dwarves and 1 for the Gnomes. A new race has 1 when it has a homeland of its own and 0.5 when it lives
-scattered among others or is rare by its nature. The human races sum to 27, against 10
+**`common`.** 2.5 to 4 for the human races, 4 for Elves, 7 for the Dwarves, 2 for
+Halflings, 1.75 for Orcs and 1 for the Gnomes. A new race has 1 when it has a homeland of its own and 0.5 when it lives
+scattered among others or is rare by its nature; the Catfolk have 1.8. The human races sum to 23.25, against 10
 for the single `human` of the earlier default list.
 
-**Catfolk.** The Catfolk keep the row of the earlier default list, which comes from
-[research/races.md](research/races.md) §4.1: `common` 1 and a weight in 13 of the 16
+Seven of the values are of 2026-12-12, when the user asked for fewer Canal folk, Midlanders
+and Saltroad folk, somewhat fewer Orcs, and more Elves, Dwarves and Catfolk: Canal folk 3.25
+for 5, Midlanders 3.5 for 5, Saltroad folk 2.5 for 3, Orcs 1.75 for 2, Elves 4 for 2, Dwarves 7
+for 2.3 and Catfolk 1.8 for 1. The Dwarves need the highest value because they live from 200 m
+and up only, on about two fifths of the land. A value moves a race in steps, where it wins or
+loses a main place: Catfolk were a main race in 18 of 200 kingdoms at 1.6, in 46 at 1.8 and in
+63 at 2.
+
+**Catfolk.** The Catfolk keep the habitat weights of the earlier default list, which come from
+[research/races.md](research/races.md) §4.1: a weight in 13 of the 16
 biomes. The other new races have a weight in 3 to 9 biomes.
 
 ## Measured shares
 
-Measured on 1,079 kingdoms: the 18 × 15 kingdoms around kingdom (0, 0) (i from −9 to 8, j
+Measured on 2026-12-12 on 1,079 kingdoms: the 18 × 15 kingdoms around kingdom (0, 0) (i from −9 to 8, j
 from −7 to 7) of the seeds `cellgen`, `gameworld`, `atlas` and `ember`, taken to the
 Planned stage with the default Parameter Set. One of the 1,080 kingdoms has no land. The
-kingdoms hold about 2,038,000 persons, 1,820 in a median kingdom.
+kingdoms hold 2,037,149 persons, 1,820 in a median kingdom.
 
-The measurement was made at 6 persons per km². The default was 0.06 from 2026-11-15 and
-is 0.3 since 2026-11-21, and the persons below are the measured numbers divided by 20. The races of a kingdom and the
-shares are the same at both densities, apart from the rounding to whole persons.
+The same kingdoms were measured on 2026-11-15, before the races were rebalanced: with six
+races per kingdom, two of them minority races, and the `common` values of that day. The
+numbers of that measurement are quoted below as "before".
 
-A kingdom holds six races: four main races and two minority races
+A kingdom holds seven races: four main races and three minority races
 ([society-generation.md](society-generation.md) section 3.3). The plain share is what a
 race would hold if every race shared every kingdom, by the frequencies and the height
-modifiers alone. It is what the measurement gave before the kingdoms were limited to six
-races.
+modifiers alone: it is measured with 28 races per kingdom and no minority races.
 
 | # | Race | Group | Plain share | Share of all persons | Kingdoms that hold it | As a main race | Largest race in (of 1,079) | Persons in a median kingdom that holds it |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Northmen | Human | 5.44 % | 4.18 % | 33 % | 25.4 % | 29 | 235 |
-| 2 | Midlanders | Human | 11.16 % | 19.21 % | 80 % | 77.8 % | 352 | 440 |
-| 3 | Saltroad folk | Human | 9.10 % | 15.13 % | 64 % | 60.2 % | 244 | 415 |
-| 4 | Sunlanders | Human | 8.99 % | 13.55 % | 63 % | 58.9 % | 90 | 395 |
-| 5 | Grass riders | Human | 4.62 % | 1.94 % | 18 % | 9.5 % | 6 | 180 |
-| 6 | Rainkeepers | Human | 7.43 % | 7.54 % | 45 % | 39.1 % | 3 | 300 |
-| 7 | Canal folk | Human | 11.97 % | 21.93 % | 90 % | 88.8 % | 340 | 450 |
-| 8 | Elves | Classic | 3.04 % | 0.65 % | 10 % | 1.7 % | 0 | 110 |
-| 9 | Dwarves | Classic | 1.67 % | 0.40 % | 9 % | 0.6 % | 0 | 80 |
-| 10 | Halflings | Classic | 5.50 % | 2.44 % | 20 % | 10.9 % | 0 | 225 |
-| 11 | Gnomes | Classic | 3.04 % | 0.72 % | 9 % | 0.0 % | 0 | 140 |
-| 12 | Orcs | Classic | 7.14 % | 6.23 % | 35 % | 26.7 % | 15 | 315 |
-| 13 | Hoarkin | New | 0.47 % | 0.27 % | 8 % | 0.4 % | 0 | 55 |
-| 14 | Hearthbloods | New | 0.31 % | 0.24 % | 7 % | 0.1 % | 0 | 65 |
-| 15 | Widegaze | New | 1.17 % | 0.37 % | 8 % | 0.0 % | 0 | 80 |
-| 16 | Amberbloods | New | 1.65 % | 0.41 % | 8 % | 0.0 % | 0 | 95 |
-| 17 | Brinefolk | New | 1.35 % | 0.38 % | 9 % | 0.1 % | 0 | 75 |
-| 18 | Duskreaders | New | 1.71 % | 0.41 % | 8 % | 0.2 % | 0 | 85 |
-| 19 | Noonfolk | New | 2.38 % | 0.48 % | 8 % | 0.0 % | 0 | 100 |
-| 20 | Boughwalkers | New | 0.89 % | 0.31 % | 8 % | 0.0 % | 0 | 70 |
-| 21 | Shoalfolk | New | 0.20 % | 0.18 % | 6 % | 0.0 % | 0 | 55 |
-| 22 | Swiftborn | New | 2.08 % | 0.40 % | 8 % | 0.0 % | 0 | 95 |
-| 23 | Flinchless | New | 0.81 % | 0.38 % | 8 % | 0.0 % | 0 | 100 |
-| 24 | Lanternkin | New | 0.95 % | 0.35 % | 8 % | 0.0 % | 0 | 90 |
-| 25 | Stillfaces | New | 1.68 % | 0.44 % | 9 % | 0.0 % | 0 | 90 |
-| 26 | Twofold | New | 1.57 % | 0.34 % | 8 % | 0.1 % | 0 | 85 |
-| 27 | Bitterbloods | New | 0.43 % | 0.29 % | 7 % | 0.0 % | 0 | 80 |
-| 28 | Catfolk | New | 3.45 % | 0.89 % | 10 % | 0.0 % | 0 | 160 |
-
-The row of the Dwarves is of 2026-11-20, measured on the same kingdoms after their
-`common` went from 2 to 2.3 to make them about a tenth more numerous. It gave 11 % more
-Dwarves: a race of 96 kingdoms for 89 and a main race in 6 for 2. A `common` of 2.2 gave
-5 % more and 2.25 gave 8 %: Dwarves are mostly a minority race, lifted to the same share
-whatever their frequency, so their number grows in steps, where they win one more place.
-The median of their row and the rows of the other races were not measured again; the
-other races lost 0.04 % of the persons between them.
+| 1 | Northmen | Human | 5.21 % | 4.12 % | 33 % | 22.7 % | 58 | 224 |
+| 2 | Midlanders | Human | 8.05 % | 13.31 % | 64 % | 59.2 % | 306 | 366 |
+| 3 | Saltroad folk | Human | 7.70 % | 11.53 % | 57 % | 48.2 % | 196 | 359 |
+| 4 | Sunlanders | Human | 8.99 % | 13.53 % | 65 % | 59.4 % | 209 | 376 |
+| 5 | Grass riders | Human | 4.66 % | 2.79 % | 23 % | 11.8 % | 15 | 204 |
+| 6 | Rainkeepers | Human | 7.50 % | 8.81 % | 51 % | 44.7 % | 22 | 313 |
+| 7 | Canal folk | Human | 8.04 % | 13.46 % | 68 % | 63.5 % | 170 | 354 |
+| 8 | Elves | Classic | 6.16 % | 5.90 % | 39 % | 29.6 % | 32 | 280 |
+| 9 | Dwarves | Classic | 4.66 % | 3.20 % | 28 % | 17.5 % | 21 | 200 |
+| 10 | Halflings | Classic | 5.62 % | 2.90 % | 21 % | 6.7 % | 2 | 248 |
+| 11 | Gnomes | Classic | 3.07 % | 1.34 % | 13 % | 0.0 % | 0 | 182 |
+| 12 | Orcs | Classic | 6.31 % | 5.25 % | 31 % | 16.3 % | 33 | 297 |
+| 13 | Hoarkin | New | 0.40 % | 0.35 % | 11 % | 0.2 % | 0 | 54 |
+| 14 | Hearthbloods | New | 0.27 % | 0.40 % | 11 % | 0.1 % | 0 | 64 |
+| 15 | Widegaze | New | 1.20 % | 0.71 % | 13 % | 0.0 % | 0 | 86 |
+| 16 | Amberbloods | New | 1.62 % | 0.65 % | 13 % | 0.0 % | 0 | 94 |
+| 17 | Brinefolk | New | 1.37 % | 0.61 % | 12 % | 0.0 % | 0 | 92 |
+| 18 | Duskreaders | New | 1.73 % | 0.69 % | 12 % | 0.0 % | 2 | 99 |
+| 19 | Noonfolk | New | 2.42 % | 0.75 % | 13 % | 0.0 % | 0 | 112 |
+| 20 | Boughwalkers | New | 0.89 % | 0.45 % | 11 % | 0.0 % | 0 | 72 |
+| 21 | Shoalfolk | New | 0.20 % | 0.30 % | 9 % | 0.0 % | 0 | 56 |
+| 22 | Swiftborn | New | 2.15 % | 0.72 % | 12 % | 0.0 % | 0 | 104 |
+| 23 | Flinchless | New | 0.84 % | 0.55 % | 12 % | 0.0 % | 0 | 92 |
+| 24 | Lanternkin | New | 0.97 % | 0.56 % | 12 % | 0.0 % | 1 | 87 |
+| 25 | Stillfaces | New | 1.67 % | 0.76 % | 13 % | 0.0 % | 0 | 101 |
+| 26 | Twofold | New | 1.57 % | 0.56 % | 12 % | 0.0 % | 0 | 86 |
+| 27 | Bitterbloods | New | 0.43 % | 0.40 % | 11 % | 0.0 % | 0 | 67 |
+| 28 | Catfolk | New | 6.31 % | 5.37 % | 32 % | 20.2 % | 12 | 288 |
 
 | Group | Plain share | Share of all persons | Seed `cellgen` | Seed `gameworld` | Seed `atlas` | Seed `ember` |
 |---|---|---|---|---|---|---|
-| Human races (7) | 58.7 % | 83.5 % | 82.5 % | 83.4 % | 84.1 % | 83.9 % |
-| Classic races (5) | 20.2 % | 10.4 % | 11.5 % | 10.7 % | 9.7 % | 9.8 % |
-| New races (16) | 21.1 % | 6.1 % | 5.9 % | 5.9 % | 6.3 % | 6.3 % |
+| Human races (7) | 50.1 % | 67.6 % | 67.0 % | 69.1 % | 67.0 % | 67.2 % |
+| Classic races (5) | 25.8 % | 18.6 % | 18.9 % | 17.6 % | 18.7 % | 19.2 % |
+| New races (16) | 24.0 % | 13.8 % | 14.1 % | 13.3 % | 14.4 % | 13.6 % |
 
 | Per kingdom | Lowest | Median | Highest |
 |---|---|---|---|
-| Races of the kingdom | 6 | 6 | 6 |
-| Races with 1 % or more of the persons | 5 | 6 | 6 |
-| Share of the largest race | 19 % | 27 % | 43 % |
-| Share of a minority race | 0.4 % | 4.9 % | 25 % |
+| Races of the kingdom | 7 | 7 | 7 |
+| Races with 1 % or more of the persons | 6 | 7 | 7 |
+| Share of the largest race | 17 % | 24 % | 47 % |
+| Share of a minority race | 0.5 % | 5.4 % | 29 % |
 | Persons | 35 | 1,820 | 5,940 |
 
 What the numbers show:
 
-- **Humans hold 83.5 %.** By the plain shares it is 58.7 %. The main races of a
-  kingdom are its four largest, and in most kingdoms those are human races. The share a
-  minority race is lifted towards (0.05) moves this: the two minority races of a kingdom
-  hold about a tenth of it between them.
-- **A kingdom has a few peoples.** The largest race holds 27 % of a median kingdom, and
-  between 19 % and 43 % over all kingdoms. No race has a majority anywhere. By the plain
-  shares the largest race of a median kingdom had 15 %, and the kingdom held 20 races at
-  1 % or more.
-- **Canal folk and Midlanders are main races nearly everywhere**, in 89 % and 78 % of
-  the kingdoms. Both have `common` 5 and share the temperate biomes. A kingdom that is the
-  homeland of one race needs something the rule does not have: a presence per race and
-  kingdom. This is the open topic of
+- **Humans hold 67.6 %**, where they held 83.5 % before. By the plain shares it is 50.1 %:
+  the main races of a kingdom are its four largest, and in most kingdoms most of them are
+  human races. 77 % of the kingdoms have a main race that is not human, and in 10 % the
+  largest race is not human.
+- **A kingdom has a few peoples.** The largest race holds 24 % of a median kingdom, and
+  between 17 % and 47 % over all kingdoms. No race has a majority anywhere.
+- **No race is a main race nearly everywhere.** Canal folk and Midlanders are a main race in
+  64 % and 59 % of the kingdoms, where it was 89 % and 78 % before, and Sunlanders in 59 %.
+  A kingdom that is the homeland of one race still needs something the rule does not have:
+  a presence per race and kingdom. This is the open topic of
   [map-generation-research.md](map-generation-research.md) section 10.7.
-- **Grass riders and Rainkeepers are seldom the largest race of a kingdom**, in 6 and 3
+- **Grass riders and Rainkeepers are seldom the largest race of a kingdom**, in 15 and 22
   kingdoms. Grass riders are native to Cold steppe and Temperate grassland, which are 3 %
-  and 4.5 % of the land, and in the grassland the Midlanders outweigh them 15 to 9.
-  Rainkeepers share five of their six biomes with the Sunlanders, at an equal or lower
-  frequency everywhere except Mangrove, which is 2 % of the land.
-- **Orcs are a main race in 27 % of the kingdoms**, more often than Northmen and Grass
-  riders. They have a weight of 2 in six biomes and live in 13 of the 17 biomes. Halflings are
-  a main race in 11 %. Both keep the weights of the earlier default list, where they
-  stood against one human race with `common` 10.
-- **Elves, Dwarves and Gnomes are minority races.** They are a main race in 1.7 %, 0.6 %
-  and 0.0 % of the kingdoms, and a race of the kingdom in 10 %, 9 % and 9 %. By the plain
-  shares nearly every kingdom has both elves and dwarves.
-- **Each new race is in 6 to 10 % of the kingdoms**, always as a minority race or nearly so.
-  Together the new races hold 6.1 % of the persons. Where a new race is present it
-  has 55 to 160 persons in the median kingdom.
+  and 4.5 % of the land. Rainkeepers share five of their six biomes with the Sunlanders, at
+  an equal or lower frequency everywhere except Mangrove, which is 2 % of the land.
+- **Elves, Catfolk and Dwarves are peoples of their own land.** They are a main race in
+  30 %, 20 % and 18 % of the kingdoms and a race of the kingdom in 39 %, 32 % and 28 %; before
+  it was 1.7 %, 0.0 % and 0.6 % as a main race and about 10 % as a race of the kingdom. The
+  Elves hold 5.9 % of all persons, the Catfolk 5.4 % and the Dwarves 3.2 %.
+- **Orcs are a main race in 16 % of the kingdoms**, where it was 27 % before, and hold 5.3 %
+  of the persons for 6.2 %. Halflings are a main race in 7 %.
+- **Gnomes are a minority race**, never a main race, in 13 % of the kingdoms.
+- **Each of the other new races is in 9 to 13 % of the kingdoms**, where it was 6 to 9 %
+  before, always as a minority race or nearly so. Together the sixteen new races hold
+  13.8 % of the persons, of which the Catfolk hold 5.4 %. Where one of the other fifteen is
+  present it has 54 to 112 persons in the median kingdom.
+- **The three minority races of a kingdom hold 23.5 % of the persons** over all kingdoms. A
+  minority race holds 5.4 % of its kingdom in the median case, the share it is lifted
+  towards (0.05), but a race that just misses a main place and takes a minority place holds
+  more: up to 29 %.
 - **The turns even out the rare races.** By the plain shares the Shoalfolk hold 0.20 %
-  and the Catfolk 3.45 %, 17 times as much. As minority races they are in 6 % and 10 % of
+  and the Noonfolk 2.42 %, 12 times as much. As minority races they are in 9 % and 13 % of
   the kingdoms. The Shoalfolk miss a turn where no coast below 80 m feeds half a person of them.
+
+**Earlier values.** The Dwarves went from `common` 2 to 2.3 on 2026-11-20, to make them
+about a tenth more numerous: it gave 11 % more Dwarves, a race of 96 kingdoms for 89 and a
+main race in 6 for 2. A minority race is lifted to the same share whatever its frequency,
+so the number of a race grows in steps, where it wins one more place. The values of
+2026-12-12 are in the part "`common`" of the summary above.
 
 The numbers were read from the Planned kingdoms of a `World` in a throwaway program:
 `World.Create(seed).Advance(id, KingdomStage.Planned)` gives a kingdom with its potential
@@ -2417,8 +2425,9 @@ marries an outsider only after ten years of seasoning.
 
 ## Not done
 
-- The weights and `common` values are a first proposal. They are measured (see
-  Measured shares) and have not been tuned after the measurement.
+- The habitat weights are a first proposal. They are measured (see
+  Measured shares) and have not been tuned after the measurement. `common` was tuned for
+  seven races on 2026-12-12 and is a first proposal for the other 21.
 - The Catfolk weights were not written for the entry here. They are the row of the
   earlier default list, and they give the Catfolk more land than any other new race.
 - The names have not been searched for earlier use.

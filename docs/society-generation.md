@@ -220,7 +220,7 @@ Open:
 - What a race can ask for beyond the biome and the height: coast, river, elevation type,
   bedrock, the Supernatural and Prosperity fields, a town, another race to live among
   (collected in races-basis.md, "What the entries ask for that a race cannot say yet").
-- A presence per race, so that a race clusters in some kingdoms. A kingdom holds six races
+- A presence per race, so that a race clusters in some kingdoms. A kingdom holds seven races
   (section 3.3), but the turns spread a minority race evenly over the world.
 - Lifespan and fertility per race. A race has a height and a build since 2026-12-10
   (section 10).
@@ -246,8 +246,8 @@ the plain shares of section 3.2, and its **minority races**, which get their pla
 |---|---|
 | Persons per km² at a food supply of 1 and a middling Prosperity | 0.3 |
 | Prosperity effect | 0.5 |
-| Races per kingdom | 6 |
-| Minority races per kingdom | 2 |
+| Races per kingdom | 7 |
+| Minority races per kingdom | 3 |
 | Persons a race needs in a kingdom to take a minority place | 0.5 |
 | Share of the kingdom a minority race is lifted towards | 0.05 |
 
@@ -336,7 +336,7 @@ heightFactor(r, h):
 
 ### 3.3 The races of a kingdom
 
-A kingdom holds up to 6 races: 4 main races and 2 minority races.
+A kingdom holds up to 7 races: 4 main races and 3 minority races.
 
 ```
 plain(r) = Σ capacity(hamlet) · share(r, hamlet)        # sections 3.1 and 3.2, over the kingdom's land hamlets in key order
@@ -363,8 +363,8 @@ minority place z = 0 … b−1 of kingdom (i, j):
   races the land of the kingdom suits best.
 - **The race a wonder favours** takes the last minority place before the turn does, where
   the kingdom holds a wonder that favours a race (map-generation.md section 20.5) and the
-  land feeds half a person of it, with the shift of section 3.2. The other place keeps its
-  turn. The number of the draw is taken for the place all the same.
+  land feeds half a person of it, with the shift of section 3.2. The other places keep
+  their turn. The number of the draw is taken for the place all the same.
 - **The turn** is how an under-represented race is boosted: it takes the place by its
   turn, not by its size. It only needs the land of the kingdom to feed half a person of it
   by the plain shares, so it takes no place where it has next to no land.
@@ -372,10 +372,10 @@ minority place z = 0 … b−1 of kingdom (i, j):
   kingdoms with the same `(i + W·j) mod M`. `W` is the number in 1 … M−1 for which the
   shortest step between two such kingdoms is the longest, and the lowest such number. With
   28 races `W` is 6 and the steps are (−2, 5) and (4, 4) kingdoms, about 5.5 kingdoms or
-  700 km. Every 6 × 5 block of kingdoms then holds a turn for every race, in each of the two
+  700 km. Every 6 × 5 block of kingdoms then holds a turn for every race, in each of the three
   minority places. A wonder that favours a race takes the last place from the turn in its
   kingdom: about one kingdom in seven holds such a wonder, so there the turn holds for the
-  first place only.
+  first two places only.
 - **The draw** uses one sfc32 generator per kingdom, seeded with
   `hash4(seed, 0x4a02, i, j)`. It gives one number per minority place, in the order of the
   places, also for a place that is taken by turn. The eligible races are walked in the
@@ -417,13 +417,14 @@ population(r)    = round(Σ capacity(hamlet) · share(r, hamlet))   over the kin
 The land hamlets of a kingdom are the hamlets of its counties (map-generation.md section
 6.2), so every land hamlet counts in exactly one kingdom.
 
-With the defaults the median kingdom has a potential population of about 1,820 and the
-range is 35 to 5,940 (measured on 1,079 kingdoms of four seeds at the earlier density of 6
-persons per km², and divided by 20). Every one of them holds
-six races. The largest race of a kingdom holds 27 % of it in the median kingdom and 19 to
-43 % over all kingdoms, so no race has a majority anywhere. A minority race holds 4.9 % of
-its kingdom in the median case, and about 100 persons. 0.9 % of the capacity lies on hamlets
-that hold nobody.
+With the defaults the median kingdom has a potential population of 1,820 and the
+range is 35 to 5,940 (measured on 1,079 kingdoms of four seeds on 2026-12-12). Every one of
+them holds seven races. The largest race of a kingdom holds 24 % of it in the median kingdom
+and 17 to 47 % over all kingdoms, so no race has a majority anywhere. A minority race holds
+5.4 % of its kingdom in the median case, and about 110 persons. A race that just misses a
+main place and takes a minority place holds more, up to 29 %, so the three minority races
+hold 23.5 % of all persons between them. Before the rebalance below, 0.9 % of the capacity
+lay on hamlets that hold nobody; this was not measured again.
 
 The density was 0.06 persons per km² until 2026-11-21 and is five times that since. The
 parameters that are counted in persons were raised five times with it: the persons a race
@@ -440,17 +441,31 @@ count rounded each race first. Every kingdom has the same races and the same fac
 cities and towns the same names, and one kingdom another name: its rounded persons crossed
 a limit.
 
-Of all persons 83.5 % are of the seven human races, 10.4 % of the five classic races and
-6.1 % of the sixteen new races. By the plain shares it would be 58.7 %, 20.2 % and 21.1 %:
-the main races are human in most kingdoms. The largest race is the Canal folk with 22 %.
-They are a race of 90 % of the kingdoms, the Elves of 10 %, the Dwarves of 9 % and each
-new race of 6 to 10 %. The Dwarves were made a tenth more numerous after this measurement
-(`common` 2.3 for 2, races-basis.md "Measured shares"); the other numbers moved by less
-than their last digit and were not measured again.
+Of all persons 67.6 % are of the seven human races, 18.6 % of the five classic races and
+13.8 % of the sixteen new races. By the plain shares it would be 50.1 %, 25.8 % and 24.0 %:
+most of the main races are human in most kingdoms, but 77 % of the kingdoms have a main race
+that is not human. The largest races are the Sunlanders, the Canal folk and the Midlanders
+with 13.5 %, 13.5 % and 13.3 %. The Canal folk are a race of 68 % of the kingdoms, the Elves
+of 39 %, the Catfolk of 32 %, the Dwarves of 28 % and each other new race of 9 to 13 %.
 
-A cluster of 30 kingdoms holds all 28 races in 96 % of the cases and 27 in nearly all the
-others (the 30 kingdoms nearest a kingdom, 432 clusters). With one minority race per kingdom
-it is about a quarter, whether the kingdom holds five or six races. The shares per race are in
+**The rebalance of 2026-12-12.** Until then a kingdom held six races, two of them minority
+races, and the human races held 83.5 % of all persons: the Canal folk 22 % and the Midlanders
+19 %, as a main race of 89 % and 78 % of the kingdoms, while the Elves, the Dwarves and the
+Catfolk were a race of one kingdom in ten and next to never a main race. The user asked for
+fewer Canal folk, Midlanders and Saltroad folk, somewhat fewer Orcs, more Elves, Dwarves and
+Catfolk, and more of the rare races. Two things were changed. `common` was changed for seven
+races (Appendix A): a race is a main race where its plain share is among the four largest,
+so only its frequency moves it there. And a kingdom got a third minority place: a rare race
+gets in by its turn alone, so only more turns bring it to more kingdoms. The measurements of
+the sections that follow (the factions of section 4.8, the settlements of sections 5.1 and
+5.2, the households, the persons, the looks and the stats) were made before the rebalance,
+with other races in the kingdoms, and were not made again;
+[kingdom-statistics.md](kingdom-statistics.md) holds those of 200 kingdoms after it.
+
+Before the rebalance, with two minority places, a cluster of 30 kingdoms held all 28 races in
+96 % of the cases and 27 in nearly all the others (the 30 kingdoms nearest a kingdom, 432
+clusters). With one minority race per kingdom it was about a quarter, whether the kingdom
+held five or six races. This was not measured again with three places. The shares per race are in
 [races-basis.md](races-basis.md), "Measured shares", and the test of the rule in
 [plans/race-caps.md](plans/race-caps.md).
 
@@ -682,7 +697,7 @@ there is an opposition when persons ≥ the persons an opposition needs
 | precious finds | Silver, gold and gems pay for a rising and are worth one |
 | poor land | Poor Prospects, and rich and poor Prospects side by side |
 
-How divided a kingdom is by race is not a term: every kingdom holds six races of about the
+How divided a kingdom is by race is not a term: every kingdom holds seven races, its four main races of about the
 same size, so it is nearly the same everywhere. The races decide who opposes, not whether.
 
 ### 4.6 The opposition
@@ -3278,29 +3293,29 @@ frequency(race, biome) = habitat(race, biome) · common(race)
 ```
 
 The habitat weights are 0 avoided, 1 tolerated, 2 good and 3 native. A race
-only holds the frequencies: the Midlander frequency in Temperate grassland is 3 · 5 = 15.
+only holds the frequencies: the Midlander frequency in Temperate grassland is 3 · 3.5 = 10.5.
 
 Columns: Ice & snow, Tundra, Cold steppe, Boreal forest, Cold desert, Temperate grassland,
 Woodland & shrubland, Temperate mixed forest, Temperate broadleaf forest, Temperate rain
 forest, Hot desert, Thorn scrub, Savanna, Tropical dry forest, Tropical rain forest,
 Mangrove. The seventeenth biome, Volcano, has no column: the Dwarves are native there,
-with the weight 3 and so the frequency 6.9, and every other race has the weight 0. A
+with the weight 3 and so the frequency 21, and every other race has the weight 0. A
 Volcano hamlet holds Dwarves where they are a race of the kingdom, and nobody elsewhere.
 
 | Id | Name | Common | Ice | Tun | CSt | Bor | CDs | TGr | WSh | TMx | TBl | TRn | HDs | Thn | Sav | TDf | TRf | Mgv |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `Northmen` | Northmen | 3 | 1 | 2 | 1 | 3 | 0 | 1 | 0 | 3 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Midlanders` | Midlanders | 5 | 0 | 0 | 1 | 1 | 0 | 3 | 2 | 2 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `SaltroadFolk` | Saltroad folk | 3 | 0 | 0 | 0 | 0 | 2 | 1 | 2 | 0 | 0 | 0 | 3 | 3 | 2 | 1 | 0 | 0 |
+| `Midlanders` | Midlanders | 3.5 | 0 | 0 | 1 | 1 | 0 | 3 | 2 | 2 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `SaltroadFolk` | Saltroad folk | 2.5 | 0 | 0 | 0 | 0 | 2 | 1 | 2 | 0 | 0 | 0 | 3 | 3 | 2 | 1 | 0 | 0 |
 | `Sunlanders` | Sunlanders | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 3 | 3 | 2 | 1 |
 | `GrassRiders` | Grass riders | 3 | 0 | 1 | 3 | 1 | 2 | 3 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | `Rainkeepers` | Rainkeepers | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 2 | 3 | 2 | 2 |
-| `CanalFolk` | Canal folk | 5 | 0 | 0 | 1 | 0 | 0 | 2 | 1 | 2 | 3 | 3 | 0 | 0 | 0 | 2 | 1 | 1 |
-| `Elf` | Elves | 2 | 0 | 0 | 0 | 2 | 0 | 1 | 1 | 3 | 3 | 3 | 0 | 0 | 0 | 1 | 2 | 0 |
-| `Dwarf` | Dwarves | 2.3 | 1 | 2 | 1 | 2 | 1 | 1 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `CanalFolk` | Canal folk | 3.25 | 0 | 0 | 1 | 0 | 0 | 2 | 1 | 2 | 3 | 3 | 0 | 0 | 0 | 2 | 1 | 1 |
+| `Elf` | Elves | 4 | 0 | 0 | 0 | 2 | 0 | 1 | 1 | 3 | 3 | 3 | 0 | 0 | 0 | 1 | 2 | 0 |
+| `Dwarf` | Dwarves | 7 | 1 | 2 | 1 | 2 | 1 | 1 | 1 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Halfling` | Halflings | 2 | 0 | 0 | 1 | 1 | 0 | 3 | 3 | 2 | 2 | 1 | 0 | 0 | 1 | 1 | 1 | 0 |
 | `Gnome` | Gnomes | 1 | 0 | 1 | 1 | 2 | 1 | 1 | 2 | 2 | 3 | 1 | 0 | 1 | 1 | 1 | 0 | 0 |
-| `Orc` | Orcs | 2 | 0 | 1 | 3 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | 2 | 2 | 2 | 1 | 0 | 0 |
+| `Orc` | Orcs | 1.75 | 0 | 1 | 3 | 1 | 2 | 2 | 2 | 1 | 1 | 1 | 2 | 2 | 2 | 1 | 0 | 0 |
 | `Hoarkin` | Hoarkin | 1 | 3 | 2 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Hearthbloods` | Hearthbloods | 0.5 | 2 | 3 | 1 | 2 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Widegaze` | Widegaze | 1 | 0 | 0 | 3 | 0 | 1 | 3 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 0 | 0 | 0 |
@@ -3316,7 +3331,7 @@ Volcano hamlet holds Dwarves where they are a race of the kingdom, and nobody el
 | `Stillfaces` | Stillfaces | 1 | 0 | 0 | 0 | 2 | 0 | 0 | 1 | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `Twofold` | Twofold | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 3 | 2 | 1 |
 | `Bitterbloods` | Bitterbloods | 0.5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 3 | 3 |
-| `Catfolk` | Catfolk | 1 | 0 | 0 | 1 | 0 | 1 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 3 | 2 | 2 | 1 |
+| `Catfolk` | Catfolk | 1.8 | 0 | 0 | 1 | 0 | 1 | 2 | 1 | 1 | 1 | 1 | 2 | 2 | 3 | 2 | 2 | 1 |
 
 **Height modifiers.** Control points `(height in m, factor)` (section 3.2).
 

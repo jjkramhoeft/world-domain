@@ -81,7 +81,7 @@ Foundation = seed + generator version + Parameter Set
    │  ├─ Wonder                     a natural, ancient or magical place worth the journey: at most one in a kingdom
    │  └─ Fields                     precipitation, initial temperature, prosperity, supernatural
    └─ Society                       docs/society-generation.md
-      ├─ Race                       six of them share the potential population of a kingdom
+      ├─ Race                       seven of them share the potential population of a kingdom
       ├─ Faction                    a ruling faction per kingdom, an opposition, lesser factions
       ├─ Kingdom name               the realm of the ruling faction
       ├─ Settlement                 a city, a town or a village: one on every Prospect on show, with a name and races
@@ -439,7 +439,7 @@ human race leans no ability and no facet.
 
 #### Main race and minority race
 
-A kingdom holds a few races only, six by default: its main races, the largest by what the land would feed of each, and
+A kingdom holds a few races only, seven by default: its main races, the largest by what the land would feed of each, and
 its minority races, which hold the last places by turn or by a draw. Only they share the potential population of the
 kingdom.
 
