@@ -3,10 +3,10 @@ namespace model;
 /// <summary>
 /// A life stage: a span of the ages of a person (society-generation.md section 10). Nine stages,
 /// youngest first, that cover every age. A stage has a factor for each group of abilities: what a
-/// person of that stage has of its grown ability. The ages are those of the human races, and
-/// every race has them until the races have ages of their own. The description says what a
+/// person of that stage has of its grown ability. The ages are human ages: a person of any
+/// race is in the stage of its human age. The description says what a
 /// picture shows of a person of the stage: the text a portrait is drawn from, beside the
-/// description of the race and the looks. It names no hair: the looks hold the hair color at the
+/// text of the race for the picture and the looks. It names no hair: the looks hold the hair color at the
 /// age of the person.
 /// </summary>
 public sealed class LifeStage : StaticType<LifeStage>

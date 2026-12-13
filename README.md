@@ -513,7 +513,8 @@ enough households hold it. Two beliefs are opposed, rivals or indifferent, and n
 
 A text of a belief uses belief, faith, temple, shrine and altar. It does not use church or religion, or any name of a
 god or a faith of the real world. The rules are in [docs/society-generation.md](docs/society-generation.md) section
-11. No rule reads the belief of a faction, a household or a person yet.
+11. The coat of arms reads the belief of a ruling faction of the type Belief. No other rule reads the belief of a
+faction, a household or a person yet.
 
 #### Kingdom name
 
@@ -526,9 +527,10 @@ The arms of a kingdom: those of the realm of its ruling faction. A coat has a fi
 or none, and one or three of one figure or none. The field is the main color of the ruling faction and the figure its
 secondary color. The figure is mostly a kind of fauna or flora that the lead race holds dear or that lives in the
 kingdom, or a figure the lead race holds dear, such as the sun or a ship; it can also be the symbol of the belief of the faction, a tool of its vocations, the wonder of the kingdom or
-a figure for what the faction is, such as a crown. Water at the seat and high land lean the band and its edge. Every
+a figure for what the faction is, such as a crown. Water at the seat, high land and a ruling faction with walls lean the
+band and its edge. Every
 part says where it came from. The blazon is the coat in plain words: "Blue, a gold stag". A coat says what is on it and
-not where it is drawn: its picture is made from the blazon and can be made again.
+not where it is drawn: its picture is made from the coat and can be made again.
 
 #### Settlement: city, town and village
 
@@ -610,8 +612,8 @@ household's.
 
 #### Life stage
 
-A span of the ages of a person: infant, toddler, child, teenager, young, adult, middle-aged, senior and very old. The
-ages are those of the human races for every race, until the races have ages of their own. A life stage has a
+A span of the ages of a person: infant, toddler, child, teenager, young, adult, middle-aged, senior and very old. Its
+ages are human ages: a person of any race is in the stage of its human age. A life stage has a
 description of what a picture shows of a person of that stage, for the portrait.
 
 ## Documentation
@@ -691,9 +693,11 @@ dotnet run --project MapDemo -c Release
 Then open http://localhost:5288. The map pans by dragging and zooms with the wheel. The page has:
 
 * **Seed**: the seed text of the foundation. A new seed discards the world and builds another.
-* **Base map**: the elevation of the counties, the biomes of the hamlets, the height map, or a blank base.
+* **Base map**: the elevation of the counties, the biomes of the hamlets, the biomes in the muted colors of an atlas,
+  the height map, or a blank base. In the atlas the names are set in ink, in the Fell types (`wwwroot/fonts`, under the
+  SIL Open Font License).
 * **Layers**: the borders, the rivers and lakes, the Prospects on show with the wonders, the travel network, the names
-  of the kingdoms, of their settlements and of their wonders, the households, an icon for the biome and for the resources of each hamlet, a hillshade,
+  of the kingdoms and of their settlements, and of the type of each wonder, the households, an icon for the biome and for the resources of each hamlet, a hillshade,
   the final biomes, a tint for each of the four Fields, and the population: a dot for every ten persons of a race in a
   hamlet, in the color of the race, for all races or for one. The persons of a hamlet are those of its city, town or
   village, and the most populated hamlet, a capital of 724 persons, is nearly filled with dots. The beliefs tint the
@@ -705,7 +709,8 @@ Then open http://localhost:5288. The map pans by dragging and zooms with the whe
   the names or the population on, it also shows the races and the factions of the kingdom, the Prospect of the hamlet and the wonder
   of the kingdom: where it stands, what one sees, what people tell, what this one has drawn and what it does. With the
   travel network or the population on, it shows the settlement of the hamlet with its persons. With Households on, it lists the
-  households of that settlement and every person of them, with age, vocation, looks and stats. A faction of the type
+  households of that settlement and every person of them, with age, sex, vocation, looks and stats, and counts the
+  persons of the settlement by vocation. A faction of the type
   Belief then stands with its belief, a city or a town with its temples and shrines, a household with its belief, and a
   person with its own where it is not that of its household.
 
@@ -726,14 +731,17 @@ dotnet run --project StartDemo -c Release
 ```
 
 Then open http://localhost:5289. It is a prototype of the creation of the player and of the start of play, as
-[docs/plans/player-start.md](docs/plans/player-start.md) has it, in four steps:
+[docs/plans/player-start.md](docs/plans/player-start.md) has it, in five steps:
 
-1. **Who you are**: the player picks a race, a sex, an age, a weight, a height, a reason to be adventuring and its
-   looks, and pays for some of it with its 10 creation points.
+0. **Before you start**: the seed, the image style and the image background of the world, and what earlier
+   playthroughs have unlocked.
+1. **Who you are**: the player picks a race, a sex, an age, a weight, a height, a reason to be adventuring, its wealth,
+   its looks and a given name, and pays for some of it with its 10 creation points. The portrait of the looks can be
+   made on ComfyUI.
 2. **The find**: the game looks through the kingdoms around the kingdom (0, 0) for the household the player comes
    from. The player is told only what its reason lets it know.
-3. **The sheet**: the abilities, the facets and the convictions a child of that household would have, the wealth and a
-   vocation, each to adjust.
+3. **The sheet**: the abilities, the facets and the convictions a child of that household would have, a vocation and
+   a second vocation, each to adjust, and the wealth.
 4. **The start**: where the player stands, what it knows, what it is after and where it can go, with a map. A switch
    shows the secret: the home that was found, its score and the next best.
 
@@ -742,7 +750,8 @@ and the glyphs of the vocations, the convictions, the looks, the household roles
 types.
 
 The player and what the playthrough adds to the world are types of the demo. Nothing of it is played data of the
-domain yet, and nothing is stored: a restart of the app starts over.
+domain yet. The player is kept in memory only: a restart of the app starts over. The browser keeps the world and what
+is unlocked, and the portrait of the player is stored with the pictures.
 
 ### The portraits
 
@@ -777,11 +786,13 @@ text of its picture.
 
 A picture is stored and made once. It is a file of 1024 by 1024 pixels in `pictures/<world seed>/`, named by the
 person (`K0_0-H17-P0-portrait.png`), with a text file beside it that says what it was made from: the text, the
-workflow and the seed of the picture. A picture that is stored is given back without ComfyUI. It is made again only
+workflow and the seed of the picture, and for a full-body picture a fingerprint of the portrait it was made from. A picture that is stored is given back without ComfyUI. It is made again only
 when what it would be made from has changed, when its portrait is new, or when `--again` asks for it. Git ignores
 the folder. The seed of a picture follows from the world seed and the identity of the person, so a picture that is
 lost comes back the same. `--seed` names another world, `--picture-seed` another picture of the same person,
-`--workflow` another entry of the list and `--out` another folder than `pictures`. `--style` and `--background` name
+`--workflow` another entry of the list and `--out` another folder than `pictures`. The environment variable
+`PICTURES_FOLDER` also names another folder, for the command and both demos. Without it the folder is `pictures`
+beside the solution, so all three share one store. `--style` and `--background` name
 the image style and the image background of the foundation by their ids (`--style anime --background greenField`):
 the pictures of a world are stored by its seed alone, so a picture in another style takes the place of the stored one.
 
@@ -793,8 +804,10 @@ pictures only.
 
 The text of a picture is written from the person and the foundation of its world, as
 [docs/society-generation.md](docs/society-generation.md) section 9 has it: the image style and the image background
-of the foundation, in both pictures, then of the person its age and sex, the description of its
-life stage, the text its race has for the picture (one for the portrait, and one more for the whole figure), and
-the description of each component of its looks. The list of workflows is
+of the foundation, in both pictures. The portrait then holds the age, the sex and the race of the person, the
+description of its life stage, the text its race has for the portrait, its colors and its hairstyle, the part of its
+outfit above "Below:" and the accessories of the head and the neck. The full-body picture is made from the portrait:
+it holds the age, the sex and the race again, with the height and the weight, both texts of the race, the whole
+outfit and every accessory. The list of workflows is
 `Portraits/ImageWorkflow.cs`: an entry names a workflow that ComfyUI exported in its API format and the inputs a
 picture sets in it. Nothing is stored in the model: a person is still a Stub, and no generation state is kept.

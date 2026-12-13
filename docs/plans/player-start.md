@@ -1,8 +1,9 @@
 # Plan: the player's character and the start of play
 
 Status: the first cut is built 2026-12-11, as the project `StartDemo`, and changed on
-2026-12-12: see "As built" at the end for where it differs from the plan, and "The changes
-of 2026-12-12" there for what the user asked for that day. The user ruled that day on the order of the
+2026-12-12 and 2026-12-13: see "As built" at the end for where it differs from the plan,
+and "The changes of 2026-12-12" and "The changes of 2026-12-13" there for what the user
+asked for those days. The user ruled that day on the order of the
 creation, on how the home of the player is found and on how the player joins its family:
 see "Decided". The rest is a reading of the character creation project against this
 domain, and a proposal for a demo project to prototype the start of play in. What is
@@ -461,25 +462,34 @@ what was measured:
 - **`missingKin` asks for a head without a husband or a wife**, where the plan says it
   prefers one: the parent that is added is the one who is missing.
 - **The score** is `1000 · what the reason prefers + 10 · (40 − the rank of the kingdom)
-  + 5 where nobody is added + the colors a parent shares`. What each reason prefers is in
+  + 5 where nobody is added + the colors a parent shares`, and since 2026-12-12
+  `+ 50 · (4 − the levels the wealth is off)` (below). What each reason prefers is in
   `HomeFinder.Ask`.
 - **The colors.** A hair or an eye color that is not of the race costs 1 cp each and adds
   1 to the grown Presence each. Of the outfit only the main color is held to the favourite
-  colors of the race. There is no fabric.
+  colors of the race. There is no choice of fabric: since 2026-12-13 the outfit has the
+  dearest fabric it is made in for the wealth of the player ([fabric.md](fabric.md)).
+- **The age** is picked as a life stage and then in the years of the race
+  ([person-ages.md](person-ages.md) part 6); the find, the looks and the stats read the
+  human age.
+- **A wonder** in the county of the home moves the abilities of the sheet as it does those
+  of a person of the household (`PeopleBuilder.WonderAbilitiesAt`).
 - **The wealth of the player** was that of its household less one or two levels by its
   reason. Since 2026-12-12 the player picks it before the find: see below.
 - **A journeyman has the vocation of the head** of its household and pays nothing for it.
 - **Facets and convictions move freely**, at no cost and without a limit.
-- **The map of the start** is one picture of the biomes with the borders and the rivers,
+- **The map of the start** is one picture of the biomes in the atlas colors (map-generation.md
+  section 13.3) with the borders and the rivers,
   drawn by `MapRenderer`. The demo has no tiles and no host of the map demo.
-- **The player is kept in memory.** No file is written.
+- **The player is kept in memory.** No file is written but its portrait (2026-12-13).
 - **A vocation is picked from cards**, each with its glyph and the icons of the two
   abilities it trains. The page shows the icons of the facets, the biomes and the races
   and the glyphs of the convictions, the looks, the household roles, the settlement kinds
   and the faction types beside their words.
-- **The start page** names the player, its vocation and its wealth. It does not repeat
-  the looks or the stats.
-- **Not built**: picking the abilities without the draw, the skills, the weights of the needs, a portrait, an authored text, the
+- **The start page** shows the portrait, the name, the race, the sex, the age and its life
+  stage, the height and the weight, the vocation and the second vocation, the wealth and
+  the reason. It does not repeat the looks, the abilities, the facets or the convictions.
+- **Not built**: picking the abilities without the draw, the skills, the weights of the needs, uploading a portrait, an authored text, the
   cost of the sex by the player's own, and how the secret comes out in play.
 
 ### The changes of 2026-12-13

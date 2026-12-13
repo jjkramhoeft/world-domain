@@ -408,7 +408,12 @@ What differs from the proposal, and what the measurements changed:
 - **The map demo** shows the stored picture at once and makes a new one only when its
   button is pressed, so that looking at the map asks nothing of ComfyUI.
 - **The reference hash** of the coats is in `ArmsTests`, over 24 kingdoms of the default
-  seed, and not in the digest of the Planned stage: the existing hashes did not move.
+  seed, and not in the digest of the Planned stage: the existing hashes did not move. So
+  `EvictionTests` and the test of the order of generation do not hold the coat, against
+  "Tests" above: only the reference hash of `ArmsTests` does.
+- **The text of the picture** says a tool, a figure and a wonder with their description
+  too, word for word, as a kind; only the symbol of an aspect is said by its word alone.
+- **The test of the text** of a picture is in `ArmsTests`, not `PortraitTests`.
 
 The measurements the part "To measure" asked for are in society-generation.md section
 4.11, "Measured".

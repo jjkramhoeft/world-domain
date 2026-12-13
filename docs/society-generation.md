@@ -64,15 +64,15 @@ and the travel network are its inputs.
 | The races of a kingdom and its potential population | Planned | Specified and implemented (section 3) |
 | Factions | Planned | Specified and implemented (section 4): a ruling faction, an opposition and lesser factions per kingdom |
 | The name of a kingdom | Planned | Specified and implemented (section 4.10): from the kingdom-name generator |
-| The coat of arms of a kingdom | Planned | Specified and implemented (section 4.11): from the colors of the ruling faction, the kinds its lead race holds dear, the kinds of its land, its belief, its vocations, its form and the wonder |
+| The coat of arms of a kingdom | Planned | Specified and implemented (section 4.11): from the colors of the ruling faction, the kinds and the figures its lead race holds dear, the kinds of its land, its belief, its vocations, its form and the wonder; the water at its seat, the height of its land and the walls of its form lean the band |
 | Cities, towns and villages | Settled; their races and their names Planned | Specified and implemented: the races of a city, a town or a village (section 5.1), which Prospects get one and how many persons live in each (section 5.2), and the name of each (section 5.3). A third of the persons live in the cities, a third in the towns and the rest in the villages |
 | Households | Housed | Specified and implemented (section 6): the households of the factions, then the others of the cities, the towns and the villages. Every person of a kingdom lives in one |
 | Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation, looks and stats |
 | Vocations | Peopled | The list is in the reference data. Every person gets a vocation by the rule of section 7, in a village with the work of the land at its full share. The rules of a place are decided in part and not specified (section 8) |
-| Tools | none: a list in the reference data | Specified (section 8.1): the tools of each vocation and their emblem weights. Nothing draws a tool yet |
+| Tools | none: a list in the reference data | Specified (section 8.1): the tools of each vocation and their emblem weights. The coat of arms of a kingdom draws a tool as its figure (section 4.11) |
 | Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the seven lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colors of its father or its mother |
 | Stats | Peopled; the abilities, the facets, the convictions and the life stages none: lists in the reference data | Specified and implemented (section 10): the abilities, the facets, the convictions, the height and the weight of every person |
-| Beliefs | none for the beliefs; Planned, Housed and Peopled for who holds one | Specified and implemented (section 11): the beliefs of the world, the beliefs of a kingdom with their shares, the belief of a faction of the type Belief, of a household and of a person, the holy places and the temples and shrines of the cities and towns. No rule reads a belief yet |
+| Beliefs | none for the beliefs; Planned, Housed and Peopled for who holds one | Specified and implemented (section 11): the beliefs of the world, the beliefs of a kingdom with their shares, the belief of a faction of the type Belief, of a household and of a person, the holy places and the temples and shrines of the cities and towns. The coat of arms reads the belief of a ruling faction of the type Belief (section 4.11), and no other rule reads a belief yet |
 
 ### 1.1 What holds for every step
 
@@ -179,7 +179,8 @@ expected to change late in phase 2, and a race is added or changed by editing th
 - Three lists of the **colors of its persons**: the ids of the skin colors, the eye
   colors and the hair colors a person of the race can have, the commonest first
   (section 9.2). A race that lists none of a kind has persons without that component: the
-  Noonfolk list no hair color, since they have no hair. No rule reads the lists yet.
+  Noonfolk list no hair color, since they have no hair. The looks of a person are drawn
+  from them (section 9.7).
 - A **height** and a **build**: the height of a grown man of the race in cm, and the
   weight of a grown person in kg per square metre of its height. The height and the weight
   of a person are drawn around them (section 10). A race that names neither has 172 cm
@@ -1254,9 +1255,10 @@ ships".
 coat, as it makes a portrait (section 9): the image style of the world, a shield seen
 straight on against the image background, the field, the band, the figure with its count
 and its color, and the description of the figure, word for word, so that an invented kind
-looks the same on every coat. Three of a figure stand two above and one below; three of a
-tall figure (a sword, a standard, a torch, a staff, a key, a spear, and every tool) stand
-upright side by side. The seed of the picture follows from the world seed and the
+looks the same on every coat; the symbol of an aspect has no description and is said by
+its word alone. Three of a figure without a band stand two above and one below; three of a
+tall figure (a sword, a horse-tail standard, a legion standard, a torch, a staff, a key, a
+spear, and every tool) stand upright side by side; three beside a band are set around it. The seed of the picture follows from the world seed and the
 kingdom, with the purpose 0x7b04.
 
 **Measured** on 2026-12-13 over 200 kingdoms, the 50 of
@@ -2206,10 +2208,9 @@ fitting(wealth)  = by weight(v, place) among the vocations that fit the wealth
                    none when no vocation has a weight in the place
 
 the head of a household of a faction:
-    one of the vocations the faction gathers (section 4.7), by share      if it gathers one of the list
-    the vocation of those who lead a faction of its type, if it is in the list:
+    one of the vocations the faction gathers (section 4.7), by share      the first of them where none has a share
+    the vocation of those who lead a faction of its type, where it gathers none:
         Family noble · Race noble · Vocation merchant · Belief priest · Magic mage · Place official
-    fitting(wealth of the household)                                      otherwise
 any other head:                  fitting(wealth of the household)
 another person of the family:    none below the working age
                                  the vocation of the head     with the same vocation chance
@@ -2287,7 +2288,7 @@ surname    = the surname of the household                      a person of the f
 | Race | The race of the family, or the race of the servant |
 | Sex, age, human age | The age is the age at the start of play, in the years of the race. The human age follows from it ("The two ages") |
 | Role | Head, Spouse, Child, Parent, Sibling or Servant: the position in the household |
-| Vocation | Its vocation. None for a child, and where no vocation has a weight |
+| Vocation | Its vocation. None below the working age, and where no vocation has a weight |
 | Spouse, father, mother | The identities of the husband or wife, the father and the mother, where they live in the household |
 | Looks | The portrait components of the person (section 9), drawn after the name (section 9.7) |
 | Stats | The abilities, the facets, the convictions, the height and the weight of the person (section 10), drawn after the looks |
@@ -2339,7 +2340,7 @@ Open:
   list of roles (section 8).
 - The variant of a vocation, the by-work, the share by sex, the factors of the races and
   the Supernatural Field (section 8). A woman holds a vocation like a man today.
-- The oldest of a race. A person is up to 90 in human years, which is an Elf of 886
+- The oldest of a race. A person is up to 90 in human years, which is an Elf of 886 to 896
   against a lifespan of 500 to 600: as a human of 90 against "about 60 years". The
   Amberbloods live "about 110 years walking, then centuries standing", and nobody stands.
 - The grown ages of the races are judgement, but those of the Orcs and the Swiftborn,
@@ -2496,7 +2497,8 @@ new resources and holds a design note for the generator. Every entry of
 
 ### 8.1 Tools
 
-Stage: none, a list in the reference data. Nothing draws a tool yet.
+Stage: none, a list in the reference data. The coat of arms of a kingdom draws a tool as
+its figure (section 4.11); nothing else draws one.
 
 A tool is a thing a vocation works with: the anvil of the smith, the sickle of the farmer,
 the fleam of the healer. The tools are a list in the reference data, like the vocations, so
@@ -2511,7 +2513,9 @@ What the tools are for:
   trade: three hammers for the smiths, three fleams for the barbers
   ([research/heraldry-coat-of-arms-generation.md](research/heraldry-coat-of-arms-generation.md)
   sections 4.2 and 4.3). A family named for its work, a guild, and a city or a town known for
-  one trade are the bearers in view. The rule of the coats of arms is not specified.
+  one trade are the bearers in view. The coat of arms of a kingdom is specified in section
+  4.11: the tools of the vocations its ruling faction gathers share one weight by their
+  emblem weights. The coats of families, guilds and cities are not specified.
 - **Portraits.** What a person of a vocation holds or wears at work (section 9).
 
 **In the reference data.** The list is `Tool.All`. A tool holds:
@@ -2521,7 +2525,7 @@ What the tools are for:
 | `Id` | What the generated data knows the tool by, in camelCase. Unique in the list |
 | `Name` | The name shown |
 | `Vocations` | The vocations that work with the tool, the vocation it belongs to most first. At least one |
-| `EmblemWeight` | How well the tool serves as the emblem of its vocations: its weight when an emblem is drawn among the tools of a vocation. 0 means never. By default 1 |
+| `EmblemWeight` | How well the tool serves as the emblem of its vocations: its weight when an emblem is drawn among the tools of the vocations of a bearer (section 4.11). 0 means never. By default 1 |
 | `Description` | What it is and looks like: the text a picture of it is drawn from |
 | `Lore` | What the peoples of the world make of it and tell about it |
 
@@ -2562,8 +2566,8 @@ goldsmiths. Products are not a list yet.
 
 Open:
 
-- The rule of the coats of arms, and with it whether a product of a vocation can be an
-  emblem beside its tools.
+- Whether a product of a vocation can be an emblem beside its tools, and the coats of the
+  bearers other than a kingdom.
 - Whether a tool belongs to some vocations more than to others, beyond the first
   vocation of its list.
 - Whether a race has tools of its own, or a factor per tool as it is to have per vocation.
@@ -2626,10 +2630,16 @@ person has them.
 text for the portrait says what a head-and-shoulders picture shows of every person of the
 race: the face and the marks that tell the race apart, such as the tusks of an Orc or the
 ears of a Catfolk. The text for the full-body picture adds the build and the marks of the
-body. The components say what differs from person to person. A prompt is to hold both:
-the age and the sex of the Stub, the text of the race for the picture, and the description
-of each component of the looks. A full-body picture holds both texts of the race. The
-description of the race is written for a reader and is in no prompt.
+body. The components say what differs from person to person. A portrait holds the human
+age, the sex and the name of the race of the person, the description of its life stage
+(section 10), the text of the race for the portrait, its skin, eye and hair colors and its
+hairstyle. It holds the outfit only up to "Below:", and of the accessories only those worn
+at the neck, on the ears, on the dress, on the head or in the hair. A full-body picture is
+made from the portrait. It holds the human age, the sex and the race again, with the height
+and the weight of the person, both texts of the race, the whole outfit and every accessory,
+and it closes with its frame once more. It does not repeat the life stage, the colors or
+the hairstyle: the portrait shows them. The description of the race is written for a
+reader and is in no prompt.
 
 **The style and the background.** How the pictures of a world are made is on its foundation:
 one image style and one image background, each a value of a list of the reference data. No
@@ -3083,8 +3093,8 @@ Duskreaders, the Boughwalkers and the Twofold.
 
 The default lists are built from
 [research/portrait-components.md](research/portrait-components.md): its entries, in its
-order, with its names in sentence case and its descriptions without the sources. A test
-holds the names against the tables of the note. What differs:
+order, with its names in sentence case and its descriptions without the sources. No test
+reads the note. What differs:
 
 - **Entries that are left out.** The note was written for 32 races, and five of them are
   not in the default list (Tinefolk, Hushfolk, Longsleepers, Eyrie folk and Lineminds).
@@ -3162,9 +3172,11 @@ which nearly every race wears (section 9.3, "The young"):
 
 Open:
 
-- **Children.** What a child wears is in section 9.3, "The young". Still open: three
-  entries are worn from 5 for want of another, though their lore is of a grown person
-  (Strap dress and brooches, Shoulder-pinned cloak and tunic, Pointed cap). Three belong to
+- **Children.** What a child wears is in section 9.3, "The young". Still open: the
+  Pointed cap is worn from 5 for want of another, though its lore is of a grown person.
+  Two outfits of the Northmen, Strap dress and brooches and Shoulder-pinned cloak and
+  tunic, are worn from 5 beside the outfits of their children, though their lore is of a
+  grown person. Three belong to
   older persons than 20 by their lore (White tufts, Clay and bead crown, Furred gown and
   wound hood). And whether the looks of a person change as it grows older is a question of
   play: the generator draws a person at one age.
@@ -3177,10 +3189,15 @@ Open:
 - **Material.** Rank shows in cloth and metal more than in cut. Since 2026-12-13 the
   cloth of 56 outfits follows the wealth of the household (section 9.4). Still open: an
   accessory names one material, and the wealth of the household does not change it.
-- **What else a portrait needs.** The build, the height and the shape of the face are in
-  the description of the race and in no list. Facial hair is part of four hairstyles and
-  not a component of its own.
-- Whether the texts give the same person in every picture is untested: no prompt was run.
+- **What else a portrait needs.** The shape of the face and the build are in the two
+  texts of the race for the pictures (section 2), and in no list. A full-body picture
+  takes the height and the weight from the stats of the person (section 10). Facial hair
+  is part of four hairstyles and not a component of its own.
+- Pictures are made on ComfyUI (`Portraits`). The full-body text says the text of the race
+  for the portrait again, because without it the model drew a human face on a race far
+  from human, such as the Catfolk. It closes with its frame once more, because otherwise
+  the model repeated the portrait. No count was made of how often a person looks the same
+  in its two pictures.
 
 ### 9.7 The draw
 
@@ -3453,8 +3470,9 @@ a stage says how much a person of that stage has of a grown ability of the group
 
 A life stage has a `Description`: what a picture shows of a person of the stage, its
 build, its face and its bearing. It is one of the texts a portrait is drawn from, with the
-text of the race for the picture (section 2) and those of the looks (section 9): a prompt is to
-hold the description of the life stage of the person beside its age. No rule reads it. A
+text of the race for the picture (section 2) and those of the looks (section 9): a portrait
+holds the description of the life stage of the person beside its age, and a full-body
+picture does not. No rule reads it. A
 description names no hair, since the looks hold the hair color at the age of the person
 (section 9.7). The defaults are written in `model/static/LifeStage.cs` and describe the
 human races:
@@ -3806,10 +3824,10 @@ belief can use it.
 | The Winds | the Sky, the Storm, Weather | The Earth | peak | sea, dry |
 | The Cold | the Ice, the Snow, the Tundra, Winter | | peak | cold only |
 
-An aspect also holds two or three **epithets** (what a belief of it calls God: "Even
+An aspect also holds three **epithets** (what a belief of it calls God: "Even
 Scale"), a **symbol** that no other aspect has ("Scale"), a word for its **faithful**
-("Weighers"), a **byname** its rivals use ("the Scale-counters"), a **conviction**, a
-description and a lore. The conviction is the one a belief of the aspect stands for, and
+("Weighers"), a **byname** its rivals use ("the Scale-counters"), a **conviction** where it has
+one (Mercy, Humility and Life have none), a description and a lore. The conviction is the one a belief of the aspect stands for, and
 no rule reads it yet. The Divine is the belief that will not choose an aspect. The
 wordings and the epithets are drawn by their place in their list, so a new one goes last.
 
@@ -3902,8 +3920,9 @@ unbound      = the unbound weight / the same sum
 ```
 
 - **Unbound** is the share of the kingdom that holds no belief.
-- A kingdom no belief reaches takes the belief with the nearest origin, at a presence of
-  its strength · the far presence (0.1). So every kingdom holds a belief.
+- A kingdom no belief reaches takes the belief whose origin is nearest among those of its
+  square and the eight around it, at a presence of its strength · the far presence (0.1).
+  So every kingdom holds a belief where those squares draw one.
 - The beliefs of a kingdom are listed by share, the largest first, then by square and
   slot. `Kingdom.Beliefs` and `Kingdom.Unbound` hold them from the Planned stage on, and
   `World.BeliefsIn` gives them for any kingdom without a stage.
@@ -3930,7 +3949,8 @@ slots, from `sfc32(hash4(seed, 0x4f05, i, j))`.
 
 - **A ruling faction** is drawn by share squared.
 - **An opposition** under a ruler of the type Belief is drawn by share from the beliefs
-  Opposed to the ruler's, else from its Rivals, else from the others.
+  Opposed to the ruler's, else from its Rivals, else from the others, and in a kingdom of
+  one belief it holds the ruler's.
 - **Any other** is drawn by share from the beliefs no faction of the kingdom holds yet,
   else from all.
 
@@ -3950,7 +3970,8 @@ section 6.
 **A person** (`Person.Belief`). Three numbers from `sfc32(key(0x4f07, household slot,
 person slot))`: keeps, own and again.
 
-- The head, and a child below the working age, hold the belief of the household.
+- The head, and any other person of the family below the working age (in its human age),
+  hold the belief of the household.
 - Another person of the family holds it when keeps is below 0.85, and draws with own
   otherwise.
 - A servant draws with own.
@@ -3963,7 +3984,8 @@ Which belief a person holds and how much it believes are two facts: the convicti
 **Temples and shrines** (`Settlement.Temples`). They stand in the cities and the towns,
 and a village has none. In a city or a town a belief has:
 
-- a **temple** where its holy place stands, where a faction that holds it has its seat,
+- a **temple** where its holy place stands in the city or the town (a holy place at the
+  wonder gives none), where a faction that holds it has its seat,
   or where it holds 3 households or more and a quarter of the households of the place;
 - a **shrine** where it holds 3 households or more;
 - nothing otherwise.
@@ -3984,7 +4006,8 @@ kingdom it reaches. The names come from
    lexicon of the founding race, 20 draws at most. The site classes are those of the kind:
    Hill and Delve for a cave, Hill for a peak, Wood for a grove, Mere, Ford and Meeting
    for a spring, and Hill, Wood, Field, Mere, Ford and Waste for a temple or a shrine. So
-   it is the name of a place of the land and never of a town.
+   it is the name of a place of the land and never of a town. A name that is the word of
+   a kind of holy place ("Cave") is drawn again too.
 3. **The wording**, **the epithet**, **the body** and **the word for the faithful**, each
    as likely as the others in its list.
 4. **The pattern**, by the weights of the bent.
@@ -4056,7 +4079,9 @@ Five Peopled kingdoms of the default seed, (0, 0), (1, 0), (−2, 3), (−1, 0) 
 
 Open:
 
-- **The readers.** Nothing reads the belief of a faction, a household or a person. The
+- **The readers.** The coat of arms reads the belief of a ruling faction of the type
+  Belief (section 4.11). Nothing else reads the belief of a faction, a household or a
+  person. The
   conviction of the aspect on a person, a ground Faith for an opposition, the fit of the
   type Belief, a temple state in the name of a kingdom and a holy place in the name of a
   settlement each change every world, and are steps of their own
@@ -4385,13 +4410,14 @@ and the convictions from the parts "Way of life" and "Factions".
 | Bitterbloods | 170 | 21.5 | Endurance +2, Wits +1 | Sociability −15, Discipline +10, Curiosity +10 | Knowledge +15, Law +10 |
 | Catfolk | 172 | 22 | Agility +2, Insight +2 | Curiosity +10, Honesty +10, Sociability −10 | Faith +15, Law +10, Freedom +10 |
 
-**How common.** `common` is 3 to 5 for the human races, 2 for Elves, Halflings
-and Orcs, 2.3 for Dwarves, 1 for Gnomes, and 1 or 0.5 for a new race: 1 when it has a homeland of its own,
+**How common.** `common` is 2.5 to 4 for the human races, 4 for Elves, 7 for Dwarves,
+2 for Halflings, 1.75 for Orcs, 1 for Gnomes, 1.8 for Catfolk, and 1 or 0.5 for the other
+races: 1 when it has a homeland of its own,
 0.5 when it lives scattered among others or is rare by its nature.
 
-The seven human races live in every biome but the Volcano and at every height between
+Between them, the seven human races live in every biome but the Volcano and at every height between
 them, and the Dwarves live on the Volcano from 200 m and up, so only a Volcano hamlet below
-200 m is without a race by the plain shares. A hamlet can still hold nobody, when none of the six
+200 m is without a race by the plain shares. A hamlet can still hold nobody, when none of the seven
 races of its kingdom lives on it (section 3.4). In Ice & snow there are Northmen, Hoarkin and Hearthbloods, and
 dwarves from 200 m and up.
 

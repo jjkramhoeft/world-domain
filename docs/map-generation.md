@@ -2090,10 +2090,11 @@ the pixel's world position with `cellAt` and color it.
    ridges, then levelling and the bed caps.
 9. Biomes (section 13), lakes (section 11).
 10. Resources, Prospects, travel (sections 14–16), in that order.
-11. Potential population ([society-generation.md](society-generation.md) section 3). It
-    only needs the height map and the final biomes and resources.
-12. Wonders (section 20). The placing only needs the final biomes and the height map. What a
-    wonder does to the races, the households and the persons comes with those layers.
+11. Wonders (section 20). The placing only needs the final biomes and the height map. What a
+    wonder does to the households and the persons comes with those layers.
+12. Potential population ([society-generation.md](society-generation.md) section 3). It
+    needs the height map, the final biomes and resources, and the wonder, whose race it
+    reads.
 
 ### 18.2 What gives the map its look
 
@@ -2239,7 +2240,8 @@ hamlet = of the hamlets that fit the type: the highest or the steepest where the
   rarity only says how often a type is taken where it fits beside others. No type is common.
 - **The type spacing** keeps two wonders of one type apart without a kingdom reading
   another: a type is allowed in one kingdom of every square of `n` by `n` kingdoms, so two
-  of one type are `n` kingdoms apart or more, in both directions. With the default of 4 a
+  of one type lie `n` kingdoms apart or more in i or in j, with `n` − 1 kingdoms or more
+  between them. With the default of 4 a
   kingdom has 8.75 types to choose from in the mean, and a spacing of 1 allows every type
   everywhere.
 - **Measured** (2026-12-12, 511 kingdoms with land: 16 × 16 kingdoms around (0, 0) of the
@@ -2270,16 +2272,17 @@ A type does one or more of these. The numbers are parameters.
 - **A resource.** The wonder gives its hamlet a resource, with a variant where the list of
   resources has a fitting one, at the resource amount (0.5). It is the wonder's own: the
   resources of the hamlet, estimated and final, are not changed, and nothing that reads
-  them reads the wonder. Two types give an arcane material instead where the Supernatural
-  power of the hamlet is above 0: star metal at the Sky crater and dragonbone at the
-  Great bones.
+  them reads the wonder. Where the Supernatural power of the hamlet is above 0, two types
+  give an arcane material: the Sky crater star metal in place of its iron ore, and the
+  Great bones dragonbone. Elsewhere the Great bones gives no resource.
 - **Wealth.** More households are well off in a settlement of the kingdom that stands in
   the hamlet of the wonder or in a neighbouring hamlet: the wealth weights of Comfortable
   and Rich are multiplied by the wealth factor (1.5) for its households of no faction
   ([society-generation.md](society-generation.md) section 6). It does not cross a kingdom
   border.
 - **An ability.** The persons of the settlements in the county of the wonder have an
-  ability one higher, or one lower, fully grown (society-generation.md section 10).
+  ability one higher, or one lower, fully grown; one type, the Sorcerer's waste, moves two
+  (society-generation.md section 10).
 - **A race.** 39 types favour one of the less well represented races. Its weight is
   multiplied by the race shift (3) on the land hamlets of the county of the wonder, and it
   takes the last minority place of the kingdom where it can (society-generation.md
@@ -2287,6 +2290,11 @@ A type does one or more of these. The numbers are parameters.
   of its kingdom for 134 of 137 such wonders.
 - **A quest.** A sentence of what a quest could be about. Quest lines are a later feature,
   and nothing reads it.
+
+Two rules of the society also read the wonder, whatever its type: a belief that began in
+the kingdom has its holy place at the wonder (society-generation.md section 11.4), and the
+type of the wonder can be the figure of the coat of arms of the kingdom
+(society-generation.md section 4.11).
 
 A wonder with no settlement in reach raises no wealth, and one with no person in its
 county moves no ability.
@@ -2447,7 +2455,7 @@ per cell. The last six rows are the numbers of society-generation.md.
 | 0x5001 | The coat of arms of a kingdom (sfc32) | kingdom | society 4.11 |
 | 0x4d01 to 0x4d03 | The households | | society 6 |
 | 0x4e01 to 0x4e09 | The persons, their looks and their stats | | society 7, 9.7, 10 |
-| 0x4f01, 0x4f03 to 0x4f08 | The beliefs: the beliefs of a square, their names, their shares, and the belief of a faction, a household and a person | | society 11 |
+| 0x4f01, 0x4f03 to 0x4f08 | The beliefs: the beliefs of a square, their names, their shares, the belief of a faction, a household and a person, and the order of the aspects (which squares each is allowed in) | | society 11 |
 
 Until 2026-12-08 the bedrock, the two salt gates, the two fur gates, the fur gate of an ocean
 hamlet and the pick of a variant name used the numbers of the ocean and merger steps (0x5e01

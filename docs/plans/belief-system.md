@@ -59,6 +59,19 @@ Where the rules of section 11 differ from the proposal below:
 - **The conviction of an aspect** is in the list and is read by nothing.
 - **A belief is `internal set`** on a faction, a household and a person: it is laid on by
   `BeliefRules` in the stage that makes the entity, after the rule that makes it.
+- **A kingdom no belief reaches** takes the nearest of its square and the eight around it,
+  at its strength · the far presence (0.1), not at the share the least jitter gives.
+- **The founding race** has the weight (leaning, at least 0, + 0.25) · (frequency in the
+  biome + 0.02), so every race can found one.
+- **An opposition under a ruler of another type, and a lesser faction,** take a belief no
+  faction of the kingdom holds yet, else any, by share.
+- **A name** of more than 36 characters falls back to the first pattern and then to the
+  symbol; it is not drawn again at 32.
+- **The head** is the Voice, the Warden or the Chair by the bent, and **the byname** is
+  that of the aspect, or the Godless for a Doctrine.
+- **The coat of arms** (society-generation.md section 4.11, built later) reads the belief
+  of a ruling faction of the type Belief: its symbol is a candidate figure. It is no
+  step 4 reader.
 - **The hash purposes** are 0x4f01 and 0x4f03 to 0x4f08. 0x4f02 is not used.
 - **The glyphs** of the aspects are not drawn.
 

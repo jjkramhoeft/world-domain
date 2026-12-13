@@ -151,4 +151,50 @@ public class PortraitTests(SettledWorld settled)
         Assert.Throws<ArgumentException>(() => edit.Fill("text", 7, "name"));
         Assert.Throws<ArgumentException>(() => ImageWorkflow.ForPortrait.Fill("text", 7, "name", "portrait.png"));
     }
+
+    [Fact]
+    public async Task AFullBodyPictureIsOldOnceItsPortraitIsNew()
+    {
+        // No ComfyUI answers at the address, so the store fails exactly where it would make a picture.
+        var folder = Path.Combine(Path.GetTempPath(), $"world-domain-store-{Guid.NewGuid():N}");
+        var store = new PictureStore(new ComfyClient("http://127.0.0.1:9"), folder);
+        var person = Persons().First();
+        var seed = Foundation.Seed.Text;
+        var label = $"{person.Name} ({person.Id})";
+        string Text(PictureKind kind, string? portraitMark) =>
+            $"{label}\nworkflow {(kind == PictureKind.FullBody ? ImageWorkflow.ForFullBody : ImageWorkflow.ForPortrait).Id}, "
+            + $"picture seed {PictureStore.SeedOf(seed, person.Id, kind)}{portraitMark}\n\n"
+            + $"{(kind == PictureKind.FullBody ? PicturePrompt.FullBody(person, Foundation) : PicturePrompt.Portrait(person, Foundation))}\n";
+        void Put(PictureKind kind, byte content, string text, DateTime written)
+        {
+            var file = store.FileOf(seed, person.Id, kind);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllBytes(file, [content]);
+            File.WriteAllText(Path.ChangeExtension(file, ".txt"), text);
+            File.SetLastWriteTimeUtc(file, written);
+        }
+        try
+        {
+            var then = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+            Put(PictureKind.Portrait, 1, Text(PictureKind.Portrait, null), then);
+            // A full-body picture stored before its text named its portrait, and made after the portrait: kept, and its portrait named.
+            Put(PictureKind.FullBody, 2, Text(PictureKind.FullBody, null), then.AddMinutes(1));
+            Assert.False((await store.GetAsync(Foundation, person, PictureKind.FullBody)).Made);
+            var named = File.ReadAllText(Path.ChangeExtension(store.FileOf(seed, person.Id, PictureKind.FullBody), ".txt"));
+            Assert.Contains(", portrait ", named);
+            Assert.False((await store.GetAsync(Foundation, person, PictureKind.FullBody)).Made);
+
+            // The portrait is made again: the full-body picture is made from the new one.
+            Put(PictureKind.Portrait, 3, Text(PictureKind.Portrait, null), then.AddMinutes(2));
+            await Assert.ThrowsAsync<PictureUnavailableException>(() => store.GetAsync(Foundation, person, PictureKind.FullBody));
+
+            // A full-body picture of the old form that is older than its portrait is made again too.
+            Put(PictureKind.FullBody, 2, Text(PictureKind.FullBody, null), then);
+            await Assert.ThrowsAsync<PictureUnavailableException>(() => store.GetAsync(Foundation, person, PictureKind.FullBody));
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
 }

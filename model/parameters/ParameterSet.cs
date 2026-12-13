@@ -846,7 +846,7 @@ public sealed record ArmsParameters
     [Range(0, 1)]
     public double ThreeBesideBandChance { get; init; } = 0.5;
 
-    [Description("The weight of a straight edge when the line of a band is drawn. Every other line weighs 1 before its lean (society §4.11).")]
+    [Description("The weight of a straight edge when the line of a band is drawn. Every other line weighs the plain line weight, or its lean where the bearer leans to it (society §4.11).")]
     [Range(0, double.PositiveInfinity)]
     public double StraightLineWeight { get; init; } = 4;
 
@@ -854,15 +854,15 @@ public sealed record ArmsParameters
     [Range(0, double.PositiveInfinity)]
     public double PlainLineWeight { get; init; } = 0.3;
 
-    [Description("What water at the seat (a coast, a harbour, a river mouth or a great river) multiplies by: the weight of a bar, a slanting stripe and a band at the foot, and the weight of a wavy edge (society §4.11).")]
+    [Description("What water at the seat (a coast, a harbour, a river mouth or a great river) multiplies the weight of a bar, a slanting stripe and a band at the foot by, and the weight of a wavy edge in the place of the plain line weight (society §4.11).")]
     [Range(0, double.PositiveInfinity)]
     public double WaterLean { get; init; } = 4;
 
-    [Description("What high land multiplies by: the weight of a chevron, and the weight of a saw-toothed edge (society §4.11).")]
+    [Description("What high land multiplies the weight of a chevron by, and the weight of a saw-toothed edge in the place of the plain line weight (society §4.11).")]
     [Range(0, double.PositiveInfinity)]
     public double HeightLean { get; init; } = 4;
 
-    [Description("What a ruling faction of walls (a hold, a merchant republic, a free city, a chartered town) multiplies the weight of a battlemented edge by (society §4.11).")]
+    [Description("The weight of a battlemented edge, in the place of the plain line weight, when the ruling faction is one of walls (a hold, a merchant republic, a free city, a chartered town) (society §4.11).")]
     [Range(0, double.PositiveInfinity)]
     public double WallLean { get; init; } = 3;
 

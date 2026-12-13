@@ -290,7 +290,9 @@ A world is generated with a new race once the race has two things:
    ```
 
    The description, the lore and the two texts for the pictures are needed by the compiler,
-   so a race that is tried out has a line of its own for each. `Race.OnlyFrom(200)` and `Race.OnlyBelow(200)` make the
+   so a race that is tried out has a line of its own for each. `PortraitTests` fails while the two texts for the
+   pictures are the same, or the same as those of another race: write the two, or give each a placeholder of its own.
+   `Race.OnlyFrom(200)` and `Race.OnlyBelow(200)` make the
    two step modifiers.
 
 2. **Its place words.** Add a lexicon under `[Race.Moonfolk]` in
@@ -336,7 +338,7 @@ Do step 2 first and look at the numbers. Then change these together:
 | Where | What |
 |---|---|
 | [model/static/Race.cs](../model/static/Race.cs) | Write the description and the lore of the race: the parts "Appearance" and "History and lore" of its entry in races-basis.md, each broken over source lines, a sentence or so to a line. Write its two texts for the pictures, `portrait` and `fullBody`, from the description. Add its id to the `appreciated` and `hated` lists of the races that appreciate or hate it. The value stays last in the file, as every new value of the reference data does (readme, "Reference data"), so the race is the last row of every table in the docs too. Update the counts in the summary of the type. |
-| [model/static/Hairstyle.cs](../model/static/Hairstyle.cs), [Outfit.cs](../model/static/Outfit.cs), [Accessory.cs](../model/static/Accessory.cs) | Name the race in the hairstyles, the outfits and the accessories it wears (`WornBy.Races`), or add values for it, each with its description and lore. Every race needs a hairstyle and an outfit for each sex at each wealth: nothing checks it, and a person without one has none. [model/static/RaceGroups.cs](../model/static/RaceGroups.cs) holds the groups of races that dress alike. A new value is a row of [research/portrait-components.md](research/portrait-components.md) first, and it goes last in its list. |
+| [model/static/Hairstyle.cs](../model/static/Hairstyle.cs), [Outfit.cs](../model/static/Outfit.cs), [Accessory.cs](../model/static/Accessory.cs) | Name the race in the hairstyles, the outfits and the accessories it wears (`WornBy.Races`), or add values for it, each with its description and lore. Every race needs a hairstyle and an outfit for each sex at each wealth and every age: `LooksTests` fails until it has them. [model/static/RaceGroups.cs](../model/static/RaceGroups.cs) holds the groups of races that dress alike. A new value goes last in its list, with its description, its lore and who wears it written in the manner of [research/portrait-components.md](research/portrait-components.md) (society-generation.md section 9.6). |
 | [WorldGenerator/Names/SettlementNameLexicons.cs](../WorldGenerator/Names/SettlementNameLexicons.cs) | Write the lexicon of the race: its first parts and its place words for the names of its cities, towns and villages (society-generation.md section 5.3). Every tongue has place words for a city and for a town, and no first part or place word stands twice in a list: nothing checks the two. Adding a lexicon does not change the names the other races give. |
 | [city-and-town-names.md](city-and-town-names.md) | Add the section of the race: what its names are built from, and 50 names. Update the counts at the top. |
 | [society-generation.md](society-generation.md) section 2 | Update the count in the parameter table ("28") and the list of names below it. |

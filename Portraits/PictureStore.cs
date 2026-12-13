@@ -26,7 +26,7 @@ public sealed class PictureUnavailableException(string message) : Exception(mess
 /// is made once. It is made again only when what it would be made from has changed, when its
 /// portrait is new, or when it is asked for again. Pictures are made one at a time.
 /// </summary>
-public sealed class PictureStore(ComfyClient comfy, string folder)
+public sealed partial class PictureStore(ComfyClient comfy, string folder)
 {
     /// <summary>The environment variable that names the folder of the store.</summary>
     public const string FolderVariable = "PICTURES_FOLDER";
@@ -189,13 +189,25 @@ public sealed class PictureStore(ComfyClient comfy, string folder)
         var worldSeed = foundation.Seed.Text;
         var textFile = Path.ChangeExtension(file, ".txt");
         // The text file says what the picture was made from: the picture is reused while that is what it would be made from now.
-        var text = $"{label}\nworkflow {workflow.Id}, picture seed {seed}\n\n{prompt}\n";
+        // A full-body picture names the portrait it was made from by a fingerprint of its file, so a new portrait makes it old.
+        var made = $"{label}\nworkflow {workflow.Id}, picture seed {seed}";
+        var text = portrait is null ? $"{made}\n\n{prompt}\n" : $"{made}, portrait {await FingerprintAsync(portrait.File, stop)}\n\n{prompt}\n";
+        var stored = File.Exists(file) && File.Exists(textFile) ? await File.ReadAllTextAsync(textFile, stop) : null;
+
+        // A full-body picture stored before its portrait was named in its text file: made from this portrait when it is not older.
+        var unnamed = $"{made}\n\n{prompt}\n";
+        if (portrait is { Made: false } && stored == unnamed && File.GetLastWriteTimeUtc(file) >= File.GetLastWriteTimeUtc(portrait.File))
+        {
+            await File.WriteAllTextAsync(textFile, text, stop);
+            stored = text;
+        }
 
         var why = again ? "asked for again"
             : !File.Exists(file) ? "not stored"
             : portrait is { Made: true } ? "its portrait is new"
-            : !File.Exists(textFile) || await File.ReadAllTextAsync(textFile, stop) != text ? "its text, workflow or seed has changed"
-            : null;
+            : stored == text ? null
+            : portrait is not null && stored is not null && PortraitMark().Replace(stored, "", 1) == unnamed ? "its portrait is new"
+            : "its text, workflow or seed has changed";
         if (why is null) return new(file, false, null);
         if (!make) return null;
 
@@ -213,4 +225,14 @@ public sealed class PictureStore(ComfyClient comfy, string folder)
         await File.WriteAllTextAsync(textFile, text, stop);
         return new(file, true, why);
     }
+
+    /// <summary>What a text file names the portrait by: the first 16 hex digits of the SHA-256 of its file.</summary>
+    private static async Task<string> FingerprintAsync(string file, CancellationToken stop)
+    {
+        await using var stream = File.OpenRead(file);
+        return Convert.ToHexStringLower(await System.Security.Cryptography.SHA256.HashDataAsync(stream, stop))[..16];
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(", portrait [0-9a-f]+")]
+    private static partial System.Text.RegularExpressions.Regex PortraitMark();
 }

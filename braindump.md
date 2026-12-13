@@ -43,4 +43,6 @@ The gamestate (or whatever it is called) contains the following:
 - images style type, and image background type.
 - ComfyUI workflow and model used for generating the images.
 
+courtusan should be single
+
 

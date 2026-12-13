@@ -36,7 +36,7 @@ public class Person
     /// <summary>The position of the person in the household.</summary>
     public required HouseholdRole Role { get; init; }
 
-    /// <summary>The vocation of the person. Null for a child and where no vocation fits.</summary>
+    /// <summary>The vocation of the person. Null below the working age and where no vocation fits.</summary>
     public Vocation? Vocation { get; init; }
 
     /// <summary>

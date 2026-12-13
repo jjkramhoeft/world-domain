@@ -232,7 +232,7 @@ The start demo is in the plan because it builds a person of its own and compares
    Swiftborn becomes about 22, or the lifespan of every race is read as the age of a human
    of 75 and not of 60.
 5. **The oldest.** A person of the generator is up to 90 in human years, which is an Elf
-   of 886 against a lifespan of 500 to 600. It follows from a human of 90 against "about
+   of 886 to 896 against a lifespan of 500 to 600. It follows from a human of 90 against "about
    60 years". A cap at a share of the lifespan would end it, and would make every very old
    Elf the same age.
 6. **The Amberbloods** live "about 110 years walking, then centuries standing". The plan
