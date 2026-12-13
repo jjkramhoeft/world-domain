@@ -33,7 +33,7 @@
   button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
            padding: 4px 10px; cursor: pointer; }
   button:hover:not(:disabled) { border-color: var(--accent); }
-  button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button:disabled { color: var(--muted); cursor: default; }
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
   @media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
@@ -49,10 +49,9 @@
   .bars .v { font-variant-numeric: tabular-nums; text-align: right; }
   .bar { position: relative; height: 6px; border-radius: 3px; background: var(--line); }
   .bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); }
-  .bar.mid::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
-  details { margin-top: 8px; }
-  summary { cursor: pointer; color: var(--muted); }
-  details p { margin-top: 6px; }
+  .bar.mark::after { content: ""; position: absolute; left: var(--mark); top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+  figcaption .name { margin-right: auto; }
+  .text { margin: 0; max-width: none; padding: 8px 12px; border-top: 1px solid var(--line); color: var(--muted); }
   .wide { grid-column: 1 / -1; }
   .error { color: var(--warn); }
 </style>
@@ -80,8 +79,8 @@
   const swatch = c => c ? `<span class="swatch" style="background:${esc(c.Hex)}"></span> ${esc(c.Name.toLowerCase())}` : 'undyed';
 
   const kinds = [
-    { id: 'portrait', name: 'Portrait' },
-    { id: 'fullbody', name: 'Full body', after: 'It is made from the portrait.' },
+    { id: 'portrait', name: 'Portrait', text: 'Portrait', show: 'The text of the portrait' },
+    { id: 'fullbody', name: 'Full body', after: 'It is made from the portrait.', text: 'FullBody', show: 'The text of the full-body picture' },
   ];
 
   async function loadPicture(kind, again) {
@@ -111,12 +110,14 @@
     return ok;
   }
 
-  function bars(list, low, high, mid, signed) {
+  // mark is the value a thin line is drawn at: the middle of a scale with two ends, or the average person.
+  function bars(list, low, high, mid, signed, mark = mid ? (low + high) / 2 : null) {
+    const line = mark == null ? '' : ` style="--mark:${(mark - low) / (high - low) * 100}%"`;
     return `<div class="bars">${list.map(x => {
       const share = (x.Value - low) / (high - low) * 100;
       const fill = mid ? `left:${Math.min(share, 50)}%;width:${Math.abs(share - 50)}%` : `left:0;width:${share}%`;
       const name = x.LowEnd ? `${esc(x.Name)} <small>${esc(x.LowEnd)} to ${esc(x.HighEnd)}</small>` : esc(x.Name);
-      return `<span title="${esc(x.Description ?? '')}">${name}</span><span class="bar${mid ? ' mid' : ''}"><i style="${fill}"></i></span><span class="v">${signed && x.Value > 0 ? '+' : ''}${String(x.Value).replace('-', '−')}</span>`;
+      return `<span title="${esc(x.Description ?? '')}">${name}</span><span class="bar${mark == null ? '' : ' mark'}"${line}><i style="${fill}"></i></span><span class="v">${signed && x.Value > 0 ? '+' : ''}${String(x.Value).replace('-', '−')}</span>`;
     }).join('')}</div>`;
   }
 
@@ -132,7 +133,8 @@
       `<div class="pictures">${kinds.map(k => `
         <figure>
           <div class="frame" id="frame-${k.id}"></div>
-          <figcaption><span><b>${k.name}</b>${k.after ? ` <small>${k.after}</small>` : ''}</span><button id="again-${k.id}" disabled>Make again</button></figcaption>
+          <figcaption><span class="name"><b>${k.name}</b>${k.after ? ` <small>${k.after}</small>` : ''}</span><button id="show-${k.id}" aria-expanded="false" aria-controls="text-${k.id}">${k.show}</button><button id="again-${k.id}" disabled>Make again</button></figcaption>
+          <p class="text" id="text-${k.id}" hidden>${esc(p.Texts[k.text])}</p>
         </figure>`).join('')}</div>
       <div class="cards">
         <section>
@@ -177,16 +179,16 @@
             ${row('Life stage', `<small>${esc(p.LifeStage.Description)}</small>`)}
           </dl>
         </section>` : ''}
-        ${p.Abilities ? `<section><h2>Abilities <small>of 20</small></h2>${bars(p.Abilities, 0, 20)}</section>` : ''}
+        ${p.Abilities ? `<section><h2>Abilities <small>of 20, the line at 7 is the average person</small></h2>${bars(p.Abilities, 0, 20, false, false, 7)}</section>` : ''}
         ${p.Convictions ? `<section><h2>Convictions <small>−50 to +50</small></h2>${bars(p.Convictions, -50, 50, true, true)}</section>` : ''}
         ${p.Facets ? `<section class="wide"><h2>Facets <small>of 100</small></h2>${bars(p.Facets, 0, 100, true)}</section>` : ''}
-        <section class="wide">
-          <h2>What the pictures are made from</h2>
-          <details><summary>The text of the portrait</summary><p>${esc(p.Texts.Portrait)}</p></details>
-          <details><summary>The text of the full-body picture</summary><p>${esc(p.Texts.FullBody)}</p></details>
-        </section>
       </div>`;
 
+    for (const k of kinds) $(`show-${k.id}`).addEventListener('click', e => {
+      const text = $(`text-${k.id}`);
+      text.hidden = !text.hidden;
+      e.currentTarget.setAttribute('aria-expanded', String(!text.hidden));
+    });
     for (const k of kinds) $(`again-${k.id}`).addEventListener('click', async () => {
       const made = await loadPicture(k, true);
       // A new portrait makes the full-body picture old: it is made from the portrait.

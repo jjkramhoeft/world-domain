@@ -79,3 +79,19 @@ For NPCs
 * Wealth / Coins
 * Gear / Dress / Looks / Cleanliness
 * Heroism/Reputation
+
+----
+
+Persons should have two ages:
+
+- Age: the age of the person in years
+- Human Age: the age of the person in human years, which is calculated based on the race and age of the person.
+This will be used for image generation.
+
+The gamestate (or whatever it is called) contains the following:
+
+- changes to the game world.
+- Player Info, current location: coordinates, kingdom, county, hamlet.
+- seed
+- images style type, and image background type.
+- ComfyUI workflow and model used for generating the images.
