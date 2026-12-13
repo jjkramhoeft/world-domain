@@ -403,6 +403,9 @@ public sealed record PlanningParameters
 
     [Description("The beliefs: how large a region of kingdoms a belief is found in, how many beliefs a kingdom holds, and how the households and the persons take one (society §11).")]
     public BeliefParameters Beliefs { get; init; } = new();
+
+    [Description("The coat of arms of a kingdom (society §4.11).")]
+    public ArmsParameters Arms { get; init; } = new();
 }
 
 /// <summary>Parameters of the beliefs (society-generation.md section 11).</summary>
@@ -738,6 +741,142 @@ public sealed record FactionParameters
 
     [Description("The ranges the indices of a kingdom are read through: each index runs from 0 at Low to 1 at High. The defaults are about the 10th and the 90th percentile of generated kingdoms, so a change to the map parameters can call for new ranges (society §4.3).")]
     public FactionIndexRanges Indices { get; init; } = new();
+}
+
+[Description("The coat of arms of a kingdom: where its figure comes from, how it is laid out and what the land leans (society §4.11). The colors of a coat use the color weights of the factions.")]
+public sealed record ArmsParameters
+{
+    [Description("The weight of the first favoured kind of fauna of the lead race when the figure of a coat is drawn. The second has half of it, the third a third and so on (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double FavouredWeight { get; init; } = 4;
+
+    [Description("What the weight of a favoured kind of flora is multiplied by, beside a favoured kind of fauna in the same place of its list: most figures on arms are animals (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double FavouredFloraFactor { get; init; } = 0.5;
+
+    [Description("What the weight of a favoured figure of the lead race is multiplied by, beside a favoured kind of fauna in the same place of its list. A figure has no home factor: the sun lives nowhere (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double FavouredFigureFactor { get; init; } = 1;
+
+    [Description("What the weight of a favoured kind is multiplied by when the kind also lives in the kingdom: it is on one or more of its land hamlets in their final form (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double HomeFactor { get; init; } = 2;
+
+    [Description("The weight of a kind of fauna or flora that every land hamlet of the kingdom holds, before the weight of its type. A kind on a tenth of the hamlets has a tenth of it (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double LandWeight { get; init; } = 1.5;
+
+    [Description("How many times a land hamlet of the county of the seat of the ruling faction counts when the share of the hamlets that hold a kind is taken (society §4.11).")]
+    [Range(1, double.PositiveInfinity)]
+    public double SeatCountyFactor { get; init; } = 2;
+
+    [Description("The weight of the type Critter in the land part of the figure draw (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double CritterWeight { get; init; } = 0.3;
+
+    [Description("The weight of the type Animal in the land part of the figure draw (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double AnimalWeight { get; init; } = 1;
+
+    [Description("The weight of the type Beast in the land part of the figure draw. A beast is on half as many hamlets as an animal (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double BeastWeight { get; init; } = 3;
+
+    [Description("The weight of the type Monster in the land part of the figure draw. A monster is on a quarter as many hamlets as an animal, and only where the Supernatural is high (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double MonsterWeight { get; init; } = 6;
+
+    [Description("The weight of the type Tree in the land part of the figure draw (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double TreeWeight { get; init; } = 0.6;
+
+    [Description("The weight of the type Flower in the land part of the figure draw (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double FlowerWeight { get; init; } = 0.8;
+
+    [Description("The weight of the type Arcane in the land part of the figure draw (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double ArcaneWeight { get; init; } = 3;
+
+    [Description("The weight of every other type of flora in the land part of the figure draw (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double OtherFloraWeight { get; init; } = 0.25;
+
+    [Description("The weight of the symbol of the belief of the ruling faction in the figure draw, when the faction is of the type Belief (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double BeliefWeight { get; init; } = 8;
+
+    [Description("The weight of all the tools of the vocations of the ruling faction together in the figure draw; they share it by their emblem weights (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double VocationWeight { get; init; } = 6;
+
+    [Description("The weight of the wonder of the kingdom in the figure draw, for an uncommon type. A rare type has it times the wonder weight of an uncommon type over its own (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double WonderWeight { get; init; } = 2;
+
+    [Description("The weight of all the figures that name the form of the ruling faction together in the figure draw; they share it alike (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double FormWeight { get; init; } = 3;
+
+    [Description("The weight of the layout with a plain field and one figure (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double OneFigureWeight { get; init; } = 40;
+
+    [Description("The weight of the layout with a plain field, a band and one or three figures (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double BandAndFiguresWeight { get; init; } = 20;
+
+    [Description("The weight of the layout with a plain field and three of one figure (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double ThreeFiguresWeight { get; init; } = 15;
+
+    [Description("The weight of the layout with a parted field and one figure (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double PartedOneFigureWeight { get; init; } = 15;
+
+    [Description("The weight of the layout with a plain field and a band alone (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double BandAloneWeight { get; init; } = 7;
+
+    [Description("The weight of the layout with a parted field alone (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double PartedAloneWeight { get; init; } = 3;
+
+    [Description("The chance that a band has three figures beside it and not one (society §4.11).")]
+    [Range(0, 1)]
+    public double ThreeBesideBandChance { get; init; } = 0.5;
+
+    [Description("The weight of a straight edge when the line of a band is drawn. Every other line weighs 1 before its lean (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double StraightLineWeight { get; init; } = 4;
+
+    [Description("The weight of a wavy, a saw-toothed and a battlemented edge that nothing of the bearer leans to (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double PlainLineWeight { get; init; } = 0.3;
+
+    [Description("What water at the seat (a coast, a harbour, a river mouth or a great river) multiplies by: the weight of a bar, a slanting stripe and a band at the foot, and the weight of a wavy edge (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double WaterLean { get; init; } = 4;
+
+    [Description("What high land multiplies by: the weight of a chevron, and the weight of a saw-toothed edge (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double HeightLean { get; init; } = 4;
+
+    [Description("What a ruling faction of walls (a hold, a merchant republic, a free city, a chartered town) multiplies the weight of a battlemented edge by (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double WallLean { get; init; } = 3;
+
+    [Description("A river this large at the seat of the ruling faction, in hamlets drained, counts as water, as a coast, a harbour and a river mouth do. Nearly every seat lies on a navigable river, so the default asks for a great one (society §4.11).")]
+    [Range(0, double.PositiveInfinity)]
+    public double GreatRiver { get; init; } = 30;
+
+    [Description("The share of the land hamlets of the kingdom in counties of hills or mountains from which the kingdom counts as high land (society §4.11).")]
+    [Range(0, 1)]
+    public double RoughShare { get; init; } = 0.25;
+
+    [Description("How far the second color of a parted field must be from the first, 0 to 1: the distance of their red, green and blue over the distance from black to white. When no color is that far, the second color is drawn without it (society §4.11).")]
+    [Range(0, 1)]
+    public double FieldColorDistance { get; init; } = 0.3;
 }
 
 [Description("A range an index is read through: 0 at Low and below, 1 at High and above, a straight line between.")]

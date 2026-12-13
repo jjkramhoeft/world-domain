@@ -24,6 +24,13 @@ public class Kingdom
     /// </summary>
     public string? Name { get; internal set; }
 
+    /// <summary>
+    /// The coat of arms of the kingdom: that of the realm of its ruling faction, in the colors
+    /// of that faction (society-generation.md section 4.11). From the Planned stage on; null in
+    /// a kingdom without a ruling faction, and where the ruling faction has no two colors.
+    /// </summary>
+    public CoatOfArms? Arms { get; internal set; }
+
     /// <summary>Not generated yet.</summary>
     public Color? Color { get; init; }
 

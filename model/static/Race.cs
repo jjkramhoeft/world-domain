@@ -37,6 +37,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["dwarf", "hoarkin", "widegaze"],
         hated: ["elf", "hearthbloods"],
         favouriteColors: [Color.Red, Color.Blue, Color.Silver],
+        favouredFigures: [Figure.Ship, Figure.StarFigure],
+        favouredFauna: [Fauna.Whale, Fauna.Moose, Fauna.Walrus, Fauna.Capercaillie], favouredFlora: [Flora.Spruce, Flora.Birch, Flora.ScotsPine],
         skinColors: [SkinColor.FairNeutral, SkinColor.RuddyFair, SkinColor.VeryFairCool],
         eyeColors: [EyeColor.Blue, EyeColor.Grey, EyeColor.Green],
         hairColors: [HairColor.Flaxen, HairColor.GoldenBlond, HairColor.Sandy, HairColor.LightBrown, HairColor.CopperRed, HairColor.Auburn],
@@ -93,6 +95,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["halfling", "dwarf", "gnome", "flinchless", "catfolk"],
         hated: ["northmen", "grassRiders", "elf"],
         favouriteColors: [Color.Blue, Color.Red, Color.Gold, Color.Green],
+        favouredFigures: [Figure.Crown, Figure.Tower],
+        favouredFauna: [Fauna.RedDeer, Fauna.GreyWolf, Fauna.Aurochs], favouredFlora: [Flora.Flax, Flora.Lavender],
         skinColors: [SkinColor.FairNeutral, SkinColor.LightBeigeWarm, SkinColor.RuddyFair, SkinColor.Olive, SkinColor.VeryFairCool],
         eyeColors: [EyeColor.EarthBrown, EyeColor.ClearBrown, EyeColor.Blue, EyeColor.Grey, EyeColor.HazelGreen, EyeColor.Green, EyeColor.Amber, EyeColor.Jet],
         hairColors: [HairColor.DarkBrown, HairColor.LightBrown, HairColor.Chestnut, HairColor.Sandy, HairColor.Black, HairColor.GoldenBlond, HairColor.SoftBlack, HairColor.Auburn, HairColor.CopperRed, HairColor.Flaxen],
@@ -160,6 +164,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["sunlanders", "duskreaders", "lanternkin", "noonfolk", "catfolk"],
         hated: ["grassRiders", "orc"],
         favouriteColors: [Color.Indigo, Color.White, Color.Ochre],
+        favouredFigures: [Figure.River, Figure.SaltCrystal],
+        favouredFauna: [Fauna.GoldDiggingAnt],
         skinColors: [SkinColor.RedBrown, SkinColor.LightBrownGolden, SkinColor.DeepRedBrown],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Green, EyeColor.Amber],
         hairColors: [HairColor.Black, HairColor.SoftBlack, HairColor.DarkBrown],
@@ -229,6 +235,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["saltroadFolk", "noonfolk", "boughwalkers", "twofold", "catfolk"],
         hated: ["orc", "brinefolk"],
         favouriteColors: [Color.Indigo, Color.Gold, Color.Red, Color.Orange],
+        favouredFigures: [Figure.Sun, Figure.Spear],
+        favouredFauna: [Fauna.Lion, Fauna.AfricanElephant, Fauna.Cattle, Fauna.Leopard], favouredFlora: [Flora.Baobab, Flora.Acacia, Flora.Sorghum],
         skinColors: [SkinColor.DarkBrownWarm, SkinColor.DeepBrownCool],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.Black],
@@ -301,6 +309,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["widegaze", "brinefolk"],
         hated: ["orc", "canalFolk", "saltroadFolk"],
         favouriteColors: [Color.SkyBlue, Color.Red, Color.Gold],
+        favouredFigures: [Figure.Bow, Figure.Standard],
+        favouredFauna: [Fauna.Horse, Fauna.GoldenEagle, Fauna.GreyWolf, Fauna.Griffin], favouredFlora: [Flora.FeatherGrass, Flora.Tulip],
         skinColors: [SkinColor.WeatheredBronze, SkinColor.GoldenTan],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.Black],
@@ -373,6 +383,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["boughwalkers", "saltroadFolk", "shoalfolk", "catfolk"],
         hated: ["canalFolk", "twofold"],
         favouriteColors: [Color.Saffron, Color.Crimson, Color.Green, Color.Rose],
+        favouredFigures: [Figure.Raincloud, Figure.River],
+        favouredFauna: [Fauna.Tiger, Fauna.AsianElephant, Fauna.Peafowl, Fauna.Cobra], favouredFlora: [Flora.Lotus, Flora.BanyanAndSacredFig, Flora.Mango],
         skinColors: [SkinColor.MediumBrownNeutral, SkinColor.LightBrownGolden, SkinColor.DarkBrownWarm],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.Black, HairColor.SoftBlack],
@@ -446,6 +458,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["lanternkin", "gnome", "dwarf", "catfolk"],
         hated: ["grassRiders", "elf", "shoalfolk"],
         favouriteColors: [Color.Red, Color.Yellow, Color.Teal],
+        favouredFigures: [Figure.Throne, Figure.Bridge],
+        favouredFauna: [Fauna.Otter, Fauna.Silkworm], favouredFlora: [Flora.Peony, Flora.Bamboo, Flora.Mulberry],
         skinColors: [SkinColor.GoldenTan, SkinColor.LightBeigeWarm],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.Black],
@@ -520,6 +534,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["halfling", "swiftborn", "amberbloods"],
         hated: ["midlanders", "canalFolk", "dwarf"],
         favouriteColors: [Color.ForestGreen, Color.Grey, Color.Brown, Color.Silver],
+        favouredFigures: [Figure.Moon, Figure.StarFigure],
+        favouredFauna: [Fauna.HercynianStag, Fauna.RedSquirrel], favouredFlora: [Flora.Yew, Flora.GiantConifers, Flora.ElvenSapflower],
         skinColors: [SkinColor.FairNeutral, SkinColor.VeryFairCool, SkinColor.MediumBrownNeutral, SkinColor.DarkBrownWarm],
         eyeColors: [EyeColor.Green, EyeColor.Gold, EyeColor.Grey],
         hairColors: [HairColor.DarkBrown, HairColor.Chestnut, HairColor.SilverWhite, HairColor.Black],
@@ -602,6 +618,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["gnome", "hearthbloods", "northmen", "midlanders"],
         hated: ["orc", "elf", "amberbloods"],
         favouriteColors: [Color.Gold, Color.Russet, Color.Black],
+        favouredFigures: [Figure.Mountain, Figure.Portcullis],
+        favouredFauna: [Fauna.WildSheepAndIbex, Fauna.SnowLeopard, Fauna.HillDrake, Fauna.Griffin], favouredFlora: [Flora.GentianAndArnica, Flora.Glowcap],
         skinColors: [SkinColor.SeamedRuddy, SkinColor.SeamedBrown],
         eyeColors: [EyeColor.EarthBrown, EyeColor.ClearBrown, EyeColor.Grey],
         hairColors: [HairColor.DarkBrown, HairColor.Black, HairColor.Auburn, HairColor.CopperRed, HairColor.Chestnut],
@@ -675,6 +693,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["midlanders", "elf", "gnome", "swiftborn", "catfolk"],
         hated: ["orc", "grassRiders"],
         favouriteColors: [Color.Yellow, Color.Green, Color.Red],
+        favouredFigures: [Figure.Hive],
+        favouredFauna: [Fauna.Honeybee, Fauna.RedFox, Fauna.Tortoise, Fauna.Waterfowl], favouredFlora: [Flora.Apple, Flora.Hawthorn, Flora.CloverAndLucerne],
         skinColors: [SkinColor.FairNeutral, SkinColor.RuddyFair, SkinColor.LightBeigeWarm],
         eyeColors: [EyeColor.ClearBrown, EyeColor.HazelGreen, EyeColor.Blue],
         hairColors: [HairColor.DarkBrown, HairColor.LightBrown, HairColor.Sandy],
@@ -748,6 +768,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["dwarf", "halfling", "lanternkin", "swiftborn"],
         hated: ["orc"],
         favouriteColors: [Color.Purple, Color.Gold, Color.Teal],
+        favouredFigures: [Figure.SeedJar, Figure.Gear],
+        favouredFlora: [Flora.Beech, Flora.Cep],
         skinColors: [SkinColor.FairNeutral, SkinColor.LightBeigeWarm],
         eyeColors: [EyeColor.Grey, EyeColor.ClearBrown],
         hairColors: [HairColor.SnowWhite],
@@ -824,6 +846,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["widegaze", "sunlanders", "flinchless"],
         hated: ["dwarf", "catfolk", "grassRiders"],
         favouriteColors: [Color.Black, Color.Crimson, Color.Tan],
+        favouredFigures: [Figure.LegionStandard, Figure.Shield],
+        favouredFauna: [Fauna.WildBoarAndPig, Fauna.Onager], favouredFlora: [Flora.Cedar, Flora.Wormwood],
         skinColors: [SkinColor.GreyGreen, SkinColor.DeepOlive, SkinColor.DunBrown],
         eyeColors: [EyeColor.Yellow, EyeColor.RustBrown],
         hairColors: [HairColor.Black],
@@ -891,6 +915,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["northmen"],
         hated: ["hearthbloods"],
         favouriteColors: [Color.White, Color.SkyBlue, Color.Grey],
+        favouredFigures: [Figure.Snowflake],
+        favouredFauna: [Fauna.PolarBear, Fauna.Walrus, Fauna.WoollyMammoth, Fauna.RingedSeal], favouredFlora: [Flora.ArcticPoppy],
         skinColors: [SkinColor.FrostPale],
         eyeColors: [EyeColor.RimmedPaleGrey],
         hairColors: [HairColor.SnowWhite, HairColor.AshGrey],
@@ -961,6 +987,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["dwarf", "northmen", "midlanders"],
         hated: ["hoarkin"],
         favouriteColors: [Color.Orange, Color.Red, Color.Black],
+        favouredFigures: [Figure.Flame],
+        favouredFauna: [Fauna.MuskOx, Fauna.SnowyOwl, Fauna.Yak, Fauna.RimeDrake], favouredFlora: [Flora.FrostLotus, Flora.DwarfWillow],
         skinColors: [SkinColor.FlushedCopper],
         eyeColors: [EyeColor.EmberDark],
         hairColors: [HairColor.Black, HairColor.DarkRed],
@@ -1033,6 +1061,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["grassRiders", "orc", "northmen"],
         hated: ["catfolk"],
         favouriteColors: [Color.Gold, Color.Tan, Color.Black],
+        favouredFigures: [Figure.Mirror, Figure.Eye],
+        favouredFauna: [Fauna.Giraffe, Fauna.Sheep, Fauna.StormCrane], favouredFlora: [Flora.Tallgrass],
         skinColors: [SkinColor.Tawny],
         eyeColors: [EyeColor.BarPupilGold],
         hairColors: [HairColor.Sandy, HairColor.LightBrown, HairColor.DarkBrown],
@@ -1102,6 +1132,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["elf", "stillfaces"],
         hated: ["dwarf", "midlanders", "hearthbloods"],
         favouriteColors: [Color.Ochre, Color.ForestGreen, Color.Brown],
+        favouredFigures: [Figure.AmberDrop],
+        favouredFauna: [Fauna.BrownBear], favouredFlora: [Flora.Larch, Flora.Elderwood],
         skinColors: [SkinColor.ResinFreckledGold],
         eyeColors: [EyeColor.BeadAmber],
         hairColors: [HairColor.Chestnut, HairColor.CopperRed, HairColor.BarkBrown],
@@ -1173,6 +1205,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["saltroadFolk", "grassRiders", "shoalfolk"],
         hated: ["canalFolk"],
         favouriteColors: [Color.White, Color.Rose, Color.Russet],
+        favouredFigures: [Figure.SaltCrystal, Figure.Wave],
+        favouredFauna: [Fauna.BactrianCamel], favouredFlora: [Flora.Saxaul, Flora.MyrrhTree],
         skinColors: [SkinColor.ShellGreyWhite],
         eyeColors: [EyeColor.VeryLightGrey, EyeColor.VeryLightGreen],
         hairColors: [HairColor.SaltPale],
@@ -1245,6 +1279,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["noonfolk", "saltroadFolk"],
         hated: ["midlanders", "catfolk"],
         favouriteColors: [Color.Black, Color.Grey, Color.Indigo],
+        favouredFigures: [Figure.Moon, Figure.Flame],
+        favouredFauna: [Fauna.HornedViper, Fauna.GazelleAndOryx, Fauna.Basilisk], favouredFlora: [Flora.MirageLily, Flora.Mesquite],
         skinColors: [SkinColor.DeepBrownGrey],
         eyeColors: [EyeColor.AllBlack],
         hairColors: [HairColor.Black],
@@ -1311,6 +1347,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["duskreaders", "sunlanders", "catfolk", "swiftborn", "flinchless"],
         hated: ["midlanders", "northmen"],
         favouriteColors: [Color.Yellow, Color.Olive, Color.Cream],
+        favouredFigures: [Figure.Sun],
+        favouredFauna: [Fauna.Hyena, Fauna.Quelea], favouredFlora: [Flora.Sunflower, Flora.SisalAndAgave],
         // The Noonfolk have no hair at all.
         skinColors: [SkinColor.CopperBrownGreenVeined, SkinColor.DeepOliveGreenVeined],
         eyeColors: [EyeColor.Green, EyeColor.Gold],
@@ -1383,6 +1421,7 @@ public sealed class Race : StaticType<Race>
         appreciated: ["rainkeepers", "sunlanders", "shoalfolk"],
         hated: ["bitterbloods"],
         favouriteColors: [Color.Brown, Color.White, Color.Purple],
+        favouredFauna: [Fauna.Jaguar, Fauna.ParrotAndMacaw, Fauna.CanopySpinner], favouredFlora: [Flora.Kapok, Flora.Cacao],
         skinColors: [SkinColor.DarkBrownWarm, SkinColor.DeepRedBrown],
         eyeColors: [EyeColor.HazelGreen],
         hairColors: [HairColor.Black],
@@ -1453,6 +1492,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["boughwalkers", "brinefolk", "northmen"],
         hated: ["canalFolk", "bitterbloods"],
         favouriteColors: [Color.Teal, Color.Cream, Color.Rose],
+        favouredFigures: [Figure.Wave],
+        favouredFauna: [Fauna.BullShark, Fauna.Dugong, Fauna.Roc, Fauna.FiddlerCrab], favouredFlora: [Flora.Mangrove, Flora.Coconut],
         skinColors: [SkinColor.GreyCastBrown, SkinColor.GreenCastBrown],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.Black],
@@ -1523,6 +1564,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["elf", "gnome", "halfling", "noonfolk", "flinchless", "bitterbloods"],
         hated: ["midlanders"],
         favouriteColors: [Color.Purple, Color.Olive, Color.Orange],
+        favouredFigures: [Figure.Hourglass],
+        favouredFauna: [Fauna.Sloth], favouredFlora: [Flora.Olive, Flora.GrapeVine, Flora.SaffronCrocus],
         skinColors: [SkinColor.Olive, SkinColor.MediumBrownNeutral, SkinColor.DeepOlive],
         eyeColors: [EyeColor.EarthBrown, EyeColor.ClearBrown, EyeColor.HazelGreen],
         hairColors: [HairColor.RingedDarkAndPale],
@@ -1590,6 +1633,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["midlanders", "noonfolk", "swiftborn", "bitterbloods"],
         hated: ["orc"],
         favouriteColors: [Color.Silver, Color.White, Color.Crimson],
+        favouredFigures: [Figure.Shield],
+        favouredFlora: [Flora.Coneflower, Flora.Yarrow],
         // Bred from prisoners of many peoples: skin and hair of every human kind, and always the same eyes.
         skinColors: [SkinColor.FairNeutral, SkinColor.LightBeigeWarm, SkinColor.Olive, SkinColor.LightBrownGolden, SkinColor.MediumBrownNeutral, SkinColor.VeryFairCool, SkinColor.RuddyFair, SkinColor.GoldenTan, SkinColor.WeatheredBronze, SkinColor.RedBrown, SkinColor.DarkBrownWarm, SkinColor.DeepBrownCool],
         eyeColors: [EyeColor.SilverGrey],
@@ -1661,6 +1706,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["gnome", "canalFolk", "saltroadFolk"],
         hated: ["midlanders"],
         favouriteColors: [Color.Teal, Color.Silver, Color.Black],
+        favouredFigures: [Figure.Lantern],
+        favouredFauna: [Fauna.Firefly], favouredFlora: [Flora.Foxfire],
         skinColors: [SkinColor.ClearPale],
         eyeColors: [EyeColor.LightGreyBlue],
         hairColors: [HairColor.AshGrey],
@@ -1729,6 +1776,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["amberbloods", "catfolk"],
         hated: ["bitterbloods"],
         favouriteColors: [Color.Grey, Color.Brown, Color.Olive],
+        favouredFigures: [Figure.Mask],
+        favouredFlora: [Flora.Lime, Flora.Truffle],
         skinColors: [SkinColor.TawnyGrey],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.BrindledBrownGrey],
@@ -1801,6 +1850,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["sunlanders", "rainkeepers"],
         hated: ["canalFolk"],
         favouriteColors: [Color.Saffron, Color.Indigo, Color.Gold],
+        favouredFigures: [Figure.Moon],
+        favouredFlora: [Flora.FlameOfTheForest],
         skinColors: [SkinColor.MediumBrownNeutral, SkinColor.DarkBrownWarm],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.Black],
@@ -1866,6 +1917,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["noonfolk", "swiftborn", "flinchless"],
         hated: ["stillfaces"],
         favouriteColors: [Color.SkyBlue, Color.Yellow, Color.Orange],
+        favouredFigures: [Figure.Cup],
+        favouredFauna: [Fauna.Python, Fauna.MonitorLizard, Fauna.PoisonFrog], favouredFlora: [Flora.Rafflesia, Flora.FeverBarkTree],
         skinColors: [SkinColor.OliveBrownBrightPatched],
         eyeColors: [EyeColor.YellowRingedDark],
         hairColors: [HairColor.Black],
@@ -1945,6 +1998,8 @@ public sealed class Race : StaticType<Race>
         appreciated: ["halfling", "noonfolk", "sunlanders", "stillfaces", "midlanders"],
         hated: ["orc", "duskreaders"],
         favouriteColors: [Color.Tan, Color.Russet, Color.Cream, Color.Gold],
+        favouredFigures: [Figure.Moon, Figure.Eye],
+        favouredFauna: [Fauna.Lion, Fauna.Cougar], favouredFlora: [Flora.Valerian],
         skinColors: [SkinColor.LightBeigeWarm, SkinColor.Tawny, SkinColor.FairNeutral, SkinColor.RedBrown, SkinColor.LightBrownGolden, SkinColor.DarkBrownWarm, SkinColor.SmokeGrey, SkinColor.DeepBrownCool],
         eyeColors: [EyeColor.SlitPupilAmber, EyeColor.SlitPupilGold, EyeColor.SlitPupilGreen, EyeColor.SlitPupilCopper, EyeColor.SlitPupilPaleBlue, EyeColor.OddSlitPupilEyes],
         hairColors: [HairColor.Black, HairColor.DarkBrown, HairColor.Sandy, HairColor.CopperRed, HairColor.PatchedTwoColor, HairColor.AshGrey, HairColor.SnowWhite],
@@ -2072,6 +2127,22 @@ public sealed class Race : StaticType<Race>
     /// </summary>
     public IReadOnlyList<Color> FavouriteColors { get; }
 
+    /// <summary>
+    /// The kinds of fauna the race holds dear, the dearest first: the animals of its tales, its
+    /// signs and its coats of arms. A kind need not live where the race lives. Can be empty
+    /// (society §2 and §4.11).
+    /// </summary>
+    public IReadOnlyList<Fauna> FavouredFauna { get; }
+
+    /// <summary>The kinds of flora the race holds dear, the dearest first. Can be empty (society §2 and §4.11).</summary>
+    public IReadOnlyList<Flora> FavouredFlora { get; }
+
+    /// <summary>
+    /// The figures the race holds dear, the dearest first: the sun, a mountain, a ship. Things of
+    /// its tales that are no kind of fauna or flora. Can be empty (society §2 and §4.11).
+    /// </summary>
+    public IReadOnlyList<Figure> FavouredFigures { get; }
+
     /// <summary>The skin colors a person of the race can have, the commonest first (society §9.2).</summary>
     public IReadOnlyList<SkinColor> SkinColors { get; }
 
@@ -2160,6 +2231,9 @@ public sealed class Race : StaticType<Race>
         string[]? appreciated = null,
         string[]? hated = null,
         Color[]? favouriteColors = null,
+        Fauna[]? favouredFauna = null,
+        Flora[]? favouredFlora = null,
+        Figure[]? favouredFigures = null,
         SkinColor[]? skinColors = null,
         EyeColor[]? eyeColors = null,
         HairColor[]? hairColors = null,
@@ -2186,6 +2260,12 @@ public sealed class Race : StaticType<Race>
         this.appreciated = Resolve(appreciated);
         this.hated = Resolve(hated);
         FavouriteColors = Array.AsReadOnly(favouriteColors ?? []);
+        FavouredFauna = Array.AsReadOnly(favouredFauna ?? []);
+        FavouredFlora = Array.AsReadOnly(favouredFlora ?? []);
+        FavouredFigures = Array.AsReadOnly(favouredFigures ?? []);
+        if (FavouredFauna.Distinct().Count() != FavouredFauna.Count || FavouredFlora.Distinct().Count() != FavouredFlora.Count
+            || FavouredFigures.Distinct().Count() != FavouredFigures.Count)
+            throw new ArgumentException($"Race '{id}' favours a kind twice.", nameof(favouredFauna));
         SkinColors = Array.AsReadOnly(skinColors ?? []);
         EyeColors = Array.AsReadOnly(eyeColors ?? []);
         HairColors = Array.AsReadOnly(hairColors ?? []);

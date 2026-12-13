@@ -8,7 +8,8 @@ the concepts and holds the names, and the names in this document follow the read
 
 These steps are specified and implemented: the
 races (section 2), the races of a kingdom with their potential population (section 3), the
-factions of a kingdom (section 4) and its name (section 4.10), the races of a city, a town
+factions of a kingdom (section 4), its name (section 4.10) and its coat of arms (section
+4.11), the races of a city, a town
 or a village (section 5.1), the cities, towns and villages of a kingdom with their persons
 (section 5.2) and their names (section 5.3), their households (section 6), the persons of
 the households (section 7), the tools of the vocations (section 8.1) and the looks of the
@@ -63,6 +64,7 @@ and the travel network are its inputs.
 | The races of a kingdom and its potential population | Planned | Specified and implemented (section 3) |
 | Factions | Planned | Specified and implemented (section 4): a ruling faction, an opposition and lesser factions per kingdom |
 | The name of a kingdom | Planned | Specified and implemented (section 4.10): from the kingdom-name generator |
+| The coat of arms of a kingdom | Planned | Specified and implemented (section 4.11): from the colors of the ruling faction, the kinds its lead race holds dear, the kinds of its land, its belief, its vocations, its form and the wonder |
 | Cities, towns and villages | Settled; their races and their names Planned | Specified and implemented: the races of a city, a town or a village (section 5.1), which Prospects get one and how many persons live in each (section 5.2), and the name of each (section 5.3). A third of the persons live in the cities, a third in the towns and the rest in the villages |
 | Households | Housed | Specified and implemented (section 6): the households of the factions, then the others of the cities, the towns and the villages. Every person of a kingdom lives in one |
 | Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation, looks and stats |
@@ -164,6 +166,16 @@ expected to change late in phase 2, and a race is added or changed by editing th
   list (section 9.1). They are the colors of its dress, its banners and its goods. The
   colors of a faction are drawn mostly from the favourite colors of its lead race
   (section 4.9). Every id is a color of the reference data. A race without the list has no favourite color.
+- Two lists of the **kinds it holds dear**, the dearest first: its favoured fauna and its
+  favoured flora, kinds of the lists of map-generation.md section 13.4. They are the
+  animals and the plants of its tales, its signs and its coats of arms. A kind need not
+  live where the race lives. A list can be empty, and every race names one or more kinds
+  that have an emblem. The figure of a coat of arms is drawn mostly from them
+  (section 4.11).
+- A list of the **figures it holds dear**, the dearest first: things of its tales that
+  are no kind of fauna or flora, such as the sun, a mountain or a ship. They are values of
+  the list of figures (section 4.11), and they stand beside the favoured kinds in the
+  draw of the figure of a coat of arms. The list can be empty.
 - Three lists of the **colors of its persons**: the ids of the skin colors, the eye
   colors and the hair colors a person of the race can have, the commonest first
   (section 9.2). A race that lists none of a kind has persons without that component: the
@@ -955,8 +967,8 @@ the later ones another color.
 Open:
 
 - A tint from the type of the faction: white and gold for a faith, purple for the mages.
-- A charge on the banner. [research/heraldry-coat-of-arms-generation.md](research/heraldry-coat-of-arms-generation.md)
-  holds the material.
+- The coat of arms of a kingdom puts a figure on the banner of its ruling faction
+  (section 4.11). The other factions have none yet.
 - Whether the factions of neighbouring kingdoms should be told apart too. That would read
   another kingdom, which no rule of section 4 does.
 
@@ -1095,6 +1107,198 @@ Open:
 - The name styles of the default races are a first assignment (Appendix A), and there are
   only three models: the seven human races share one.
 - The word lists as lists in the reference data.
+
+### 4.11 The coat of arms
+
+Stage: Planned, after the wonder, the factions and the beliefs.
+
+Every kingdom with a ruling faction has a **coat of arms**: the arms of the realm of that
+faction. It reads its own kingdom only. A kingdom without a ruling faction has none, and
+neither has one whose ruling faction has no two colors.
+
+A coat holds a field of one or two colors, on it a band or none, and one or three of one
+figure or none. It says what is on it and where each part came from, not where a part is
+drawn.
+
+| Part | Holds |
+|---|---|
+| Division, field, second field | How the field is parted, and its one or two colors. The field is the main color of the ruling faction |
+| Ordinary, line, its color, its source | The band and its edge; none in a coat without a band |
+| Charge, count, its color, its source | The figure: exactly one of a kind of fauna, a kind of flora, a tool, the aspect of a belief, a figure or the type of a wonder. One or three of it, in the secondary color of the ruling faction |
+| Blazon | The coat in plain words, computed |
+
+Five lists of the reference data serve it. A new value goes last.
+
+| List | Values |
+|---|---|
+| `ArmsSource` | Race, Land, Belief, Vocation, Wonder, Form, Water, Height: what gave a part |
+| `FieldDivision` | Plain, halved down the middle, halved across, halved aslant, quartered, parted by a chevron |
+| `Ordinary` | Bar, upright stripe, slanting stripe, chevron, cross, slanted cross, band at the top, band at the foot, border |
+| `OrdinaryLine` | Straight, wavy, saw-toothed, battlemented |
+| `Figure` | 42 figures that are no kind, no tool and no symbol. 20 name the forms of faction they fit, and every form has one or more: crown, tower, sword, horse-tail standard, horn, mountain, portcullis, scroll, ship, anchor, guild cup, temple, torch, staff, orb, eye, cauldron, key, bridge, clasped hands. 22 name no form and are there for the races to hold dear: sun, moon, star, river, flame, wave, raincloud, snowflake, salt crystal, signal mirror, lantern, mask, seed jar, gear wheel, horse bow, spear, round shield, legion standard, empty throne, beehive, amber drop, hourglass. A race can also hold a figure of a form dear. Every figure has a description, the text a picture of it is drawn from |
+
+A kind of fauna or flora has an **emblem**: its word on a coat, "stag" for the red deer and
+"boar" for "Wild boar and pig" (map-generation.md section 13.4). A kind without one is
+never a figure. 146 kinds of fauna and 144 kinds of flora have one, and no two kinds share
+a word.
+
+```
+1. charge pool   every candidate with a weight and a source
+2. layout        one draw by weight
+3. charge        one draw by weight from the pool, when the layout has a figure
+4. ordinary      one draw by weight, then its line, when the layout has a band
+5. colors        field = main color, figure = secondary color; a third color when needed
+```
+
+**1. The charge pool.**
+
+```
+share(k)  = the land hamlets that hold the kind k in their final form, over all land hamlets,
+            a hamlet of the county of the seat counted seat county factor (2) times
+favoured  = favoured weight (4) / place            for a kind of fauna at that place of the favoured fauna of the lead race, from 1
+          = favoured weight · favoured flora factor (0.5) / place     for a kind of flora
+            · home factor (2)                      when share(k) > 0
+weight(k) = favoured + land weight (1.5) · share(k) · type weight
+
+weight(f) = favoured weight · favoured figure factor (1) / place     for a figure f at that place of the favoured figures of the lead race
+          + form weight (3) / the figures that name the form         when f names the form of the ruling faction
+```
+
+| Source | Candidates | Weight |
+|---|---|---|
+| Race | A kind with an emblem, or a figure, that the lead race of the ruling faction favours | `weight(k)` and `weight(f)` above. A figure has no home factor: the sun lives nowhere |
+| Land | Any other kind with an emblem on a land hamlet of the kingdom | `weight(k)` above, without the favoured part |
+| Vocation | The tools with an emblem weight above 0 of the vocations the ruling faction gathers | vocation weight (6), shared by their emblem weights |
+| Belief | The symbol of the aspect of the belief the ruling faction holds, for a faction of the type Belief | belief weight (8) |
+| Form | The figures that name the form of the ruling faction, and that the lead race does not favour | form weight (3), shared alike by all the figures of the form |
+| Wonder | The type of the wonder of the kingdom | wonder weight (2) for an uncommon type, three times that for a rare one: the weight of the uncommon rarity over its own |
+
+The type weights: critter 0.3, animal 1, beast 3, monster 6; tree 0.6, flower 0.8, arcane 3,
+any other flora 0.25. A beast is on half as many hamlets as an animal and a monster on a
+quarter, so their weights make up for it.
+
+The candidates are walked in this order: the fauna, the flora, the tools, the symbol, the
+figures, the wonder, each list in the order of the reference data.
+
+**2. The layout.**
+
+| Layout | Weight | Example |
+|---|---|---|
+| Plain field, one figure | 40 | Blue, a gold stag |
+| Plain field, a band and one or three figures | 20 | Green, a white saw-toothed chevron between three yellow vultures |
+| Plain field, three of one figure | 15 | Silver, three red moose |
+| Parted field, one figure | 15 | Halved across Saffron and silver, a crimson war elephant |
+| Plain field, a band alone | 7 | Red, a white saw-toothed bar |
+| Parted field alone | 3 | Quartered Crimson and tan |
+
+- With an empty pool the layout is drawn among the two without a figure.
+- Where the list of colors holds no third color, it is drawn among the two that need none.
+- Where neither is possible the coat is the plain field alone.
+- A band has three figures beside it with a chance of 0.5, and one otherwise.
+
+**4. The ordinary.** The land leans the kind and then the line.
+
+```
+water  = the seat of the ruling faction lies on a coast, a harbour, a river mouth,
+         or a river of great river (30) hamlets drained or more
+height = rough share (0.25) or more of the land hamlets lie in counties of hills or mountains
+walls  = the form of the ruling faction is a hold, a merchant republic, a free city or a chartered town
+
+weight(kind) = 1 · water lean (4)   for a bar, a slanting stripe and a band at the foot, with water
+                 · height lean (4)  for a chevron, with height
+weight(line) = straight line weight (4)                       straight
+             = water lean with water, else plain line weight (0.3)     wavy
+             = height lean with height, else plain line weight         saw-toothed
+             = wall lean (3) with walls, else plain line weight        battlemented
+```
+
+The source of the band is the lean that took, the line before the kind: Water for a wavy
+line with water, Height for a saw-toothed line with height, Form for a battlemented line
+with walls; else Height for a chevron with height, Water for a bar, a slanting stripe or a
+band at the foot with water. A band nothing leaned to has no source.
+
+Nearly every seat lies on a navigable river, so a navigable river is not water here, and
+few seats lie in hills, so the height is read from the whole kingdom.
+
+A parted field has no band. Its division is one of the five that part a field, alike, by
+the number the band would have taken.
+
+**5. The colors.** No color of a faction changes. A third color is drawn by the weights of
+section 4.9 over the favourite colors of the lead race, among the colors that are neither
+the main nor the secondary color:
+
+- the color of a band stands out against the main color by the color contrast of section
+  4.9: the band lies on the field,
+- the second color of a parted field under a figure stands out against the secondary
+  color the same way, and is field color distance (0.3) or more from the main color, so
+  that a field is not yellow beside saffron. The distance of two colors is that of their
+  red, green and blue over the distance from black to white,
+- the second color of a parted field without a figure is the secondary color,
+- when no color stands out, or none is far enough, that demand is dropped.
+
+So a light part lies on a dark one or a dark one on a light one by construction, and
+nothing is drawn and thrown away.
+
+**The draws.** One sfc32 generator per kingdom, seeded with `hash4(seed, 0x5001, i, j)`.
+It gives six numbers whatever the coat, in this order: the layout, the charge, the count
+beside a band, the ordinary (or the division), the line, the third color. A weighted draw
+falls on the first candidate where the running sum of the weights passes `u` times the
+total.
+
+**The blazon** is plain language from the names of the reference data: the names of the
+colors, the emblem of a kind, the name of a tool, a figure or a wonder, the symbol of an
+aspect. The count is said and the place is not: "Blue, a white wavy bar between three gold
+ships".
+
+**The picture** of a coat is no fact of the model. `Portraits` makes it on ComfyUI from the
+coat, as it makes a portrait (section 9): the image style of the world, a shield seen
+straight on against the image background, the field, the band, the figure with its count
+and its color, and the description of the figure, word for word, so that an invented kind
+looks the same on every coat. Three of a figure stand two above and one below; three of a
+tall figure (a sword, a standard, a torch, a staff, a key, a spear, and every tool) stand
+upright side by side. The seed of the picture follows from the world seed and the
+kingdom, with the purpose 0x7b04.
+
+**Measured** on 2026-12-13 over 200 kingdoms, the 50 of
+[kingdom-statistics.md](kingdom-statistics.md) from each of four seeds:
+
+- Every kingdom has a coat. 182 have a figure: 117 from the race (64 %), 42 from the land
+  (23 %), 9 from the form, 9 from the wonder and 5 from the belief. 90 are fauna, 38
+  flora and 40 a figure of the list of figures, 31 of those from the race.
+- 95 different figures. The commonest are the stag (12), the lion (11), the wolf and the
+  gold-digging ant (7): no figure is on a tenth of the coats.
+- Before the races had favoured figures the race gave 58 % and the land 25 %, and 19
+  coats had a figure of the form.
+- A kingdom holds 90 kinds of fauna and 103 kinds of flora with an emblem, and 505 of the
+  564 favoured kinds of fauna of the lead races live in their kingdom.
+- 49 coats have a band: water gave 12, height 8, the form 2, and 27 have no source. 64
+  kingdoms count as water and 45 as high land.
+- Two of the 200 coats have the same blazon, and no two neighbouring kingdoms do.
+- Six coats of the default seed were made on ComfyUI, one of each layout. Each picture
+  held the colors, the count, the band and the division of its blazon.
+- Two coats with a favoured figure were made after them. "Red, a silver star" held.
+  "Yellow, three red spears" first came out with four spear heads: three long things do
+  not sit two above and one below. With the three side by side it held.
+
+Open:
+
+- Two kingdoms can bear the same coat. Telling them apart would read another kingdom.
+- The other factions, the settlements, the ruling families and the player have no coat.
+  A family would difference the coat of its kingdom, which is the first rule that reads
+  another coat.
+- A tradition per race: a shield shape, or a clan mark or colors alone in the place of
+  full arms. Every race is treated alike.
+- No helm, crest, supporters or motto, no canting on the name, no marshalling: they wait
+  for a rank, a name with a meaning and links between families.
+- The favoured kinds and figures of the races are a first reading of the lore (Appendix A).
+- A long figure beside a band: three of them are still "set around the band".
+- A favoured figure can look like the symbol of a belief: the sun of the Noonfolk and the
+  sun disc of an aspect. The source of the figure says which it is.
+- `Kingdom.Color` is still not generated. The main color of the ruling faction is the
+  natural value.
+
+Material: [research/heraldry-coat-of-arms-generation.md](research/heraldry-coat-of-arms-generation.md)
+and [plans/coat-of-arms.md](plans/coat-of-arms.md).
 
 ---
 
@@ -4046,6 +4250,50 @@ reading is marked as judgement.
 | Bitterbloods | Sky blue, Yellow, Orange | The mottling worn with pride: sky blue, sulphur yellow, sometimes orange |
 | Catfolk | Tan, Russet, Cream, Gold | The colors of a cat's coat: sand, russet, cream, tawny gold |
 
+**Favoured fauna, flora and figures.** The kinds and the figures each race holds dear, the
+dearest first (section 2). The fauna and the flora are a first reading of the lore of the
+kinds themselves, counted on 2026-12-13: the lore of 235 kinds names a race, and a row
+holds those of them that the race is fond of and that can be the figure of a coat of arms
+(section 4.11). So a row is thin where the lore is: four races have no fauna, and the
+Midlanders have neither an oak nor a lion. A kind that is added to a row should get a line
+in its lore that says why. The figures are a first reading of the lore of the races, and
+judgement where the lore names no thing: the ship and the rivets of the sky of the
+Northmen, the Hungry Gate of the Dwarves, the seed vaults of the Gnomes, the throne the
+Canal folk hold in trust, the standard the Orc chiefs keep, the mirror flash of the
+Widegaze, the lamp of the Lanternkin, the Sun that feeds the Noonfolk. The Boughwalkers
+have none.
+
+| Race | Favoured fauna | Favoured flora | Favoured figures |
+|---|---|---|---|
+| Northmen | Whale, Moose, Walrus, Capercaillie | Spruce, Birch, Scots pine | Ship, Star |
+| Midlanders | Red deer, Grey wolf, Aurochs | Flax, Lavender | Crown, Tower |
+| Saltroad folk | Gold-digging ant | none | River, Salt crystal |
+| Sunlanders | Lion, African elephant, Cattle, Leopard | Baobab, Acacia, Sorghum | Sun, Spear |
+| Grass riders | Horse, Golden eagle, Grey wolf, Griffin | Feather grass, Tulip | Horse bow, Horse-tail standard |
+| Rainkeepers | Tiger, Asian elephant, Peafowl, Cobra | Lotus, Banyan and sacred fig, Mango | Raincloud, River |
+| Canal folk | Otter, Silkworm | Peony, Bamboo, Mulberry | Empty throne, Bridge |
+| Elves | Hercynian stag, Red squirrel | Yew, Giant conifers, Elven sapflower | Moon, Star |
+| Dwarves | Wild sheep and ibex, Snow leopard, Hill drake, Griffin | Gentian and arnica, Glowcap | Mountain, Portcullis |
+| Halflings | Honeybee, Red fox, Tortoise, Waterfowl | Apple, Hawthorn, Clover and lucerne | Beehive |
+| Gnomes | none | Beech, Cep | Seed jar, Gear wheel |
+| Orcs | Wild boar and pig, Onager | Cedar, Wormwood | Legion standard, Round shield |
+| Hoarkin | Polar bear, Walrus, Woolly mammoth, Ringed seal | Arctic poppy | Snowflake |
+| Hearthbloods | Musk ox, Snowy owl, Yak, Rime drake | Frost-lotus, Dwarf willow | Flame |
+| Widegaze | Giraffe, Sheep, Storm crane | Tallgrass | Signal mirror, Eye |
+| Amberbloods | Brown bear | Larch, Elderwood | Amber drop |
+| Brinefolk | Bactrian camel | Saxaul, Myrrh tree | Salt crystal, Wave |
+| Duskreaders | Horned viper, Gazelle and oryx, Basilisk | Mirage lily, Mesquite | Moon, Flame |
+| Noonfolk | Hyena, Quelea (weaver bird) | Sunflower, Sisal and agave | Sun |
+| Boughwalkers | Jaguar, Parrot and macaw, Canopy spinner | Kapok, Cacao | none |
+| Shoalfolk | Bull shark, Dugong, Roc, Fiddler crab | Mangrove, Coconut | Wave |
+| Swiftborn | Sloth | Olive, Grape vine, Saffron crocus | Hourglass |
+| Flinchless | none | Coneflower, Yarrow | Round shield |
+| Lanternkin | Firefly | Foxfire | Lantern |
+| Stillfaces | none | Lime, Truffle | Mask |
+| Twofold | none | Flame of the forest | Moon |
+| Bitterbloods | Python, Monitor lizard, Poison frog | Rafflesia, Fever-bark tree | Guild cup |
+| Catfolk | Lion, Cougar | Valerian | Moon, Eye |
+
 **Name styles.** The name style of each race (section 2). They are a first assignment, by
 judgement from the entries of races-basis.md: Common for the human races and the races
 that are their kin or live among them, Exotic for the Elves and the races of the forest,
@@ -4168,7 +4416,7 @@ when it stands in sections 1 to 9.
 | [plans/cities-and-towns.md](plans/cities-and-towns.md) | The plan behind the cities and towns of a kingdom: what a kingdom knows when they are made, the rule, its measurement on 676 kingdoms and what was weighed | Section 5.2 |
 | [research/settlement-siting.md](research/settlement-siting.md) §2.6, §2.7 and §6.7 | The rank-size rule and the urban shares of medieval Europe. A map note: it uses the names of an earlier prototype | Section 5.2 |
 | [research/vocations.md](research/vocations.md) | 51 vocations with their lore, resources, biomes, races and factions, the proposals for new resources, and a design note | Section 8 |
-| [research/heraldry-coat-of-arms-generation.md](research/heraldry-coat-of-arms-generation.md) | How coats of arms could be generated for factions, cities, towns and families: the parts of a coat, its rules, where the charges come from, and a proposal | Sections 4.9, 8.1 |
+| [research/heraldry-coat-of-arms-generation.md](research/heraldry-coat-of-arms-generation.md) | How coats of arms could be generated for factions, cities, towns and families: the parts of a coat, its rules, where the charges come from, and a proposal | Sections 4.11, 8.1 |
 | [tools-basis.md](tools-basis.md) | 146 real tools for the 51 vocations, each with a sourced description, lore and the fitting vocations. The default tool list is built from it: its names, its order and its fitting vocations | Sections 8.1, 9 |
 | [research/portrait-components.md](research/portrait-components.md) | Lists of hairstyles, outfits, colors, race markers and accessories for portraits, each with its sources. The six default lists of the portrait components are built from it (section 9.6). Written for the 32 races of the first version of races-basis.md and extended for the Catfolk: it still covers the five that were left out | Section 9 |
 | [NameGenerator-Reuse.md](NameGenerator-Reuse.md) | The person-name generator, ported from an earlier project | Section 7 |

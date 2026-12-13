@@ -39,6 +39,8 @@ A race is twenty-one things, the arguments of its value:
 | `appreciated` | Optional. The ids of the other races the race appreciates. |
 | `hated` | Optional. The ids of the other races the race hates. |
 | `favouriteColors` | Optional. The favourite colors of the race, the dearest first: values of `Color`. |
+| `favouredFauna`, `favouredFlora` | The kinds the race holds dear, the dearest first: values of `Fauna` and of `Flora`, each with an `Emblem`. Either can be left out, not both. |
+| `favouredFigures` | Optional. The figures the race holds dear, the dearest first: values of `Figure`. |
 | `skinColors` | Optional. The skin colors a person of the race can have, the commonest first: values of `SkinColor`. Not set, the looks of its persons hold no skin color. |
 | `eyeColors` | Optional. The same for the eyes: values of `EyeColor`. |
 | `hairColors` | Optional. The same for the hair before it greys: values of `HairColor`. A race without hair has none. |
@@ -176,6 +178,19 @@ banners and the goods of the race. Three or four is enough. The main and the sec
 color of a faction are drawn mostly from the favourite colors of its lead race, the first
 ones most often (section 4.9). A color the list lacks is added to `Color` first, at the
 end.
+
+**The favoured fauna and flora.** Two lists of kinds (map-generation.md section 13.4),
+the dearest first: the animals and the plants of the tales, the signs and the coats of
+arms of the race. Three or four of each is enough, and a kind need not live where the race
+lives. The figure of the coat of arms of a kingdom is drawn mostly from the lists of the
+lead race of its ruling faction (society-generation.md section 4.11). Every kind in them
+has an `Emblem`, and a race names one or more: `ArmsTests` fails otherwise. Say in the
+lore of a kind why the race holds it dear.
+
+**The favoured figures.** A list of values of `Figure`, the dearest first: things of the
+tales of the race that are no animal and no plant, such as the sun, a mountain or a ship.
+One or two is enough, and none is allowed. A thing the list lacks is added to `Figure`
+first, at the end, with no form and with a description a picture can be drawn from.
 
 **The looks.** A race names the skin colors, the eye colors and the hair colors of its
 persons: values of `SkinColor`, `EyeColor` and `HairColor`,
@@ -327,7 +342,7 @@ Do step 2 first and look at the numbers. Then change these together:
 | [society-generation.md](society-generation.md) section 2 | Update the count in the parameter table ("28") and the list of names below it. |
 | [society-generation.md](society-generation.md) section 5.3 | Add the row of the race to the table of lexicons, and update the count of 28. |
 | [society-generation.md](society-generation.md) sections 9.2 and 9.6 | Add the row of the race to the table of colors and to the table of what each race wears, and update the counts of the lists that grew. |
-| [society-generation.md](society-generation.md) Appendix A | Add the row to the table. Update the height modifier table and the note below it ("The other 23 races have none"). Add the row to the table of leanings and to the table of appreciated and hated races, and the name to the rows of the races that list it. Add the row to the table of favourite colors, to the table of grown ages and lifespans where it is not 18 and 60 (and the count in section 2), and to the table of heights, builds and leanings, and the name to its row in the table of name styles. Update the counts of the name styles in section 2. |
+| [society-generation.md](society-generation.md) Appendix A | Add the row to the table. Update the height modifier table and the note below it ("The other 23 races have none"). Add the row to the table of leanings and to the table of appreciated and hated races, and the name to the rows of the races that list it. Add the row to the table of favourite colors and to the table of favoured fauna, flora and figures, to the table of grown ages and lifespans where it is not 18 and 60 (and the count in section 2), and to the table of heights, builds and leanings, and the name to its row in the table of name styles. Update the counts of the name styles in section 2. |
 | [races-basis.md](races-basis.md) | Add the entry of the race, its row in the list and in the habitat table, and the counts at the top. |
 | [README.md](../README.md), Race | Update the count ("the 28 values of `Race`") and the number of human peoples. |
 | [map-generation-research.md](map-generation-research.md) section 10.7 | Update the count of 28 and say where the weights of the new race come from. |

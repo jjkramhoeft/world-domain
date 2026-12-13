@@ -2,11 +2,14 @@ using model;
 using Portraits;
 using WorldGenerator;
 
-// The pictures of a person: its portrait, and a full-body picture made from the portrait.
+// The pictures of a person: its portrait, and a full-body picture made from the portrait. And the picture of the
+// coat of arms of a kingdom.
 //   check                                        is ComfyUI up, and can it run each workflow
 //   prompt   <kingdom i> <j> <household> [slot]  the two texts of a person, without ComfyUI
 //   portrait <kingdom i> <j> <household> [slot]  the portrait: the stored one, or a new one
 //   fullbody <kingdom i> <j> <household> [slot]  the full-body picture, made from the portrait: the stored one, or a new one
+//   coat     <kingdom i> <j>                     the coat of arms of the kingdom: the stored picture, or a new one
+//   prompt   <kingdom i> <j>                     the blazon and the text of the coat of arms, without ComfyUI
 // Options: --seed <world seed>  --host <address>  --out <folder>  --workflow <id>  --picture-seed <number>
 //          --style <id>  --background <id>  the image style and the image background of the foundation
 //          --again makes the picture even when it is stored
@@ -30,6 +33,33 @@ switch (words[0])
 {
     case "check":
         return await Check(ImageWorkflow.All) ? 0 : 1;
+    case "prompt" when words.Count == 3:
+    {
+        if (Coat() is not { } coat) return 1;
+        Console.WriteLine($"{coat.Kingdom.Name} ({coat.Kingdom.Id})\n{coat.Arms.Blazon}\n\nCoat of arms:\n{CoatPrompt.Coat(coat.Arms, world!.Foundation)}");
+        return 0;
+    }
+    case "coat":
+    {
+        var workflow = options.TryGetValue("workflow", out var id) ? ImageWorkflow.Find(id) : ImageWorkflow.ForPortrait;
+        if (workflow is null) return Fail($"There is no workflow '{id}'. The workflows: {string.Join(", ", ImageWorkflow.All.Select(w => w.Id))}.");
+        if (workflow.NeedsPortrait) return Fail($"The workflow '{workflow.Id}' needs a portrait.");
+        if (Coat() is not { } coat) return 1;
+
+        var store = new PictureStore(comfy, options.GetValueOrDefault("out") ?? PictureStore.DefaultFolder());
+        var started = DateTime.UtcNow;
+        try
+        {
+            var picture = (await store.CoatAsync(world!.Foundation, coat.Kingdom.Id, coat.Kingdom.Name ?? "", coat.Arms,
+                options.ContainsKey("again"), workflow, options.TryGetValue("picture-seed", out var given) ? uint.Parse(given) : null))!;
+            Console.WriteLine($"{coat.Kingdom.Name}, {coat.Arms.Blazon}: {Path.GetFullPath(picture.File)} ({(picture.Made ? $"made, {picture.Why}, {(DateTime.UtcNow - started).TotalSeconds:0} s" : "stored")})");
+            return 0;
+        }
+        catch (PictureUnavailableException e)
+        {
+            return Fail($"{e.Message} Give the address of ComfyUI with --host or in {ComfyClient.AddressVariable}.");
+        }
+    }
     case "prompt":
     {
         if (Person() is not { } person) return 1;
@@ -82,6 +112,21 @@ Person? Person()
     return person;
 }
 
+// The kingdom the words name, with its coat of arms. The coat is a fact of the Planned stage.
+(Kingdom Kingdom, CoatOfArms Arms)? Coat()
+{
+    if (words.Count != 3 || words.Skip(1).Any(w => !int.TryParse(w, out _)))
+    {
+        Usage();
+        return null;
+    }
+    if (TheWorld() is not { } made) return null;
+    var kingdom = made.Advance(new KingdomId(int.Parse(words[1]), int.Parse(words[2])), KingdomStage.Planned);
+    if (kingdom.Arms is { } arms) return (kingdom, arms);
+    Fail($"The kingdom {kingdom.Id} has no ruling faction and no coat of arms.");
+    return null;
+}
+
 // The world of the seed, with the image style and the image background the options name.
 World? TheWorld()
 {
@@ -127,6 +172,8 @@ int Usage()
         Portraits prompt   <kingdom i> <kingdom j> <household> [person slot]
         Portraits portrait <kingdom i> <kingdom j> <household> [person slot]
         Portraits fullbody <kingdom i> <kingdom j> <household> [person slot]
+        Portraits coat     <kingdom i> <kingdom j>
+        Portraits prompt   <kingdom i> <kingdom j>
         Options: --seed <world seed>  --host <ComfyUI address>  --out <folder>  --workflow <id>  --picture-seed <number>  --again
                  --style <image style id>  --background <image background id>
         """);

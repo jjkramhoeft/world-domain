@@ -49,9 +49,9 @@ person.
 The tests hold the result of the generator as reference hashes for the default seed: the map, every later stage and
 rendered views. A reference test that fails means every world has changed.
 
-Not generated yet: the names of the factions, the counties and the hamlets, the color of a kingdom, a way to the
-travel network for the villages no road passes, the tools and the emblems of a person, and a name of its own for a
-[wonder](#wonder).
+Not generated yet: the names of the factions, the counties and the hamlets, the color of a kingdom, a coat of arms for
+anything but a kingdom, a way to the travel network for the villages no road passes, the tools and the emblems of a
+person, and a name of its own for a [wonder](#wonder).
 
 Nothing of phase 2 is in the domain model. The start demo is a first prototype of it: the creation of the player and
 the start of play, with types of its own (see [The start demo](#the-start-demo)).
@@ -65,7 +65,7 @@ the start of play, with types of its own (see [The start demo](#the-start-demo))
 | `Icons` | `Icons` | An SVG icon for every race, biome, resource, ability and facet, one file per value, and the glyphs the demos show beside their words: `IconSet` gives the icon of a value and a glyph of a group |
 | `MapDemo` | `MapDemo` | The map demo: a web map viewer on top of the generator, and a page that shows the icons |
 | `StartDemo` | `StartDemo` | A prototype of the creation of the player and of the start of play, on top of the generator. See [docs/plans/player-start.md](docs/plans/player-start.md) |
-| `Portraits` | `Portraits` | The pictures of a person, made on a ComfyUI machine: the text of a picture from the looks of the person, the list of workflows, and a command that makes the portrait and a full-body picture |
+| `Portraits` | `Portraits` | The pictures of a person, made on a ComfyUI machine: the text of a picture from the looks of the person, the list of workflows, and a command that makes the portrait and a full-body picture. Also the picture of the coat of arms of a kingdom |
 | `WorldGenerator.Tests` | `WorldGenerator.Tests` | Tests of the generator and of the icon set |
 
 ## Concepts
@@ -219,7 +219,7 @@ kingdom never moves backwards. Evicting derived data from storage and recomputin
 | Outlined | Counties linked, expanded and merged. Sea access | All kingdoms within the link range + 5 rings Sited (7 rings at the defaults) |
 | Detailed | Hamlet mergers, rivers, lakes. Estimated biomes and resources | All bordering kingdoms Outlined |
 | Elevated | Height map. Final biomes and resources | All bordering kingdoms Detailed, and the kingdoms the height map asks for: up to 3 rings out |
-| Planned | The wonder of the kingdom, where it holds one. Factions and Prospects for cities, towns and villages. The races of the kingdom, their potential population, and the races and the name of a settlement on each Prospect. The name of the kingdom. The beliefs that reach the kingdom, the belief of each faction of the type Belief and the holy places | The kingdom Elevated |
+| Planned | The wonder of the kingdom, where it holds one. Factions and Prospects for cities, towns and villages. The races of the kingdom, their potential population, and the races and the name of a settlement on each Prospect. The name and the coat of arms of the kingdom. The beliefs that reach the kingdom, the belief of each faction of the type Belief and the holy places | The kingdom Elevated |
 | Settled | Travel network. Actual cities, towns and villages | The kingdom and all bordering kingdoms Planned |
 | Housed | The households of the settlements: those of the factions, then the others of the cities, of the towns and of the villages. The belief of each household, and the temples and shrines of the cities and towns | The kingdom Settled |
 | Peopled | The persons of every household: name, sex, age, vocation, family relations, looks, stats and belief | The kingdom Housed |
@@ -375,7 +375,8 @@ and two overrides: Mangrove on warm, wet and low coasts, and Volcano on rare ham
 
 The plants and the creatures of a hamlet. A hamlet gets a few kinds of each (3 to 6 by default), drawn by frequency
 from the kinds that fit its biome, or the sea. The lists hold 208 kinds of flora and 167 kinds of fauna. Only the
-arcane plants and the monsters need the Supernatural Field, so they are found where it is high.
+arcane plants and the monsters need the Supernatural Field, so they are found where it is high. A kind that can be the
+figure of a [coat of arms](#coat-of-arms) has an emblem: its word on a coat, "stag" for the red deer.
 
 #### Resource
 
@@ -443,7 +444,7 @@ rules are in [docs/society-generation.md](docs/society-generation.md).
 
 A people that can live in the world: the 28 values of `Race`. Seven are human peoples; there is no plain human race. A
 race has a frequency in each biome, sometimes a height it lives above or below, a leaning to each type of faction, the
-races it appreciates and hates, a name style and its colors. It has a height and a build, a grown age and a lifespan, and it leans some of the
+races it appreciates and hates, a name style, its colors, and the kinds of fauna and flora and the figures it holds dear. It has a height and a build, a grown age and a lifespan, and it leans some of the
 abilities, the facets and the convictions of its persons. The human races differ in body and in convictions only: a
 human race leans no ability and no facet.
 
@@ -518,6 +519,16 @@ god or a faith of the real world. The rules are in [docs/society-generation.md](
 
 The name of the realm of the ruling faction, from the kingdom-name generator: the lead race of the ruling faction picks
 the word lists, the persons of the kingdom its size, and a ruling house brings its surname.
+
+#### Coat of arms
+
+The arms of a kingdom: those of the realm of its ruling faction. A coat has a field of one or two colors, a band on it
+or none, and one or three of one figure or none. The field is the main color of the ruling faction and the figure its
+secondary color. The figure is mostly a kind of fauna or flora that the lead race holds dear or that lives in the
+kingdom, or a figure the lead race holds dear, such as the sun or a ship; it can also be the symbol of the belief of the faction, a tool of its vocations, the wonder of the kingdom or
+a figure for what the faction is, such as a crown. Water at the seat and high land lean the band and its edge. Every
+part says where it came from. The blazon is the coat in plain words: "Blue, a gold stag". A coat says what is on it and
+not where it is drawn: its picture is made from the blazon and can be made again.
 
 #### Settlement: city, town and village
 
@@ -756,6 +767,13 @@ dotnet run --project Portraits -c Release -- fullbody 0 0 17
 
 `portrait` gives the portrait, and `fullbody` a full-body picture made from the portrait; it makes the portrait first
 when there is none. `prompt` prints the two texts and needs no ComfyUI.
+
+```powershell
+dotnet run --project Portraits -c Release -- coat 0 -1
+```
+
+`coat` gives the picture of the coat of arms of a kingdom, and `prompt` with a kingdom alone prints its blazon and the
+text of its picture.
 
 A picture is stored and made once. It is a file of 1024 by 1024 pixels in `pictures/<world seed>/`, named by the
 person (`K0_0-H17-P0-portrait.png`), with a text file beside it that says what it was made from: the text, the

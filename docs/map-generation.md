@@ -1282,6 +1282,7 @@ A kind holds:
 | `Frequency` | How frequent the kind is relative to the others (1). 0 or below means never |
 | `MinSupernatural` | The Supernatural (0 to 100) a hamlet needs for the kind. Left out means 0 |
 | `StandsInFor` | Flora only: the type of flora the kind stands in for (see Stand-in below). Left out means none |
+| `Emblem` | The word of the kind on a coat of arms: "stag" for the red deer. Left out means the kind is never the figure of a coat (society 4.11) |
 | `Description` | What it is and looks like: the text a picture of it is drawn from |
 | `Lore` | What the peoples of the world make of it and tell about it |
 
@@ -2423,6 +2424,7 @@ per cell. The last six rows are the numbers of society-generation.md.
 | 0x4a01 to 0x4a03 | The races of a kingdom and of a settlement | | society 3.3, 5.1 |
 | 0x4b01 to 0x4b08 | The factions, their colors and the name of a kingdom | | society 4 |
 | 0x4c01 | The name of a settlement | | society 5.3 |
+| 0x5001 | The coat of arms of a kingdom (sfc32) | kingdom | society 4.11 |
 | 0x4d01 to 0x4d03 | The households | | society 6 |
 | 0x4e01 to 0x4e09 | The persons, their looks and their stats | | society 7, 9.7, 10 |
 | 0x4f01, 0x4f03 to 0x4f08 | The beliefs: the beliefs of a square, their names, their shares, and the belief of a faction, a household and a person | | society 11 |

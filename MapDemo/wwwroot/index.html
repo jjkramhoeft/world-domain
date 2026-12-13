@@ -43,6 +43,13 @@
                    padding: 2px 4px; font: inherit; }
   .checks select[hidden] { display: none; }
   .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+  .arms-blazon { margin: 4px 0 0; font-style: italic; }
+  .swatch { display: inline-block; width: 11px; height: 11px; margin-right: 4px; border: 1px solid #0006; border-radius: 2px; vertical-align: -1px; }
+  .arms { margin-top: 8px; }
+  .arms img { display: block; width: 100%; max-width: 260px; border-radius: 4px; margin-bottom: 6px; }
+  .arms button { font: inherit; font-size: 12px; cursor: pointer; }
+  .arms .arms-again, .arms.has .arms-make { display: none; }
+  .arms.has .arms-again { display: inline-block; }
   .error { color: var(--warn); font-size: 12.5px; margin: 6px 0 0; min-height: 1em; }
 
   #inspect { transition: opacity .15s; }
@@ -735,6 +742,18 @@ function renderInspect(d) {
   const k = d.Kingdom, c = d.County, h = d.Hamlet, s = d.Prospect, t = d.Settlement;
   const kinds = [['city', 'Cities', 'city', 'cities'], ['town', 'Towns', 'town', 'towns'], ['village', 'Villages', 'village', 'villages']];
   later = [];
+  // The coat of arms of the kingdom: its words, its colors, where each part came from, and its picture. The stored
+  // picture is shown at once; one that is not stored is made only when asked for, since ComfyUI takes some seconds.
+  const armsBlock = a => {
+    const at = `i=${a.I}&j=${a.J}`;
+    return `<h4>Coat of arms</h4><p class="arms-blazon">${esc(a.Blazon)}</p>` +
+      '<p class="note">' + a.Colors.map(c => `<span class="swatch" style="background:${esc(c.Hex)}" title="${esc(c.Name)}"></span>${esc(c.Name)}`).join(' &nbsp; ') + '</p>' +
+      (a.Figure ? `<p class="note">The ${esc(a.Figure)}</p>` : '') +
+      (a.Band ? `<p class="note">The ${esc(a.Band)}</p>` : '') +
+      `<div class="arms" data-at="${at}"><img alt="${esc(a.Blazon)}" title="${esc(a.Text)}" src="/api/kingdom/picture/coat?${at}" ` +
+      `onload="this.parentNode.classList.add('has')" onerror="this.remove()">` +
+      `<button type="button" class="arms-make">Make the picture</button><button type="button" class="arms-again">Make it again</button><span class="note arms-say"></span></div>`;
+  };
   const wonderBlock = () => {
     // The wonder of the kingdom: shown for every point of the kingdom, as its factions are.
     const w = d.Wonder;
@@ -766,6 +785,7 @@ function renderInspect(d) {
     fact(G('Map', 'lake'), 'Lakes', k.Lakes),
     fact(G('Map', 'sea'), 'Sea access', k.HasSeaAccess ? 'yes' : 'no', k.HasSeaAccess ? 'The kingdom has sea access' : 'The kingdom is landlocked: no sea access', k.HasSeaAccess ? '' : 'minor'),
   ]);
+  if (k.Arms) html += armsBlock(k.Arms);
   if (k.Races?.length) html += '<h4>Races <small>persons</small></h4>' + raceFacts(k.Races);
   if (k.Beliefs?.length)
     html += `<h4>Beliefs <small>share of the kingdom, ${percent(k.Unbound)} hold none</small></h4>` + k.Beliefs.map(renderBelief).join('');
@@ -878,6 +898,27 @@ $('seed-form').addEventListener('submit', async ev => {
     $('foundation').textContent = 'The server did not answer: ' + e.message;
   }
 })();
+// The picture of a coat of arms is made when its button is pressed: ComfyUI takes some seconds.
+document.getElementById('inspect').addEventListener('click', async e => {
+  const button = e.target.closest('.arms button');
+  if (!button) return;
+  const box = button.closest('.arms'), say = box.querySelector('.arms-say');
+  const again = button.classList.contains('arms-again');
+  button.disabled = true;
+  say.textContent = ' Making the picture…';
+  try {
+    const answer = await fetch(`/api/kingdom/picture/coat?${box.dataset.at}&${again ? 'again' : 'make'}=true`);
+    if (!answer.ok) throw new Error((await answer.json().catch(() => null))?.error ?? 'The picture could not be made.');
+    let img = box.querySelector('img');
+    if (!img) { img = new Image(); box.prepend(img); }
+    img.src = URL.createObjectURL(await answer.blob());
+    box.classList.add('has');
+    say.textContent = '';
+  } catch (error) {
+    say.textContent = ' ' + error.message;
+  }
+  button.disabled = false;
+});
 </script>
 </body>
 </html>

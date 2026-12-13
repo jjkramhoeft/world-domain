@@ -1,4 +1,5 @@
 using model;
+using WorldGenerator.Arms;
 using WorldGenerator.Basics;
 using WorldGenerator.Factions;
 using WorldGenerator.Names;
@@ -60,6 +61,12 @@ public sealed class PlanWork
     /// <summary>The name of the kingdom and what it was drawn from; null in a kingdom without a ruling faction.</summary>
     public required KingdomNaming? Naming { get; init; }
 
+    /// <summary>The coat of arms of the kingdom (society-generation.md section 4.11); null without a ruling faction.</summary>
+    public required CoatOfArms? Arms { get; init; }
+
+    /// <summary>What the coat of arms was made from; null without a ruling faction.</summary>
+    public required ArmsInput? ArmsInput { get; init; }
+
     /// <summary>For each Prospect, in the order of <see cref="Prospects"/>: the name of a settlement on it, and what it was drawn from.</summary>
     public required SettlementNaming[] Names { get; init; }
 
@@ -95,6 +102,7 @@ public sealed class PlanWork
         kingdom.Population = Population;
         kingdom.Factions = [.. Factions.Factions];
         kingdom.Name = Naming?.Name;
+        kingdom.Arms = Arms;
         kingdom.Stage = KingdomStage.Planned;
     }
 }
@@ -403,6 +411,25 @@ internal static class PlanBuilder
         world.BeliefRules.HoldFactions(kingdom, beliefs, factions.Factions);
         var holyPlaces = world.BeliefRules.HolyPlaces(kingdom, factions.Factions, named, wonder);
 
+        // society-generation.md 4.11 The coat of arms of the kingdom: from its ruling faction with
+        // its belief, the kinds of its land in their final form, its wonder and the seat.
+        ArmsInput? armsInput = null;
+        if (ruling != null)
+        {
+            var seat = ruling.Seat is { } seatHamlet && index.TryGetValue(seatHamlet.Coord.Key, out var seatAt) ? scores[seatAt] : null;
+            var seatCounty = seat?.Hamlet.Shape.County;
+            var held = ruling.Belief is { } heldId ? beliefs.Beliefs.FirstOrDefault(b => b.Belief.Id == heldId)?.Belief : null;
+            armsInput = new ArmsInput(
+                ruling,
+                elevation.Hamlets.Select(x => new ArmsHamlet(x.Fauna, x.Flora, seatCounty != null && x.Hamlet.Shape.County == seatCounty)).ToArray(),
+                held?.Aspect,
+                wonder?.Type,
+                Water: seat != null && (seat.Facts.Coast || seat.Facts.Harbour || seat.Facts.Mouth > 0 || seat.Facts.River >= p.Planning.Arms.GreatRiver),
+                Height: elevation.Hamlets.Count(x => x.Hamlet.CountyElevation.In(Elevation.Hills, Elevation.Mountains))
+                    >= p.Planning.Arms.RoughShare * elevation.Hamlets.Length);
+        }
+        var arms = armsInput == null ? null : world.ArmsRules.Build(kingdom, armsInput);
+
         return new PlanWork
         {
             Kingdom = kingdom,
@@ -415,6 +442,8 @@ internal static class PlanBuilder
             Places = places,
             Factions = factions,
             Naming = naming,
+            Arms = arms,
+            ArmsInput = armsInput,
             Names = names,
             Wonder = wonder,
             CountyOfHamlet = land.ToDictionary(x => x.Root.Key, x => x.Shape.County),

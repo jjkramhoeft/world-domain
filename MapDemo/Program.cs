@@ -150,6 +150,27 @@ app.MapGet("/api/person/picture/{kind}", async (string kind, int i, int j, int h
     }
 });
 
+// The picture of the coat of arms of a kingdom: the stored one at once. With make=true a picture that is not stored
+// is made by ComfyUI, and with again=true it is made even when it is stored. Without make a kingdom whose coat has no
+// stored picture answers 404, so that looking at the map asks nothing of ComfyUI.
+app.MapGet("/api/kingdom/picture/coat", async (int i, int j, bool? make, bool? again,
+    WorldHost host, PictureStore store, HttpResponse response, CancellationToken stop) =>
+{
+    if (host.FindArms(i, j) is not { } found) return Results.NotFound();
+    try
+    {
+        var picture = await store.CoatAsync(found.Foundation, new KingdomId(i, j), found.Name, found.Arms,
+            again ?? false, make: (make ?? false) || (again ?? false), stop: stop);
+        if (picture is null) return Results.NotFound();
+        response.Headers.CacheControl = "no-store";
+        return Results.Bytes(await File.ReadAllBytesAsync(picture.File, stop), "image/png");
+    }
+    catch (Exception e) when (e is PictureUnavailableException or InvalidOperationException or TimeoutException or HttpRequestException)
+    {
+        return Results.Json(new { error = e.Message }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
+
 app.Run();
 
 static Rgb BiomeColor(Biome biome)
@@ -471,6 +492,20 @@ namespace MapDemo
         /// its households and persons are.
         /// </summary>
         /// <summary>
+        /// The coat of arms of a kingdom, with its name and the foundation of its world. Looking takes
+        /// the kingdom to Planned. Null in a kingdom without a coat.
+        /// </summary>
+        public (Foundation Foundation, string Name, CoatOfArms Arms)? FindArms(int i, int j)
+        {
+            lock (_gate)
+            {
+                var kingdom = _world.Advance(new KingdomId(i, j), KingdomStage.Planned);
+                Relieve();
+                return kingdom.Arms is { } arms ? (_world.Foundation, kingdom.Name ?? "", arms) : null;
+            }
+        }
+
+        /// <summary>
         /// A person by its identity, with the foundation of its world. Looking takes its kingdom to
         /// Peopled. Null when the kingdom has no such household or the household no such person.
         /// </summary>
@@ -616,6 +651,17 @@ namespace MapDemo
                         Persons = kingdom.Population?.Total,
                         Capital = capital?.Name,
                         Wonder = kingdom.Wonder?.Type.Name,
+                        // The coat of arms: its words, its colors in the order field, second half, band, figure, and where each part came from.
+                        Arms = kingdom.Arms is { } arms ? new
+                        {
+                            kingdom.Id.Coord.I,
+                            kingdom.Id.Coord.J,
+                            arms.Blazon,
+                            Colors = new[] { arms.Field, arms.SecondField, arms.OrdinaryColor, arms.ChargeColor }.OfType<Color>().Distinct().Select(c => new { c.Name, c.Hex }),
+                            Figure = arms.Charge is { } charge ? $"{charge.Word}: {arms.ChargeSource!.Description}" : null,
+                            Band = arms.Ordinary is { } band ? $"{band.Name.ToLowerInvariant()}: {arms.OrdinarySource?.Description ?? "Nothing of the kingdom gave it."}" : null,
+                            Text = Portraits.CoatPrompt.Coat(arms, _world.Foundation),
+                        } : null,
                         Unbound = Math.Round(beliefs.Unbound, 3),
                         Beliefs = beliefs.Beliefs.Select(b => new
                         {

@@ -1,4 +1,5 @@
 using model;
+using WorldGenerator.Arms;
 using WorldGenerator.Beliefs;
 using WorldGenerator.Biomes;
 using WorldGenerator.Cells;
@@ -70,6 +71,7 @@ public sealed class World
         PopulationRules = new PopulationRules(foundation.Parameters, foundation.Seed.Value);
         FactionRules = new FactionRules(foundation.Parameters, foundation.Seed.Value);
         KingdomNameRules = new KingdomNameRules(foundation.Parameters, foundation.Seed.Value);
+        ArmsRules = new ArmsRules(foundation.Parameters, foundation.Seed.Value);
         SettlementNameRules = new SettlementNameRules(foundation.Seed.Value);
         SettlementRules = new SettlementRules(foundation.Parameters, PopulationRules);
         HouseholdRules = new HouseholdRules(foundation.Parameters, foundation.Seed.Value);
@@ -102,6 +104,7 @@ public sealed class World
     public PopulationRules PopulationRules { get; }
     public FactionRules FactionRules { get; }
     public KingdomNameRules KingdomNameRules { get; }
+    public ArmsRules ArmsRules { get; }
     public SettlementNameRules SettlementNameRules { get; }
     public SettlementRules SettlementRules { get; }
     public HouseholdRules HouseholdRules { get; }

@@ -21,7 +21,8 @@ public sealed class PictureUnavailableException(string message) : Exception(mess
 
 /// <summary>
 /// The pictures of the persons, kept as files: a folder per world seed, and in it a picture
-/// per person and kind with a text file beside it that says what it was made from. A picture
+/// per person and kind with a text file beside it that says what it was made from. The
+/// picture of the coat of arms of a kingdom is kept the same way. A picture
 /// is made once. It is made again only when what it would be made from has changed, when its
 /// portrait is new, or when it is asked for again. Pictures are made one at a time.
 /// </summary>
@@ -35,6 +36,8 @@ public sealed class PictureStore(ComfyClient comfy, string folder)
     private const uint FullBodySeedPurpose = 0x7b02;
     // The portrait of a sitter that is no person of the world.
     private const uint SitterSeedPurpose = 0x7b03;
+    // The coat of arms of a kingdom.
+    private const uint CoatSeedPurpose = 0x7b04;
 
     private static readonly TimeSpan Wait = TimeSpan.FromMinutes(10);
 
@@ -125,6 +128,44 @@ public sealed class PictureStore(ComfyClient comfy, string folder)
         try
         {
             return await StoreAsync(foundation, file, label, PicturePrompt.Portrait(sitter, foundation), seed, ImageWorkflow.ForPortrait, false, null, make, stop);
+        }
+        finally
+        {
+            one.Release();
+        }
+    }
+
+    /// <summary>The file the picture of the coat of arms of a kingdom is kept in, whether it is there or not.</summary>
+    public string CoatFileOf(string worldSeed, KingdomId id) =>
+        Path.Combine(Folder, Seed.FromText(worldSeed).Text, $"K{id.Coord.I}_{id.Coord.J}-coat.png");
+
+    /// <summary>The seed the picture of the coat of arms of a kingdom is made with: it follows from the world and the kingdom.</summary>
+    public static uint CoatSeedOf(string worldSeed, KingdomId id) =>
+        Hashing.Hash4(Seed.FromText(worldSeed).Value, CoatSeedPurpose, id.Coord.I, id.Coord.J);
+
+    /// <summary>
+    /// The picture of the coat of arms of a kingdom: the stored one, or a new one from ComfyUI,
+    /// made from the text alone with the workflow of a portrait.
+    /// </summary>
+    /// <param name="foundation">The foundation of the world of the kingdom: its seed, and the style and the background of its pictures.</param>
+    /// <param name="label">Whose coat it is, for the text file.</param>
+    /// <param name="again">Make the picture even when it is stored.</param>
+    /// <param name="workflow">The workflow, when not the first that takes no portrait.</param>
+    /// <param name="pictureSeed">The seed of the picture, when not the one of the kingdom.</param>
+    /// <param name="make">False to get the stored picture only: null when there is none of this coat.</param>
+    /// <exception cref="PictureUnavailableException">ComfyUI is not there or cannot run the workflow.</exception>
+    public async Task<StoredPicture?> CoatAsync(Foundation foundation, KingdomId id, string label, CoatOfArms arms,
+        bool again = false, ImageWorkflow? workflow = null, uint? pictureSeed = null, bool make = true, CancellationToken stop = default)
+    {
+        workflow ??= ImageWorkflow.ForPortrait;
+        if (workflow.NeedsPortrait)
+            throw new ArgumentException($"The workflow '{workflow.Id}' needs a portrait.", nameof(workflow));
+        var worldSeed = foundation.Seed.Text;
+        await one.WaitAsync(stop);
+        try
+        {
+            return await StoreAsync(foundation, CoatFileOf(worldSeed, id), $"{label}: {arms.Blazon}", CoatPrompt.Coat(arms, foundation),
+                pictureSeed ?? CoatSeedOf(worldSeed, id), workflow, again, null, make, stop);
         }
         finally
         {
