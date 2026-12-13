@@ -349,7 +349,8 @@ namespace MapDemo
                 Outfit = looks.Outfit is { } outfit
                     ? new
                     {
-                        Text = $"{outfit.Name.ToLowerInvariant()} in {main?.Name.ToLowerInvariant() ?? "undyed"} and {accent?.Name.ToLowerInvariant() ?? "undyed"}",
+                        Text = $"{outfit.Name.ToLowerInvariant()} in {main?.Name.ToLowerInvariant() ?? "undyed"} and {accent?.Name.ToLowerInvariant() ?? "undyed"}"
+                            + (looks.OutfitFabric is { } fabric ? $", of {fabric.Word}" : ""),
                         Main = main?.Hex,
                         Accent = accent?.Hex,
                     }
@@ -549,7 +550,8 @@ namespace MapDemo
                         HairColor = looks.HairColor?.Description,
                         Hairstyle = looks.Hairstyle is { } hairstyle ? new { hairstyle.Name, hairstyle.Description } : null,
                         Outfit = looks.Outfit is { } outfit
-                            ? new { outfit.Name, Description = looks.OutfitDescription, Main = main is null ? null : new { main.Name, main.Hex }, Accent = accent is null ? null : new { accent.Name, accent.Hex } }
+                            ? new { outfit.Name, Description = looks.OutfitDescription, Main = main is null ? null : new { main.Name, main.Hex }, Accent = accent is null ? null : new { accent.Name, accent.Hex },
+                                Fabric = looks.OutfitFabric is { } fabric ? new { fabric.Name, fabric.Description } : null }
                             : null,
                         Accessories = looks.Accessories.Select(a => new { a.Name, Kind = a.Kind.Name, a.Description }),
                     },

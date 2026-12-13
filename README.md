@@ -563,7 +563,9 @@ the vocations that work with it; no person is given tools yet.
 #### Looks
 
 What a portrait of a person is to show: its skin, eye and hair color, its hairstyle, its outfit with a main and an
-accent color, and up to three accessories. The head, its siblings and its children take each color from their father
+accent color and a fabric, and up to three accessories. A fabric is a woven cloth that the households of some levels
+of wealth wear; an outfit either names its cloth or lists the fabrics it is made in, and the fabric of a person
+then follows the wealth of its household. The head, its siblings and its children take each color from their father
 or their mother; everybody else has the colors of the race. The hair greys with age. A hairstyle, an outfit and an
 accessory say who wears them: the sex, the races, the wealth, the vocations, the ages and whether married.
 The ages keep a child from the dress of a grown person: a baby is swaddled, a small child wears a smock, and what a

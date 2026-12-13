@@ -14,12 +14,12 @@ public class PeopleTests(SettledWorld shared)
 
     /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
-    [InlineData(0, 0, "DB44FF47DB447169F33B6DBD3AB2A77FABDCD1B378120AD8E4EB8B2DEB159725")]
-    [InlineData(1, 0, "339FF2AAC84588E4D32BD456FD408F70895375C06851DCE39AF82F6BAEC86149")]
-    [InlineData(-2, 3, "7BE0909867060B085CBDCE9B38C043C648FD9BF3EE2327E7CB96DE8BA1557B7E")]
+    [InlineData(0, 0, "7EF328ADC59FE01D0D436B1F45BC229F978AA9C4CB88B309F3F952A2D5C4FFE0")]
+    [InlineData(1, 0, "D34C2FBA37E9C8D17B2BFF3303AAE1F87F8AE050995A9128FFDD6DE84FA5DB11")]
+    [InlineData(-2, 3, "428044742427423795C2F1213D2E389D7DB68B386736B74D7214A8DBDCA2B8FB")]
     // The wonder of (−1, 0) favours a race and moves an ability; the one of (0, 1) raises wealth.
-    [InlineData(-1, 0, "3726EE86BB1C057D9C6C0133FD348A3D2CF464E29FB551F91E1585FA1E493E23")]
-    [InlineData(0, 1, "10BEC58DCEEAAE2500F061A8AA60AADEF45F7DCCA8370352DE3951B560002FB1")]
+    [InlineData(-1, 0, "22BD8522D11BCC877A06E7946D06D6E8665244635AEE545ABB9A115B35519E01")]
+    [InlineData(0, 1, "6DE1F7FB9143E162AA2793CE5040377BF2A3B140BD69F5E68566A6A67F497A39")]
     public void A_peopled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, PeopleDigest.Hash(SharedWorld, new KingdomId(i, j)));
@@ -138,6 +138,13 @@ public class PeopleTests(SettledWorld shared)
                     if (looks.EyeColor is { } eyes) Assert.Contains(eyes, person.Race.EyeColors);
                     if (looks.NaturalHairColor is { } hair) Assert.Contains(hair, person.Race.HairColors);
                     Assert.Equal(looks.Outfit is null, looks.OutfitMainColor is null);
+                    // An outfit that leaves its fabric has one of its fabrics, of the wealth of the household.
+                    Assert.Equal(looks.Outfit is { Fabrics.Count: > 0 }, looks.OutfitFabric is not null);
+                    if (looks.OutfitFabric is { } fabric)
+                    {
+                        Assert.Contains(fabric, looks.Outfit!.Fabrics);
+                        Assert.True(fabric.WornAt(household.Wealth));
+                    }
                 })));
     }
 

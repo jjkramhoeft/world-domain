@@ -121,6 +121,7 @@ public class PortraitTests(SettledWorld settled)
             {
                 Assert.DoesNotContain(Outfit.MainColorMark, prompt);
                 Assert.DoesNotContain(Outfit.AccentColorMark, prompt);
+                Assert.DoesNotContain(Outfit.FabricMark, prompt);
             }
     }
 

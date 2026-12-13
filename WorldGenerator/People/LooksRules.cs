@@ -52,7 +52,9 @@ public sealed class LooksRules
     /// <summary>Nobody wears more accessories than this.</summary>
     public const int MostAccessories = 3;
     /// <summary>How many numbers the stream of a person gives: every person takes them all, in a fixed order.</summary>
-    private const int NumbersPerPerson = 10 + MostAccessories;
+    private const int NumbersPerPerson = 11 + MostAccessories;
+    /// <summary>Which number of the stream of a person draws the fabric of its outfit: the last one, after those of the accessories.</summary>
+    private const int FabricNumber = 10 + MostAccessories;
 
     /// <summary>How many accessories a person of a household of a wealth wears: a count, and the chance of one more.</summary>
     public static (int Count, double OneMoreChance) AccessoryCountOf(WealthLevel wealth) =>
@@ -152,7 +154,7 @@ public sealed class LooksRules
     /// The looks of the persons of one household (society-generation.md section 9.7), by slot.
     /// The head, its siblings and its children take each color of skin, eyes and hair from their
     /// father or their mother; everybody else has the colors of the race. The hairstyle, the
-    /// outfit, its two colors and the accessories are drawn among what the person can wear.
+    /// outfit, its two colors, its fabric and the accessories are drawn among what the person can wear.
     /// </summary>
     /// <param name="household">The household: its wealth and its race, and the identity the draws are seeded from.</param>
     /// <param name="faction">The faction of the household: its colors. Null for a household of no faction.</param>
@@ -234,6 +236,9 @@ public sealed class LooksRules
                 open.RemoveAll(a => a.Kind == accessory.Kind);
             }
 
+            // The fabric: among those the outfit is made in for the wealth of the household.
+            var fabric = outfit is null ? null : Pick(outfit.FabricsAt(household.Wealth), _ => 1, u[FabricNumber]);
+
             looks[slot] = new Looks
             {
                 SkinColor = coloring.Skin,
@@ -244,6 +249,7 @@ public sealed class LooksRules
                 Outfit = outfit,
                 OutfitMainColor = main,
                 OutfitAccentColor = accent,
+                OutfitFabric = fabric,
                 Accessories = worn,
             };
         }

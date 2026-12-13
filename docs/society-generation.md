@@ -68,7 +68,7 @@ and the travel network are its inputs.
 | Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation, looks and stats |
 | Vocations | Peopled | The list is in the reference data. Every person gets a vocation by the rule of section 7, in a village with the work of the land at its full share. The rules of a place are decided in part and not specified (section 8) |
 | Tools | none: a list in the reference data | Specified (section 8.1): the tools of each vocation and their emblem weights. Nothing draws a tool yet |
-| Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the six lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colors of its father or its mother |
+| Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the seven lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colors of its father or its mother |
 | Stats | Peopled; the abilities, the facets, the convictions and the life stages none: lists in the reference data | Specified and implemented (section 10): the abilities, the facets, the convictions, the height and the weight of every person |
 | Beliefs | none for the beliefs; Planned, Housed and Peopled for who holds one | Specified and implemented (section 11): the beliefs of the world, the beliefs of a kingdom with their shares, the belief of a faction of the type Belief, of a household and of a person, the holy places and the temples and shrines of the cities and towns. No rule reads a belief yet |
 
@@ -2383,7 +2383,7 @@ fixed piece of the description of a person, picked from a list and then repeated
 word in every picture of that person. That is what the makers of the image models ask for:
 write the description of a character once, in concrete visual terms, and repeat it in full
 in every prompt ([research/portrait-components.md](research/portrait-components.md)
-section 10). There are six lists of components, all in the reference data, so the code knows
+section 10). There are seven lists of components, all in the reference data, so the code knows
 no component by name:
 
 | List | Entries | What an entry is | Section |
@@ -2393,13 +2393,14 @@ no component by name:
 | `HairColor` | 23 | A color of the hair, and the color it turns into with age | 9.2 |
 | `Hairstyle` | 52 | How the hair is worn, with the beard or the head covering where that is the point | 9.3 |
 | `Outfit` | 163 | What is worn, from the head covering to the shoes | 9.4 |
+| `Fabric` | 12 | A woven cloth an outfit is made of, with the wealth that wears it | 9.4 |
 | `Accessory` | 51 | A piece of jewellery, of one of eight kinds | 9.5 |
 
 The colors of an outfit are not a list of their own: they are two colors of the
 `Color` list of section 9.1.
 
 **The looks of a person.** `Looks` on the Stub of a person holds one entry of
-each list, the hair color before it greyed, and the two colors of the outfit:
+each list, the hair color before it greyed, and the two colors and the fabric of the outfit:
 
 | Value | Meaning |
 |---|---|
@@ -2411,6 +2412,7 @@ each list, the hair color before it greyed, and the two colors of the outfit:
 | `Outfit` | An outfit. None when no outfit fits the person |
 | `OutfitMainColor` | A color of the `Color` list: the body of the outfit. None without an outfit |
 | `OutfitAccentColor` | A color of the `Color` list: the trim, the sash or the lining. None without an outfit |
+| `OutfitFabric` | A fabric of the `Fabric` list: the cloth of the outfit, by the wealth of the household. None without an outfit, and for an outfit that names its material |
 | `Accessories` | The accessories the person wears: none, one or several, at most one of a kind |
 
 The looks are drawn with the person in the Peopled stage (section 9.7), so every generated
@@ -2664,6 +2666,9 @@ stages of section 10:
   pinned high knot at 15, the topknot at 20, the archer's thumb ring at 14, the toga at 16.
 - The four hairstyles that carry a beard start at 18, for both sexes of the Dwarves too.
 - A child under 5 wears the same in every house: none of its entries asks for a wealth.
+  The two outfits written for it name their cloth. Five outfits that are the dress of a
+  race from birth or from 2 leave their fabric to the wealth of the house (section 9.4):
+  those of the Noonfolk, the Hearthbloods, the Lanternkin and the Duskreaders.
 - Not every race covers a child. The Noonfolk wear nothing that shades the back, and the
   Hearthbloods hold that a coat is for the sick, so both wear the dress of their race from
   birth, and the Noonfolk are hairless at every age. The Twofold tie the first sash on at
@@ -2695,6 +2700,7 @@ An outfit is what a person wears, from the head covering to the shoes. The list 
 | `Id`, `Name`, `WornBy`, `Lore` | As for a hairstyle (section 9.3) |
 | `MainColor` | The main color, where the outfit decides it. A color of the `Color` list. By default, the color is picked for the person |
 | `AccentColor` | The accent color, where the outfit decides it. By default, the color is picked for the person |
+| `Fabrics` | The fabrics it is made in, where it leaves its cloth to the person. By default, none: the text names the material |
 | `Description` | What it looks like. What a head-and-shoulders picture shows comes first, and the rest after "Below:". The marks `{main}` and `{accent}` stand for the two colors |
 
 **The two colors.** The outfit of a person has a main color and an accent color, both
@@ -2717,6 +2723,52 @@ A picture is drawn from the description with the names of the two colors in the 
 the marks, in small letters: "in sky blue". The color an outfit decides is used before
 the color of the person, so `OutfitMainColor` of a person in a habit is black. An outfit
 can decide one color and leave the other, and it can leave the accent color unused.
+
+**The fabric.** Rank shows in cloth more than in cut, so an outfit either names its cloth
+or leaves it to the person, as it does with a color. It was adopted on 2026-12-13
+([plans/fabric.md](plans/fabric.md)).
+
+- **Named.** The thick wool of the Dwarves, the sealskin of the Hoarkin, the silk of a
+  court kaftan. The text holds the material, and the outfit lists no fabric. Hide, fur,
+  mail and plate are always named: they are no fabrics.
+- **Left to the person.** The outfit lists the fabrics it is made in, in `Fabrics`, from
+  the cheapest to the dearest, and its description holds the mark `{fabric}` where the
+  cloth stands: "Long wide-sleeved robe of plain {main} {fabric}". The fabric is then a
+  fact of the person, in `OutfitFabric` of its looks, and it follows the wealth of its
+  household (section 9.7). The mark stands for one piece of the outfit: a second piece
+  keeps the cloth of the text.
+
+A fabric is an entry of the list `Fabric.All`:
+
+| Value | Meaning |
+|---|---|
+| `Id`, `Name` | As for every list |
+| `Word` | What a description says in the place of the mark, in small letters |
+| `LowestWealth`, `HighestWealth` | The wealth of the households that wear it |
+| `Description`, `Lore` | What it is, and who makes and wears it |
+
+| Fabric | Worn by |
+|---|---|
+| Hemp | Destitute to Common |
+| Canvas | Destitute to Comfortable |
+| Coarse wool | Destitute to Common |
+| Linen | Poor to Comfortable |
+| Cotton | Poor to Comfortable |
+| Wool | Poor to Comfortable |
+| Fine linen | Comfortable to Rich |
+| Fine cotton | Comfortable to Rich |
+| Fine wool | Comfortable to Rich |
+| Silk | Comfortable to Rich |
+| Velvet | Rich |
+| Brocade | Rich |
+
+56 of the default outfits leave their fabric and 107 name their material. The crossed
+robe of the Canal folk is hemp, cotton or silk, the waist cloth of the Rainkeepers hemp,
+cotton, fine cotton or silk, the strap dress of the Northmen wool or fine wool. An outfit
+that lists fabrics has one for each level of wealth it is worn at, and holds the mark;
+an outfit holds the mark only when it lists fabrics. `Outfit` refuses an entry that
+breaks the second rule, and tests hold both. A description without a fabric says "cloth"
+in the place of the mark. A new fabric goes last.
 
 The colors that are left to the person come from both the favourite colors of its race
 and the colors of the faction of its household (section 9.7).
@@ -2918,8 +2970,9 @@ Open:
 - **States.** Some dress follows a state of the person that the Stub does not hold: at
   home or abroad (the Duskreaders, the Bitterbloods, the Catfolk), a feast day, a season.
   Each person gets one outfit.
-- **Material.** Rank shows in cloth and metal more than in cut. An outfit and an accessory
-  name one material, and the wealth of the household does not change it.
+- **Material.** Rank shows in cloth and metal more than in cut. Since 2026-12-13 the
+  cloth of 56 outfits follows the wealth of the household (section 9.4). Still open: an
+  accessory names one material, and the wealth of the household does not change it.
 - **What else a portrait needs.** The build, the height and the shape of the face are in
   the description of the race and in no list. Facial hair is part of four hairstyles and
   not a component of its own.
@@ -2935,9 +2988,10 @@ The draws use the hash purposes 0x4e03 (the looks of a person) and 0x4e04 (the c
 father or a mother who does not live in the household), keyed as in section 6:
 `key(0x4e03, household slot, person slot)` gives the stream of one person and
 `key(0x4e04, household slot, couple)` the stream of a couple. The stream of a person gives
-thirteen numbers, and every person takes all of them, in this order: skin, eyes, hair,
-greying age, hairstyle, outfit, livery, main color, accent color, one more accessory, and
-three for the accessories. So the name, the age and the vocation of a person do not move
+fourteen numbers, and every person takes all of them, in this order: skin, eyes, hair,
+greying age, hairstyle, outfit, livery, main color, accent color, one more accessory,
+three for the accessories, and the fabric. The fabric is the last, since it was added
+last: no draw that was there before it moved. So the name, the age and the vocation of a person do not move
 when a list of portrait components changes, and a change to one list moves only the
 component that is drawn from it.
 
@@ -3041,6 +3095,17 @@ accent = the color the outfit decides                        where it decides on
 - A person has an accent color also where the description of its outfit does not use it.
 - A person without an outfit has no colors. With no colors in the reference data the
   outfit of a person has none, and with one color it has a main color only.
+
+**The fabric of the outfit.**
+
+```
+fabric = one of the fabrics of the outfit that are worn at the wealth of the household,
+         each weighing the same
+       = none      when the outfit lists no fabric, or the person has no outfit
+```
+
+- The wealth is that of the household, for the family and the servants alike, as for the
+  outfit itself.
 
 **The accessories.**
 

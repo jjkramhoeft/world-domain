@@ -382,6 +382,7 @@ function renderChoices() {
       <label for="f-Outfit">${glyph("Persons", "outfit")}Outfit</label><select id="f-Outfit" data-field="Outfit">${l.Outfits.filter(o => o.Fits || showHidden).map(o => `<option value="${o.Id}" ${o.Id === l.Outfit ? "selected" : ""} ${o.Fits ? "" : "disabled"}>${esc(o.Name)} (${esc(o.Wealth.toLowerCase())})</option>`).join("")}</select>
       ${!showHidden && l.Outfits.some(o => !o.Fits) ? `<span></span><span class="note">${l.Outfits.filter(o => !o.Fits).length} more outfits are for another wealth than yours.</span>` : ""}
       ${l.OutfitFixesColors ? `<span>Colors</span><span class="note">This outfit has its own colors.</span>` : `<span>Main color</span>${swatches("MainColor", l.MainColor)}<span>Accent color</span>${swatches("AccentColor", l.AccentColor)}`}
+      ${l.Fabric ? `<span>Fabric</span><span class="note">${esc(l.Fabric)}: it follows your wealth.</span>` : ""}
       <span>${glyph("Persons", "accessory")}Accessories</span><div class="picks">${l.AllAccessories.map(a =>
         `<button class="pick" data-accessory="${a.Id}" aria-pressed="${l.Accessories.includes(a.Id)}">${esc(a.Name)}</button>`).join("") || `<span class="note">None fits.</span>`}</div>
       <label for="f-GivenName">${glyph("Persons", "person")}Given name</label><div class="picks"><input type="text" id="f-GivenName" data-field="GivenName" value="${esc(l.GivenName)}" autocomplete="off"><button data-roll>Another</button></div>

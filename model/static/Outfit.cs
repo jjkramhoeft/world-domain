@@ -5,6 +5,8 @@ namespace model;
 /// section 9.4). 163 outfits; every race has one for each sex at each wealth and every age. The outfit of a
 /// person has a main and an accent color: an outfit either fixes them or leaves them to the
 /// person. In the description the marks {main} and {accent} stand for those two colors.
+/// An outfit also either names its cloth in its text or leaves it to the person: then it
+/// lists the fabrics it is made in, and the mark {fabric} stands for the fabric.
 /// </summary>
 public sealed class Outfit : StaticType<Outfit>
 {
@@ -19,13 +21,15 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit StrapDressAndBrooches = new(
         "strapDressAndBrooches", "Strap dress and brooches",
         new(Sex.Female, [Race.Northmen], from: WealthLevel.Poor, fromAge: 5),
-        description: "Tube dress of coarse {main} wool hung from a strap over each shoulder, each strap fastened at the front with a domed oval bronze brooch, a string of glass and amber beads slung between the two brooches, over a long-sleeved linen shift; a {accent} wool cloak pinned at the chest. Below: a belt with a small leather purse.",
+        fabrics: [Fabric.Wool, Fabric.FineWool],
+        description: "Tube dress of {main} {fabric} hung from a strap over each shoulder, each strap fastened at the front with a domed oval bronze brooch, a string of glass and amber beads slung between the two brooches, over a long-sleeved linen shift; a {accent} wool cloak pinned at the chest. Below: a belt with a small leather purse.",
         lore: "The dress of the mistress of a farm on the cold coasts, who carries its keys at her belt. The brooches are the first thing a bride is given and the last thing a widow sells, and a woman is buried in hers. Blue is the dear dye, so a blue dress says that the last voyage went well.");
 
     public static readonly Outfit SidelessSurcoat = new(
         "sidelessSurcoat", "Sideless surcoat",
         new(Sex.Female, RaceGroups.Midland, from: WealthLevel.Rich, fromAge: 13),
-        description: "Floor-length sleeveless overgown of {main} cloth with armholes cut open from shoulder to hip and a narrow front panel edged in white fur, showing a tight-sleeved {accent} gown and a jewelled hip belt beneath.",
+        fabrics: [Fabric.FineWool, Fabric.Silk, Fabric.Velvet, Fabric.Brocade],
+        description: "Floor-length sleeveless overgown of {main} {fabric} with armholes cut open from shoulder to hip and a narrow front panel edged in white fur, showing a tight-sleeved {accent} gown and a jewelled hip belt beneath.",
         lore: "Court dress of the kingdoms that claim the Realm. Priests preach against the open sides, which they call the windows of hell, and every noblewoman owns one all the same. It is worn at court and at ceremony, and never at work.");
 
     public static readonly Outfit HighBeltedGown = new(
@@ -37,7 +41,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit QueensMantle = new(
         "queensMantle", "Queen's mantle",
         new(Sex.Female, RaceGroups.Midland, from: WealthLevel.Rich, vocations: [Vocation.Noble]),
-        description: "Semicircular mantle of {main} cloth lined with white fur and fastened across the chest with a jewelled clasp, over a gown embroidered with {accent} thread, and a gold crown set with stones. Below: the mantle trails behind as a train.",
+        fabrics: [Fabric.Velvet, Fabric.Brocade],
+        description: "Semicircular mantle of {main} {fabric} lined with white fur and fastened across the chest with a jewelled clasp, over a gown embroidered with {accent} thread, and a gold crown set with stones. Below: the mantle trails behind as a train.",
         lore: "The mantle is put on a queen at her crowning and is worn when the court sits. It belongs to the crown and not to the woman: a queen who is set aside leaves it on the chair. The length of the train is fixed by custom, and a duchess whose own train comes near it is asking a question.");
 
     public static readonly Outfit NunsHabit = new(
@@ -57,13 +62,15 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit BandedHerderTunic = new(
         "bandedHerderTunic", "Banded herder tunic",
         new(races: [Race.Northmen], vocations: [Vocation.Herder]),
-        description: "High-collared pullover tunic of {main} cloth with bands of {accent} at the collar, shoulders and cuffs, the collar embroidered in pewter thread, a fringed scarf at the neck and silver jewellery. Below: a belt set with silver buttons, a flared hem to the knee, hide leggings and boots.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool],
+        description: "High-collared pullover tunic of {main} {fabric} with bands of {accent} at the collar, shoulders and cuffs, the collar embroidered in pewter thread, a fringed scarf at the neck and silver jewellery. Below: a belt set with silver buttons, a flared hem to the knee, hide leggings and boots.",
         lore: "The tunic of those who follow the herds across the tundra and the northern forest. The bands tell the valley a herder comes from, and the buttons of the belt tell whether to ask after a wife or a husband: square for the married, round for the unmarried. Hide is for work and cloth for feasts.");
 
     public static readonly Outfit PinnedTunicAndWrap = new(
         "pinnedTunicAndWrap", "Pinned tunic and wrap",
         new(Sex.Female, [Race.Swiftborn], fromAge: 5),
-        description: "Ankle-length tunic of fine pleated white linen pinned along the shoulders and upper arms with small brooches to make elbow sleeves, belted and bloused at the waist, with a large rectangular {main} wool wrap draped over the left shoulder and around the body; a key-pattern border in {accent} at the hems.",
+        fabrics: [Fabric.Hemp, Fabric.Linen, Fabric.FineLinen],
+        description: "Ankle-length tunic of pleated white {fabric} pinned along the shoulders and upper arms with small brooches to make elbow sleeves, belted and bloused at the waist, with a large rectangular {main} wool wrap draped over the left shoulder and around the body; a key-pattern border in {accent} at the hems.",
         lore: "The dress of the women of the warm-coast towns, of every rank. The finer the linen, the richer the house, and the wrap is drawn over the head out of doors. It is woven at home, and a bride brings the loom with her.");
 
     public static readonly Outfit PriestessWhites = new(
@@ -90,7 +97,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit DesertBodyWrap = new(
         "desertBodyWrap", "Desert body wrap",
         new(Sex.Female, [Race.SaltroadFolk], fromAge: 5),
-        description: "One long cotton cloth, about four metres, dyed {main}, wrapped around the whole body over a shirt and drawn up over the head as a hood, the face left open.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton],
+        description: "One long cloth of {fabric}, about four metres, dyed {main}, wrapped around the whole body over a shirt and drawn up over the head as a hood, the face left open.",
         lore: "One cloth is a woman's whole wardrobe in the dry country: dress, hood, blanket and shade for a child. It is plain for every day and bright for a feast. A woman can tell a friend at half a mile by the way she has thrown hers.");
 
     public static readonly Outfit CourtKaftan = new(
@@ -102,13 +110,15 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit WrappedRidingCoat = new(
         "wrappedRidingCoat", "Wrapped riding coat",
         new(races: [Race.GrassRiders], fromAge: 5),
-        description: "Long coat of wool or cotton in {main}, the left flap wrapped over the right and fastened with clasps at the right shoulder and under the arm, bound at the waist with a broad {accent} silk sash, and a fur-trimmed hat. Below: the coat flares to below the knee over felt boots.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.Cotton, Fabric.Silk],
+        description: "Long coat of {fabric} in {main}, the left flap wrapped over the right and fastened with clasps at the right shoulder and under the arm, bound at the waist with a broad {accent} silk sash, and a fur-trimmed hat. Below: the coat flares to below the knee over felt boots.",
         lore: "Both sexes of the Grass riders wear the same coat, and sleep in it. The fold over the chest is a pocket that holds a bowl, a flint and sometimes a lamb. Silk is for feasts and plain wool for every day, and the sash is taken off only among kin.");
 
     public static readonly Outfit DrapedSari = new(
         "drapedSari", "Draped sari",
         new(Sex.Female, [Race.Rainkeepers], fromAge: 13),
-        description: "One unsewn {main} cloth, wrapped and pleated at the waist, its decorated end carried across the chest and over the left shoulder, with a border in {accent}, over a short fitted bodice. Below: the pleats fall to the feet.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "One unsewn cloth of {main} {fabric}, wrapped and pleated at the waist, its decorated end carried across the chest and over the left shoulder, with a border in {accent}, over a short fitted bodice. Below: the pleats fall to the feet.",
         lore: "A Rainkeeper woman of every rank wears one unsewn cloth, and its colors tell her community as surely as a name. It is cotton for most and silk with a gold-thread border for the rich. A bride's is red, and she keeps it for life.");
 
     public static readonly Outfit JacketAndHighSkirt = new(
@@ -133,7 +143,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit BreastClothAndSarong = new(
         "breastClothAndSarong", "Breast cloth and sarong",
         new(Sex.Female, [Race.Rainkeepers], fromAge: 5),
-        description: "A long patterned cloth in {main} wound tightly around the torso from the armpits to the waist, the shoulders bare, held by a {accent} sash at the midriff. Below: a second patterned cloth wrapped as an ankle-length skirt.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "A long patterned cloth of {fabric} in {main} wound tightly around the torso from the armpits to the waist, the shoulders bare, held by a {accent} sash at the midriff. Below: a second patterned cloth wrapped as an ankle-length skirt.",
         lore: "The dress of the women of the wet coasts and the islands, from the dyers and weavers to the ladies of a court, who wear it in finer cloth. The patterns are drawn in wax before the dyeing. Some of them belong to one family, and to wear another's is theft.");
 
     public static readonly Outfit WrapperAndBlouse = new(
@@ -172,7 +183,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit SorceressRobe = new(
         "sorceressRobe", "Sorceress robe",
         new(Sex.Female, RaceGroups.Trades, from: WealthLevel.Common, vocations: [Vocation.Mage, Vocation.Seer]),
-        description: "Floor-length robe of {main} wool with wide sleeves and a deep hood, clasped at the throat with a silver brooch, the hems embroidered with small symbols in {accent}, an amulet on a long chain and a girdle hung with pouches.",
+        fabrics: [Fabric.Wool, Fabric.FineWool, Fabric.Velvet],
+        description: "Floor-length robe of {main} {fabric} with wide sleeves and a deep hood, clasped at the throat with a silver brooch, the hems embroidered with small symbols in {accent}, an amulet on a long chain and a girdle hung with pouches.",
         lore: "A woman who works the arcane dresses so that she is known before she speaks: half of the craft is being believed. The symbols on the hem are her own and are stitched by nobody else. A hedge witch wears the same cut in undyed cloth and says the color makes no difference.");
 
     public static readonly Outfit PaddedCoatAndMailShirt = new(
@@ -232,7 +244,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit KingsMantleAndCrown = new(
         "kingsMantleAndCrown", "King's mantle and crown",
         new(Sex.Male, RaceGroups.Midland, from: WealthLevel.Rich, vocations: [Vocation.Noble]),
-        description: "Long mantle of {main} cloth lined with white fur and fastened at the right shoulder with a large gold clasp, over a long tunic embroidered with {accent} thread, and a gold crown set with stones.",
+        fabrics: [Fabric.Velvet, Fabric.Brocade],
+        description: "Long mantle of {main} {fabric} lined with white fur and fastened at the right shoulder with a large gold clasp, over a long tunic embroidered with {accent} thread, and a gold crown set with stones.",
         lore: "The mantle is laid on a king at his crowning and is worn when he judges. It is fastened at the right shoulder so that the sword arm is free, which every king hopes is only a custom. The same mantle has been on every king of the line, and it has been let out and taken in many times.");
 
     public static readonly Outfit MonksHabit = new(
@@ -245,7 +258,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit MailAndSurcoat = new(
         "mailAndSurcoat", "Mail and surcoat",
         new(Sex.Male, RaceGroups.Midland, from: WealthLevel.Comfortable, vocations: [Vocation.Noble, Vocation.Soldier]),
-        description: "Knee-length shirt of iron mail with long sleeves and a mail hood framing the face, under a sleeveless {main} cloth surcoat with the wearer's device in {accent} on the chest, and a conical iron helmet with a nose bar. Below: the surcoat hangs to mid-calf, split front and back for riding.",
+        fabrics: [Fabric.Linen, Fabric.Silk],
+        description: "Knee-length shirt of iron mail with long sleeves and a mail hood framing the face, under a sleeveless {main} {fabric} surcoat with the wearer's device in {accent} on the chest, and a conical iron helmet with a nose bar. Below: the surcoat hangs to mid-calf, split front and back for riding.",
         lore: "A shirt of mail costs as much as a farm, so the man inside it is a lord or a lord's sworn man. The surcoat keeps the sun off the iron and tells friend from enemy when faces are hidden. A son wears his father's mail and has the device sewn anew.");
 
     public static readonly Outfit PaddedJackAndKettleHat = new(
@@ -264,7 +278,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit ShoulderPinnedCloakAndTunic = new(
         "shoulderPinnedCloakAndTunic", "Shoulder-pinned cloak and tunic",
         new(Sex.Male, [Race.Northmen], from: WealthLevel.Poor, fromAge: 5),
-        description: "Knee-length long-sleeved wool tunic in {main} with woven braid at the neck and cuffs, a heavy {accent} wool cloak edged with fur and pinned at the right shoulder with a round brooch so that the sword arm is free, and twisted silver arm rings. Below: trousers gathered under the knee, cloth strips wound around the shins, a belt with knife and purse.",
+        fabrics: [Fabric.Wool, Fabric.FineWool],
+        description: "Knee-length long-sleeved tunic of {fabric} in {main} with woven braid at the neck and cuffs, a heavy {accent} wool cloak edged with fur and pinned at the right shoulder with a round brooch so that the sword arm is free, and twisted silver arm rings. Below: trousers gathered under the knee, cloth strips wound around the shins, a belt with knife and purse.",
         lore: "The dress of a free Northman, at the plough or at the oar. The cloak is his blanket on a ship, and the arm rings are his purse: a piece is cut off when a payment falls due. A chieftain's has silk at the hems and a fur lining, and the brooch was a gift.");
 
     public static readonly Outfit CitizensToga = new(
@@ -298,7 +313,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit WaistClothAndShoulderCloth = new(
         "waistClothAndShoulderCloth", "Waist cloth and shoulder cloth",
         new(Sex.Male, [Race.Rainkeepers], fromAge: 5),
-        description: "Bare chest with a loose {accent} cloth laid over one shoulder, a large wound turban and bracelets. Below: a long unsewn {main} cotton cloth wrapped around the waist, pleated at the front, passed between the legs and tucked at the back, falling to the ankle.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "Bare chest with a loose {accent} cloth laid over one shoulder, a large wound turban and bracelets. Below: a long unsewn cloth of {main} {fabric} wrapped around the waist, pleated at the front, passed between the legs and tucked at the back, falling to the ankle.",
         lore: "A Rainkeeper man wears unsewn cloth, as his gods are said to. The colors tell his community, and the turban is wound in its way. A farmer wears it short and plain, and it is yellow silk for a feast day.");
 
     public static readonly Outfit OfficialsBadgeRobe = new(
@@ -316,7 +332,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit CrossedRobeAndSash = new(
         "crossedRobeAndSash", "Crossed robe and sash",
         new(races: [Race.CanalFolk], fromAge: 5),
-        description: "Long wide-sleeved robe of plain {main} cloth, the left front crossed over the right to make a V at the neck, tied at the waist with a {accent} cloth sash. Below: the robe falls in folds to the feet.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.Silk],
+        description: "Long wide-sleeved robe of plain {main} {fabric}, the left front crossed over the right to make a V at the neck, tied at the waist with a {accent} cloth sash. Below: the robe falls in folds to the feet.",
         lore: "The robe of the Canal folk, men and women, townsfolk and gentry: silk for the rich, hemp or cotton for the rest. It is always crossed left over right. Right over left is how the dead are dressed, and a child who gets it wrong is corrected at once.");
 
     public static readonly Outfit WizardsRobeAndPointedHat = new(
@@ -356,13 +373,15 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit BrightWaistcoatAndWideHat = new(
         "brightWaistcoatAndWideHat", "Bright waistcoat and wide hat",
         new(races: [Race.Halfling], fromAge: 5),
-        description: "Bright {main} waistcoat with brass buttons over a full-sleeved white linen shirt, and a wide-brimmed {accent} felt hat. Below: breeches and good polished leather boots.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.Silk, Fabric.Velvet],
+        description: "Bright waistcoat of {main} {fabric} with brass buttons over a full-sleeved white linen shirt, and a wide-brimmed {accent} felt hat. Below: breeches and good polished leather boots.",
         lore: "Halflings wear their prosperity on their backs: the brighter the waistcoat and the more buttons, the better the year. A new waistcoat is shown off on market day. Boots are the one thing a Halfling will not buy cheap.");
 
     public static readonly Outfit ManyPocketedCoat = new(
         "manyPocketedCoat", "Many-pocketed coat",
         new(races: [Race.Gnome], fromAge: 13),
-        description: "Knee-length coat of sturdy {main} cloth covered in pockets of every size, with flaps and loops and tools and rolled papers showing from them, and round spectacles of ground glass on the nose.",
+        fabrics: [Fabric.Canvas, Fabric.Wool, Fabric.FineWool],
+        description: "Knee-length coat of {main} {fabric} covered in pockets of every size, with flaps and loops and tools and rolled papers showing from them, and round spectacles of ground glass on the nose.",
         lore: "A Gnome's coat is a workshop that walks. Each pocket is sewn for one tool, and its owner can find any of them in the dark. An apprentice starts with six pockets and adds one for each thing learned, and a master's coat weighs as much as a child.");
 
     public static readonly Outfit HideAndWonArmour = new(
@@ -382,14 +401,16 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit KiltAndOpenVest = new(
         "kiltAndOpenVest", "Kilt and open vest",
         new(races: [Race.Hearthbloods]),
-        description: "Open sleeveless leather vest over a bare chest, the shoulders and arms bare. Below: a knee-length kilt of heavy {main} wool held by a wide belt, and bare legs.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool],
+        description: "Open sleeveless leather vest over a bare chest, the shoulders and arms bare. Below: a knee-length kilt of {main} {fabric} held by a wide belt, and bare legs.",
         lore: "Hearthbloods dress for the heat they carry, in weather that kills others. A coat is for the sick. The kilt is woven in the hall through the winter, and a guest who is cold is lent the host's own.");
 
     public static readonly Outfit PlainLongCoatAndCutAwayHat = new(
         "plainLongCoatAndCutAwayHat", "Plain long coat and cut-away hat",
         new(races: [Race.Widegaze], fromAge: 5),
         main: Color.Grey,
-        description: "Long plain coat of undyed grey wool buttoned to the neck, without trim, and a hat whose brim is cut away at both sides, so that it shades the brow and the nape and leaves the view to left and right clear. Below: the coat falls to mid-calf.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool],
+        description: "Long plain coat of undyed grey {fabric} buttoned to the neck, without trim, and a hat whose brim is cut away at both sides, so that it shades the brow and the nape and leaves the view to left and right clear. Below: the coat falls to mid-calf.",
         lore: "A Widegaze dresses so that nothing moves at the edge of sight: no trim, no fringe, no hanging sleeve. The hat is cut to the wearer's own eyes by a hatter who measures with a candle. They buy fine needlework and hang it on the wall.");
 
     public static readonly Outfit PaleWrappedLinen = new(
@@ -403,20 +424,23 @@ public sealed class Outfit : StaticType<Outfit>
         "quiltedRobeAndClothMask", "Quilted robe and cloth mask",
         new(races: [Race.Duskreaders], fromAge: 2),
         main: Color.Black,
-        description: "Thick quilted robe of black cloth closed high at the throat, long sleeves ending in gloves, and a mask of stiffened cloth over the whole face. Below: the robe falls to the feet.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.Cotton, Fabric.Silk],
+        description: "Thick quilted robe of black {fabric} closed high at the throat, long sleeves ending in gloves, and a mask of stiffened cloth over the whole face. Below: the robe falls to the feet.",
         lore: "Among their own, Duskreaders cover the warmth of the body, since they read it as others read a face. The robe is a matter of manners, as a lowered voice is. To take off the mask before someone is trust, or a declaration.");
 
     public static readonly Outfit QuiltedRobeAndHornVisor = new(
         "quiltedRobeAndHornVisor", "Quilted robe and horn visor",
         new(races: [Race.Duskreaders], fromAge: 2),
         main: Color.Black,
-        description: "Thick quilted robe of black cloth closed high at the throat, gloves, and across the eyes a visor of smoked horn with one narrow level slit. Below: the robe falls to the feet.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.Cotton, Fabric.Silk],
+        description: "Thick quilted robe of black {fabric} closed high at the throat, gloves, and across the eyes a visor of smoked horn with one narrow level slit. Below: the robe falls to the feet.",
         lore: "By day a Duskreader wears the visor, for daylight is a blow to those eyes. Each visor is cut from one horn and fitted to its wearer by a maker who works in the dark. Among other peoples it is also a courtesy: it hides the eyes that others cannot meet.");
 
     public static readonly Outfit HipWrapBareBack = new(
         "hipWrapBareBack", "Hip wrap, bare back",
         new(races: [Race.Noonfolk]),
-        description: "Nothing worn above the waist: the chest, the shoulders and the whole back bare to the sun. Below: a plain {main} cloth wrapped at the hips to the knee.",
+        fabrics: [Fabric.Hemp, Fabric.Linen, Fabric.Cotton, Fabric.FineLinen, Fabric.Silk],
+        description: "Nothing worn above the waist: the chest, the shoulders and the whole back bare to the sun. Below: a plain cloth of {main} {fabric} wrapped at the hips to the knee.",
         lore: "Noonfolk wear nothing that shades the back, where the sun is taken in. To cover another's shoulders is to say that they are ill. The wrap is for the comfort of other peoples.");
 
     public static readonly Outfit ShortWrapsAndPouchBelts = new(
@@ -436,7 +460,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit HoodLongSleevesAndGloves = new(
         "hoodLongSleevesAndGloves", "Hood, long sleeves and gloves",
         new(races: [Race.Lanternkin], fromAge: 2),
-        description: "Deep {main} hood that shades the whole face, a long-sleeved tunic of the same cloth closed at the throat, and thin gloves, so that no skin but the face shows. Below: a long skirt or hose to the ankle.",
+        fabrics: [Fabric.Hemp, Fabric.Linen, Fabric.Wool, Fabric.FineWool, Fabric.Silk],
+        description: "Deep hood of {main} {fabric} that shades the whole face, a long-sleeved tunic of the same cloth closed at the throat, and thin gloves, so that no skin but the face shows. Below: a long skirt or hose to the ankle.",
         lore: "The sun burns a Lanternkin quickly, so out of doors nothing shows but the face in the shade of the hood. At home the hood comes off first, and the gloves last. A Lanternkin who meets you bare-handed is a friend.");
 
     public static readonly Outfit WrappedCottonSaffronSash = new(
@@ -456,7 +481,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit BareShoulderedHomeWrap = new(
         "bareShoulderedHomeWrap", "Bare-shouldered home wrap",
         new(races: [Race.Bitterbloods], fromAge: 5),
-        description: "A {main} cloth wrapped under the arms and tied at the chest, leaving the throat, the shoulders and the arms bare, so that the patches of bright skin show.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "A cloth of {main} {fabric} wrapped under the arms and tied at the chest, leaving the throat, the shoulders and the arms bare, so that the patches of bright skin show.",
         lore: "At home a Bitterblood shows the patches with pride: the brighter they are, the stronger the blood. The wrap is cut low for that. A child's first bright patch is shown to the neighbours, and food is sent round.");
 
     public static readonly Outfit GlovesAndWaxedSkin = new(
@@ -468,13 +494,15 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit LooseTailSlitClothes = new(
         "looseTailSlitClothes", "Loose tail-slit clothes",
         new(races: [Race.Catfolk], fromAge: 5),
-        description: "A loose, light {main} tunic of thin cloth with short sleeves, and loose {accent} trousers cut with a slit at the back that the tail passes through. The head is bare.",
+        fabrics: [Fabric.Hemp, Fabric.Linen, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "A loose, light {main} tunic of thin {fabric} with short sleeves, and loose {accent} trousers cut with a slit at the back that the tail passes through. The head is bare.",
         lore: "Catfolk wear light, loose clothes cut to leave the tail free, and nothing that covers the ears, since both are half of what they say. A tailor who can hang a slit so that it neither gapes nor pinches is paid well and never lacks work.");
 
     public static readonly Outfit HoodAndBoundTail = new(
         "hoodAndBoundTail", "Hood and bound tail",
         new(races: [Race.Catfolk], vocations: [Vocation.Merchant, Vocation.Official]),
-        description: "A long plain {main} coat tied at the waist with a broad {accent} cloth sash, the tail wound around the waist and hidden under the sash, and a deep hood drawn up over the head so that it covers the ears.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "A long plain coat of {main} {fabric} tied at the waist with a broad {accent} cloth sash, the tail wound around the waist and hidden under the sash, and a deep hood drawn up over the head so that it covers the ears.",
         lore: "A Catfolk who deals with outsiders, in a court or a merchant house, binds the tail under a sash and wears a hood. This is called going wrapped. It hides what the ears and the tail would give away in a bargain, and the old say it hides the person as well.");
 
     // Of the young: what a person wears before the dress of the grown
@@ -501,7 +529,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit ShortCoatAndSlate = new(
         "shortCoatAndSlate", "Short coat and slate",
         new(races: [Race.Gnome], fromAge: 5, toAge: 12),
-        description: "A hip-length coat of sturdy {main} cloth with two large pockets, buttoned to the neck, a writing slate hung from the belt on a cord. Below: breeches and buckled shoes.",
+        fabrics: [Fabric.Canvas, Fabric.Wool, Fabric.FineWool],
+        description: "A hip-length coat of {main} {fabric} with two large pockets, buttoned to the neck, a writing slate hung from the belt on a cord. Below: breeches and buckled shoes.",
         lore: "A Gnome child has two pockets, one for what was found and one for what was made. The coat of many pockets is begun at the apprenticeship, with six. The slate is for questions, and a child who brings it home clean is asked what was wrong with the day.");
 
     public static readonly Outfit BoysBorderedTunic = new(
@@ -521,7 +550,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit BrigandineAndSallet = new(
         "brigandineAndSallet", "Brigandine and sallet",
         new(races: RaceGroups.Trades, from: WealthLevel.Common, vocations: [Vocation.Soldier, Vocation.Guard]),
-        description: "Close-fitting sleeveless jacket of {main} canvas studded all over with rows of small brass rivet heads, which hold iron plates on the inside, buckled down the front over padded sleeves, with a mail collar at the throat and a rounded iron helmet with a long tail at the nape. Below: a short skirt of the same riveted cloth and {accent} hose.",
+        fabrics: [Fabric.Canvas, Fabric.Velvet],
+        description: "Close-fitting sleeveless jacket of {main} {fabric} studded all over with rows of small brass rivet heads, which hold iron plates on the inside, buckled down the front over padded sleeves, with a mail collar at the throat and a rounded iron helmet with a long tail at the nape. Below: a short skirt of the same riveted cloth and {accent} hose.",
         lore: "The armour of a paid company and of the better guard of a town. The plates are hidden under the cloth, so the wearer looks dressed and not armed, and councils like that at their gates. An armourer sells the same coat in canvas to a sergeant and in velvet to the captain.");
 
     public static readonly Outfit PlateHarness = new(
@@ -561,25 +591,29 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit SlipDress = new(
         "slipDress", "Slip dress",
         new(Sex.Female, [.. RaceGroups.Midland, Race.Swiftborn], from: WealthLevel.Common, fromAge: 18, toAge: 45),
-        description: "Thin dress of {main} silk cut on the slant so that it clings and falls straight, hung from two narrow ribbon straps, the neckline low and edged with a finger's width of {accent} lace, the shoulders, the arms and the upper back bare. Below: the dress skims the hips and ends at mid-calf, over thin slippers.",
+        fabrics: [Fabric.Linen, Fabric.FineLinen, Fabric.Silk],
+        description: "Thin dress of {main} {fabric} cut on the slant so that it clings and falls straight, hung from two narrow ribbon straps, the neckline low and edged with a finger's width of {accent} lace, the shoulders, the arms and the upper back bare. Below: the dress skims the hips and ends at mid-calf, over thin slippers.",
         lore: "It began as the shift worn under a court gown. One hot summer the young women of a city left the gown at home, and the preachers have not recovered. It is silk for those who can pay and fine linen for the rest, and the mother who forbids it wore one.");
 
     public static readonly Outfit BreastBandAndShortSkirt = new(
         "breastBandAndShortSkirt", "Breast band and short skirt",
         new(Sex.Female, [Race.Swiftborn, Race.Sunlanders], fromAge: 18, toAge: 35, married: false),
-        description: "A soft band of {main} cloth bound close around the breasts and tied between them, with thin cords over the shoulders, the shoulders, the arms and the whole midriff bare. Below: a very short {accent} wrap skirt slung low on the hips and ending high on the thigh, bare legs and sandals.",
+        fabrics: [Fabric.Hemp, Fabric.Linen, Fabric.Cotton, Fabric.FineLinen, Fabric.Silk],
+        description: "A soft band of {main} {fabric} bound close around the breasts and tied between them, with thin cords over the shoulders, the shoulders, the arms and the whole midriff bare. Below: a very short {accent} wrap skirt slung low on the hips and ending high on the thigh, bare legs and sandals.",
         lore: "The dress of young unmarried women in the hot towns, for the ball court, the bath and the evening walk along the harbour. It was the dress of gymnasts first, and still says that its wearer can run. It is put away at the wedding, and the old say that it has grown shorter every year since their own.");
 
     public static readonly Outfit CroppedBodiceAndShortSkirt = new(
         "croppedBodiceAndShortSkirt", "Cropped bodice and short skirt",
         new(Sex.Female, [Race.Rainkeepers, Race.SaltroadFolk], fromAge: 18, toAge: 40),
-        description: "Short tight bodice of {main} cotton with cap sleeves and a deep round neck, ending just under the bust, so that the midriff is bare to the hips. Below: a short pleated {accent} skirt tied at the hip and ending above the knee, with bare legs.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "Short tight bodice of {main} {fabric} with cap sleeves and a deep round neck, ending just under the bust, so that the midriff is bare to the hips. Below: a short pleated {accent} skirt tied at the hip and ending above the knee, with bare legs.",
         lore: "The bodice is the one worn under a draped cloth, and in the wet heat the young leave the cloth off. Dancers wore it so first, and then the girls who watched them. A grandmother calls it half a dress, and sews it for her granddaughter all the same.");
 
     public static readonly Outfit HalterTopAndShortSkirt = new(
         "halterTopAndShortSkirt", "Halter top and short skirt",
         new(Sex.Female, [Race.SaltroadFolk, Race.Sunlanders], fromAge: 18, toAge: 40),
-        description: "A triangle of {main} cloth tied behind the neck and again across the bare back, covering the chest and leaving the shoulders, the arms, the back and the sides open, with a {accent} beaded cord at the throat. Below: a short wrap skirt of the same cloth knotted at one hip, bare legs and sandals.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "A triangle of {main} {fabric} tied behind the neck and again across the bare back, covering the chest and leaving the shoulders, the arms, the back and the sides open, with a {accent} beaded cord at the throat. Below: a short wrap skirt of the same cloth knotted at one hip, bare legs and sandals.",
         lore: "One square of cloth and two knots: it is the coolest dress there is, and the cheapest. Market girls and water carriers wear it in plain cotton, and the daughters of rich houses in silk. It is tied by a sister or a friend, since nobody can reach the second knot alone.");
 
     public static readonly Outfit BeadNetDress = new(
@@ -605,7 +639,8 @@ public sealed class Outfit : StaticType<Outfit>
         "courtesansLacedGown", "Courtesan's laced gown",
         new(Sex.Female, RaceGroups.Trades, vocations: [Vocation.Courtesan], fromAge: 18),
         accent: Color.Yellow,
-        description: "Gown of {main} cloth with a low square neckline and a bodice laced tight down the front over a thin shift that is left open at the throat, the sleeves slipped off the shoulders, and a yellow ribbon tied in a bow around the upper arm. Below: a full skirt slit on one side to the thigh.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool, Fabric.Silk, Fabric.Velvet],
+        description: "Gown of {main} {fabric} with a low square neckline and a bodice laced tight down the front over a thin shift that is left open at the throat, the sleeves slipped off the shoulders, and a yellow ribbon tied in a bow around the upper arm. Below: a full skirt slit on one side to the thigh.",
         lore: "A town makes the trade wear a mark, and here it is the yellow ribbon. The women have made a fashion of it: it is tied in a bow, and merchants' daughters have to be forbidden it. The gown is bought on credit from the keeper of the house, and that debt is the lock on the door.");
 
     public static readonly Outfit CourtesansVeilAndCoinBelt = new(
@@ -636,7 +671,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit SingersTrailingSleeveGown = new(
         "singersTrailingSleeveGown", "Singer's trailing-sleeve gown",
         new(Sex.Female, RaceGroups.Trades, vocations: [Vocation.Entertainer]),
-        description: "Close-fitting gown of {main} cloth with a wide neckline that shows the collarbones, long sleeves that are tight to the elbow and then fall open in trailing points lined with {accent}, and a narrow ribbon around the throat. Below: a long skirt with a short train, gathered in one hand.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool, Fabric.Silk, Fabric.Velvet],
+        description: "Close-fitting gown of {main} {fabric} with a wide neckline that shows the collarbones, long sleeves that are tight to the elbow and then fall open in trailing points lined with {accent}, and a narrow ribbon around the throat. Below: a long skirt with a short train, gathered in one hand.",
         lore: "A singer hired for a hall dresses to be seen from the far end of it by candlelight. The gown is the gift of a patron, cut down from a lady's, and the sleeves are let fall at the high note. She owns one, and it has sung at more weddings than the priest.");
 
     public static readonly Outfit SleeveDancersRobe = new(
@@ -655,7 +691,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit TiedTopAndTailKnotSkirt = new(
         "tiedTopAndTailKnotSkirt", "Tied top and tail-knot skirt",
         new(Sex.Female, [Race.Catfolk], fromAge: 18, toAge: 40),
-        description: "A short top of {main} cloth tied behind the neck and across the back, leaving the shoulders, the arms and the midriff bare, the head and the ears uncovered. Below: a short {accent} wrap skirt slung low on the hips and knotted at the back above the tail, with bare legs.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "A short top of {main} {fabric} tied behind the neck and across the back, leaving the shoulders, the arms and the midriff bare, the head and the ears uncovered. Below: a short {accent} wrap skirt slung low on the hips and knotted at the back above the tail, with bare legs.",
         lore: "The dress of young Catfolk in the heat, made for climbing and for running on roofs. The skirt is knotted above the tail and not slit, so that one pull frees it when it catches. Rope dancers wear it on the rope, and half the street wears it the week after a troupe has passed.");
 
     public static readonly Outfit SheerRobeAndTailRibbon = new(
@@ -713,7 +750,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit ApronDressAndStrawBonnet = new(
         "apronDressAndStrawBonnet", "Apron dress and straw bonnet",
         new(Sex.Female, [Race.Halfling], fromAge: 5),
-        description: "Full-sleeved blouse of white linen under a laced {main} bodice, and a straw bonnet with a {accent} ribbon tied under the chin, curls escaping at the sides. Below: a wide skirt to the calf under a flowered apron with two deep pockets, and striped stockings.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool, Fabric.Velvet],
+        description: "Full-sleeved blouse of white linen under a laced bodice of {main} {fabric}, and a straw bonnet with a {accent} ribbon tied under the chin, curls escaping at the sides. Below: a wide skirt to the calf under a flowered apron with two deep pockets, and striped stockings.",
         lore: "The everyday dress of Halfling women and girls. The apron pockets hold a day: seed, string, a heel of bread and the shoe of somebody else's child. A new ribbon on the bonnet is noticed by the whole lane before noon.");
 
     public static readonly Outfit ShirtSleevesAndBraces = new(
@@ -777,13 +815,15 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit HolidayJacketAndStripedStockings = new(
         "holidayJacketAndStripedStockings", "Holiday jacket and striped stockings",
         new(races: [Race.Gnome], fromAge: 5),
-        description: "A short tight jacket of bright {main} cloth with a double row of tin buttons, over a white shirt with a wide collar, and a tall pointed felt hat. Below: knee breeches, stockings striped in {accent} and white, and buckled shoes.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool, Fabric.Velvet],
+        description: "A short tight jacket of bright {main} {fabric} with a double row of tin buttons, over a white shirt with a wide collar, and a tall pointed felt hat. Below: knee breeches, stockings striped in {accent} and white, and buckled shoes.",
         lore: "On a holiday a Gnome leaves the tools at home, which takes some effort, and dresses in the brightest cloth the house owns. The tin buttons are cast by the children. The stripes run the same way on every leg of a family, and feuds have started over less.");
 
     public static readonly Outfit FeltVestAndLooseShirt = new(
         "feltVestAndLooseShirt", "Felt vest and loose shirt",
         new(races: [Race.GrassRiders], fromAge: 5),
-        description: "A sleeveless vest of thick white felt edged with {accent} braid, open at the front over a loose collarless {main} shirt with wide sleeves, and a small round cap. Below: wide trousers tucked into soft boots with upturned toes.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.Silk],
+        description: "A sleeveless vest of thick white felt edged with {accent} braid, open at the front over a loose collarless shirt of {main} {fabric} with wide sleeves, and a small round cap. Below: wide trousers tucked into soft boots with upturned toes.",
         lore: "The summer dress of the steppe, when the long coat is rolled behind the saddle. The felt is beaten by the whole camp in one day, from the spring shearing. Children wear the vest from the day they can sit a horse, which is before they can walk far.");
 
     public static readonly Outfit FeastCoatAndTallHeaddress = new(
@@ -795,7 +835,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit WrestlersOpenJacket = new(
         "wrestlersOpenJacket", "Wrestler's open jacket",
         new(Sex.Male, [Race.GrassRiders], fromAge: 16, toAge: 45),
-        description: "A short tight jacket of {main} cloth that covers only the shoulders and the arms and leaves the whole chest bare, tied across the belly with a cord, and a pointed cap with a knot on top. Below: tight short breeches of {accent} cloth and heavy boots with upturned toes.",
+        fabrics: [Fabric.CoarseWool, Fabric.Cotton, Fabric.Silk],
+        description: "A short tight jacket of {main} {fabric} that covers only the shoulders and the arms and leaves the whole chest bare, tied across the belly with a cord, and a pointed cap with a knot on top. Below: tight short breeches of {accent} cloth and heavy boots with upturned toes.",
         lore: "Wrestling is one of the three skills of a man on the grass, and the young wear its jacket on any day they hope to be challenged. The chest is open, the story goes, since the year a woman won the great contest in disguise. The loser holds the winner's cap.");
 
     public static readonly Outfit SheepskinGreatcoat = new(
@@ -808,13 +849,15 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit NeckTiedFrontCloth = new(
         "neckTiedFrontCloth", "Neck-tied front cloth",
         new(Sex.Female, [Race.Noonfolk], fromAge: 13),
-        description: "A long panel of {main} cloth hung from a thin cord around the neck and covering the front of the body, held at the waist by a second cord, so that the shoulders and the whole back are bare to the sun. Below: the panel joins a wrap at the hips that falls to the calf, with a {accent} hem.",
+        fabrics: [Fabric.Hemp, Fabric.Linen, Fabric.Cotton, Fabric.FineLinen, Fabric.Silk],
+        description: "A long panel of {main} {fabric} hung from a thin cord around the neck and covering the front of the body, held at the waist by a second cord, so that the shoulders and the whole back are bare to the sun. Below: the panel joins a wrap at the hips that falls to the calf, with a {accent} hem.",
         lore: "Noonfolk women who live among other peoples cover the front and nothing else. The cords are thin on purpose, since a strap casts a shadow. It is a dress made of one courtesy and one refusal.");
 
     public static readonly Outfit ShortKiltAndToolSling = new(
         "shortKiltAndToolSling", "Short kilt and tool sling",
         new(races: [Race.Noonfolk], to: WealthLevel.Common, fromAge: 5),
-        description: "Nothing worn above the waist: the chest, the shoulders and the back bare, with a cord at the neck holding a small pouch against the breastbone. Below: a short kilt of rough {main} cloth above the knee, and a sling for tools hung at the hip, never across the back.",
+        fabrics: [Fabric.Hemp, Fabric.Linen],
+        description: "Nothing worn above the waist: the chest, the shoulders and the back bare, with a cord at the neck holding a small pouch against the breastbone. Below: a short kilt of rough {main} {fabric} above the knee, and a sling for tools hung at the hip, never across the back.",
         lore: "The dress of the Noonfolk who work the fields at midday, when everyone else has gone in. Nothing is ever carried on the back: a load goes on the head or the hip. A porter of another people who offers a back basket has made an indecent suggestion.");
 
     public static readonly Outfit SplitSkirtAndBeadBelt = new(
@@ -826,13 +869,15 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit CloseJacketAndNarrowTrousers = new(
         "closeJacketAndNarrowTrousers", "Close jacket and narrow trousers",
         new(races: [Race.Widegaze], fromAge: 5),
-        description: "A short jacket of smooth {main} cloth buttoned close to the neck with flat covered buttons, the sleeves narrow and the collar low, without trim, and a close skull cap. Below: narrow trousers of the same cloth strapped under the foot, and plain shoes.",
+        fabrics: [Fabric.Hemp, Fabric.Linen, Fabric.Wool, Fabric.FineWool],
+        description: "A short jacket of smooth {main} {fabric} buttoned close to the neck with flat covered buttons, the sleeves narrow and the collar low, without trim, and a close skull cap. Below: narrow trousers of the same cloth strapped under the foot, and plain shoes.",
         lore: "The working dress of the Widegaze, cut so that nothing flaps where they would see it. The buttons are covered in the same cloth so that they do not glint. To other peoples they look like a people in mourning, and they say that the others look like a washing line in the wind.");
 
     public static readonly Outfit FittedPlainGownAndFlatCap = new(
         "fittedPlainGownAndFlatCap", "Fitted plain gown and flat cap",
         new(Sex.Female, [Race.Widegaze], fromAge: 13),
-        description: "A gown of plain {main} wool fitted close from the neck to the hips, with tight sleeves to the wrist and a narrow standing collar, and a flat round cap pinned on the crown, well clear of the eyes. Below: the skirt falls straight and narrow to the ankle, without gathers.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool],
+        description: "A gown of plain {main} {fabric} fitted close from the neck to the hips, with tight sleeves to the wrist and a narrow standing collar, and a flat round cap pinned on the crown, well clear of the eyes. Below: the skirt falls straight and narrow to the ankle, without gathers.",
         lore: "The gown of a Widegaze woman has no fold that the wind can lift. It is cut by a tailor who stands behind the wearer and asks what she can see. The one vanity is the cloth itself, which is the finest plain weave made anywhere.");
 
     public static readonly Outfit SmoothLeatherCoat = new(
@@ -859,7 +904,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit ShoreWrapAndPearlCord = new(
         "shoreWrapAndPearlCord", "Shore wrap and pearl cord",
         new(races: [Race.Shoalfolk], from: WealthLevel.Comfortable, fromAge: 18),
-        description: "A length of light {main} cloth bought from the shore people, wrapped once around the chest and tied on one shoulder, with a cord of small pearls wound twice around the neck. Below: the cloth hangs to the knee over a loincloth, with a {accent} sash, the feet bare.",
+        fabrics: [Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "A length of light {main} {fabric} bought from the shore people, wrapped once around the chest and tied on one shoulder, with a cord of small pearls wound twice around the neck. Below: the cloth hangs to the knee over a loincloth, with a {accent} sash, the feet bare.",
         lore: "A Shoalfolk who trades with the shore puts on a cloth for it, as one learns a few words of a customer's language. It is taken off at the waterline. The pearls are worn to remind the shore people who has what they want.");
 
     public static readonly Outfit GutskinSmock = new(
@@ -913,7 +959,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit ShortKiltAndShoulderStrap = new(
         "shortKiltAndShoulderStrap", "Short kilt and shoulder strap",
         new(Sex.Male, [Race.Hearthbloods], fromAge: 5),
-        description: "Bare chest and arms, one broad leather strap over the left shoulder holding a pouch at the hip, and a thong around the brow. Below: a short kilt of {main} wool above the knee, with a {accent} border, and bare feet.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool],
+        description: "Bare chest and arms, one broad leather strap over the left shoulder holding a pouch at the hip, and a thong around the brow. Below: a short kilt of {main} {fabric} above the knee, with a {accent} border, and bare feet.",
         lore: "The working dress of Hearthblood men, who leave even the vest at home when there is wood to cut. Snow melts on their shoulders. The neighbours tell the season by whether steam rises from them.");
 
     public static readonly Outfit FeastKiltAndBronzeCollar = new(
@@ -946,19 +993,22 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit OpenVestAndTailSlitBreeches = new(
         "openVestAndTailSlitBreeches", "Open vest and tail-slit breeches",
         new(Sex.Male, [Race.Catfolk], fromAge: 13),
-        description: "A short open vest of {main} cloth over a bare chest, the arms bare, with a cord at the neck and the head and the ears uncovered. Below: a broad {accent} sash and loose knee breeches cut with a slit at the back that the tail passes through, and bare feet.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "A short open vest of {main} {fabric} over a bare chest, the arms bare, with a cord at the neck and the head and the ears uncovered. Below: a broad {accent} sash and loose knee breeches cut with a slit at the back that the tail passes through, and bare feet.",
         lore: "The dress of Catfolk men in the heat and at work on roofs, masts and ropes. The sash is wound wide to guard the belly in a fall. A man who wears the vest closed is assumed to be hiding a scar or a purse.");
 
     public static readonly Outfit LongSleevelessTailSlitCoat = new(
         "longSleevelessTailSlitCoat", "Long sleeveless tail-slit coat",
         new(Sex.Male, [Race.Catfolk], from: WealthLevel.Comfortable, fromAge: 18),
-        description: "A long sleeveless coat of fine {main} cloth with a standing collar, open down the front over a thin white shirt, the head and the ears uncovered and a ring in one ear. Below: the coat falls to the calf and is split at the back from the waist for the tail, over loose {accent} trousers.",
+        fabrics: [Fabric.FineCotton, Fabric.FineWool, Fabric.Silk, Fabric.Brocade],
+        description: "A long sleeveless coat of {main} {fabric} with a standing collar, open down the front over a thin white shirt, the head and the ears uncovered and a ring in one ear. Below: the coat falls to the calf and is split at the back from the waist for the tail, over loose {accent} trousers.",
         lore: "A Catfolk who has money and will not go wrapped wears the long coat, with the tail free and the ears up. It tells a trading partner that nothing will be hidden, and it costs a little on every bargain. The old approve of it loudly.");
 
     public static readonly Outfit SarongAndShortJacket = new(
         "sarongAndShortJacket", "Sarong and short jacket",
         new(Sex.Male, [Race.Rainkeepers], fromAge: 13),
-        description: "A short close jacket of {main} cotton with a standing collar and long sleeves, buttoned at the throat only and open below, and a folded headcloth tied with a point at the front. Below: a patterned {accent} cloth wrapped as a tube skirt to the ankle and folded over at the waist, with a short knife tucked in the fold.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton, Fabric.Silk],
+        description: "A short close jacket of {main} {fabric} with a standing collar and long sleeves, buttoned at the throat only and open below, and a folded headcloth tied with a point at the front. Below: a patterned {accent} cloth wrapped as a tube skirt to the ankle and folded over at the waist, with a short knife tucked in the fold.",
         lore: "The dress of the men of the wet coasts and the islands, as the waist cloth is of the river plains. The fold of the headcloth tells the island. The knife is worn in front among friends and at the back in a strange house.");
 
     public static readonly Outfit LongCourtCoatAndTurban = new(
@@ -990,7 +1040,8 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit ShortTailSlitSmock = new(
         "shortTailSlitSmock", "Short tail-slit smock",
         new(races: [Race.Catfolk], fromAge: 5, toAge: 12),
-        description: "A loose sleeveless smock of thin {main} cloth pulled on over the head, with a wide neck, the head and the ears uncovered. Below: a {accent} cord at the waist, the smock ending at the knee and slit at the back for the tail, with bare legs and bare feet.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton],
+        description: "A loose sleeveless smock of thin {main} {fabric} pulled on over the head, with a wide neck, the head and the ears uncovered. Below: a {accent} cord at the waist, the smock ending at the knee and slit at the back for the tail, with bare legs and bare feet.",
         lore: "Catfolk children are dressed in whatever lets them climb, and are found on the roof all the same. The smock is cut from a parent's worn tunic, and the slit is hemmed three times, since it is the first thing to tear. The tail of a child tells every lie it tries, and the smock is cut to keep it in view.");
 
     public static readonly Outfit KnottedShirtAndTailSlitShorts = new(
@@ -1002,13 +1053,15 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit GirlsPinaforeAndWoolHood = new(
         "girlsPinaforeAndWoolHood", "Girl's pinafore and wool hood",
         new(Sex.Female, [Race.Northmen], fromAge: 5, toAge: 12),
-        description: "A close hood of {main} wool tied under the chin, with two plaits hanging out of it, and a long-sleeved shift of undyed linen under a sleeveless pinafore of {accent} wool that hangs from the shoulders. Below: the pinafore falls to the shin, with wool stockings and turned leather shoes.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool],
+        description: "A close hood of {main} wool tied under the chin, with two plaits hanging out of it, and a long-sleeved shift of undyed linen under a sleeveless pinafore of {accent} {fabric} that hangs from the shoulders. Below: the pinafore falls to the shin, with wool stockings and turned leather shoes.",
         lore: "A girl of the Northmen wears the pinafore until she is given her brooches, and the strap dress with them. It has no fastening that can be lost. The hood is made by a grandmother, and is too big for three winters and too small for the fourth.");
 
     public static readonly Outfit BoysHoodedTunicAndLegWraps = new(
         "boysHoodedTunicAndLegWraps", "Boy's hooded tunic and leg wraps",
         new(Sex.Male, [Race.Northmen], fromAge: 5, toAge: 12),
-        description: "A short tunic of thick {main} wool with a hood sewn on, the sleeves turned back twice at the wrist, and a leather thong at the neck with a small wooden charm. Below: a rope belt with a small knife, {accent} cloth strips wound around the shins, and shoes stuffed with hay.",
+        fabrics: [Fabric.CoarseWool, Fabric.Wool, Fabric.FineWool],
+        description: "A short tunic of {main} {fabric} with a hood sewn on, the sleeves turned back twice at the wrist, and a leather thong at the neck with a small wooden charm. Below: a rope belt with a small knife, {accent} cloth strips wound around the shins, and shoes stuffed with hay.",
         lore: "A boy of the Northmen has his first knife at five and his first cloak when he can row a full watch. Until then he wears a tunic cut with room to grow, handed down a line of brothers. The charm is carved by his father, and he is not told what it is against.");
 
     public static readonly Outfit SheepskinJerkinAndMittens = new(
@@ -1035,31 +1088,36 @@ public sealed class Outfit : StaticType<Outfit>
     public static readonly Outfit GirlsBlouseAndLongSkirt = new(
         "girlsBlouseAndLongSkirt", "Girl's blouse and long skirt",
         new(Sex.Female, [Race.Rainkeepers], fromAge: 5, toAge: 12),
-        description: "A short-sleeved blouse of {main} cotton closed at the back with ties, with a round neck and a narrow {accent} border, flowers tucked into the plait, and glass bangles on both wrists. Below: a full gathered {main} skirt to the ankle, with a broad {accent} band at the hem.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton],
+        description: "A short-sleeved blouse of {main} {fabric} closed at the back with ties, with a round neck and a narrow {accent} border, flowers tucked into the plait, and glass bangles on both wrists. Below: a full gathered {main} skirt to the ankle, with a broad {accent} band at the hem.",
         lore: "A Rainkeeper girl wears the skirt and blouse until she is given her first draped cloth, and that day is a feast. The band at the hem is let down as she grows, and the old fold lines are counted like the rings of a tree. It is silk once a year, at the festival of the rains.");
 
     public static readonly Outfit ChildsTunicAndDrawstringTrousers = new(
         "childsTunicAndDrawstringTrousers", "Child's tunic and drawstring trousers",
         new(races: [Race.Rainkeepers], fromAge: 5, toAge: 12),
-        description: "A loose collarless tunic of thin {main} cotton, slit at both sides, with a {accent} thread tied around one wrist. Below: the tunic falls to the knee over light trousers of the same cotton gathered at the waist with a drawstring, and bare feet.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton],
+        description: "A loose collarless tunic of thin {main} {fabric}, slit at both sides, with a {accent} thread tied around one wrist. Below: the tunic falls to the knee over light trousers of the same cloth gathered at the waist with a drawstring, and bare feet.",
         lore: "What Rainkeeper children wear to the temple school and in the cool of the hills, where a waist cloth is not enough. The thread at the wrist is tied by a sister or a brother each year, and is left on until it falls off. The tunic is passed down until it is a rag for the lamps.");
 
     public static readonly Outfit GirlsEmbroideredSmockAndTrousers = new(
         "girlsEmbroideredSmockAndTrousers", "Girl's embroidered smock and trousers",
         new(Sex.Female, [Race.SaltroadFolk], fromAge: 5, toAge: 12),
-        description: "A smock of {main} cotton with a square of dense {accent} embroidery on the chest and long loose sleeves, and a small cap sewn with a few coins over hair in many thin plaits. Below: the smock falls to the knee over narrow trousers gathered at the ankle, and leather slippers.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton],
+        description: "A smock of {main} {fabric} with a square of dense {accent} embroidery on the chest and long loose sleeves, and a small cap sewn with a few coins over hair in many thin plaits. Below: the smock falls to the knee over narrow trousers gathered at the ankle, and leather slippers.",
         lore: "The embroidery on the chest is begun by the mother before the girl is born and finished by the girl herself, badly, at about seven. Both hands are kept, and the join is shown to guests. The coins on the cap are the start of her dowry.");
 
     public static readonly Outfit BoysLongShirtAndSkullCap = new(
         "boysLongShirtAndSkullCap", "Boy's long shirt and skull cap",
         new(Sex.Male, [Race.SaltroadFolk], fromAge: 5, toAge: 13),
-        description: "A plain long shirt of {main} cotton with a slit neck and loose sleeves, and a close round cap embroidered in {accent} on a cropped head. Below: the shirt falls to the shin over bare legs and sandals.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton],
+        description: "A plain long shirt of {main} {fabric} with a slit neck and loose sleeves, and a close round cap embroidered in {accent} on a cropped head. Below: the shirt falls to the shin over bare legs and sandals.",
         lore: "A boy of the Saltroad folk wears the long shirt at school, at the well and behind the goats, until he is given the veil or the kilt of a man. The cap is his mother's work and is the one thing on him that is clean. He has two shirts, and is wearing the better one.");
 
     public static readonly Outfit StripedChildsRobe = new(
         "stripedChildsRobe", "Striped child's robe",
         new(races: [Race.SaltroadFolk], fromAge: 5, toAge: 12),
-        description: "A loose robe of cotton woven in broad stripes of {main} and {accent}, open at the neck and tied with a cord, with a blue glazed bead on a thread at the throat. Below: the robe falls to the ankle, hitched up into the cord for running, over bare feet.",
+        fabrics: [Fabric.Hemp, Fabric.Cotton, Fabric.FineCotton],
+        description: "A loose robe of {fabric} woven in broad stripes of {main} and {accent}, open at the neck and tied with a cord, with a blue glazed bead on a thread at the throat. Below: the robe falls to the ankle, hitched up into the cord for running, over bare feet.",
         lore: "The children of the caravan towns are dressed in stripes so that they can be picked out of a crowded market from a rooftop. The blue bead is against the envious eye, and no child goes without one. Each town has its own stripes, and a lost child is walked home by strangers who can read them.");
 
     /// <summary>What stands for the main color of the outfit of the person in a description.</summary>
@@ -1067,6 +1125,12 @@ public sealed class Outfit : StaticType<Outfit>
 
     /// <summary>What stands for the accent color of the outfit of the person in a description.</summary>
     public const string AccentColorMark = "{accent}";
+
+    /// <summary>What stands for the fabric of the outfit of the person in a description.</summary>
+    public const string FabricMark = "{fabric}";
+
+    /// <summary>What a description says in the place of the mark of the fabric when no fabric is given.</summary>
+    public const string NoFabricWord = "cloth";
 
     /// <summary>
     /// Who wears it: the sex, the races, the wealth, the vocations, the ages and whether married
@@ -1090,15 +1154,36 @@ public sealed class Outfit : StaticType<Outfit>
     public Color? AccentColor { get; }
 
     /// <summary>
-    /// The description with the names of the two colors of the outfit of a person in place of
-    /// the marks. A color that is not given is written as "undyed".
+    /// The fabrics the outfit is made in, from the cheapest to the dearest, where it leaves its
+    /// cloth to the person: the description then holds the mark of the fabric. Empty when the
+    /// text names the material (society §9.4).
     /// </summary>
-    public string DescriptionIn(Color? main, Color? accent) => Description
+    public IReadOnlyList<Fabric> Fabrics { get; }
+
+    /// <summary>
+    /// The fabrics the outfit is made in for a household of a wealth, in the order of
+    /// <see cref="Fabrics"/>. Empty for an outfit that names its material.
+    /// </summary>
+    public IReadOnlyList<Fabric> FabricsAt(WealthLevel wealth) => [.. Fabrics.Where(f => f.WornAt(wealth))];
+
+    /// <summary>
+    /// The description with the names of the two colors and of the fabric of the outfit of a
+    /// person in place of the marks. A color that is not given is written as "undyed", and a
+    /// fabric that is not given as "cloth".
+    /// </summary>
+    public string DescriptionIn(Color? main, Color? accent, Fabric? fabric = null) => Description
         .Replace(MainColorMark, Word(main), StringComparison.Ordinal)
-        .Replace(AccentColorMark, Word(accent), StringComparison.Ordinal);
+        .Replace(AccentColorMark, Word(accent), StringComparison.Ordinal)
+        .Replace(FabricMark, fabric?.Word ?? NoFabricWord, StringComparison.Ordinal);
 
     private static string Word(Color? color) => color is null ? "undyed" : color.Name.ToLowerInvariant();
 
-    private Outfit(string id, string name, WornBy wornBy, string description, string lore, Color? main = null, Color? accent = null) : base(id, name) =>
+    private Outfit(string id, string name, WornBy wornBy, string description, string lore, Color? main = null, Color? accent = null,
+        IEnumerable<Fabric>? fabrics = null) : base(id, name)
+    {
         (WornBy, Description, Lore, MainColor, AccentColor) = (wornBy, description, lore, main, accent);
+        Fabrics = Array.AsReadOnly((fabrics ?? []).ToArray());
+        if (Fabrics.Count > 0 != description.Contains(FabricMark, StringComparison.Ordinal))
+            throw new ArgumentException($"The outfit {id} lists fabrics without the mark {FabricMark} in its description, or holds the mark without fabrics.", nameof(fabrics));
+    }
 }

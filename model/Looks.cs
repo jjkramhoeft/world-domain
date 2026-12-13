@@ -37,6 +37,12 @@ public class Looks
     /// <summary>The accent color of the outfit. Null without an outfit.</summary>
     public Color? OutfitAccentColor { get; init; }
 
+    /// <summary>
+    /// The fabric of the outfit: one of the fabrics the outfit is made in, by the wealth of the
+    /// household. Null without an outfit, and for an outfit that names its material.
+    /// </summary>
+    public Fabric? OutfitFabric { get; init; }
+
     /// <summary>The accessories the person wears, at most one of a kind. Empty without any.</summary>
     public IReadOnlyList<Accessory> Accessories { get; init; }
 
@@ -45,6 +51,6 @@ public class Looks
         Accessories = [];
     }
 
-    /// <summary>What a picture shows of the outfit: its description with the names of its two colors. Null without an outfit.</summary>
-    public string? OutfitDescription => Outfit?.DescriptionIn(Outfit.MainColor ?? OutfitMainColor, Outfit.AccentColor ?? OutfitAccentColor);
+    /// <summary>What a picture shows of the outfit: its description with the names of its two colors and of its fabric. Null without an outfit.</summary>
+    public string? OutfitDescription => Outfit?.DescriptionIn(Outfit.MainColor ?? OutfitMainColor, Outfit.AccentColor ?? OutfitAccentColor, OutfitFabric);
 }

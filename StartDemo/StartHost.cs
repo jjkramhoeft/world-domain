@@ -136,7 +136,7 @@ public sealed class StartHost
         lock (_gate)
         {
             if (_player is not { } p) return null;
-            var sitter = new Sitter(p.Race, p.Sex, p.HumanAge, p.Skin, p.Eyes, p.Hair, p.Hairstyle, p.Outfit?.DescriptionIn(p.MainColor, p.AccentColor), p.Accessories);
+            var sitter = new Sitter(p.Race, p.Sex, p.HumanAge, p.Skin, p.Eyes, p.Hair, p.Hairstyle, p.Outfit?.DescriptionIn(p.MainColor, p.AccentColor, p.Fabric), p.Accessories);
             return (_world.Foundation, sitter, $"{p.GivenName} (the player)");
         }
     }
@@ -266,6 +266,8 @@ public sealed class StartHost
                 var favourites = race.FavouriteColors;
                 var main = outfit is null ? null : outfit.MainColor ?? Pick(c.MainColor, Color.All) ?? favourites.FirstOrDefault() ?? Color.All[0];
                 var accent = outfit is null ? null : outfit.AccentColor ?? Pick(c.AccentColor, Color.All) ?? favourites.Skip(1).FirstOrDefault() ?? Color.All[0];
+                // The fabric follows the wealth of the player and is no choice: the dearest the outfit is made in for it.
+                var fabric = outfit is null || wealth is null ? null : outfit.FabricsAt(wealth).LastOrDefault();
                 // At most three accessories, and one of a kind.
                 var worn = c.Accessories.Select(id => Pick(id, accessories)).Where(x => x is not null).Select(x => x!)
                     .DistinctBy(x => x.Kind).Take(LooksRules.MostAccessories).ToList();
@@ -284,7 +286,7 @@ public sealed class StartHost
                 looks = new
                 {
                     Skin = skin?.Id, Eyes = eyes?.Id, Hair = hair?.Id, Hairstyle = hairstyle?.Id, Outfit = outfit?.Id,
-                    MainColor = main?.Id, AccentColor = accent?.Id, Accessories = worn.Select(x => x.Id),
+                    MainColor = main?.Id, AccentColor = accent?.Id, Fabric = fabric?.Name, Accessories = worn.Select(x => x.Id),
                     GivenName = given, Suggested = suggested, PresenceBonus = presence,
                     Skins = race.SkinColors.Select(s => new { s.Id, s.Name, s.Description }),
                     EyeColors = EyeColor.All.Select(e => new { e.Id, e.Name, e.Description, OfRace = race.EyeColors.Contains(e) }).OrderBy(e => e.OfRace ? 0 : 1),
@@ -302,11 +304,11 @@ public sealed class StartHost
                     AllAccessories = accessories.Select(x => new { x.Id, x.Name, Kind = x.Kind.Name }),
                     // The text the portrait of the player is made from, in the style and against the background of the world.
                     Portrait = PicturePrompt.Portrait(
-                        new Sitter(race, sex, now, skin, eyes, hair, hairstyle, outfit?.DescriptionIn(main, accent), worn), _world.Foundation),
+                        new Sitter(race, sex, now, skin, eyes, hair, hairstyle, outfit?.DescriptionIn(main, accent, fabric), worn), _world.Foundation),
                 };
 
                 if (reason is not null)
-                    player = new Player(race, sex, raceAge ?? now, now, height, weight, reason, wealth!, skin, eyes, hair, hairstyle, outfit, main, accent, worn, given,
+                    player = new Player(race, sex, raceAge ?? now, now, height, weight, reason, wealth!, skin, eyes, hair, hairstyle, outfit, main, accent, fabric, worn, given,
                         costs.Sum(x => x.Points), presence);
             }
 

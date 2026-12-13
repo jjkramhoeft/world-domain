@@ -173,7 +173,7 @@
             ${row('Eyes', l.Eyes && esc(l.Eyes))}
             ${row('Hair', l.HairColor && esc(l.HairColor))}
             ${row('Hairstyle', l.Hairstyle && described(l.Hairstyle.Name, l.Hairstyle.Description))}
-            ${row('Outfit', l.Outfit && `${described(l.Outfit.Name, l.Outfit.Description)}<br>${swatch(l.Outfit.Main)} and ${swatch(l.Outfit.Accent)}`)}
+            ${row('Outfit', l.Outfit && `${described(l.Outfit.Name, l.Outfit.Description)}<br>${swatch(l.Outfit.Main)} and ${swatch(l.Outfit.Accent)}${l.Outfit.Fabric ? `, of ${described(l.Outfit.Fabric.Name.toLowerCase(), l.Outfit.Fabric.Description)}` : ''}`)}
             ${l.Accessories.map(a => row(a.Kind, described(a.Name, a.Description))).join('')}
             ${row('Race', `<small>${esc(p.Race.Description)}</small>`)}
             ${row('Life stage', `<small>${esc(p.LifeStage.Description)}</small>`)}

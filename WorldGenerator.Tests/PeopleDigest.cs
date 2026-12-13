@@ -35,7 +35,7 @@ public static class PeopleDigest
             Line(o, $"PER {p.Household.Slot}/{p.Slot} {p.GivenName} {p.Surname} {p.Race.Id} {p.Sex.Id} {p.Age} {p.HumanAge} {p.Role.Id} {p.Vocation?.Id ?? "-"}"
                 + $" {Slot(p.Spouse)} {Slot(p.Father)} {Slot(p.Mother)}"
                 + $" | {l.SkinColor?.Id ?? "-"} {l.EyeColor?.Id ?? "-"} {l.HairColor?.Id ?? "-"} {l.NaturalHairColor?.Id ?? "-"}"
-                + $" {l.Hairstyle?.Id ?? "-"} {l.Outfit?.Id ?? "-"} {l.OutfitMainColor?.Id ?? "-"} {l.OutfitAccentColor?.Id ?? "-"}"
+                + $" {l.Hairstyle?.Id ?? "-"} {l.Outfit?.Id ?? "-"} {l.OutfitMainColor?.Id ?? "-"} {l.OutfitAccentColor?.Id ?? "-"} {l.OutfitFabric?.Id ?? "-"}"
                 + $" [{string.Join(",", l.Accessories.Select(a => a.Id))}]"
                 + $" | {s.LifeStage.Id} {s.GrownHeightCm}/{s.HeightCm}cm {s.GrownWeightKg}/{s.WeightKg}kg"
                 + $" A {string.Join(",", Ability.All.Select(a => $"{s.Grown(a)}/{s.Of(a)}"))}"

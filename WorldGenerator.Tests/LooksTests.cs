@@ -30,6 +30,34 @@ public class LooksTests
     public void Every_race_has_an_outfit_for_each_sex_at_each_wealth_and_every_age() =>
         Assert.All(Wearers(), wearer => Assert.NotEmpty(LooksRules.OutfitsOf(wearer)));
 
+    /// <summary>An outfit that leaves its fabric to the person holds the mark of it, and no other outfit does (section 9.4).</summary>
+    [Fact]
+    public void An_outfit_holds_the_mark_of_the_fabric_when_it_lists_fabrics() =>
+        Assert.All(Outfit.All, outfit =>
+            Assert.Equal(outfit.Fabrics.Count > 0, outfit.Description.Contains(Outfit.FabricMark, StringComparison.Ordinal)));
+
+    [Fact]
+    public void An_outfit_that_lists_fabrics_has_one_for_each_wealth_it_is_worn_at() =>
+        Assert.All(Outfit.All.Where(o => o.Fabrics.Count > 0), outfit =>
+            Assert.All(WealthLevel.All.Where(w => outfit.WornBy.LowestWealth.Value <= w.Value && w.Value <= outfit.WornBy.HighestWealth.Value),
+                wealth => Assert.True(outfit.FabricsAt(wealth).Count > 0, $"{outfit.Id} at {wealth.Id}")));
+
+    /// <summary>
+    /// The outfits written for the child under 5 name their cloth, so that they are the same in
+    /// every house. The dress of a race that is worn from birth can leave its fabric.
+    /// </summary>
+    [Fact]
+    public void An_outfit_of_the_child_under_5_leaves_no_fabric()
+    {
+        var young = Outfit.All.Where(o => o.WornBy.HighestAge < 5).ToList();
+        Assert.Equal(2, young.Count);
+        Assert.All(young, o => Assert.True(o.Fabrics.Count == 0, o.Id));
+    }
+
+    [Fact]
+    public void No_fabric_runs_its_wealth_backwards() =>
+        Assert.All(Fabric.All, fabric => Assert.True(fabric.LowestWealth.Value <= fabric.HighestWealth.Value, fabric.Id));
+
     /// <summary>A beard is part of a hairstyle (section 9.6), so the description is what tells it.</summary>
     [Fact]
     public void Nobody_under_18_wears_a_beard()

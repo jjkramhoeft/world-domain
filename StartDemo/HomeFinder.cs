@@ -9,7 +9,7 @@ namespace StartDemo;
 /// <param name="HumanAge">The age in human years: the find, the looks and the stats read it.</param>
 public sealed record Player(
     Race Race, Sex Sex, int Age, int HumanAge, int GrownHeightCm, int GrownWeightKg, Reason Reason, WealthLevel Wealth,
-    SkinColor? Skin, EyeColor? Eyes, HairColor? Hair, Hairstyle? Hairstyle, Outfit? Outfit, Color? MainColor, Color? AccentColor,
+    SkinColor? Skin, EyeColor? Eyes, HairColor? Hair, Hairstyle? Hairstyle, Outfit? Outfit, Color? MainColor, Color? AccentColor, Fabric? Fabric,
     IReadOnlyList<Accessory> Accessories, string GivenName, int Spent, int PresenceBonus)
 {
     public LifeStage Stage => LifeStage.Of(HumanAge);
