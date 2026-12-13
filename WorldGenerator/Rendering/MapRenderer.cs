@@ -207,11 +207,11 @@ public static partial class MapRenderer
     private static Rgb BaseColor(World world, CellInfo c, MapMode mode, bool finalBiomes)
     {
         if (c.Ocean)
-            return (mode == MapMode.Atlas ? AtlasOceanColor : OceanColor).Scale(Vary(1, c.County, 0.07) * Vary(2, c.Hamlet, 0.03));
+            return mode == MapMode.Atlas ? AtlasOceanColor : OceanColor.Scale(Vary(1, c.County, 0.07) * Vary(2, c.Hamlet, 0.03));
         if (mode == MapMode.Atlas && BiomeOf(world, c, finalBiomes) is { } atlasBiome)
         {
             var (r, g, bl) = BiomeRules.AtlasColor(atlasBiome);
-            return new Rgb(r, g, bl).Scale(Vary(5, c.Hamlet, 0.04));
+            return new Rgb(r, g, bl); // flat: one color per biome, as a painted map has it
         }
         if (mode == MapMode.Biomes)
         {

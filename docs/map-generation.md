@@ -1997,9 +1997,9 @@ the pixel's world position with `cellAt` and color it.
   varied by ±8 % per hamlet from a hash so the hamlets read. Ocean: its color varied ±7 %
   per county and ±3 % per hamlet. "Biomes" mode: the exact biome color (13.3), not
   varied, so a hamlet can be matched against a legend. "Atlas" mode: the atlas color of
-  the biome (13.3), with the lightness varied by ±4 % per hamlet, and the sea in the atlas
-  ocean color varied as in "Map" mode; the coast is drawn in (72, 64, 54), the kingdom borders
-  in sepia (122, 70, 42) and the lakes and rivers in (96, 134, 154), to go with it. "None" mode: white (255, 255, 255),
+  the biome (13.3) and the sea in the atlas ocean color, all of them flat, not varied; the
+  coast is drawn in (72, 64, 54), the kingdom borders in sepia (122, 70, 42) and the lakes
+  and rivers in (96, 134, 154), to go with it. "None" mode: white (255, 255, 255),
   land and sea alike, for looking at the layers alone.
 - **Fields** (optional on any mode, one layer per field of section 9): on land pixels the
   field is sampled at the pixel itself, not at the site of its hamlet, and the color of
