@@ -110,3 +110,4 @@ A new static (smart enum) class that holds the image generation background. Star
   * neutral (take current one from last part of PicturePrompt's PortraitFrame) - this should be the default background.
    
 Refactor the PicturePrompt to use this new class instead of the current sbackground.
+

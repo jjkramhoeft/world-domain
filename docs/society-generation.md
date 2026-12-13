@@ -2392,7 +2392,7 @@ no component by name:
 | `EyeColor` | 27 | A color of the eyes, with the pupil where that is the mark of a race | 9.2 |
 | `HairColor` | 23 | A color of the hair, and the color it turns into with age | 9.2 |
 | `Hairstyle` | 52 | How the hair is worn, with the beard or the head covering where that is the point | 9.3 |
-| `Outfit` | 77 | What is worn, from the head covering to the shoes | 9.4 |
+| `Outfit` | 163 | What is worn, from the head covering to the shoes | 9.4 |
 | `Accessory` | 51 | A piece of jewellery, of one of eight kinds | 9.5 |
 
 The colors of an outfit are not a list of their own: they are two colors of the
@@ -2670,7 +2670,8 @@ stages of section 10:
   1, the Lanternkin and the Duskreaders wear their covering from 2, and the Widegaze bind
   the hair back from 1. `RaceGroups` holds these four groups of races, and a new race is in
   all of them.
-- Eleven entries are written for the young and for nobody else: the four of the table
+- Twelve more outfits of the child from 5 to 12 were added on 2026-12-13 (section 9.4).
+- Eleven entries of the first lists are written for the young and for nobody else: the four of the table
   above, and seven for the ages at which the one entry of a race belongs to a grown person
   (section 9.6).
 - An entry for the married or for a vocation has no age of its own. Nobody is married
@@ -2722,12 +2723,68 @@ and the colors of the faction of its household (section 9.7).
 
 A color an outfit names is a color of the `Color` list.
 
-**The default list** holds 77 outfits: 19 worn by women only, 17 by men only and
-41 by both sexes. 36 of them decide their main color and 41 leave it to the person. Every
+**The default list** holds 163 outfits: 48 worn by women only, 32 by men only and
+83 by both sexes. 63 of them decide their main color and 100 leave it to the person. Every
 default race has an outfit for each sex at each of the five levels of wealth and at every
-age (section 9.3, "The young"). Twenty
+age (section 9.3, "The young"). 34
 outfits are the dress of a vocation, among them the apron of the smith, the habit of the
 priest and the mail of the soldier.
+
+86 of the outfits were added on 2026-12-13 and are the last of the list (section 9.6). The first 24:
+
+| Group | Outfits | Worn by |
+|---|---|---|
+| Armour | Scale shirt and crested helm, Brigandine and sallet, Plate harness, Boiled leather cuirass, Ring hauberk and masked helm, Leaf-scale coat, Quilted cotton armour | Both sexes, of the vocations Soldier and Guard, the plate harness also of the Noble and the leather cuirass of the Bandit |
+| Light dress of women | Slip dress, Breast band and short skirt, Cropped bodice and short skirt, Halter top and short skirt | Women from 18, to 35, 40 or 45. The breast band and short skirt is worn by the unmarried only |
+| Sheer dress of women | Bead-net dress, Lace blouse and sarong, Gauze gown | Women from 18, of the races of the hot lands |
+| Of the courtesan | Courtesan's laced gown, Courtesan's veil and coin belt, Courtesan's front-tied robes, Companion's open shirt | The vocation Courtesan, from 18: three for women and one for men |
+| Of the singers and dancers | Dancer's bells and flared skirt, Singer's trailing-sleeve gown, Sleeve dancer's robe | Women of the vocation Entertainer. The dancer's bells from 18 |
+| Light dress of Catfolk women | Tail-slit slip dress, Tied top and tail-knot skirt, Sheer robe and tail ribbon | Catfolk women from 18, the first to 45 and the second to 40. Each is cut for the tail and leaves the ears bare |
+
+The other 50 are everyday dress for the 13 races that had one outfit for everybody, and
+for the men of the Catfolk and the Rainkeepers and the Northmen, who had one for nearly
+everybody. A sample of 20 kingdoms showed it: in those races more than nine persons in
+ten wore the same. The new outfits split a race by sex, by wealth and by age, as the
+outfits of the Midlanders do: most races got one for work in a poor or common house, one
+for a comfortable or rich house from 18, and one or two for every day. Each keeps what
+the dress of its race is for: nothing of the Noonfolk shades the back, nothing of the
+Widegaze moves at the edge of sight, the Hearthbloods wear no coat and the Elves no
+bright color. None of them is worn under 5, and none is the dress of a vocation.
+
+| Race | Outfits |
+|---|---|
+| Elves | Dusk-grey hall robe, Forager's short tunic, River-silk gown, Close jerkin and long hose |
+| Dwarves | Feast coat and gold chain, Leather cap and work smock, Quilted hall vest |
+| Halflings | Apron dress and straw bonnet, Shirt sleeves and braces, Brass-buttoned tail coat, Flowered shawl and full skirt |
+| Orcs | Hide skirt and tooth strings, Bare chest and war harness, Fur mantle and bone clasp, Camp smock and soot apron |
+| Gnomes | Workshop apron and sleeve guards, Long gown and skull cap, Holiday jacket and striped stockings |
+| Grass riders | Felt vest and loose shirt, Feast coat and tall headdress, Wrestler's open jacket, Sheepskin greatcoat |
+| Noonfolk | Neck-tied front cloth, Short kilt and tool sling, Split skirt and bead belt |
+| Widegaze | Close jacket and narrow trousers, Fitted plain gown and flat cap, Smooth leather coat |
+| Shoalfolk | Net skirt and shell bands, Sharkskin vest and loincloth, Shore wrap and pearl cord |
+| Hoarkin | Gutskin smock, Short sealskin vest, Bird-skin feast shirt |
+| Brinefolk | Pan worker's loin wrap, Bleached tunic and stiff apron, Pleated white robe and shell hem |
+| Hearthbloods | Bare-armed shift and cord belt, Short kilt and shoulder strap, Feast kilt and bronze collar |
+| Boughwalkers | Climbing harness and knee wraps, Bound leggings and chest band, Feast wraps and seed strings |
+| Catfolk | Open vest and tail-slit breeches, Long sleeveless tail-slit coat |
+| Rainkeepers | Sarong and short jacket, Long court coat and turban, Loincloth and headcloth |
+| Northmen | Belted wool coat and fur cap, Hooded shawl and pleated shift |
+
+The last twelve are the dress of the child from 5 to 12, for the five races whose
+children nearly all wore one outfit in the same sample. The knotted shirt of the Catfolk
+is worn to 17 and the long shirt of the Saltroad boy to 13, the year before the veil.
+
+| Race | Outfits |
+|---|---|
+| Catfolk | Short tail-slit smock, Knotted shirt and tail-slit shorts |
+| Northmen | Girl's pinafore and wool hood, Boy's hooded tunic and leg wraps, Sheepskin jerkin and mittens |
+| Orcs | Cub's fur vest, Camp runner's breechcloth |
+| Rainkeepers | Girl's blouse and long skirt, Child's tunic and drawstring trousers |
+| Saltroad folk | Girl's embroidered smock and trousers, Boy's long shirt and skull cap, Striped child's robe |
+
+Every outfit that bares the body or is the dress of the courtesan starts at 18, also
+where it is the dress of a vocation: this is the one exception to the rule of section 9.3
+that an entry for a vocation has no age of its own.
 
 ### 9.5 Accessories
 
@@ -2797,9 +2854,18 @@ holds the names against the tables of the note. What differs:
 - **The entries of the young.** Eleven entries are not in the note, which is written for
   adults: six hairstyles (Baby's down, Small child's hair, Twin child knots, Tied uncut
   hair, Long and tied back, Plain young plait) and five outfits (Swaddling bands, Child's
-  smock, Hide wrap and cord, Short coat and slate, Boy's bordered tunic). They are the last
-  of their lists. The ages of all entries are the reading of this section too: the note
+  smock, Hide wrap and cord, Short coat and slate, Boy's bordered tunic). The six are the
+  last of the hairstyles, and the five come before the outfits that were added later. The ages of all entries are the reading of this section too: the note
   names an age for a few (its section 14, point 2).
+- **The outfits added later.** 86 outfits are not in the note and are the last of their
+  list (section 9.4): seven kinds of armour, seven light or sheer dresses of women, four
+  outfits of the courtesan, three of the singers and dancers, three light dresses of
+  Catfolk women 50 everyday outfits for the races that had one outfit for everybody and twelve outfits
+  of the child from 5 to 12. Their descriptions, their
+  lore and who wears them are written here, in the manner of the note: each is the dress
+  of a people of history given to the race that stands nearest to it. No race whose dress
+  is its mark got one of the light dresses of women. The Catfolk have three of their own, since a
+  text that is shared with other races cannot name the tail.
 - **The lore.** The note has lore for the accessories only. The lore of the hairstyles and
   the outfits is written in the default text files, from the columns "Worn by" of the note
   and from races-basis.md.
@@ -2809,34 +2875,34 @@ which nearly every race wears (section 9.3, "The young"):
 
 | Race | Hairstyles | Outfits | Accessories |
 |---|---|---|---|
-| Northmen | Single back braid, Crown braid, Knotted tail, Long and loose, Combed long with braided beard, Long and tied back | Strap dress and brooches, Nun's habit, Fur parka, Banded herder tunic, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Smith's leather apron, Miner's hood and seat leather, Monk's habit, Padded jack and kettle hat, Shoulder-pinned cloak and tunic, Wizard's robe and pointed hat | Amber and glass bead string, Hammer amulet, Twisted neck ring, Penannular cloak brooch |
-| Midlanders | Loose with circlet, Single back braid, Twin long plaits, Crown braid, Veil and wimple, Netted side coils, Half-up side braids, Short crop, Bowl crop, Chin-length bob, Tonsure, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress | Twisted neck ring, Chain of office, Gold signet ring, Bronze seal ring, Clasped-hands ring, Cabochon stone ring, Bow fibula, Ring brooch, Garnet disc brooch, Pilgrim badge, Plain brow circlet, Oak-leaf wreath, Temple rings |
-| Saltroad folk | Nape knot, Tiered curls, Blunt braided wig, Shaved head, Short crop, Bare scalp, Oiled ringlets | Jewelled court collar, Linen sheath and broad collar, Desert body wrap, Court kaftan, Beggar's rags, Linen kilt and broad collar, Veil-turban and robe, Wide-sleeved grand robe | Blue glazed bead string, Silver amulet case, Plain hoop earrings, Pearl drop earrings, Single ear ring, Stacked glass bangles, Beast-head bangle, Serpent armlet, Gold signet ring, Scarab swivel ring, Chained triangle brooches, White cloth diadem, Gold nose ring, Belled anklets |
-| Sunlanders | Beaded cornrows, Ochre plaits, Shaved head, Tall headwrap, Bare scalp, Warrior braids, Pattern-shaved scalp, Clay and bead crown | Wrapper and blouse, Strip-woven royal cloth, Red herder cloth, Beggar's rags, Wide-sleeved grand robe, Indigo wrapped cotton | Tooth and bone string, Cowrie shell string, Red coral bead collar, Plain hoop earrings, Bronze upper-arm band, Open brass bangle, Beaded fringe crown |
-| Grass riders | Single back braid, Winged horns, Shaved crown with side braids | Wrapped riding coat, Beggar's rags, Lamellar coat | Twisted neck ring, Plain hoop earrings, Single ear ring, Archer's thumb ring, Gold stag plaque |
-| Rainkeepers | Single back braid, Flowered braid, Oiled long hair | Draped sari, Breast cloth and sarong, Beggar's rags, Waist cloth and shoulder cloth | Marriage thread, Plain hoop earrings, Filigree flower earrings, Bronze upper-arm band, Stacked glass bangles, Gold signet ring, Gold nose ring, Belled anklets, Forehead pendant |
-| Canal folk | Pinned high knot, Trailing court hair, Topknot, Twin child knots, Tied uncut hair | Jacket and high skirt, Layered court robes, Field jacket and straw hat, Beggar's rags, Lamellar coat, Official's badge robe, Crossed robe and sash | Archer's thumb ring, Phoenix crown, Jade belt pendant, Carved hair comb |
-| Elves | Loose with circlet, Half-up side braids, Long and swept back | Woodland greys and greens | Plain brow circlet |
-| Dwarves | Ringed beard braids, Plain young plait | Smith's leather apron, Miner's hood and seat leather, Thick wool and tool belt | Bronze upper-arm band, Gold signet ring, Bronze seal ring, Cabochon stone ring |
-| Halflings | Curly mop | Beggar's rags, Bright waistcoat and wide hat | Gold signet ring, Bronze seal ring, Clasped-hands ring, Cabochon stone ring, Ring brooch |
-| Gnomes | White tufts, Pointed cap | Beggar's rags, Many-pocketed coat, Short coat and slate | Gold signet ring, Bronze seal ring, Cabochon stone ring |
-| Orcs | Coarse crest, Rough knot | Beggar's rags, Hide and won armour, Hide wrap and cord | Twisted neck ring, Tooth and bone string, Bronze upper-arm band, Banded tusks |
-| Hoarkin | Dense close crop | Single sealskin | Tooth and bone string, Ivory amulet string |
-| Hearthbloods | Cropped short, Short crop | Kilt and open vest | Twisted neck ring, Bronze upper-arm band |
-| Widegaze | Hard tie-back | Plain long coat and cut-away hat | Twisted neck ring, Penannular cloak brooch, Garnet disc brooch, Signal mirror disc |
-| Amberbloods | Single back braid, Nape knot, Short crop, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress | Tooth and bone string |
-| Brinefolk | Single back braid, Nape knot, Short crop, Long and loose | Pale wrapped linen | Plain hoop earrings, Beast-head bangle, Gold signet ring, Shaped salt crust |
+| Northmen | Single back braid, Crown braid, Knotted tail, Long and loose, Combed long with braided beard, Long and tied back | Strap dress and brooches, Nun's habit, Fur parka, Banded herder tunic, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Smith's leather apron, Miner's hood and seat leather, Monk's habit, Padded jack and kettle hat, Shoulder-pinned cloak and tunic, Wizard's robe and pointed hat, Brigandine and sallet, Boiled leather cuirass, Courtesan's laced gown, Companion's open shirt, Singer's trailing-sleeve gown, Belted wool coat and fur cap, Hooded shawl and pleated shift, Girl's pinafore and wool hood, Boy's hooded tunic and leg wraps, Sheepskin jerkin and mittens | Amber and glass bead string, Hammer amulet, Twisted neck ring, Penannular cloak brooch |
+| Midlanders | Loose with circlet, Single back braid, Twin long plaits, Crown braid, Veil and wimple, Netted side coils, Half-up side braids, Short crop, Bowl crop, Chin-length bob, Tonsure, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress, Brigandine and sallet, Plate harness, Boiled leather cuirass, Slip dress, Courtesan's laced gown, Companion's open shirt, Singer's trailing-sleeve gown | Twisted neck ring, Chain of office, Gold signet ring, Bronze seal ring, Clasped-hands ring, Cabochon stone ring, Bow fibula, Ring brooch, Garnet disc brooch, Pilgrim badge, Plain brow circlet, Oak-leaf wreath, Temple rings |
+| Saltroad folk | Nape knot, Tiered curls, Blunt braided wig, Shaved head, Short crop, Bare scalp, Oiled ringlets | Jewelled court collar, Linen sheath and broad collar, Desert body wrap, Court kaftan, Beggar's rags, Linen kilt and broad collar, Veil-turban and robe, Wide-sleeved grand robe, Scale shirt and crested helm, Boiled leather cuirass, Cropped bodice and short skirt, Halter top and short skirt, Bead-net dress, Courtesan's veil and coin belt, Companion's open shirt, Dancer's bells and flared skirt, Girl's embroidered smock and trousers, Boy's long shirt and skull cap, Striped child's robe | Blue glazed bead string, Silver amulet case, Plain hoop earrings, Pearl drop earrings, Single ear ring, Stacked glass bangles, Beast-head bangle, Serpent armlet, Gold signet ring, Scarab swivel ring, Chained triangle brooches, White cloth diadem, Gold nose ring, Belled anklets |
+| Sunlanders | Beaded cornrows, Ochre plaits, Shaved head, Tall headwrap, Bare scalp, Warrior braids, Pattern-shaved scalp, Clay and bead crown | Wrapper and blouse, Strip-woven royal cloth, Red herder cloth, Beggar's rags, Wide-sleeved grand robe, Indigo wrapped cotton, Quilted cotton armour, Breast band and short skirt, Halter top and short skirt, Gauze gown, Courtesan's veil and coin belt, Dancer's bells and flared skirt | Tooth and bone string, Cowrie shell string, Red coral bead collar, Plain hoop earrings, Bronze upper-arm band, Open brass bangle, Beaded fringe crown |
+| Grass riders | Single back braid, Winged horns, Shaved crown with side braids | Wrapped riding coat, Beggar's rags, Lamellar coat, Felt vest and loose shirt, Feast coat and tall headdress, Wrestler's open jacket, Sheepskin greatcoat | Twisted neck ring, Plain hoop earrings, Single ear ring, Archer's thumb ring, Gold stag plaque |
+| Rainkeepers | Single back braid, Flowered braid, Oiled long hair | Draped sari, Breast cloth and sarong, Beggar's rags, Waist cloth and shoulder cloth, Quilted cotton armour, Cropped bodice and short skirt, Lace blouse and sarong, Courtesan's veil and coin belt, Dancer's bells and flared skirt, Sarong and short jacket, Long court coat and turban, Loincloth and headcloth, Girl's blouse and long skirt, Child's tunic and drawstring trousers | Marriage thread, Plain hoop earrings, Filigree flower earrings, Bronze upper-arm band, Stacked glass bangles, Gold signet ring, Gold nose ring, Belled anklets, Forehead pendant |
+| Canal folk | Pinned high knot, Trailing court hair, Topknot, Twin child knots, Tied uncut hair | Jacket and high skirt, Layered court robes, Field jacket and straw hat, Beggar's rags, Lamellar coat, Official's badge robe, Crossed robe and sash, Courtesan's front-tied robes, Sleeve dancer's robe | Archer's thumb ring, Phoenix crown, Jade belt pendant, Carved hair comb |
+| Elves | Loose with circlet, Half-up side braids, Long and swept back | Woodland greys and greens, Leaf-scale coat, Dusk-grey hall robe, Forager's short tunic, River-silk gown, Close jerkin and long hose | Plain brow circlet |
+| Dwarves | Ringed beard braids, Plain young plait | Smith's leather apron, Miner's hood and seat leather, Thick wool and tool belt, Ring hauberk and masked helm, Feast coat and gold chain, Leather cap and work smock, Quilted hall vest | Bronze upper-arm band, Gold signet ring, Bronze seal ring, Cabochon stone ring |
+| Halflings | Curly mop | Beggar's rags, Bright waistcoat and wide hat, Boiled leather cuirass, Apron dress and straw bonnet, Shirt sleeves and braces, Brass-buttoned tail coat, Flowered shawl and full skirt | Gold signet ring, Bronze seal ring, Clasped-hands ring, Cabochon stone ring, Ring brooch |
+| Gnomes | White tufts, Pointed cap | Beggar's rags, Many-pocketed coat, Short coat and slate, Boiled leather cuirass, Workshop apron and sleeve guards, Long gown and skull cap, Holiday jacket and striped stockings | Gold signet ring, Bronze seal ring, Cabochon stone ring |
+| Orcs | Coarse crest, Rough knot | Beggar's rags, Hide and won armour, Hide wrap and cord, Hide skirt and tooth strings, Bare chest and war harness, Fur mantle and bone clasp, Camp smock and soot apron, Cub's fur vest, Camp runner's breechcloth | Twisted neck ring, Tooth and bone string, Bronze upper-arm band, Banded tusks |
+| Hoarkin | Dense close crop | Single sealskin, Gutskin smock, Short sealskin vest, Bird-skin feast shirt | Tooth and bone string, Ivory amulet string |
+| Hearthbloods | Cropped short, Short crop | Kilt and open vest, Bare-armed shift and cord belt, Short kilt and shoulder strap, Feast kilt and bronze collar | Twisted neck ring, Bronze upper-arm band |
+| Widegaze | Hard tie-back | Plain long coat and cut-away hat, Close jacket and narrow trousers, Fitted plain gown and flat cap, Smooth leather coat | Twisted neck ring, Penannular cloak brooch, Garnet disc brooch, Signal mirror disc |
+| Amberbloods | Single back braid, Nape knot, Short crop, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress, Brigandine and sallet, Plate harness, Boiled leather cuirass, Slip dress, Courtesan's laced gown, Companion's open shirt, Singer's trailing-sleeve gown | Tooth and bone string |
+| Brinefolk | Single back braid, Nape knot, Short crop, Long and loose | Pale wrapped linen, Pan worker's loin wrap, Bleached tunic and stiff apron, Pleated white robe and shell hem | Plain hoop earrings, Beast-head bangle, Gold signet ring, Shaped salt crust |
 | Duskreaders | Single back braid, Nape knot, Short crop, Long and loose | Quilted robe and cloth mask, Quilted robe and horn visor | None |
-| Noonfolk | Hairless | Hip wrap, bare back | Plain hoop earrings, Open brass bangle |
-| Boughwalkers | Flat skull braids | Short wraps and pouch belts | None |
-| Shoalfolk | Beaded cornrows, Cropped short, Short crop | Loincloth and dive belt | Cowrie shell string, Shell braid beads |
-| Swiftborn | Single back braid, Long and loose, Long and tied back | Nun's habit, Pinned tunic and wrap, Priestess whites, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Smith's leather apron, Miner's hood and seat leather, Monk's habit, Padded jack and kettle hat, Citizen's toga, One-shoulder work tunic, Wizard's robe and pointed hat, Boy's bordered tunic | Plain hoop earrings, Grooved relay ring |
-| Flinchless | Loose with circlet, Single back braid, Twin long plaits, Crown braid, Veil and wimple, Netted side coils, Nape knot, Cropped short, Short crop, Bowl crop, Chin-length bob, Tonsure, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress | Chain of office, Gold signet ring, Bronze seal ring, Clasped-hands ring, Ring brooch |
+| Noonfolk | Hairless | Hip wrap, bare back, Neck-tied front cloth, Short kilt and tool sling, Split skirt and bead belt | Plain hoop earrings, Open brass bangle |
+| Boughwalkers | Flat skull braids | Short wraps and pouch belts, Climbing harness and knee wraps, Bound leggings and chest band, Feast wraps and seed strings | None |
+| Shoalfolk | Beaded cornrows, Cropped short, Short crop | Loincloth and dive belt, Net skirt and shell bands, Sharkskin vest and loincloth, Shore wrap and pearl cord | Cowrie shell string, Shell braid beads |
+| Swiftborn | Single back braid, Long and loose, Long and tied back | Nun's habit, Pinned tunic and wrap, Priestess whites, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Smith's leather apron, Miner's hood and seat leather, Monk's habit, Padded jack and kettle hat, Citizen's toga, One-shoulder work tunic, Wizard's robe and pointed hat, Boy's bordered tunic, Scale shirt and crested helm, Brigandine and sallet, Boiled leather cuirass, Slip dress, Breast band and short skirt, Gauze gown, Courtesan's laced gown, Companion's open shirt, Singer's trailing-sleeve gown | Plain hoop earrings, Grooved relay ring |
+| Flinchless | Loose with circlet, Single back braid, Twin long plaits, Crown braid, Veil and wimple, Netted side coils, Nape knot, Cropped short, Short crop, Bowl crop, Chin-length bob, Tonsure, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress, Brigandine and sallet, Plate harness, Boiled leather cuirass, Slip dress, Courtesan's laced gown, Companion's open shirt, Singer's trailing-sleeve gown | Chain of office, Gold signet ring, Bronze seal ring, Clasped-hands ring, Ring brooch |
 | Lanternkin | Single back braid, Nape knot, Short crop, Long and loose | Hood, long sleeves and gloves | Cabochon stone ring, Blood-lamp vial |
-| Stillfaces | Single back braid, Nape knot, Short crop, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress | Scented wrist cord |
+| Stillfaces | Single back braid, Nape knot, Short crop, Long and loose | Kirtle and apron, Sideless surcoat, High-belted gown, Queen's mantle, Nun's habit, Healer's gown and satchel, Hunter's hood and jerkin, Sorceress robe, Padded coat and mail shirt, Beggar's rags, Player's motley, Field tunic and hood, Smith's leather apron, Miner's hood and seat leather, Furred gown and wound hood, Doublet and hose, King's mantle and crown, Monk's habit, Mail and surcoat, Padded jack and kettle hat, Wizard's robe and pointed hat, Guild-cut town dress, Brigandine and sallet, Plate harness, Boiled leather cuirass, Slip dress, Courtesan's laced gown, Companion's open shirt, Singer's trailing-sleeve gown | Scented wrist cord |
 | Twofold | Oiled long hair | Wrapped cotton, saffron sash, Wrapped cotton, indigo sash | None |
 | Bitterbloods | Oiled slick-back | Bare-shouldered home wrap, Gloves and waxed skin | Plain hoop earrings, Cabochon stone ring |
-| Catfolk | Single back braid, Nape knot, Cropped short, Short crop, Long and loose | Beggar's rags, Loose tail-slit clothes, Hood and bound tail | Tooth and bone string, Cowrie shell string, Bronze upper-arm band, Open brass bangle |
+| Catfolk | Single back braid, Nape knot, Cropped short, Short crop, Long and loose | Beggar's rags, Loose tail-slit clothes, Hood and bound tail, Tail-slit slip dress, Tied top and tail-knot skirt, Sheer robe and tail ribbon, Open vest and tail-slit breeches, Long sleeveless tail-slit coat, Short tail-slit smock, Knotted shirt and tail-slit shorts | Tooth and bone string, Cowrie shell string, Bronze upper-arm band, Open brass bangle |
 
 Open:
 
