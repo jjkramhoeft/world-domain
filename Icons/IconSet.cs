@@ -89,6 +89,7 @@ public static class IconSet
             ["FactionRoles"] = Values(FactionRole.All),
             ["FactionTypes"] = Values(FactionType.All),
             ["OppositionGrounds"] = Values(OppositionGround.All),
+            ["Sexes"] = Values(Sex.All),
             ["HouseholdRoles"] = Values(HouseholdRole.All),
             ["Convictions"] = Values(Conviction.All),
             ["VocationSectors"] = Values(VocationSector.All),
@@ -99,7 +100,7 @@ public static class IconSet
     private static readonly string[] groupOrder =
     [
         "Map", "Elevations", "Kingdoms", "SettlementKinds", "Factions", "FactionRoles", "FactionTypes",
-        "OppositionGrounds", "Persons", "HouseholdRoles", "Convictions", "VocationSectors", "Vocations",
+        "OppositionGrounds", "Persons", "Sexes", "HouseholdRoles", "Convictions", "VocationSectors", "Vocations",
     ];
 
     /// <summary>

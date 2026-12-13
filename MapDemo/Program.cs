@@ -861,7 +861,7 @@ namespace MapDemo
                                     p.Name,
                                     p.Age,
                                     p.HumanAge,
-                                    Sex = p.Sex.Name,
+                                    Sex = new { p.Sex.Id, p.Sex.Name },
                                     Role = new { p.Role.Id, p.Role.Name, p.Role.Description },
                                     Race = new { p.Race.Id, p.Race.Name },
                                     Belief = BeliefRef(p.Belief),
