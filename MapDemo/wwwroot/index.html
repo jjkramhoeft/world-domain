@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Map demo</title>
 <style>
+  /* The names of the Atlas mode are set in the Fell types (17th-century English printing, as on the maps of the
+     time), by Igino Marini under the SIL Open Font License (fonts/OFL.txt): IM Fell English for the settlements
+     and its small capitals for the kingdoms. The files are the whole fonts of google/fonts, kept as they are. */
+  @font-face { font-family: "IM Fell English"; font-style: normal; font-weight: 400; font-display: swap;
+               src: url(fonts/IMFeENrm28P.ttf) format("truetype"); }
+  @font-face { font-family: "IM Fell English"; font-style: italic; font-weight: 400; font-display: swap;
+               src: url(fonts/IMFeENit28P.ttf) format("truetype"); }
+  @font-face { font-family: "IM Fell English SC"; font-style: normal; font-weight: 400; font-display: swap;
+               src: url(fonts/IMFeENsc28P.ttf) format("truetype"); }
   :root {
     --bg: #f4f2ec; --panel: #fbfaf6; --ink: #1f2328; --muted: #646b73; --line: #d9d5c9;
     --accent: #2f6f4f; --accent-ink: #ffffff; --field: #ffffff; --warn: #9a3412; --map-bg: #1d3550;
@@ -118,6 +127,16 @@
   .place.wonder { font-size: 11px; font-style: italic; color: #e6d4ff; }
   .place.capital { font-size: 14px; font-weight: 700; letter-spacing: .02em; }
   .place.realm { transform: translate(-50%, -100%); font-size: 13px; font-weight: 700; font-variant: small-caps; letter-spacing: .06em; color: #ffe9a8; }
+  /* Atlas mode: names in ink on the land, with a halo of the paper they would be printed on. */
+  #map.atlas .place { font-family: "IM Fell English", Georgia, serif; font-weight: 400; color: #2e2418;
+                      text-shadow: 0 0 2px #efe6cf, 0 0 2px #efe6cf, 0 0 4px #efe6cfcc; }
+  #map.atlas .place.city { font-size: 15px; }
+  #map.atlas .place.town { font-size: 13px; }
+  #map.atlas .place.village { font-size: 11.5px; font-style: italic; }
+  #map.atlas .place.capital { font-size: 17px; letter-spacing: .02em; }
+  #map.atlas .place.wonder { font-size: 13px; font-style: italic; color: #4a3a6a; }
+  #map.atlas .place.realm { font-family: "IM Fell English SC", Georgia, serif; font-variant: normal; font-size: 21px;
+                            letter-spacing: .14em; color: #5a2e1a; margin-top: -3px; }
   #pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #fff; border-radius: 50%;
          box-shadow: 0 0 0 1.5px #000a; pointer-events: none; display: none; }
   .overlay { position: absolute; background: color-mix(in srgb, var(--panel) 92%, transparent); color: var(--ink);
@@ -162,6 +181,7 @@
   <div class="segmented" role="radiogroup" aria-label="Base map">
     <label><input type="radio" name="mode" value="map" checked>Elevation</label>
     <label><input type="radio" name="mode" value="biomes">Biomes</label>
+    <label><input type="radio" name="mode" value="atlas">Atlas</label>
     <label><input type="radio" name="mode" value="height">Height</label>
     <label><input type="radio" name="mode" value="none">Blank</label>
   </div>
@@ -557,6 +577,7 @@ window.addEventListener('resize', draw);
 const modeNotes = {
   map: 'The elevation of each county.',
   biomes: 'The biome of each hamlet: estimated, or final with the height map.',
+  atlas: 'The biomes in the muted colors of a map to play on. Best with hillshade.',
   height: 'The height map, tinted by height.',
   none: 'A blank base, to look at the layers alone.',
 };
@@ -571,6 +592,7 @@ function showLegend() {
   let html = '';
   if (state.mode === 'map') html += block('Elevation', legend.Elevations.map(e => [e.Color, e.Name, G('Elevations', e.Id)]));
   if (state.mode === 'biomes') html += block('Biome', legend.Biomes.map(b => [b.Color, b.Name, I('biome', b.Id)]));
+  if (state.mode === 'atlas') html += block('Biome', legend.Biomes.map(b => [b.AtlasColor, b.Name, I('biome', b.Id)]));
   const on = layers();
   if (on.includes('prospects')) html += block('Prospect', legend.Prospects.map(c => [c.Color, c.Name])) + block('Wonder', [[legend.Wonder, 'A wonder', G('Map', 'wonder')]]);
   if (on.includes('travel')) html += block('Travel', legend.Travel.map(t => [t.Color, t.Name]));
@@ -595,6 +617,7 @@ function showLegend() {
 function viewChanged() {
   state.mode = document.querySelector('input[name=mode]:checked').value;
   $('mode-note').textContent = modeNotes[state.mode];
+  map.classList.toggle('atlas', state.mode === 'atlas');
   $('population-race').hidden = !layers().includes('population');
   $('belief-shown').hidden = !layers().includes('beliefs');
   showLegend();

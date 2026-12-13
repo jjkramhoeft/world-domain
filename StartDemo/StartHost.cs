@@ -697,7 +697,7 @@ public sealed class StartHost
         var size = _world.Cells.KingdomSize;
         var mpp = Math.Max(Math.Max((right - left) * 1.4 / MapWidth, (bottom - top) * 1.4 / MapHeight), 2 * size / MapWidth);
         var view = new MapView((left + right) / 2 - mpp * MapWidth / 2, (top + bottom) / 2 - mpp * MapHeight / 2, mpp, MapWidth, MapHeight);
-        var png = MapRenderer.Render(_world, view, MapMode.Biomes, new MapLayers { OtherBorders = false }).ToPng();
+        var png = MapRenderer.Render(_world, view, MapMode.Atlas, new MapLayers { OtherBorders = false }).ToPng();
         _map = (_version, png, view);
         return view;
     }

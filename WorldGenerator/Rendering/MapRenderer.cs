@@ -16,6 +16,11 @@ public enum MapMode
     Height,
     /// <summary>A blank white base, land and sea alike, for looking at the layers alone.</summary>
     None,
+    /// <summary>
+    /// The biome of the hamlets in the muted colors of an atlas, for a map to be played on: the sea, the coast,
+    /// the lakes and the rivers take colors that go with it.
+    /// </summary>
+    Atlas,
 }
 
 /// <summary>The layers drawn on top of the base color.</summary>
@@ -87,6 +92,10 @@ public static partial class MapRenderer
     private static readonly Rgb CoastColor = new(14, 20, 30);
     private static readonly Rgb KingdomBorderColor = new(235, 28, 36);
     private static readonly Rgb WaterColor = new(64, 122, 178);
+    private static readonly Rgb AtlasOceanColor = new(132, 162, 172);
+    private static readonly Rgb AtlasCoastColor = new(72, 64, 54);
+    private static readonly Rgb AtlasKingdomBorderColor = new(122, 70, 42);
+    private static readonly Rgb AtlasWaterColor = new(96, 134, 154);
 
     public static Rgb ElevationColor(Elevation type) =>
         type == Elevation.FlatLand ? new Rgb(143, 174, 93)
@@ -165,7 +174,9 @@ public static partial class MapRenderer
             }
 
         if (layers.MainBorders || layers.OtherBorders)
-            DrawBorders(canvas, view, cells, info, bw, margin, layers.MainBorders, layers.OtherBorders);
+            DrawBorders(canvas, view, cells, info, bw, margin, layers.MainBorders, layers.OtherBorders,
+                mode == MapMode.Atlas ? AtlasCoastColor : CoastColor,
+                mode == MapMode.Atlas ? AtlasKingdomBorderColor : KingdomBorderColor);
 
         // Rivers of a landlocked kingdom can cross its neighbours, so look one ring further.
         // Travel needs the same ring: a link is drawn from the kingdom that decides it, and its
@@ -182,7 +193,7 @@ public static partial class MapRenderer
 
         if (layers.Rivers || layers.Lakes)
             foreach (var r in around.OrderBy(r => r.Key))
-                DrawWater(world, canvas, view, r, layers);
+                DrawWater(world, canvas, view, r, layers, mode == MapMode.Atlas ? AtlasWaterColor : WaterColor);
         if (layers.Population)
             DrawPopulation(world, canvas, view, Race.All.FirstOrDefault(r => r.Id == layers.PopulationRace));
         if (layers.Travel) DrawTravel(world, canvas, view, around);
@@ -196,7 +207,12 @@ public static partial class MapRenderer
     private static Rgb BaseColor(World world, CellInfo c, MapMode mode, bool finalBiomes)
     {
         if (c.Ocean)
-            return OceanColor.Scale(Vary(1, c.County, 0.07) * Vary(2, c.Hamlet, 0.03));
+            return (mode == MapMode.Atlas ? AtlasOceanColor : OceanColor).Scale(Vary(1, c.County, 0.07) * Vary(2, c.Hamlet, 0.03));
+        if (mode == MapMode.Atlas && BiomeOf(world, c, finalBiomes) is { } atlasBiome)
+        {
+            var (r, g, bl) = BiomeRules.AtlasColor(atlasBiome);
+            return new Rgb(r, g, bl).Scale(Vary(5, c.Hamlet, 0.04));
+        }
         if (mode == MapMode.Biomes)
         {
             var biome = BiomeOf(world, c, finalBiomes);
@@ -209,7 +225,7 @@ public static partial class MapRenderer
         return ElevationColor(world.Cells.CountyElevation(c.County)).Scale(Vary(4, c.Hamlet, 0.08));
     }
 
-    private static void DrawBorders(Canvas canvas, MapView view, CellMap cells, CellInfo[] info, int bw, int margin, bool main, bool other)
+    private static void DrawBorders(Canvas canvas, MapView view, CellMap cells, CellInfo[] info, int bw, int margin, bool main, bool other, Rgb coastColor, Rgb kingdomBorderColor)
     {
         var mpp = view.MetresPerPixel;
         var showCounties = other && cells.CountySize / mpp >= 24;
@@ -230,7 +246,7 @@ public static partial class MapRenderer
                 if (here.Ocean != left.Ocean || here.Ocean != up.Ocean)
                 {
                     // Without the main borders the coast stays as it is: no county or hamlet border is drawn on it.
-                    if (main) canvas.Set(x, y, CoastColor);
+                    if (main) canvas.Set(x, y, coastColor);
                     continue;
                 }
                 if (here.Ocean) continue;
@@ -240,7 +256,7 @@ public static partial class MapRenderer
                 var dy = DotOffset(gy0 + y);
                 if (main && Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1 && KingdomEdgeAround(info, bw, bx - dx, by - dy))
                 {
-                    canvas.Set(x, y, KingdomBorderColor);
+                    canvas.Set(x, y, kingdomBorderColor);
                     continue;
                 }
                 if (showCounties && (here.County != left.County || here.County != up.County))
@@ -281,7 +297,7 @@ public static partial class MapRenderer
         return false;
     }
 
-    private static void DrawWater(World world, Canvas canvas, MapView view, GridCoord kingdom, MapLayers layers)
+    private static void DrawWater(World world, Canvas canvas, MapView view, GridCoord kingdom, MapLayers layers, Rgb waterColor)
     {
         var detail = world.DetailOf(new KingdomId(kingdom));
         var mpp = view.MetresPerPixel;
@@ -294,7 +310,7 @@ public static partial class MapRenderer
                     var p = lake.OutlinePoint(k);
                     points[k] = (view.ToPixelX(p.X), view.ToPixelY(p.Y));
                 }
-                canvas.FillPolygon(points, WaterColor);
+                canvas.FillPolygon(points, waterColor);
             }
 
         if (!layers.Rivers) return;
@@ -309,7 +325,7 @@ public static partial class MapRenderer
             canvas.Line(
                 view.ToPixelX(n.Position.X), view.ToPixelY(n.Position.Y),
                 view.ToPixelX(parent.Position.X), view.ToPixelY(parent.Position.Y),
-                width, WaterColor);
+                width, waterColor);
         }
     }
 }

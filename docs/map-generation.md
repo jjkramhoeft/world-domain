@@ -1259,6 +1259,23 @@ is bound to warm low coasts. Volcano is not in the list: it is 0.07 % of the lan
 | Woodland & shrubland | 150, 104, 70 | Mangrove | 168, 70, 150 |
 | Temperate mixed forest | 76, 148, 84 | Volcano | 196, 30, 30 |
 
+These colors are made to tell the biomes apart, for counting them and matching a hamlet
+against the legend. A map to be played on takes the **atlas colors** instead: muted and
+earthy, as the land would be painted. The forests are dark greens, blue-green in the cold
+and yellow-green in the warm; open land is straw and olive; dry land sand and ochre.
+
+| Biome | RGB | Biome | RGB |
+|---|---|---|---|
+| Ocean | 132, 162, 172 | Temperate broadleaf forest | 118, 142, 82 |
+| Ice & snow | 238, 239, 234 | Temperate rain forest | 76, 110, 90 |
+| Tundra | 184, 182, 160 | Hot desert | 228, 208, 162 |
+| Cold steppe | 194, 186, 146 | Thorn scrub | 196, 172, 118 |
+| Boreal forest | 80, 102, 84 | Savanna | 204, 186, 114 |
+| Cold desert | 202, 190, 164 | Tropical dry forest | 140, 144, 86 |
+| Temperate grassland | 178, 182, 118 | Tropical rain forest | 66, 104, 66 |
+| Woodland & shrubland | 150, 152, 102 | Mangrove | 100, 118, 98 |
+| Temperate mixed forest | 104, 126, 84 | Volcano | 96, 80, 74 |
+
 ### 13.4 Flora and fauna
 
 Stage: Detailed (of the estimated biome) and Elevated (of the final biome).
@@ -1979,7 +1996,10 @@ the pixel's world position with `cellAt` and color it.
 - **Base color** ("Map" mode): the elevation type color (section 8), with the lightness
   varied by ±8 % per hamlet from a hash so the hamlets read. Ocean: its color varied ±7 %
   per county and ±3 % per hamlet. "Biomes" mode: the exact biome color (13.3), not
-  varied, so a hamlet can be matched against a legend. "None" mode: white (255, 255, 255),
+  varied, so a hamlet can be matched against a legend. "Atlas" mode: the atlas color of
+  the biome (13.3), with the lightness varied by ±4 % per hamlet, and the sea in the atlas
+  ocean color varied as in "Map" mode; the coast is drawn in (72, 64, 54), the kingdom borders
+  in sepia (122, 70, 42) and the lakes and rivers in (96, 134, 154), to go with it. "None" mode: white (255, 255, 255),
   land and sea alike, for looking at the layers alone.
 - **Fields** (optional on any mode, one layer per field of section 9): on land pixels the
   field is sampled at the pixel itself, not at the site of its hamlet, and the color of

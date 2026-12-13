@@ -61,7 +61,7 @@ app.MapGet("/api/tiles/{version:int}/{z:int}/{x:int}/{y:int}.png",
 app.MapGet("/api/legend", () => Results.Json(new
 {
     Elevations = Elevation.All.Select(e => new { e.Id, e.Name, Color = WorldHost.Hex(MapRenderer.ElevationColor(e)) }),
-    Biomes = Biome.All.Select(b => new { b.Id, b.Name, Color = WorldHost.Hex(BiomeColor(b)) }),
+    Biomes = Biome.All.Select(b => new { b.Id, b.Name, Color = WorldHost.Hex(BiomeColor(b)), AtlasColor = WorldHost.Hex(AtlasColor(b)) }),
     Fields = WorldHost.FieldLayers.Select(f => new
     {
         f.Layer,
@@ -176,6 +176,12 @@ app.Run();
 static Rgb BiomeColor(Biome biome)
 {
     var (r, g, b) = WorldGenerator.Biomes.BiomeRules.Color(biome);
+    return new Rgb(r, g, b);
+}
+
+static Rgb AtlasColor(Biome biome)
+{
+    var (r, g, b) = WorldGenerator.Biomes.BiomeRules.AtlasColor(biome);
     return new Rgb(r, g, b);
 }
 

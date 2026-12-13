@@ -169,4 +169,33 @@ public sealed class BiomeRules
         [Biome.Mangrove] = (168, 70, 150),
         [Biome.Volcano] = (196, 30, 30),
     };
+
+    /// <summary>
+    /// The atlas color of a biome (section 13.3): a muted, earthy palette for a map to be read as a land, not to
+    /// count biomes on. Forests are dark greens from blue-green in the cold to yellow-green in the warm, open land
+    /// is straw and olive, dry land sand and ochre.
+    /// </summary>
+    public static (byte R, byte G, byte B) AtlasColor(Biome biome) =>
+        AtlasColors.TryGetValue(biome, out var color) ? color : ((byte)132, (byte)162, (byte)172);
+
+    private static readonly Dictionary<Biome, (byte R, byte G, byte B)> AtlasColors = new()
+    {
+        [Biome.IceAndSnow] = (238, 239, 234),
+        [Biome.Tundra] = (184, 182, 160),
+        [Biome.ColdSteppe] = (194, 186, 146),
+        [Biome.BorealForest] = (80, 102, 84),
+        [Biome.ColdDesert] = (202, 190, 164),
+        [Biome.TemperateGrassland] = (178, 182, 118),
+        [Biome.WoodlandAndShrubland] = (150, 152, 102),
+        [Biome.TemperateMixedForest] = (104, 126, 84),
+        [Biome.TemperateBroadleafForest] = (118, 142, 82),
+        [Biome.TemperateRainForest] = (76, 110, 90),
+        [Biome.HotDesert] = (228, 208, 162),
+        [Biome.ThornScrub] = (196, 172, 118),
+        [Biome.Savanna] = (204, 186, 114),
+        [Biome.TropicalDryForest] = (140, 144, 86),
+        [Biome.TropicalRainForest] = (66, 104, 66),
+        [Biome.Mangrove] = (100, 118, 98),
+        [Biome.Volcano] = (96, 80, 74),
+    };
 }
