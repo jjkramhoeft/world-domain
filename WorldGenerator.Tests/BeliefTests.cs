@@ -327,7 +327,7 @@ public class BeliefTests(SettledWorld shared)
             foreach (var household in kingdom.Households)
                 foreach (var person in household.Persons)
                 {
-                    if (person.Role != HouseholdRole.Servant && person.Age < workingAge) Assert.Equal(household.Belief, person.Belief);
+                    if (person.Role != HouseholdRole.Servant && person.HumanAge < workingAge) Assert.Equal(household.Belief, person.Belief);
                     if (person.Vocation.In(Vocation.Priest, Vocation.Seer)) Assert.NotNull(person.Belief);
                 }
         });

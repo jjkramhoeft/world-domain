@@ -38,8 +38,11 @@ public class Household
     /// <summary>The sex of the head of the household.</summary>
     public required Sex HeadSex { get; init; }
 
-    /// <summary>The age of the head of the household, in years at the start of play.</summary>
+    /// <summary>The age of the head of the household, in the years of its race at the start of play.</summary>
     public int HeadAge { get; init; }
+
+    /// <summary>The age of the head of the household in human years (society-generation.md section 7).</summary>
+    public int HeadHumanAge { get; init; }
 
     /// <summary>How many persons the family holds, the head included. At least 1.</summary>
     public int Family { get; init; }

@@ -118,6 +118,7 @@ public sealed class PersonRules
         return persons;
     }
 
+    /// <summary>A person as it is drawn. Its age is the drawn age: a human age (section 7).</summary>
     private sealed class Draft(HouseholdRole role, Sex sex, int age, Race race)
     {
         public HouseholdRole Role { get; } = role;
@@ -142,7 +143,7 @@ public sealed class PersonRules
             (rng.Next(), rng.Next(), rng.Next(), rng.Next(), rng.Next());
 
         var drafts = new List<Draft>();
-        var head = new Draft(HouseholdRole.Head, household.HeadSex, household.HeadAge, household.Race)
+        var head = new Draft(HouseholdRole.Head, household.HeadSex, household.HeadHumanAge, household.Race)
         {
             Vocation = HeadVocation(household, faction, place, uHeadVocation),
         };
@@ -256,6 +257,13 @@ public sealed class PersonRules
             surnames[slot] = d.Role == HouseholdRole.Servant ? KingdomNameRules.Surname(style, names) : household.Surname;
         }
 
+        // The age of each in the years of its race, from a stream of its own. That of the head
+        // is in the Stub of the household.
+        var ages = new int[drafts.Count];
+        for (var slot = 0; slot < drafts.Count; slot++)
+            ages[slot] = slot == 0 ? household.HeadAge
+                : AgeRules.AgeOf(_seed, kingdom, household.Slot, slot, drafts[slot].Race, drafts[slot].Age);
+
         // The looks and the stats, each from streams of their own: they read the persons without
         // them. A person is then made once more, complete, and never changed.
         var bare = Enumerable.Range(0, drafts.Count).Select(slot => Make(slot, null, null)).ToList();
@@ -273,7 +281,8 @@ public sealed class PersonRules
                 Surname = surnames[slot],
                 Race = d.Race,
                 Sex = d.Sex,
-                Age = d.Age,
+                Age = ages[slot],
+                HumanAge = d.Race.HumanAgeOf(ages[slot]),
                 Role = d.Role,
                 Vocation = d.Vocation,
                 Spouse = IdOf(d.Spouse),

@@ -450,7 +450,7 @@ public sealed class BeliefRules
 
                 BeliefId? belief;
                 if (person.Role == HouseholdRole.Servant) belief = Draw(beliefs, seats, own, allowNone: true);
-                else if (person.Role == HouseholdRole.Head || person.Age < _workingAge || keeps < _p.FamilyKeeps) belief = household.Belief;
+                else if (person.Role == HouseholdRole.Head || person.HumanAge < _workingAge || keeps < _p.FamilyKeeps) belief = household.Belief;
                 else belief = Draw(beliefs, seats, own, allowNone: true);
 
                 if (belief is null && person.Vocation.In(Vocation.Priest, Vocation.Seer))

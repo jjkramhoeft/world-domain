@@ -5,12 +5,14 @@ using WorldGenerator.Names;
 namespace StartDemo;
 
 /// <summary>What the player has chosen of itself, with every choice resolved: the first part of the creation.</summary>
+/// <param name="Age">The age in the years of its race.</param>
+/// <param name="HumanAge">The age in human years: the find, the looks and the stats read it.</param>
 public sealed record Player(
-    Race Race, Sex Sex, int Age, int GrownHeightCm, int GrownWeightKg, Reason Reason, WealthLevel Wealth,
+    Race Race, Sex Sex, int Age, int HumanAge, int GrownHeightCm, int GrownWeightKg, Reason Reason, WealthLevel Wealth,
     SkinColor? Skin, EyeColor? Eyes, HairColor? Hair, Hairstyle? Hairstyle, Outfit? Outfit, Color? MainColor, Color? AccentColor,
     IReadOnlyList<Accessory> Accessories, string GivenName, int Spent, int PresenceBonus)
 {
-    public LifeStage Stage => LifeStage.Of(Age);
+    public LifeStage Stage => LifeStage.Of(HumanAge);
 }
 
 /// <summary>What the player is to the head of its home household.</summary>
@@ -20,8 +22,10 @@ public enum Relation { Child, Sibling }
 /// A person the playthrough adds to the family of the player, beside the player: a parent the
 /// household does not hold. It is played data, and no person of the world.
 /// </summary>
+/// <param name="Age">The age in the years of its race.</param>
+/// <param name="HumanAge">The age in human years.</param>
 /// <param name="State">Where the person is at the start of play: dead or missing.</param>
-public sealed record AddedPerson(string GivenName, string Surname, Sex Sex, int Age, string Role, string State)
+public sealed record AddedPerson(string GivenName, string Surname, Sex Sex, int Age, int HumanAge, string Role, string State)
 {
     public string Name => GivenName + " " + Surname;
 }
@@ -111,18 +115,18 @@ public static class HomeFinder
         return new Found(best, next, agesFit, reasonFits);
     }
 
-    /// <summary>Whether the player can be a child or a sibling of the head, by the ages of section 7.</summary>
+    /// <summary>Whether the player can be a child or a sibling of the head, by the ages of section 7: in human years.</summary>
     private static bool AgesFit(Player player, Household household, Person head, Relation relation)
     {
-        var age = player.Age;
+        var age = player.HumanAge;
         if (relation == Relation.Sibling)
-            return age >= MinSiblingAge && Math.Abs(head.Age - age) <= SiblingAgeSpread;
+            return age >= MinSiblingAge && Math.Abs(head.HumanAge - age) <= SiblingAgeSpread;
 
-        if (head.Age - age < ParentAgeGap) return false;
+        if (head.HumanAge - age < ParentAgeGap) return false;
         var spouse = SpouseOf(household);
-        if (spouse is not null && spouse.Age - age < ParentAgeGap) return false;
+        if (spouse is not null && spouse.HumanAge - age < ParentAgeGap) return false;
         var mother = head.Sex == Sex.Female ? head : spouse?.Sex == Sex.Female ? spouse : null;
-        return mother is null || mother.Age - age <= MotherAgeSpan;
+        return mother is null || mother.HumanAge - age <= MotherAgeSpan;
     }
 
     /// <summary>
@@ -202,18 +206,20 @@ public static class HomeFinder
         if (sex == Sex.Female)
         {
             // A mother: 16 to 45 years older than the player, and from 10 years younger to 3 years older than her husband.
-            (lo, hi) = (player.Age + ParentAgeGap, Math.Min(MaxAge, player.Age + MotherAgeSpan));
-            var (near, far) = (Math.Max(lo, head.Age - HusbandOlder), Math.Min(hi, head.Age + HusbandYounger));
+            (lo, hi) = (player.HumanAge + ParentAgeGap, Math.Min(MaxAge, player.HumanAge + MotherAgeSpan));
+            var (near, far) = (Math.Max(lo, head.HumanAge - HusbandOlder), Math.Min(hi, head.HumanAge + HusbandYounger));
             if (near <= far) (lo, hi) = (near, far);
         }
         else
         {
-            (lo, hi) = (Math.Max(player.Age + ParentAgeGap, head.Age - HusbandYounger), Math.Min(MaxAge, head.Age + HusbandOlder));
+            (lo, hi) = (Math.Max(player.HumanAge + ParentAgeGap, head.HumanAge - HusbandYounger), Math.Min(MaxAge, head.HumanAge + HusbandOlder));
             if (lo > hi) hi = lo;
         }
-        var age = Hashing.Between(lo, hi, rng.Next());
+        // The ages are drawn in human years, and the age of the race is made from it, as section 7 does.
+        var drawn = Hashing.Between(lo, hi, rng.Next());
         var name = NameGenerator.Default.Generate(player.Race.NameStyle, sex == Sex.Male ? NameKind.Male : NameKind.Female, rng);
-        return new AddedPerson(name, home.Household.Surname, sex, age, sex == Sex.Male ? "Father" : "Mother",
+        var age = WorldGenerator.People.AgeRules.AgeOf(player.Race, drawn, rng.Next());
+        return new AddedPerson(name, home.Household.Surname, sex, age, player.Race.HumanAgeOf(age), sex == Sex.Male ? "Father" : "Mother",
             player.Reason.Id == "missingKin" ? "missing" : "dead");
     }
 }

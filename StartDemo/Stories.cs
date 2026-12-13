@@ -137,7 +137,7 @@ public static class Stories
                 knows.Add(surname);
                 var match = kingdom.Households.Where(h => h.Id != household.Id && h.Race == household.Race && h.Surname != household.Surname)
                     .Select(h => (Household: h, Person: HomeFinder.FamilyOf(h).FirstOrDefault(p =>
-                        p.Sex != player.Sex && p.Spouse is null && p.Age >= HomeFinder.ParentAgeGap && Math.Abs(p.Age - player.Age) <= 10)))
+                        p.Sex != player.Sex && p.Spouse is null && p.HumanAge >= HomeFinder.ParentAgeGap && Math.Abs(p.HumanAge - player.HumanAge) <= 10)))
                     .Where(x => x.Person is not null)
                     .OrderBy(x => x.Household.Settlement == settlement.Id ? 0 : 1).ThenByDescending(x => x.Household.Wealth.Value).ThenBy(x => x.Household.Slot)
                     .FirstOrDefault();

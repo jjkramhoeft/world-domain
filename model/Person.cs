@@ -23,8 +23,15 @@ public class Person
 
     public required Sex Sex { get; init; }
 
-    /// <summary>The age in years at the start of play.</summary>
+    /// <summary>The age in the years of its race, at the start of play.</summary>
     public int Age { get; init; }
+
+    /// <summary>
+    /// The age in human years: how old a human is who is as far into its life. It is
+    /// <see cref="Race.HumanAgeOf"/> of the age, and the age itself for a person of a human race.
+    /// The looks, the stats and the pictures of the person read it (society-generation.md section 7).
+    /// </summary>
+    public int HumanAge { get; init; }
 
     /// <summary>The position of the person in the household.</summary>
     public required HouseholdRole Role { get; init; }

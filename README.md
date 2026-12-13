@@ -435,7 +435,7 @@ rules are in [docs/society-generation.md](docs/society-generation.md).
 
 A people that can live in the world: the 28 values of `Race`. Seven are human peoples; there is no plain human race. A
 race has a frequency in each biome, sometimes a height it lives above or below, a leaning to each type of faction, the
-races it appreciates and hates, a name style and its colors. It has a height and a build, and it leans some of the
+races it appreciates and hates, a name style and its colors. It has a height and a build, a grown age and a lifespan, and it leans some of the
 abilities, the facets and the convictions of its persons. The human races differ in body and in convictions only: a
 human race leans no ability and no facet.
 
@@ -537,8 +537,11 @@ stage on.
 #### Person
 
 A person of a household: its head, a husband or a wife, children, parents and siblings of the head, and the servants. A
-person has a given name and a surname, a race, a sex, an age at the start of play, a position in the household, and
+person has a given name and a surname, a race, a sex, an Age and a Human Age at the start of play, a position in the household, and
 often a vocation: a child below the working age (14 by default) has none, and neither has a person no vocation fits.
+The Age is in the years of its race. The Human Age is how old a human is who is as far into its life: it is calculated
+from the race and the Age, and is the Age itself for a person of a human race. The looks, the stats and the pictures of
+a person follow its Human Age.
 The family is of the race of the household; a servant can be of another race and has a surname of its own. A person
 has looks and stats.
 

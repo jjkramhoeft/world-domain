@@ -140,9 +140,9 @@
         <section>
           <h2>Who</h2>
           <dl>
-            ${row('Age', `${p.Age} <small>${esc(p.LifeStage.Name.toLowerCase())}</small>`)}
+            ${row('Age', `${p.Age} <small>${p.HumanAge !== p.Age ? `as a human ${p.HumanAge} · ` : ''}${esc(p.LifeStage.Name.toLowerCase())}</small>`)}
             ${row('Sex', esc(p.Sex))}
-            ${row('Race', esc(p.Race.Name))}
+            ${row('Race', esc(p.Race.Name) + (p.Race.Human ? '' : ` <small>grown at ${p.Race.GrownAge}, lives to about ${p.Race.Lifespan}</small>`))}
             ${row('Vocation', p.Vocation ? described(p.Vocation.Name, `${p.Vocation.Sector}. ${p.Vocation.Description}`) : 'none')}
             ${row('Belief', p.Belief ? `<span class="swatch" style="background:${esc(p.Belief.Color)}"></span> ${esc(p.Belief.Name)}` : 'none')}
             ${p.HeightCm != null ? row('Height', `${p.HeightCm} cm`) + row('Weight', `${p.WeightKg} kg`) : ''}

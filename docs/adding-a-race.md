@@ -42,6 +42,8 @@ A race is twenty-one things, the arguments of its value:
 | `hairColors` | Optional. The same for the hair before it greys: values of `HairColor`. A race without hair has none. |
 | `heightCm` | Optional. The height of a grown man of the race, in cm. Not set, it is 172. |
 | `build` | Optional. The weight of a grown person in kg per square metre of its height: 20 slight, 23 middling, 27 stout. Not set, it is 23. |
+| `grownAge` | Optional. The age at which a person of the race is fully grown, in its own years: what 18 is to a human. Not set, it is 18. A race with `human: true` cannot set it. |
+| `lifespan` | Optional. The age a person of the race lives to, in its own years: what 60 is to a human. Not set, it is 60. It is above the grown age. A race with `human: true` cannot set it. |
 | `abilities` | Optional. How the race leans the abilities of its persons, −3 to 3 for the abilities it names. A human race names none. |
 | `facets` | Optional. How the race leans the facets of its persons, −20 to 20 for the facets it names. A human race names none. |
 | `convictions` | Optional. How the race leans the convictions of its persons, −20 to 20 for the convictions it names. |
@@ -260,6 +262,7 @@ A world is generated with a new race once the race has two things:
        eyeColors: [EyeColor.Grey],
        hairColors: [HairColor.SilverWhite],
        heightCm: 178, build: 21,
+       grownAge: 60, lifespan: 400,
        abilities: new Dictionary<Ability, int> { [Ability.Magic] = 2, [Ability.Might] = -1 },
        facets: new Dictionary<Facet, int> { [Facet.Curiosity] = 10 },
        convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 15 },
@@ -320,7 +323,7 @@ Do step 2 first and look at the numbers. Then change these together:
 | [society-generation.md](society-generation.md) section 2 | Update the count in the parameter table ("28") and the list of names below it. |
 | [society-generation.md](society-generation.md) section 5.3 | Add the row of the race to the table of lexicons, and update the count of 28. |
 | [society-generation.md](society-generation.md) sections 9.2 and 9.6 | Add the row of the race to the table of colors and to the table of what each race wears, and update the counts of the lists that grew. |
-| [society-generation.md](society-generation.md) Appendix A | Add the row to the table. Update the height modifier table and the note below it ("The other 23 races have none"). Add the row to the table of leanings and to the table of appreciated and hated races, and the name to the rows of the races that list it. Add the row to the table of favourite colors and to the table of heights, builds and leanings, and the name to its row in the table of name styles. Update the counts of the name styles in section 2. |
+| [society-generation.md](society-generation.md) Appendix A | Add the row to the table. Update the height modifier table and the note below it ("The other 23 races have none"). Add the row to the table of leanings and to the table of appreciated and hated races, and the name to the rows of the races that list it. Add the row to the table of favourite colors, to the table of grown ages and lifespans where it is not 18 and 60 (and the count in section 2), and to the table of heights, builds and leanings, and the name to its row in the table of name styles. Update the counts of the name styles in section 2. |
 | [races-basis.md](races-basis.md) | Add the entry of the race, its row in the list and in the habitat table, and the counts at the top. |
 | [README.md](../README.md), Race | Update the count ("the 28 values of `Race`") and the number of human peoples. |
 | [map-generation-research.md](map-generation-research.md) section 10.7 | Update the count of 28 and say where the weights of the new race come from. |

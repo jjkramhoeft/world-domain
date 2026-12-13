@@ -15,7 +15,10 @@ public sealed class Choices
 {
     public string? Race { get; set; }
     public string? Sex { get; set; }
+    /// <summary>The age in human years: it says the life stage. The buttons of the stages send it.</summary>
     public int? Age { get; set; }
+    /// <summary>The age in the years of the race, from the slider. It holds while it is an age of the race in the life stage.</summary>
+    public int? RaceAge { get; set; }
     public int? WeightKg { get; set; }
     public int? HeightCm { get; set; }
     public string? Reason { get; set; }
@@ -173,6 +176,15 @@ public sealed class StartHost
             var race = Pick(c.Race, Race.All.Where(r => _unlocked.Races.Contains(r.Id)));
             var sex = Pick(c.Sex, Sex.All);
             var age = c.Age is { } a ? Math.Clamp(a, Costs.Ages[0].Stage.FirstAge, Costs.Ages[^1].Stage.LastAge) : (int?)null;
+            // The age in the years of the race: the one of the slider while it is in the life
+            // stage, the middle of the stage otherwise. The human age then follows from it.
+            int? raceAge = null;
+            if (race is not null && age is { } human)
+            {
+                var (first, last) = StageAges(race, LifeStage.Of(human));
+                raceAge = c.RaceAge is { } picked && picked >= first && picked <= last ? picked : (first + last) / 2;
+                age = race.HumanAgeOf(raceAge.Value);
+            }
             var reason = _unlocked.Reasons.Contains(c.Reason ?? "") ? Reason.FromId(c.Reason) : null;
             var costs = new List<(string What, int Points)>();
             if (race is not null) costs.Add(($"Race: {race.Name} ({Costs.GroupOf(race).ToLowerInvariant()})", Costs.Of(race)));
@@ -271,7 +283,7 @@ public sealed class StartHost
                 };
 
                 if (reason is not null)
-                    player = new Player(race, sex, now, height, weight, reason, wealth!, skin, eyes, hair, hairstyle, outfit, main, accent, worn, given,
+                    player = new Player(race, sex, raceAge ?? now, now, height, weight, reason, wealth!, skin, eyes, hair, hairstyle, outfit, main, accent, worn, given,
                         costs.Sum(x => x.Points), presence);
             }
 
@@ -282,13 +294,23 @@ public sealed class StartHost
             if (!same) (_player, _job, _sheet, _map) = (player, null, new(), null);
             return new
             {
-                Race = race?.Id, Sex = sex?.Id, Age = age, Stage = age is { } y ? LifeStage.Of(y).Id : null, Reason = reason?.Id,
+                Race = race?.Id, Sex = sex?.Id, Age = raceAge ?? age, HumanAge = age,
+                // The ages of each life stage in the years of the race, once a race is picked.
+                StageAges = race is null ? null : Costs.Ages.Select(x => new { x.Stage.Id, First = StageAges(race, x.Stage).First, Last = StageAges(race, x.Stage).Last }),
+                Stage = age is { } y ? LifeStage.Of(y).Id : null, Reason = reason?.Id,
                 Wealth = wealthView, Body = body, Looks = looks,
                 Costs = costs.Select(x => new { x.What, x.Points }), Spent = spent, Left = Costs.Points - spent,
                 Ready = player is not null && spent <= Costs.Points,
                 Missing = new[] { race is null ? "a race" : null, sex is null ? "a sex" : null, age is null ? "an age" : null, reason is null ? "a reason" : null }.Where(m => m is not null),
             };
         }
+    }
+
+    /// <summary>The first and the last age of a race in a life stage, in the years of the race.</summary>
+    private static (int First, int Last) StageAges(Race race, LifeStage stage)
+    {
+        var first = race.FirstAgeOf(stage.FirstAge);
+        return (first, Math.Max(first, race.LastAgeOf(stage.LastAge)));
     }
 
     private static int Rounded(double value) => (int)Math.Floor(value + 0.5);
@@ -483,7 +505,7 @@ public sealed class StartHost
             // A wonder in the county of the home moves an ability of the player as it does of the others who live there.
             var wonder = WorldGenerator.Stages.PeopleBuilder.WonderAbilitiesAt(_world.PlanOf(kingdom.Id), r.Home.Settlement.Hamlet);
             var drawn = _world.StatsRules.StatsOfOneMore(
-                household, Stories.FactionOf(kingdom, household.Faction), 0, player.Race, player.Sex, player.Age, vocation, wonder);
+                household, Stories.FactionOf(kingdom, household.Faction), 0, player.Race, player.Sex, player.HumanAge, vocation, wonder);
 
             var costs = new List<(string What, int Points)> { ("The choices before the find", player.Spent) };
             var abilities = Ability.All.Select(a =>
@@ -586,9 +608,9 @@ public sealed class StartHost
                 Player = new
                 {
                     Name = story.SurnameKnown ? $"{player.GivenName} {household.Surname}" : player.GivenName,
-                    Race = player.Race.Name, RaceSvg = IconSet.Svg(player.Race), Sex = player.Sex.Name, player.Age, Stage = player.Stage.Name,
-                    HeightCm = StatsRules.HeightAt(player.GrownHeightCm, player.Age),
-                    WeightKg = StatsRules.WeightAt(player.GrownWeightKg, player.GrownHeightCm, player.Age),
+                    Race = player.Race.Name, RaceSvg = IconSet.Svg(player.Race), Sex = player.Sex.Name, player.Age, player.HumanAge, Stage = player.Stage.Name,
+                    HeightCm = StatsRules.HeightAt(player.GrownHeightCm, player.HumanAge),
+                    WeightKg = StatsRules.WeightAt(player.GrownWeightKg, player.GrownHeightCm, player.HumanAge),
                     Vocation = vocation?.Name, VocationId = vocation?.Id, SecondVocation = picks.Second?.Name, SecondVocationId = picks.Second?.Id,
                     Wealth = wealth.Name, Reason = player.Reason.Name, ReasonText = player.Reason.Text,
                 },
@@ -612,8 +634,8 @@ public sealed class StartHost
                     FactionType = Stories.FactionOf(home.Kingdom, household.Faction)?.Type.Id,
                     Relation = home.Relation == Relation.Child ? "A new child of the head" : "A new sibling of the head",
                     KingdomRank = home.Rank + 1,
-                    Persons = household.Persons.Select(p => new { p.Name, p.Age, Sex = p.Sex.Name, Role = p.Role.Name, RoleId = p.Role.Id, Vocation = p.Vocation?.Name, VocationId = p.Vocation?.Id }),
-                    Added = r.Parent is { } parent ? new { parent.Name, parent.Age, Sex = parent.Sex.Name, parent.Role, parent.State } : null,
+                    Persons = household.Persons.Select(p => new { p.Name, p.Age, p.HumanAge, Sex = p.Sex.Name, Role = p.Role.Name, RoleId = p.Role.Id, Vocation = p.Vocation?.Name, VocationId = p.Vocation?.Id }),
+                    Added = r.Parent is { } parent ? new { parent.Name, parent.Age, parent.HumanAge, Sex = parent.Sex.Name, parent.Role, parent.State } : null,
                     Score = Describe(home),
                     Next = r.Next is { } next
                         ? new { Household = $"{next.Household.Surname}, {next.Household.Wealth.Name.ToLowerInvariant()}", Place = Stories.PlaceOf(next.Settlement, next.Kingdom), Score = Describe(next) }

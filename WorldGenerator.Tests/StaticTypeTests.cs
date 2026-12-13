@@ -51,6 +51,37 @@ public class StaticTypeTests
 
     /// <summary>The human races differ in body and in convictions only (society-generation.md section 10).</summary>
     [Fact]
+    public void A_human_race_has_one_age_and_every_race_ages_along_a_rising_line()
+    {
+        Assert.All(Race.All, race =>
+        {
+            Assert.True(race.GrownAge > 0 && race.Lifespan > race.GrownAge, race.Id);
+            // The grown age is the age of a human of 18, and the lifespan that of a human of 60.
+            Assert.Equal(race.GrownAge, race.AgeAt(Race.HumanGrownAge), 9);
+            Assert.Equal(race.Lifespan, race.AgeAt(Race.HumanLifespan), 9);
+            Assert.Equal(Race.HumanGrownAge, race.HumanAgeOf(race.GrownAge));
+            Assert.Equal(Race.HumanLifespan, race.HumanAgeOf(race.Lifespan));
+
+            var before = -1;
+            for (var human = 0; human <= 120; human++)
+            {
+                if (race.Human) Assert.Equal((human, human), (race.FirstAgeOf(human), race.LastAgeOf(human)));
+                // Every age of the race that is this human age says so, and the ages follow each other.
+                for (var age = race.FirstAgeOf(human); age <= race.LastAgeOf(human); age++)
+                {
+                    Assert.Equal(human, race.HumanAgeOf(age));
+                    Assert.Equal(before + 1, age);
+                    before = age;
+                }
+            }
+            // The human age never falls as a person ages.
+            for (var age = 1; age <= before; age++) Assert.True(race.HumanAgeOf(age) >= race.HumanAgeOf(age - 1), race.Id);
+        });
+        Assert.All(Race.All.Where(r => r.Human), race =>
+            Assert.Equal((Race.HumanGrownAge, Race.HumanLifespan), (race.GrownAge, race.Lifespan)));
+    }
+
+    [Fact]
     public void A_human_race_leans_no_ability_and_no_facet()
     {
         Assert.All(Race.All.Where(r => r.Human), race =>

@@ -710,7 +710,7 @@ $('inspect').addEventListener('toggle', ev => {
 }, true);
 
 function renderPerson(q, o) {
-  const summary = `<b>${esc(q.Name)}</b> <span data-tip="${q.Age} years old">${q.Age}</span> ` +
+  const summary = `<b>${esc(q.Name)}</b> <span data-tip="${q.Age} years old${q.HumanAge !== q.Age ? `, as a human of ${q.HumanAge}` : ''}">${q.Age}</span> ` +
     named('HouseholdRoles', q.Role, `${q.Role.Name} of the household\n${q.Role.Description}`) +
     (q.Vocation ? named('Vocations', q.Vocation, `${q.Vocation.Name}, a vocation of ${q.Vocation.Sector.Name.toLowerCase()}\n${q.Vocation.Description}`) : '') +
     (q.Race.Id !== o.Race.Id ? raceIcon(q.Race) : '') +

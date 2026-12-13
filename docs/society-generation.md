@@ -172,6 +172,10 @@ expected to change late in phase 2, and a race is added or changed by editing th
   weight of a grown person in kg per square metre of its height. The height and the weight
   of a person are drawn around them (section 10). A race that names neither has 172 cm
   and 23.
+- A **grown age** and a **lifespan**, in the years of the race: the age at which a person
+  of the race is fully grown, which is what 18 is to a human, and the age it lives to,
+  which is what 60 is to a human. The age of a person is made from them (section 7). A
+  race that names neither has 18 and 60, and a human race cannot name another.
 - Its **leanings in the stats** of its persons (section 10): −3 to 3 for the abilities it
   names, −20 to 20 for the facets it names and −20 to 20 for the convictions it names. A
   human race names no ability and no facet. A race that names none leans nothing.
@@ -191,6 +195,7 @@ expected to change late in phase 2, and a race is added or changed by editing th
 | Human | The first seven races (Appendix A) |
 | Name styles | Common for 14 races, Exotic for 8, Dark for 6 (Appendix A) |
 | Height modifiers | Elves, Dwarves, Hearthbloods, Widegaze and Shoalfolk (Appendix A) |
+| Grown ages and lifespans | 18 and 60 for the human races, the Widegaze and the Shoalfolk; one row for each of the other 19 races (Appendix A) |
 | Leanings to the types of faction | One row per race (Appendix A) |
 | Appreciated and hated races | Two lists per race (Appendix A) |
 | Favourite colors | Three or four per race (Appendix A) |
@@ -225,8 +230,9 @@ Open:
   (collected in races-basis.md, "What the entries ask for that a race cannot say yet").
 - A presence per race, so that a race clusters in some kingdoms. A kingdom holds seven races
   (section 3.3), but the turns spread a minority race evenly over the world.
-- Lifespan and fertility per race. A race has a height and a build since 2026-12-10
-  (section 10).
+- Fertility per race. A race has a height and a build since 2026-12-10 (section 10), and
+  a grown age and a lifespan since 2026-12-13 (section 7): an Elf family is as large as a
+  human one.
 - The factors per vocation, the switch for the division of work by sex and whether the
   race keeps slaves. They are decided in section 8 and are not in the reference data yet.
 
@@ -1746,6 +1752,9 @@ kin     = Child      if the head age of the first household − 18 ≥ the lowes
                      head age = the head age of the first household + even in [−10, 10], within the head age range
 ```
 
+Every head age of this section is a human age: the head age range, and the head age of
+the first household, which is its head human age.
+
 - The first household of the house that rules the kingdom takes the surname of the ruling
   house (section 4.10): the one that can stand in the name of the kingdom. The first
   household of any other house draws a surname as below.
@@ -1776,7 +1785,8 @@ servants = even in the range of its wealth, and no more than the place has left
            a household of a faction of the type Race takes servants of its own race only
 head sex = a man with the male head chance        in a family of two or more
            a man or a woman with even chance      a person who is alone in its family
-head age = even in the head age range             # the range never starts below 16
+head age = even in the head age range             # the range never starts below 16. A human age:
+                                                  # the two ages of the head follow from it (section 7, "The two ages")
 surname  = from the surname model of the name style of the race of the family (section 7)
            one of more than 12 characters, or one that an earlier household of the kingdom has, is drawn again
            from the same stream, 10 times at most: the last one is kept
@@ -1792,7 +1802,7 @@ surname  = from the surname model of the name style of the race of the family (s
 | Race | The race of the family |
 | Wealth | Destitute, Poor, Common, Comfortable or Rich |
 | Surname | The surname of the family. A house shares it |
-| Head sex, head age | The sex and the age of the head. They are in the Stub so that the kin of a house is consistent before the persons are made |
+| Head sex, head age, head human age | The sex and the two ages of the head (section 7, "The two ages"). They are in the Stub so that the kin of a house is consistent before the persons are made |
 | Family | How many persons the family holds, the head included |
 | Servants | How many servants it holds, per race |
 | Kin | For a branch of a house: the identity of the first household, and Child or Sibling |
@@ -1917,10 +1927,15 @@ ages and their vocations) and 0x4e02 (the name of a person), keyed as in section
 `key(0x4e01, household slot, 0)` gives the stream of a household and
 `key(0x4e02, household slot, person slot)` the stream of the name of one person. So a
 household is drawn from a stream of its own, and no household depends on another. The
-looks of the persons take the purposes 0x4e03 and 0x4e04 (section 9.7), and their stats
-0x4e05 to 0x4e09 (section 10).
+looks of the persons take the purposes 0x4e03 and 0x4e04 (section 9.7), their stats
+0x4e05 to 0x4e09 (section 10), and the age of a person in the years of its race 0x4e0a
+("The two ages" below).
 
-**The head** has slot 0. Its sex and its age are those of the Stub of the household.
+Every age of the table above and of the rules below is a human age: the generator draws
+the ages of every race in human years. "The two ages" says what a person keeps of it.
+
+**The head** has slot 0. Its sex and its two ages are those of the Stub of the household:
+the family is drawn around its human age.
 
 **The husband or the wife of the head.**
 
@@ -1999,6 +2014,42 @@ a servant:                       the servant vocation, if it is on
 - A village is of the tier Countryside, so it holds the vocations of that tier only: no
   beggar, shopkeeper or soldier, whose lowest tier is the town.
 
+**The two ages.** A person has an age in the years of its race, and a human age: how old
+a human is who is as far into its life. A race has a grown age `g` and a lifespan `L`
+(section 2, Appendix A). They make a line with one bend from a human age `h` to the age of
+the race, which goes on past the lifespan:
+
+```
+a(h) = h · g / 18                        for h ≤ 18
+       g + (h − 18) · (L − g) / 42       for h > 18
+
+human age of an age = the whole number h with a(h) ≤ age < a(h + 1)
+```
+
+The age of a person is made from the age that was drawn for it, `d`, which is a human
+age. This holds for the head of a household in its Stub too (section 6):
+
+```
+ages      = the whole numbers from ceil(a(d)) to ceil(a(d + 1)) − 1
+age       = one of them, evenly, by u = toUnit(key(0x4e0a, household slot, person slot))
+            floor(a(d))                  where there is none: the race has no age that is this human age
+human age = the human age of the age
+```
+
+- A human race has 18 and 60, so the age, the human age and the drawn age of its persons
+  are the same number.
+- A race that ages slower than a human has several ages for one human age: an Elf of the
+  human age 30 is 215 to 225. Its human age is the drawn age.
+- Five races age faster than a human in some part of their life and have no age for some
+  human ages: the Orcs, the Hearthbloods, the Flinchless, the Bitterbloods and the
+  Swiftborn. The human age of such a person can be below the drawn age: by one or two
+  years, and by up to three for a Swiftborn child, who has seven years for the eighteen of
+  a human. The limits of this section hold on the drawn age, so such a person can hold a
+  vocation at a human age of 12, and be a parent at a human age 13 above that of its child.
+- A parent is older than its child in both ages: the line only rises.
+- The looks (section 9), the stats (section 10), the belief (section 11.6) and the
+  pictures of a person read its human age. Its age is what a player is shown.
+
 **The name.** The name of a person is not authored. It comes from the name generator, so a
 person has a name already as a Stub. The generator is a character-level Markov chain with
 nine pregenerated models: a male, a female and a surname model for each of the three name
@@ -2021,7 +2072,7 @@ surname    = the surname of the household                      a person of the f
 | Slot | The slot in the household: 0 the head, then the family in the order drawn, then the servants |
 | Given name, surname | From the name generator |
 | Race | The race of the family, or the race of the servant |
-| Sex, age | The age is the age at the start of play |
+| Sex, age, human age | The age is the age at the start of play, in the years of the race. The human age follows from it ("The two ages") |
 | Role | Head, Spouse, Child, Parent, Sibling or Servant: the position in the household |
 | Vocation | Its vocation. None for a child, and where no vocation has a weight |
 | Spouse, father, mother | The identities of the husband or wife, the father and the mother, where they live in the household |
@@ -2075,9 +2126,11 @@ Open:
   list of roles (section 8).
 - The variant of a vocation, the by-work, the share by sex, the factors of the races and
   the Supernatural Field (section 8). A woman holds a vocation like a man today.
-- The ages of the races. Every race ages as the human races do, and no race has a lifespan
-  in the reference data. races-basis.md gives each race one: about 60
-  years for the Northmen, 500 to 600 for the Elves.
+- The oldest of a race. A person is up to 90 in human years, which is an Elf of 886
+  against a lifespan of 500 to 600: as a human of 90 against "about 60 years". The
+  Amberbloods live "about 110 years walking, then centuries standing", and nobody stands.
+- The grown ages of the races are judgement, but those of the Orcs and the Swiftborn,
+  which [races-basis.md](races-basis.md) names.
 - Family links between households. Only the heads of the households of a house are kin
   (section 6).
 - More name models. The seven human races share the common one, which is British.
@@ -2931,9 +2984,9 @@ Open:
 
 - **Children.** A child is drawn like an adult, and the ages of the default lists keep it
   from what an adult wears (section 9.3, "The young").
-- **The ages of the races.** Every race greys as the human races do (section 7), and is
-  dressed by the same ages. A Swiftborn of twenty-five is old and is given the toga at 16,
-  and an Elf shows no age.
+- **The ages of the races.** The ages of this section are human ages: a person greys and
+  is dressed by its human age (section 7, "The two ages"). So every race greys as the
+  human races do at the same point of its life, and an Elf shows its age as a human does.
 - **Kin in another household.** The head of a branch of a house is a child or a sibling of
   the head of the first household (section 6). It does not take its colors from there: a
   household is drawn on its own.
@@ -3011,8 +3064,9 @@ The abilities stand group by group in the list: the body, the mind, then the bea
 | Pleasures | Life is for enjoying |
 | Nature | The wild and its creatures come first |
 
-The life stages cover every age, youngest first. Their ages are those of the human races
-for every race, until the races have ages of their own (section 7, "Open"). The factor of
+The life stages cover every age, youngest first. Their ages are human ages: the life
+stage of a person is that of its human age (section 7, "The two ages"), and so is every
+age of this section. The factor of
 a stage says how much a person of that stage has of a grown ability of the group:
 
 | Life stage | Ages | Body | Mind | Bearing |
@@ -3254,11 +3308,10 @@ and older, the Widegaze an Insight of 10.5 and the Gnomes a Dexterity of 9.6.
 
 Open:
 
-- **The ages of the races** (section 7). An Orc is grown at twelve and a Swiftborn is dead
-  at thirty, and both pass the life stages as a Midlander does. A life stage holds its
-  ages, so that a race can get stages of its own. The descriptions of the life stages are
-  those of the human races too: an Elf of eighty is described as very old, where its
-  race shows no age after thirty.
+- **The life stages of the races.** A person passes the life stages by its human age
+  (section 7, "The two ages"), so an Orc is young at twelve. The stages themselves and
+  their descriptions are those of the human races: a very old Elf is described as a very
+  old human is, where its race shows no age after thirty.
 - **The skills.** What a person can do with its abilities, and how good it is at its
   vocation, waits for the role of a person in its vocation (section 8).
 - **Magic and the Supernatural field.** Magic is drawn like any ability. Section 8 has
@@ -3848,6 +3901,35 @@ Dwarves and Halflings the common ones, and that is kept.
 | | Hearthbloods, Widegaze, Brinefolk | Peoples of harsh land: the tundra, the cold steppe, the cold desert |
 | | Duskreaders | A people of the night |
 | | Bitterbloods | A people of poison |
+
+**Grown ages and lifespans.** The age at which a person of the race is fully grown and
+the age it lives to, in the years of the race (section 7, "The two ages"). The seven human
+races, the Widegaze and the Shoalfolk have 18 and 60. The lifespans are those of
+[races-basis.md](races-basis.md), and so are the grown ages of the Orcs and the Swiftborn.
+The other grown ages are judgement. The last two columns are the age of the race at a
+human age of 30 and of 70, rounded.
+
+| Race | Grown age | Lifespan | A human of 30 | A human of 70 |
+|---|---|---|---|---|
+| Elves | 80 | 550 | 214 | 662 |
+| Dwarves | 40 | 250 | 100 | 300 |
+| Halflings | 22 | 90 | 41 | 106 |
+| Gnomes | 35 | 200 | 82 | 239 |
+| Orcs | 12 | 45 | 21 | 53 |
+| Hoarkin | 20 | 100 | 43 | 119 |
+| Hearthbloods | 15 | 45 | 24 | 52 |
+| Amberbloods | 20 | 110 | 46 | 131 |
+| Brinefolk | 18 | 70 | 33 | 82 |
+| Duskreaders | 18 | 65 | 31 | 76 |
+| Noonfolk | 18 | 70 | 33 | 82 |
+| Boughwalkers | 18 | 65 | 31 | 76 |
+| Swiftborn | 7 | 30 | 14 | 35 |
+| Flinchless | 16 | 50 | 26 | 58 |
+| Lanternkin | 18 | 70 | 33 | 82 |
+| Stillfaces | 18 | 75 | 34 | 89 |
+| Twofold | 18 | 65 | 31 | 76 |
+| Bitterbloods | 18 | 55 | 29 | 64 |
+| Catfolk | 18 | 65 | 31 | 76 |
 
 **Heights, builds and leanings.** The height of a grown man in cm, the build in kg per
 square metre of the height, and how the race leans the abilities, the facets and the

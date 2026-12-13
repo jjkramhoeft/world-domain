@@ -269,11 +269,16 @@ function renderChoices() {
   html += `<h2>Sex <small>1 point</small></h2><div class="picks">` + ref.Sexes.map(s =>
     `<button class="pick" data-set="Sex" data-value="${s.Id}" aria-pressed="${s.Id === v.Sex}">${esc(s.Name)}</button>`).join("") + `</div>`;
 
+  // The ages of a life stage: in the years of the race once one is picked, in human years before.
+  const agesOf = a => v.StageAges?.find(x => x.Id === a.Id) ?? { First: a.FirstAge, Last: a.LastAge };
   html += `<h2>Age</h2><div class="picks">` + ref.Ages.map(a =>
-    `<button class="pick" data-age="${Math.round((a.FirstAge + a.LastAge) / 2)}" aria-pressed="${a.Id === v.Stage}">${esc(a.Name)} <small>${a.FirstAge} to ${a.LastAge} · ${a.Cost} point${a.Cost > 1 ? "s" : ""} · ${a.Vocations} vocations</small></button>`).join("") + `</div>
+    `<button class="pick" data-age="${Math.round((a.FirstAge + a.LastAge) / 2)}" aria-pressed="${a.Id === v.Stage}">${esc(a.Name)} <small>${agesOf(a).First} to ${agesOf(a).Last} · ${a.Cost} point${a.Cost > 1 ? "s" : ""} · ${a.Vocations} vocations</small></button>`).join("") + `</div>
     <p class="note" style="margin-top:8px">Your age decides how many vocations you get to choose from later: ${ref.Ages.map(a => `${a.Vocations} as ${a.Name.toLowerCase()}`).join(", ")}. ${ref.Ages.filter(a => a.HasVocation).map(a => a.Name).join(" and ").replace(/^(.)(.*)$/, (m, a, b) => a + b.toLowerCase())} characters start with a vocation at no cost, which you can change. A second vocation is open at any age.</p>`;
   const stage = ref.Ages.find(a => a.Id === v.Stage);
-  if (stage) html += slider("Age", "Age", v.Age, stage.FirstAge, stage.LastAge, "years") + `<p class="note">${esc(stage.Description)}</p>`;
+  if (stage) html += (v.StageAges
+      ? slider("Age", "RaceAge", v.Age, agesOf(stage).First, agesOf(stage).Last, "years")
+      : slider("Age", "Age", v.Age, stage.FirstAge, stage.LastAge, "years"))
+    + `<p class="note">${v.HumanAge !== v.Age ? `As a human of ${v.HumanAge}. ` : ""}${esc(stage.Description)}</p>`;
 
   if (v.Body) {
     const b = v.Body;

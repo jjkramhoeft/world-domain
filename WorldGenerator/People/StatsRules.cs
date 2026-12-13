@@ -82,7 +82,7 @@ public sealed class StatsRules
     /// <summary>The stats of the persons of one household, by slot.</summary>
     /// <param name="household">The household: the identity the draws are seeded from.</param>
     /// <param name="faction">The faction of the household: its type leans a conviction. Null for a household of no faction.</param>
-    /// <param name="persons">The persons of the household, by slot. Their race, sex, age, role and vocation are read.</param>
+    /// <param name="persons">The persons of the household, by slot. Their race, sex, human age, role and vocation are read.</param>
     /// <param name="wonder">What a wonder in the county of the household adds to the abilities of its persons, fully grown; null without one.</param>
     public IReadOnlyList<Stats> StatsOf(
         Household household, Faction? faction, IReadOnlyList<Person> persons, IReadOnlyDictionary<Ability, int>? wonder = null)
@@ -92,7 +92,7 @@ public sealed class StatsRules
         for (var slot = 0; slot < persons.Count; slot++)
         {
             var person = persons[slot];
-            stats[slot] = Draw(household, faction, shared, slot, person.Race, person.Sex, person.Age, person.Vocation,
+            stats[slot] = Draw(household, faction, shared, slot, person.Race, person.Sex, person.HumanAge, person.Vocation,
                 person.Role != HouseholdRole.Servant, wonder);
         }
         return stats;

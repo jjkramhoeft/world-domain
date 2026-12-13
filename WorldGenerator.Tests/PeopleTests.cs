@@ -14,12 +14,12 @@ public class PeopleTests(SettledWorld shared)
 
     /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
-    [InlineData(0, 0, "43AFA59383D64E2B26AAF494580686F886020EDC6E3EE855561812F50400F4DD")]
-    [InlineData(1, 0, "332DDC49ED5694D76CA2E0F96BC3EC80AC57F125D4DD5F3DEC39AFDEF3FF4FA6")]
-    [InlineData(-2, 3, "43604AC2CCCA0B2C501E98E89FED643D8AD042CB21B0E8D5ED3CF437EDCB4D65")]
+    [InlineData(0, 0, "AFDC318E85BBF5911FC0A4EBDFD2B1A08691A199CB3DCC8D4ABB446F2AA9148E")]
+    [InlineData(1, 0, "956775DF0D0AC915246AA16F4D1D223F98C2E1491A931365298EEB309950798A")]
+    [InlineData(-2, 3, "0E043DB6EDDA030C452ACEDA065ACA1D4E98E67BC29BF0CF60C4AE7A4CDDDE08")]
     // The wonder of (−1, 0) favours a race and moves an ability; the one of (0, 1) raises wealth.
-    [InlineData(-1, 0, "7E0C4315FF490CEF86FC45D4A3EC09020104630C60D020AC4628BC8C5148A7B5")]
-    [InlineData(0, 1, "19B4BECEB200E9D864B621E6646FA1FC6FAF282A588AC41A8E669E6C76EB779B")]
+    [InlineData(-1, 0, "D4578561E3265CE6CE47506C7197B918ADF53CA1C8799957CF8275784A55E6D0")]
+    [InlineData(0, 1, "F8B4EE22475A809731047B8FA5C31081C7E49DE19B73E6305EA7D469C3C55A46")]
     public void A_peopled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, PeopleDigest.Hash(SharedWorld, new KingdomId(i, j)));
@@ -65,6 +65,7 @@ public class PeopleTests(SettledWorld shared)
                 Assert.Same(HouseholdRole.Head, head.Role);
                 Assert.Same(household.HeadSex, head.Sex);
                 Assert.Equal(household.HeadAge, head.Age);
+                Assert.Equal(household.HeadHumanAge, head.HumanAge);
                 Assert.Single(household.Persons, p => p.Role == HouseholdRole.Head);
                 Assert.Equal(household.ServantCount, household.Persons.Count(p => p.Role == HouseholdRole.Servant));
 
@@ -72,7 +73,10 @@ public class PeopleTests(SettledWorld shared)
                 {
                     Assert.Equal(household.Id, person.Household);
                     Assert.False(string.IsNullOrWhiteSpace(person.GivenName));
-                    Assert.InRange(person.Age, 0, PersonRules.MaxAge);
+                    // The two ages: the human age follows from the age, and a human has one age.
+                    Assert.Equal(person.Race.HumanAgeOf(person.Age), person.HumanAge);
+                    if (person.Race.Human) Assert.Equal(person.Age, person.HumanAge);
+                    Assert.InRange(person.HumanAge, 0, PersonRules.MaxAge);
                     if (person.Role == HouseholdRole.Servant) continue;
                     // The family is of one race and bears the surname of the household.
                     Assert.Same(household.Race, person.Race);
@@ -102,12 +106,12 @@ public class PeopleTests(SettledWorld shared)
                     if (person.Father is { } father)
                     {
                         Assert.Same(Sex.Male, Of(father).Sex);
-                        Assert.True(Of(father).Age - person.Age >= PersonRules.ParentAgeGap);
+                        OlderByTheGap(Of(father), person);
                     }
                     if (person.Mother is { } mother)
                     {
                         Assert.Same(Sex.Female, Of(mother).Sex);
-                        Assert.True(Of(mother).Age - person.Age >= PersonRules.ParentAgeGap);
+                        OlderByTheGap(Of(mother), person);
                     }
                 }
             }));
@@ -137,6 +141,21 @@ public class PeopleTests(SettledWorld shared)
                 })));
     }
 
+    /// <summary>Whether a race ages faster than a human somewhere in its life: it has no age for some human ages.</summary>
+    private static bool SkipsHumanAges(Race race) =>
+        race.GrownAge < Race.HumanGrownAge || race.Lifespan - race.GrownAge < Race.HumanLifespan - Race.HumanGrownAge;
+
+    /// <summary>
+    /// A parent is older than its child, and by the gap in human years. The gap is drawn, and a
+    /// race that skips human ages can lose up to three years of it.
+    /// </summary>
+    private static void OlderByTheGap(Person parent, Person child)
+    {
+        Assert.True(parent.Age > child.Age);
+        var slack = SkipsHumanAges(parent.Race) ? 3 : 0;
+        Assert.True(parent.HumanAge - child.HumanAge >= PersonRules.ParentAgeGap - slack);
+    }
+
     [Fact]
     public void Every_person_has_stats_within_their_ranges()
     {
@@ -145,7 +164,7 @@ public class PeopleTests(SettledWorld shared)
             {
                 var stats = person.Stats;
                 Assert.NotNull(stats);
-                Assert.Same(LifeStage.Of(person.Age), stats.LifeStage);
+                Assert.Same(LifeStage.Of(person.HumanAge), stats.LifeStage);
                 foreach (var ability in Ability.All)
                 {
                     Assert.InRange(stats.Grown(ability), Ability.Lowest, Ability.Highest);
@@ -156,10 +175,10 @@ public class PeopleTests(SettledWorld shared)
                 Assert.All(Conviction.All, conviction => Assert.InRange(stats.Of(conviction), Conviction.Lowest, Conviction.Highest));
 
                 Assert.InRange(stats.GrownHeightCm, 60, 260);
-                Assert.Equal(StatsRules.HeightAt(stats.GrownHeightCm, person.Age), stats.HeightCm);
-                Assert.Equal(StatsRules.WeightAt(stats.GrownWeightKg, stats.GrownHeightCm, person.Age), stats.WeightKg);
+                Assert.Equal(StatsRules.HeightAt(stats.GrownHeightCm, person.HumanAge), stats.HeightCm);
+                Assert.Equal(StatsRules.WeightAt(stats.GrownWeightKg, stats.GrownHeightCm, person.HumanAge), stats.WeightKg);
                 Assert.True(stats.HeightCm <= stats.GrownHeightCm && stats.WeightKg <= stats.GrownWeightKg);
-                if (person.Age >= StatsRules.GrownAge)
+                if (person.HumanAge >= StatsRules.GrownAge)
                     Assert.Equal((stats.GrownHeightCm, stats.GrownWeightKg), (stats.HeightCm, stats.WeightKg));
             }));
     }
@@ -219,7 +238,10 @@ public class PeopleTests(SettledWorld shared)
             Assert.All(kingdom.Persons, person =>
             {
                 if (person.Role == HouseholdRole.Servant) Assert.Same(Vocation.FromId("servant"), person.Vocation);
-                else if (person.Role != HouseholdRole.Head && person.Age < workingAge) Assert.Null(person.Vocation);
+                // The working age is held on the age that was drawn. A race that skips human
+                // ages can have a human age up to three years below it.
+                else if (person.Role != HouseholdRole.Head && person.HumanAge < workingAge - (SkipsHumanAges(person.Race) ? 3 : 0))
+                    Assert.Null(person.Vocation);
             }));
     }
 

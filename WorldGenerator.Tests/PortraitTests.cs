@@ -22,8 +22,8 @@ public class PortraitTests(SettledWorld settled)
             var looks = person.Looks!;
             var prompt = PicturePrompt.Portrait(person);
             Assert.StartsWith(PicturePrompt.Style, prompt);
-            Assert.Contains($"{person.Age}-year-old", prompt);
-            Assert.Contains(LifeStage.Of(person.Age).Description, prompt);
+            Assert.Contains($"{person.HumanAge}-year-old", prompt);
+            Assert.Contains(LifeStage.Of(person.HumanAge).Description, prompt);
             Assert.Contains(person.Race.Description, prompt);
             foreach (var text in new[] { looks.SkinColor?.Description, looks.EyeColor?.Description, looks.HairColor?.Description, looks.Hairstyle?.Description })
                 if (text is not null) Assert.Contains(text, prompt);

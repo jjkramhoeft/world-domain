@@ -3,7 +3,7 @@ using model;
 namespace Portraits;
 
 /// <summary>
-/// The text a picture of a person is drawn from (society-generation.md section 9): the age and
+/// The text a picture of a person is drawn from (society-generation.md section 9): the human age and
 /// the sex of the person, the description of its life stage and of its race, and the description
 /// of each component of its looks, word for word, so that every picture of the person repeats
 /// them. The text knows no image model and no workflow: an <see cref="ImageWorkflow"/> says where
@@ -63,7 +63,7 @@ public static class PicturePrompt
     public static string FullBody(Person person)
     {
         var looks = person.Looks;
-        var who = $"{Pronoun(person)} is a {person.Age}-year-old {Noun(person)} of the {person.Race.Name}";
+        var who = $"{Pronoun(person)} is a {person.HumanAge}-year-old {Noun(person)} of the {person.Race.Name}";
         return Join([FullBodyFrame,
             person.Stats is { } stats ? $"{who}, {stats.HeightCm} cm tall and {stats.WeightKg} kg in weight" : who,
             person.Race.Description,
@@ -77,8 +77,8 @@ public static class PicturePrompt
     {
         var looks = person.Looks;
         var he = Pronoun(person);
-        yield return $"A {person.Age}-year-old {Noun(person)} of the {person.Race.Name}.";
-        yield return LifeStage.Of(person.Age).Description;
+        yield return $"A {person.HumanAge}-year-old {Noun(person)} of the {person.Race.Name}.";
+        yield return LifeStage.Of(person.HumanAge).Description;
         yield return person.Race.Description;
         if (looks?.SkinColor is { } skin) yield return $"{he} has {skin.Description}.";
         if (looks?.EyeColor is { } eyes) yield return $"{he} has {eyes.Description}.";
@@ -92,7 +92,7 @@ public static class PicturePrompt
     private static string Pronoun(Person person) => person.Sex == Sex.Male ? "He" : "She";
 
     private static string Noun(Person person) =>
-        person.Age < LifeStage.Young.FirstAge ? (person.Sex == Sex.Male ? "boy" : "girl") : (person.Sex == Sex.Male ? "man" : "woman");
+        person.HumanAge < LifeStage.Young.FirstAge ? (person.Sex == Sex.Male ? "boy" : "girl") : (person.Sex == Sex.Male ? "man" : "woman");
 
     /// <summary>The texts as one paragraph, each closed as a sentence.</summary>
     private static string Join(IEnumerable<string?> texts) => string.Join(" ", texts

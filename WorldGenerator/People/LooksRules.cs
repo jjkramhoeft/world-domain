@@ -11,7 +11,7 @@ namespace WorldGenerator.People;
 /// </summary>
 /// <param name="Race">The race of the person.</param>
 /// <param name="Sex">The sex of the person.</param>
-/// <param name="Age">The age of the person, in years.</param>
+/// <param name="Age">The age of the person in human years: the limits of a look are in human years.</param>
 /// <param name="Wealth">The wealth of the household of the person.</param>
 /// <param name="Married">Whether the husband or the wife of the person lives in the household.</param>
 /// <param name="Vocation">The vocation of the person. Null without one.</param>
@@ -19,7 +19,7 @@ public readonly record struct Wearer(Race Race, Sex Sex, int Age, WealthLevel We
 {
     /// <summary>The wearer a person of a household is.</summary>
     public static Wearer Of(Person person, Household household) =>
-        new(person.Race, person.Sex, person.Age, household.Wealth, person.Spouse != null, person.Vocation);
+        new(person.Race, person.Sex, person.HumanAge, household.Wealth, person.Spouse != null, person.Vocation);
 }
 
 /// <summary>
@@ -238,7 +238,7 @@ public sealed class LooksRules
             {
                 SkinColor = coloring.Skin,
                 EyeColor = coloring.Eyes,
-                HairColor = HairColorAt(coloring.Hair, person.Age, Hashing.Between(GreyingFrom, GreyingTo, u[3])),
+                HairColor = HairColorAt(coloring.Hair, person.HumanAge, Hashing.Between(GreyingFrom, GreyingTo, u[3])),
                 NaturalHairColor = coloring.Hair,
                 Hairstyle = hairstyle,
                 Outfit = outfit,

@@ -36,7 +36,7 @@ Every entry has the same parts.
 
 | Part | What it holds |
 |---|---|
-| Fact table | The basis or origin, the looks in one line, the lifespan. A new race also has its two anchor traits: one **visible marker** and one **hidden trait** |
+| Fact table | The basis or origin, the looks in one line, the lifespan and, where it is not eighteen, the age at which the race is grown (the two are `Lifespan` and `GrownAge` of `Race`: change them together). A new race also has its two anchor traits: one **visible marker** and one **hidden trait** |
 | Appearance | What a portrait must show |
 | History and lore | Where the race comes from and what it tells about itself |
 | Way of life | Housing, food, family, law and custom. For a new race: how the hidden trait shapes them |
@@ -625,7 +625,7 @@ of the earlier default list. The lore is written for this world.
 | **Group** | Classic |
 | **Origin** | A first people of the Dawn |
 | **Looks** | Tall and slender, ears drawn to a point, ageless faces |
-| **Lifespan** | 500 to 600 years, with one or two children in a life |
+| **Lifespan** | 500 to 600 years, with one or two children in a life. Grown at eighty |
 
 **Appearance.** A head taller than most humans and lighter in build, with long hands
 and a way of standing entirely still. The ears rise to a point. The face is fine-boned
@@ -700,7 +700,7 @@ that trades and teaches. A Closed house that admits no one. An embassy in a huma
 | **Group** | Classic |
 | **Origin** | A first people of the Dawn |
 | **Looks** | Short, very broad, bearded |
-| **Lifespan** | About 250 years |
+| **Lifespan** | About 250 years. Grown at forty |
 
 **Appearance.** Four to four and a half feet tall and nearly as broad, with thick
 wrists, big hands and a heavy brow. The skin is ruddy or brown and seamed like worked
@@ -768,7 +768,7 @@ mine. The keepers of the book of grudges.
 | **Group** | Classic. The Hobbits that were asked for |
 | **Origin** | Divergent evolution: small cousins of the humans |
 | **Looks** | The height of a human child, round-faced, curly-haired |
-| **Lifespan** | About 90 years |
+| **Lifespan** | About 90 years. Grown at twenty-two |
 
 **Appearance.** Three to three and a half feet tall, built like small adults, not like
 children: sturdy, round in the face and inclined to be stout. The hair is thick and
@@ -841,7 +841,7 @@ road. A village watch. A yearly fair.
 | **Group** | Classic |
 | **Origin** | Divergent evolution: kin of the Dwarves who stayed in the foothills |
 | **Looks** | Three feet tall, slight, large-eyed, long-nosed |
-| **Lifespan** | About 200 years |
+| **Lifespan** | About 200 years. Grown at thirty-five |
 
 **Appearance.** About three feet tall and lightly built, with a large head, a long
 nose, big ears and very large eyes of a clear grey or brown. Hair goes white early and
@@ -1005,7 +1005,7 @@ with light make-up, and a Catfolk with ears, a tail and a pair of lenses added.
 | **Origin** | Divergent evolution |
 | **Visible marker** | Blue-grey lips, nails and eyelids. No mist on the breath |
 | **Hidden trait** | A cold body. The blood does not freeze, and the body does not try to keep warm |
-| **Lifespan** | About 100 years |
+| **Lifespan** | About 100 years. Grown at twenty |
 
 **Appearance.** Stocky and short-limbed, with skin as pale as skimmed milk that shades
 to blue-grey at the lips, the nails, the eyelids and the tips of the ears. Hair is
@@ -1078,7 +1078,7 @@ partnership with a port. A stranded glacier band.
 | **Origin** | Magical shaping, in the Ashen Years |
 | **Visible marker** | Flushed copper skin that steams in cold air |
 | **Hidden trait** | Blood at fever heat. They cannot freeze. They need twice the food of a human, and starve in days |
-| **Lifespan** | About 45 years |
+| **Lifespan** | About 45 years. Grown at fifteen |
 
 **Appearance.** Broad, deep-chested and well fleshed, with skin of a flushed copper
 red, like someone just in from a hard run. Hair is black or dark red and cropped
@@ -1222,7 +1222,7 @@ star watchers.
 | **Origin** | Magical shaping: a compact with the old forest |
 | **Visible marker** | Amber-gold eyes, and freckles like drops of resin |
 | **Hidden trait** | Blood that sets hard in air. A wound seals at once. In old age the whole body stiffens, roots and becomes a tree |
-| **Lifespan** | About 110 years walking, then centuries standing |
+| **Lifespan** | About 110 years walking, then centuries standing. Grown at twenty |
 
 **Appearance.** Sturdy and broad-handed, with brown-gold skin scattered with freckles
 the color of clear resin. The eyes are amber and catch the light like a bead held to
@@ -1666,13 +1666,13 @@ smugglers. A pearl cooperative that sells to one merchant house.
 | **Origin** | Artificial creation, in an Old Realm |
 | **Visible marker** | Hair banded in rings of dark and pale, one pair for each year of life |
 | **Hidden trait** | They live fast. The heart beats twice as quickly as a human's, the skin is hot, they sleep three hours and eat for two. They are adult at seven and dead at thirty |
-| **Lifespan** | About 30 years |
+| **Lifespan** | About 30 years. Grown at seven |
 
 **Appearance.** Small, wiry and quick, with warm olive or brown skin that is hot to the
 touch, and a pulse that can be seen in the throat. The eyes are bright and never
 still. The hair grows a hand's width in a year, dark in summer and pale in winter, so
 that it is ringed like a cut tree and an age can be counted off a braid. It is worn
-long for that reason. A Swiftborn of ten is a grown adult. One of twenty-five has the
+long for that reason. A Swiftborn of ten is a grown adult. One of thirty-five has the
 lined face and white brows of a human of seventy.
 
 **History and lore.** Late in the age of the Old Realms a plague emptied a warm and
@@ -1743,7 +1743,7 @@ trust held for a town by an Elf or a Gnome.
 | **Origin** | Artificial creation, in an Old Realm |
 | **Visible marker** | Pale silver eyes, and a lattice of fine white scars |
 | **Hidden trait** | They feel no physical pain. Touch, heat and cold they feel faintly, and hurt not at all |
-| **Lifespan** | About 50 years |
+| **Lifespan** | About 50 years. Grown at sixteen |
 
 **Appearance.** Tall, strong and upright. They were bred from prisoners of many
 peoples, so skin and hair are of every kind. The eyes are always the same, a pale

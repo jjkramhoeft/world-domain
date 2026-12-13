@@ -280,7 +280,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.FairNeutral, SkinColor.VeryFairCool, SkinColor.MediumBrownNeutral, SkinColor.DarkBrownWarm],
         eyeColors: [EyeColor.Green, EyeColor.Gold, EyeColor.Grey],
         hairColors: [HairColor.DarkBrown, HairColor.Chestnut, HairColor.SilverWhite, HairColor.Black],
-        heightCm: 195, build: 20.5,
+        heightCm: 195, build: 20.5, grownAge: 80, lifespan: 550,
         abilities: new Dictionary<Ability, int> { [Ability.Attunement] = 2, [Ability.Dexterity] = 1, [Ability.Wits] = 1, [Ability.Beauty] = 1, [Ability.Might] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Temper] = -15, [Facet.Seriousness] = 10, [Facet.Honesty] = 10, [Facet.Boldness] = -10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Nature] = 20, [Conviction.Tradition] = 20, [Conviction.Law] = 10, [Conviction.Wealth] = -10 },
@@ -320,7 +320,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.SeamedRuddy, SkinColor.SeamedBrown],
         eyeColors: [EyeColor.EarthBrown, EyeColor.ClearBrown, EyeColor.Grey],
         hairColors: [HairColor.DarkBrown, HairColor.Black, HairColor.Auburn, HairColor.CopperRed, HairColor.Chestnut],
-        heightCm: 130, build: 38,
+        heightCm: 130, build: 38, grownAge: 40, lifespan: 250,
         abilities: new Dictionary<Ability, int> { [Ability.Endurance] = 2, [Ability.Might] = 1, [Ability.Dexterity] = 1, [Ability.Agility] = -2 },
         facets: new Dictionary<Facet, int> { [Facet.Discipline] = 15, [Facet.Honesty] = 15, [Facet.Greed] = 10, [Facet.Seriousness] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Law] = 20, [Conviction.Wealth] = 15, [Conviction.Family] = 15, [Conviction.Tradition] = 15 },
@@ -358,7 +358,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.FairNeutral, SkinColor.RuddyFair, SkinColor.LightBeigeWarm],
         eyeColors: [EyeColor.ClearBrown, EyeColor.HazelGreen, EyeColor.Blue],
         hairColors: [HairColor.DarkBrown, HairColor.LightBrown, HairColor.Sandy],
-        heightCm: 100, build: 27,
+        heightCm: 100, build: 27, grownAge: 22, lifespan: 90,
         abilities: new Dictionary<Ability, int> { [Ability.Might] = -3, [Ability.Dexterity] = 2, [Ability.Agility] = 1 },
         facets: new Dictionary<Facet, int> { [Facet.Sociability] = 15, [Facet.Boldness] = -10, [Facet.Discipline] = 5 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 20, [Conviction.Power] = -15, [Conviction.Freedom] = 10, [Conviction.Family] = 10 },
@@ -398,7 +398,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.FairNeutral, SkinColor.LightBeigeWarm],
         eyeColors: [EyeColor.Grey, EyeColor.ClearBrown],
         hairColors: [HairColor.SnowWhite],
-        heightCm: 92, build: 21,
+        heightCm: 92, build: 21, grownAge: 35, lifespan: 200,
         abilities: new Dictionary<Ability, int> { [Ability.Might] = -3, [Ability.Dexterity] = 3, [Ability.Wits] = 2, [Ability.Magic] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Curiosity] = 20, [Facet.Seriousness] = -15, [Facet.Discipline] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 20, [Conviction.Faith] = -15 },
@@ -440,7 +440,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.GreyGreen, SkinColor.DeepOlive, SkinColor.DunBrown],
         eyeColors: [EyeColor.Yellow, EyeColor.RustBrown],
         hairColors: [HairColor.Black],
-        heightCm: 198, build: 28,
+        heightCm: 198, build: 28, grownAge: 12, lifespan: 45,
         abilities: new Dictionary<Ability, int> { [Ability.Might] = 3, [Ability.Endurance] = 1, [Ability.Dexterity] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Boldness] = 15, [Facet.Temper] = 10, [Facet.Honesty] = 10, [Facet.Greed] = -10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Power] = 20, [Conviction.Wealth] = -15, [Conviction.Family] = 10, [Conviction.Tradition] = 10 },
@@ -471,7 +471,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.FrostPale],
         eyeColors: [EyeColor.RimmedPaleGrey],
         hairColors: [HairColor.SnowWhite, HairColor.AshGrey],
-        heightCm: 162, build: 27,
+        heightCm: 162, build: 27, grownAge: 20, lifespan: 100,
         abilities: new Dictionary<Ability, int> { [Ability.Endurance] = 2, [Ability.Agility] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Temper] = -15, [Facet.Discipline] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Family] = 10, [Conviction.Law] = 10, [Conviction.Tradition] = 10 },
@@ -506,7 +506,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.FlushedCopper],
         eyeColors: [EyeColor.EmberDark],
         hairColors: [HairColor.Black, HairColor.DarkRed],
-        heightCm: 172, build: 28,
+        heightCm: 172, build: 28, grownAge: 15, lifespan: 45,
         abilities: new Dictionary<Ability, int> { [Ability.Might] = 2, [Ability.Endurance] = 1 },
         facets: new Dictionary<Facet, int> { [Facet.Sociability] = 15, [Facet.Compassion] = 15 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 20, [Conviction.Family] = 10 },
@@ -574,7 +574,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.ResinFreckledGold],
         eyeColors: [EyeColor.BeadAmber],
         hairColors: [HairColor.Chestnut, HairColor.CopperRed, HairColor.BarkBrown],
-        heightCm: 172, build: 25.5,
+        heightCm: 172, build: 25.5, grownAge: 20, lifespan: 110,
         abilities: new Dictionary<Ability, int> { [Ability.Endurance] = 2, [Ability.Attunement] = 2 },
         facets: new Dictionary<Facet, int> { [Facet.Temper] = -10, [Facet.Compassion] = 10, [Facet.Seriousness] = 5 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Nature] = 20, [Conviction.Tradition] = 15, [Conviction.Family] = 10 },
@@ -608,7 +608,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.ShellGreyWhite],
         eyeColors: [EyeColor.VeryLightGrey, EyeColor.VeryLightGreen],
         hairColors: [HairColor.SaltPale],
-        heightCm: 170, build: 21,
+        heightCm: 170, build: 21, lifespan: 70,
         abilities: new Dictionary<Ability, int> { [Ability.Endurance] = 1 },
         facets: new Dictionary<Facet, int> { [Facet.Honesty] = 15, [Facet.Discipline] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Wealth] = 15, [Conviction.Law] = 15 },
@@ -641,7 +641,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.DeepBrownGrey],
         eyeColors: [EyeColor.AllBlack],
         hairColors: [HairColor.Black],
-        heightCm: 164, build: 20.5,
+        heightCm: 164, build: 20.5, lifespan: 65,
         abilities: new Dictionary<Ability, int> { [Ability.Insight] = 2, [Ability.Might] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Sociability] = -15, [Facet.Seriousness] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Faith] = 15, [Conviction.Knowledge] = 15, [Conviction.Tradition] = 10 },
@@ -677,7 +677,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.CopperBrownGreenVeined, SkinColor.DeepOliveGreenVeined],
         eyeColors: [EyeColor.Green, EyeColor.Gold],
         hairColors: [],
-        heightCm: 185, build: 21.5,
+        heightCm: 185, build: 21.5, lifespan: 70,
         abilities: new Dictionary<Ability, int> { [Ability.Endurance] = 2, [Ability.Might] = 1 },
         facets: new Dictionary<Facet, int> { [Facet.Discipline] = 10, [Facet.Temper] = -10, [Facet.Greed] = -10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Law] = 15, [Conviction.Wealth] = 10, [Conviction.Pleasures] = -15 },
@@ -710,7 +710,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.DarkBrownWarm, SkinColor.DeepRedBrown],
         eyeColors: [EyeColor.HazelGreen],
         hairColors: [HairColor.Black],
-        heightCm: 165, build: 19.5,
+        heightCm: 165, build: 19.5, lifespan: 65,
         abilities: new Dictionary<Ability, int> { [Ability.Agility] = 3, [Ability.Insight] = 1, [Ability.Attunement] = 1, [Ability.Might] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Boldness] = 10, [Facet.Curiosity] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Nature] = 20, [Conviction.Family] = 10 },
@@ -780,11 +780,11 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.Olive, SkinColor.MediumBrownNeutral, SkinColor.DeepOlive],
         eyeColors: [EyeColor.EarthBrown, EyeColor.ClearBrown, EyeColor.HazelGreen],
         hairColors: [HairColor.RingedDarkAndPale],
-        heightCm: 155, build: 21,
+        heightCm: 155, build: 21, grownAge: 7, lifespan: 30,
         abilities: new Dictionary<Ability, int> { [Ability.Agility] = 3, [Ability.Wits] = 1, [Ability.Might] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Sociability] = 15, [Facet.Seriousness] = -15, [Facet.Boldness] = 10, [Facet.Curiosity] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 20, [Conviction.Freedom] = 10, [Conviction.Tradition] = -10 },
-        description: "Small, wiry and quick, with warm olive or brown skin that is hot to the touch, and a pulse that can be seen in the throat. The eyes are bright and never still. The hair grows a hand's width in a year, dark in summer and pale in winter, so that it is ringed like a cut tree and an age can be counted off a braid. It is worn long for that reason. A Swiftborn of ten is a grown adult. One of twenty-five has the lined face and white brows of a human of seventy.",
+        description: "Small, wiry and quick, with warm olive or brown skin that is hot to the touch, and a pulse that can be seen in the throat. The eyes are bright and never still. The hair grows a hand's width in a year, dark in summer and pale in winter, so that it is ringed like a cut tree and an age can be counted off a braid. It is worn long for that reason. A Swiftborn of ten is a grown adult. One of thirty-five has the lined face and white brows of a human of seventy.",
         lore: "Late in the age of the Old Realms a plague emptied a warm and fertile province. The vineyards went wild, the olive harvest fell unpicked, and whole towns stood with their doors open. The sorcerer who governed the province wanted it full again in his own lifetime. His makers took settlers and quickened them. Their children were grown in seven years and had large families of their own, and in thirty years the province was full.\n\nNobody had asked what would happen in the thirty-first. The first quickened generation died of old age, all within a few years of each other, and the governor who had made them watched it. He lived to bury four generations of his people. They say it broke his mind, and that it was the fifth generation that pulled him down.\n\nThe Ashen Years lasted seven years. That is a quarter of a Swiftborn life. A whole generation was born, grew up and had children without once seeing a clear sun, and is remembered as the Ash-born. The Swiftborn came through by numbers alone. They died fast, and were born faster.");
 
     public static readonly Race Flinchless = new(
@@ -815,7 +815,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.FairNeutral, SkinColor.LightBeigeWarm, SkinColor.Olive, SkinColor.LightBrownGolden, SkinColor.MediumBrownNeutral, SkinColor.VeryFairCool, SkinColor.RuddyFair, SkinColor.GoldenTan, SkinColor.WeatheredBronze, SkinColor.RedBrown, SkinColor.DarkBrownWarm, SkinColor.DeepBrownCool],
         eyeColors: [EyeColor.SilverGrey],
         hairColors: [HairColor.DarkBrown, HairColor.Black, HairColor.LightBrown, HairColor.Chestnut, HairColor.SoftBlack, HairColor.Sandy, HairColor.GoldenBlond, HairColor.Flaxen, HairColor.CopperRed, HairColor.Auburn],
-        heightCm: 182, build: 25,
+        heightCm: 182, build: 25, grownAge: 16, lifespan: 50,
         abilities: new Dictionary<Ability, int> { [Ability.Endurance] = 3, [Ability.Might] = 1, [Ability.Dexterity] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Discipline] = 20, [Facet.Boldness] = 15, [Facet.Seriousness] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Law] = 15, [Conviction.Knowledge] = 15 },
@@ -852,7 +852,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.ClearPale],
         eyeColors: [EyeColor.LightGreyBlue],
         hairColors: [HairColor.AshGrey],
-        heightCm: 163, build: 20,
+        heightCm: 163, build: 20, lifespan: 70,
         abilities: new Dictionary<Ability, int> { [Ability.Magic] = 2, [Ability.Might] = -1, [Ability.Endurance] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Honesty] = 15, [Facet.Discipline] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Law] = 15, [Conviction.Wealth] = 15, [Conviction.Family] = 10 },
@@ -886,7 +886,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.TawnyGrey],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.BrindledBrownGrey],
-        heightCm: 170, build: 25,
+        heightCm: 170, build: 25, lifespan: 75,
         abilities: new Dictionary<Ability, int> { [Ability.Insight] = 3, [Ability.Attunement] = 1, [Ability.Presence] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Honesty] = 20, [Facet.Temper] = -10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 10, [Conviction.Tradition] = 10, [Conviction.Knowledge] = -10 },
@@ -920,7 +920,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.MediumBrownNeutral, SkinColor.DarkBrownWarm],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.Black],
-        heightCm: 170, build: 22,
+        heightCm: 170, build: 22, lifespan: 65,
         abilities: new Dictionary<Ability, int> { [Ability.Beauty] = 1, [Ability.Insight] = 1 },
         facets: new Dictionary<Facet, int> { [Facet.Compassion] = 10, [Facet.Sociability] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Family] = 20, [Conviction.Tradition] = 15, [Conviction.Faith] = 10 },
@@ -953,7 +953,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.OliveBrownBrightPatched],
         eyeColors: [EyeColor.YellowRingedDark],
         hairColors: [HairColor.Black],
-        heightCm: 170, build: 21.5,
+        heightCm: 170, build: 21.5, lifespan: 55,
         abilities: new Dictionary<Ability, int> { [Ability.Endurance] = 2, [Ability.Wits] = 1 },
         facets: new Dictionary<Facet, int> { [Facet.Sociability] = -15, [Facet.Discipline] = 10, [Facet.Curiosity] = 10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 15, [Conviction.Law] = 10 },
@@ -995,7 +995,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.LightBeigeWarm, SkinColor.Tawny, SkinColor.FairNeutral, SkinColor.RedBrown, SkinColor.LightBrownGolden, SkinColor.DarkBrownWarm, SkinColor.SmokeGrey, SkinColor.DeepBrownCool],
         eyeColors: [EyeColor.SlitPupilAmber, EyeColor.SlitPupilGold, EyeColor.SlitPupilGreen, EyeColor.SlitPupilCopper, EyeColor.SlitPupilPaleBlue, EyeColor.OddSlitPupilEyes],
         hairColors: [HairColor.Black, HairColor.DarkBrown, HairColor.Sandy, HairColor.CopperRed, HairColor.PatchedTwoColor, HairColor.AshGrey, HairColor.SnowWhite],
-        heightCm: 172, build: 22,
+        heightCm: 172, build: 22, lifespan: 65,
         abilities: new Dictionary<Ability, int> { [Ability.Agility] = 2, [Ability.Insight] = 2 },
         facets: new Dictionary<Facet, int> { [Facet.Curiosity] = 10, [Facet.Honesty] = 10, [Facet.Sociability] = -10 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Faith] = 15, [Conviction.Law] = 10, [Conviction.Freedom] = 10 },
@@ -1081,6 +1081,18 @@ public sealed class Race : StaticType<Race>
     public double Build { get; }
 
     /// <summary>
+    /// The age at which a person of the race is fully grown, in the years of the race: what 18 is
+    /// to a human (society §2 and §7).
+    /// </summary>
+    public int GrownAge { get; }
+
+    /// <summary>
+    /// The age a person of the race lives to, in the years of the race: what 60 is to a human. A
+    /// person can be older (society §2 and §7).
+    /// </summary>
+    public int Lifespan { get; }
+
+    /// <summary>
     /// How the race leans the abilities of its persons, −3 to 3. An ability it does not name is
     /// not moved. A human race names none: the human races differ in body and convictions only
     /// (society §10).
@@ -1127,6 +1139,8 @@ public sealed class Race : StaticType<Race>
         HairColor[]? hairColors = null,
         double heightCm = DefaultHeightCm,
         double build = DefaultBuild,
+        int grownAge = HumanGrownAge,
+        int lifespan = HumanLifespan,
         IDictionary<Ability, int>? abilities = null,
         IDictionary<Facet, int>? facets = null,
         IDictionary<Conviction, int>? convictions = null) : base(id, name)
@@ -1153,6 +1167,12 @@ public sealed class Race : StaticType<Race>
             throw new ArgumentException($"Race '{id}' needs a height and a build above 0.", nameof(heightCm));
         HeightCm = heightCm;
         Build = build;
+        if (grownAge <= 0 || lifespan <= grownAge)
+            throw new ArgumentException($"Race '{id}' needs a grown age above 0 and a lifespan above it.", nameof(grownAge));
+        if (human && (grownAge != HumanGrownAge || lifespan != HumanLifespan))
+            throw new ArgumentException($"Race '{id}' is human: a human race ages as a human does.", nameof(grownAge));
+        GrownAge = grownAge;
+        Lifespan = lifespan;
         AbilityLeaning = Leaning(id, abilities, MostAbilityLeaning, nameof(abilities));
         FacetLeaning = Leaning(id, facets, MostFacetLeaning, nameof(facets));
         ConvictionLeaning = Leaning(id, convictions, MostConvictionLeaning, nameof(convictions));
@@ -1175,6 +1195,44 @@ public sealed class Race : StaticType<Race>
             throw new ArgumentException($"Race '{id}' has a leaning outside −{most} to {most}.", argument);
         return leaning.Where(kv => kv.Value != 0).ToDictionary().AsReadOnly();
     }
+
+    /// <summary>The grown age and the lifespan of a human race. Every race that names none has them.</summary>
+    public const int HumanGrownAge = 18, HumanLifespan = 60;
+
+    /// <summary>
+    /// The age of the race at a human age: a straight line from birth to the grown age at 18, and
+    /// another from there through the lifespan at 60 and on (society §7).
+    /// </summary>
+    public double AgeAt(double humanAge) => humanAge <= HumanGrownAge
+        ? humanAge * GrownAge / HumanGrownAge
+        : GrownAge + (humanAge - HumanGrownAge) * (Lifespan - GrownAge) / (HumanLifespan - HumanGrownAge);
+
+    /// <summary>
+    /// The human age of a person of the race at an age: how old a human is who is as far into its
+    /// life. The whole number h with AgeAt(h) ≤ age &lt; AgeAt(h + 1). The age itself for a human
+    /// race (society §7).
+    /// </summary>
+    public int HumanAgeOf(int age)
+    {
+        if (age <= 0) return 0;
+        var exact = age <= GrownAge
+            ? (double)age * HumanGrownAge / GrownAge
+            : HumanGrownAge + (double)(age - GrownAge) * (HumanLifespan - HumanGrownAge) / (Lifespan - GrownAge);
+        // The line and its inverse can differ in the last bit: the line decides.
+        var human = (int)Math.Floor(exact);
+        while (AgeAt(human + 1) <= age) human++;
+        while (human > 0 && AgeAt(human) > age) human--;
+        return human;
+    }
+
+    /// <summary>
+    /// The first age of the race that is a human age. Above <see cref="LastAgeOf"/> where the
+    /// race ages faster than a human and has no age that is this human age.
+    /// </summary>
+    public int FirstAgeOf(int humanAge) => (int)Math.Ceiling(AgeAt(Math.Max(0, humanAge)));
+
+    /// <summary>The last age of the race that is a human age.</summary>
+    public int LastAgeOf(int humanAge) => (int)Math.Ceiling(AgeAt(Math.Max(0, humanAge) + 1)) - 1;
 
     /// <summary>The frequency of the race in a biome: 0 in a biome it does not live in.</summary>
     public double FrequencyIn(Biome biome) => BiomeFrequency.GetValueOrDefault(biome);

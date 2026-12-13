@@ -1,6 +1,7 @@
 using model;
 using WorldGenerator.Basics;
 using WorldGenerator.Names;
+using WorldGenerator.People;
 
 namespace WorldGenerator.Households;
 
@@ -104,19 +105,20 @@ public sealed class HouseholdRules
                 if (house && first != null)
                 {
                     // A branch of the house: its head is a child or a sibling of the head of the first household.
-                    if (first.HeadAge - BranchAgeGap >= minAge && uKin < BranchChildChance)
+                    if (first.HeadHumanAge - BranchAgeGap >= minAge && uKin < BranchChildChance)
                     {
                         kin = new HouseholdKin(first.Id, HouseholdRole.Child);
-                        age = Hashing.Between(minAge, first.HeadAge - BranchAgeGap, uKinAge);
+                        age = Hashing.Between(minAge, first.HeadHumanAge - BranchAgeGap, uKinAge);
                     }
                     else
                     {
                         kin = new HouseholdKin(first.Id, HouseholdRole.Sibling);
-                        age = Math.Clamp(first.HeadAge + Hashing.Between(-SiblingAgeSpread, SiblingAgeSpread, uKinAge), minAge, maxAge);
+                        age = Math.Clamp(first.HeadHumanAge + Hashing.Between(-SiblingAgeSpread, SiblingAgeSpread, uKinAge), minAge, maxAge);
                     }
                 }
 
                 var slot = households.Count;
+                var headAge = AgeRules.AgeOf(_seed, kingdom, slot, 0, race, age);
                 var surname = house && first != null ? first.Surname
                     : house && faction.Role == FactionRole.Ruling && rulingHouse != null ? rulingHouse
                     : Surname(kingdom, slot, race, surnames);
@@ -131,7 +133,8 @@ public sealed class HouseholdRules
                     Wealth = wealth,
                     Surname = surname,
                     HeadSex = sex,
-                    HeadAge = age,
+                    HeadAge = headAge,
+                    HeadHumanAge = race.HumanAgeOf(headAge),
                     Family = 1 + more,
                     Servants = servants,
                     Kin = kin,
@@ -171,6 +174,7 @@ public sealed class HouseholdRules
                 var age = Hashing.Between(minAge, maxAge, uAge);
 
                 var slot = households.Count;
+                var headAge = AgeRules.AgeOf(_seed, kingdom, slot, 0, race, age);
                 var surname = Surname(kingdom, slot, race, surnames);
                 surnames.Add(surname);
                 households.Add(new Household
@@ -181,7 +185,8 @@ public sealed class HouseholdRules
                     Wealth = wealth,
                     Surname = surname,
                     HeadSex = sex,
-                    HeadAge = age,
+                    HeadAge = headAge,
+                    HeadHumanAge = race.HumanAgeOf(headAge),
                     Family = family,
                     Servants = servants,
                 });
