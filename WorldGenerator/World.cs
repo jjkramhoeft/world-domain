@@ -80,9 +80,17 @@ public sealed class World
         RiverBeds = new RiverBeds(this);
     }
 
-    /// <summary>A world for a seed text and a Parameter Set, at the current generator version.</summary>
-    public static World Create(string seedText, ParameterSet? parameters = null) =>
-        new(new Foundation(Seed.FromText(seedText), GeneratorVersion, parameters ?? ParameterSet.Default));
+    /// <summary>
+    /// A world for a seed text and a Parameter Set, at the current generator version. The image
+    /// style and the image background are those of its pictures: the world is the same with any.
+    /// </summary>
+    public static World Create(string seedText, ParameterSet? parameters = null,
+        ImageStyle? imageStyle = null, ImageBackground? imageBackground = null) =>
+        new(new Foundation(Seed.FromText(seedText), GeneratorVersion, parameters ?? ParameterSet.Default)
+        {
+            ImageStyle = imageStyle ?? ImageStyle.Default,
+            ImageBackground = imageBackground ?? ImageBackground.Default,
+        });
 
     public Foundation Foundation { get; }
     public ParameterSet Parameters => Foundation.Parameters;

@@ -30,8 +30,11 @@
   nav button { border-radius: 999px; }
   nav button[aria-current=step] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
   .show { margin-left: auto; }
-  .seed { display: flex; gap: 6px; align-items: center; }
-  .seed input { width: 130px; }
+  .seed { display: flex; gap: 6px; align-items: center; margin: 6px 0 10px; }
+  .seed input { width: 200px; }
+  .world .pick { display: block; text-align: left; }
+  .world .pick b { margin-right: 8px; }
+  .world .pick span { color: var(--muted); font-size: 12.5px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 4px 20px 60px; }
   @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
   aside { position: sticky; top: 70px; align-self: start; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
@@ -71,6 +74,13 @@
   .swatch { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--line); position: relative; }
   .swatch[aria-pressed=true] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
   .swatch.other::after { content: ""; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--warn); border: 1px solid var(--panel); }
+  .face { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; margin: 6px 0 10px; }
+  .face .frame { width: 256px; height: 256px; flex: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+                 display: grid; place-items: center; text-align: center; padding: 12px; color: var(--muted); font-size: 12.5px; overflow: hidden; }
+  .face .frame:has(img) { padding: 0; }
+  .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .face .side { display: grid; gap: 6px; justify-items: start; }
+  .who img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
   .portrait { background: var(--panel); border-left: 3px solid var(--line); padding: 8px 12px; color: var(--muted); font-size: 12.5px; max-width: 760px; }
   .actions { margin-top: 24px; display: flex; gap: 10px; align-items: center; }
   table.stats { border-collapse: collapse; }
@@ -119,11 +129,6 @@
   <h1>Start demo</h1>
   <nav id="steps" aria-label="Steps of the creation"></nav>
   <label class="show" title="For the tester: what is locked or does not fit is shown greyed out instead of left out"><input type="checkbox" id="showHidden"> Show what is not available</label>
-  <form class="seed" id="seedForm">
-    <label for="seed">Seed</label>
-    <input type="text" id="seed" autocomplete="off">
-    <button>Set</button>
-  </form>
 </header>
 <div class="layout">
   <main id="main" aria-live="polite"></main>
@@ -144,7 +149,7 @@ const glyph = (group, id) => wrap(ref.Glyphs[group]?.[id]);
 const icon = (list, id) => wrap(ref[list].find?.(x => x.Id === id)?.Svg ?? ref[list][id]);
 const NO_BODY = { HeightCm: null, WeightKg: null };
 const NO_LOOKS = { Hairstyle: null, Outfit: null, Accessories: [], GivenName: null };
-const STEPS = ["Unlocked", "Who you are", "The find", "The sheet", "The start"];
+const STEPS = ["Before you start", "Who you are", "The find", "The sheet", "The start"];
 const [UNLOCK, WHO, FIND, SHEET, START] = [0, 1, 2, 3, 4];
 const NEW_SHEET = () => ({ Bought: {}, Facets: {}, Convictions: {}, Vocation: null, VocationPicked: false, SecondVocation: null });
 // What the tester has set is kept by the browser: the server holds it in memory only.
@@ -199,13 +204,40 @@ function render() {
   [renderUnlocked, renderChoices, renderFind, renderSheet, renderStart][step]();
 }
 
-// ───────── Before the creation: what is unlocked ─────────
+// ───────── Before the creation: the world, and what is unlocked ─────────
+
+const WORLD = [["ImageStyle", "ImageStyles", "The style of the pictures"], ["ImageBackground", "ImageBackgrounds", "The background of the pictures"]];
+
+// The foundation of the world: its seed, and how its pictures are made.
+function worldHtml() {
+  let html = `<h2>The world <small>Its seed, and how its pictures are made</small></h2>
+    <p class="note" style="max-width:760px">The seed says which world you play in: the same seed gives the same world. The style and the background are those of every picture of the world; they change nothing else of it. A change here starts the creation over.</p>
+    <form class="seed" id="seedForm"><label for="seed">Seed</label>
+      <input type="text" id="seed" autocomplete="off" value="${esc(ref.Seed)}"><button>Set</button></form>`;
+  for (const [field, list, title] of WORLD)
+    html += `<h3>${title}</h3><div class="reasons world">` + ref[list].map(x =>
+      `<button class="pick" data-world="${field}" data-value="${x.Id}" aria-pressed="${ref[field] === x.Id}"><b>${esc(x.Name)}</b><span>${esc(x.Prompt)}</span></button>`).join("") + `</div>`;
+  return html;
+}
+
+// Another seed, style or background is another foundation: the creation starts over, on this page.
+async function setWorld(change) {
+  const next = await api("PUT", "/api/world", { Seed: ref.Seed, ImageStyle: ref.ImageStyle, ImageBackground: ref.ImageBackground, ...change });
+  if (!next) return;
+  ref = next;
+  store("world", { Seed: ref.Seed, ImageStyle: ref.ImageStyle, ImageBackground: ref.ImageBackground });
+  choices = { Accessories: [], NameRoll: 0 };
+  sheetInput = NEW_SHEET();
+  view = find = sheet = start = null;
+  step = UNLOCK;
+  await choose({});
+}
 
 const UNLOCKS = [["Races", "Races"], ["Reasons", "Reasons to be adventuring"], ["Vocations", "Vocations"]];
 
 function renderUnlocked() {
   const same = (a, b) => UNLOCKS.every(([list]) => a[list].length === b[list].length && a[list].every(id => b[list].includes(id)));
-  let html = `<h2>What you have unlocked <small>In earlier playthroughs</small></h2>
+  let html = worldHtml() + `<h2>What you have unlocked <small>In earlier playthroughs</small></h2>
     <p class="note" style="max-width:760px">The creation offers only the races, the reasons to be adventuring and the vocations that are unlocked: few at first, so the choice is not too wide, and more with each playthrough. How an entry is unlocked is not decided, so here you set it by hand. A change starts the creation over.</p>
     <div class="unlock"><button data-preset="FirstPlaythrough" aria-pressed="${same(unlocked, ref.FirstPlaythrough)}">A first playthrough</button>
       <button data-preset="Everything" aria-pressed="${same(unlocked, ref.Everything)}">Everything</button></div>`;
@@ -230,6 +262,40 @@ async function unlock(next) {
   await choose({});
 }
 
+// ───────── The portrait of the player ─────────
+
+// What the page holds of the portrait: the picture of the looks as they are chosen now, or why there is none.
+// The roll says which picture of the same looks; the browser keeps it.
+const face = { url: null, state: "none", error: null, roll: stored("portraitRoll") ?? 0, asked: 0 };
+
+function faceHtml(canMake) {
+  const frame = face.state === "making" ? "Making your portrait. A new picture takes about ten seconds."
+    : face.url ? `<img src="${face.url}" alt="Your portrait">`
+    : face.state === "error" ? `<span class="error">${esc(face.error)}</span>`
+    : canMake ? "No portrait of these looks yet." : "Pick a reason first: the portrait is made of all your choices.";
+  return `<div class="face"><div class="frame">${frame}</div><div class="side">
+      <button data-portrait="${face.url ? "another" : "make"}" ${canMake && face.state !== "making" ? "" : "disabled"}>${face.url ? "Another portrait" : "Make my portrait"}</button>
+      <button disabled title="Not built yet">Upload portrait</button>
+      <span class="note" style="max-width:300px">The portrait is made from the text below, in the style and against the background of the world. Other looks need a new portrait.</span>
+    </div></div>`;
+}
+
+// Asks for the portrait of the player as it is now: the stored one, or with make a new one.
+async function loadFace(make) {
+  const asked = ++face.asked;
+  if (make) { Object.assign(face, { state: "making", error: null }); render(); }
+  let answer = null;
+  try { answer = await fetch(`/api/player/portrait?roll=${face.roll}${make ? "&make=true" : ""}`); } catch { }
+  if (asked !== face.asked) return;   // the looks have changed meanwhile
+  const had = face.url, was = face.state;
+  if (face.url) URL.revokeObjectURL(face.url);
+  if (answer?.status === 200) Object.assign(face, { url: URL.createObjectURL(await answer.blob()), state: "shown", error: null });
+  else if (answer?.status === 503) Object.assign(face, { url: null, state: "error", error: "A portrait cannot be made now. " + ((await answer.json().catch(() => null))?.error ?? "") });
+  else if (make) Object.assign(face, { url: null, state: "error", error: `A portrait cannot be made now.${answer ? ` The server answered ${answer.status}.` : ""}` });
+  else Object.assign(face, { url: null, state: "none", error: null });
+  if (step === WHO || step === START) if (make || had !== face.url || was !== face.state) render();
+}
+
 // ───────── Step 1: who you are ─────────
 
 async function choose(change) {
@@ -240,6 +306,9 @@ async function choose(change) {
   // What the server settled on is what is chosen: a default is a choice too.
   if (view.Body) Object.assign(choices, { HeightCm: view.Body.HeightCm, WeightKg: view.Body.WeightKg });
   render();
+  // The portrait of the looks as they are now, when one is stored. Without a reason there is no player to draw yet.
+  if (view.Wealth) loadFace(false);
+  else if (face.url || face.state !== "none") { face.asked++; if (face.url) URL.revokeObjectURL(face.url); Object.assign(face, { url: null, state: "none", error: null }); render(); }
 }
 
 const option = (o, chosen, cost) =>
@@ -318,7 +387,8 @@ function renderChoices() {
       <label for="f-GivenName">${glyph("Persons", "person")}Given name</label><div class="picks"><input type="text" id="f-GivenName" data-field="GivenName" value="${esc(l.GivenName)}" autocomplete="off"><button data-roll>Another</button></div>
     </div>
     ${l.PresenceBonus ? `<p class="note">A color that is not of your race draws the eye: Presence +${l.PresenceBonus}.</p>` : ""}
-    <h3>What a portrait is drawn from</h3><p class="portrait">${esc(l.Portrait)}</p>`;
+    <h3>Your portrait</h3>${faceHtml(!!v.Wealth)}
+    <h3>What the portrait is drawn from</h3><p class="portrait">${esc(l.Portrait)}</p>`;
   } else html += `<p class="note">Pick a race, a sex and an age first.</p>`;
 
   html += `<div class="actions"><button class="primary" data-find ${v.Ready ? "" : "disabled"}>Find where I come from</button>
@@ -439,7 +509,7 @@ function renderStart() {
   if (!s) { $("main").innerHTML = `<h2>The start</h2><p class="note">Find your home first.</p>`; return; }
   const p = s.Player, w = s.Where, x = s.Secret;
   let html = `<h2>The start</h2>
-    <div class="who">${p.RaceSvg}<div><b>${esc(p.Name)}</b><br>${esc(p.Race)}, ${esc(p.Sex.toLowerCase())}, ${p.Age} (${esc(p.Stage.toLowerCase())}), ${p.HeightCm} cm, ${p.WeightKg} kg<br>
+    <div class="who">${face.url ? `<img src="${face.url}" alt="Your portrait">` : ""}${p.RaceSvg}<div><b>${esc(p.Name)}</b><br>${esc(p.Race)}, ${esc(p.Sex.toLowerCase())}, ${p.Age} (${esc(p.Stage.toLowerCase())}), ${p.HeightCm} cm, ${p.WeightKg} kg<br>
       ${glyph("Vocations", p.VocationId)}${esc(p.Vocation ?? "No vocation")}${p.SecondVocation ? ` and ${glyph("Vocations", p.SecondVocationId)}${esc(p.SecondVocation.toLowerCase())}` : ""} · ${glyph("Persons", "wealth")}${esc(p.Wealth)}</div></div>
     <h3>${esc(p.Reason)}</h3><p style="max-width:760px">${esc(p.ReasonText)}</p>
     <h3>Where you stand</h3><p>${glyph(w.KindId === "capital" ? "Kingdoms" : "SettlementKinds", w.KindId)}${esc(w.Settlement)}, ${w.Kind === "capital" ? "the capital" : "a " + esc(w.Kind)} of ${esc(w.Kingdom)}: ${w.Persons} persons.
@@ -479,6 +549,7 @@ $("main").addEventListener("click", e => {
   const t = e.target.closest("button");
   if (!t) return;
   // Another race or sex has other looks and another body: what was picked for the old one is dropped.
+  if (t.dataset.world) return ref[t.dataset.world] === t.dataset.value ? null : setWorld({ [t.dataset.world]: t.dataset.value });
   if (t.dataset.preset) return unlock(ref[t.dataset.preset]);
   if (t.dataset.unlock) {
     const list = t.dataset.unlock, id = t.dataset.value, has = unlocked[list];
@@ -493,6 +564,10 @@ $("main").addEventListener("click", e => {
   if (t.dataset.accessory) {
     const id = t.dataset.accessory, worn = view.Looks.Accessories;
     return choose({ Accessories: worn.includes(id) ? worn.filter(a => a !== id) : [...worn, id] });
+  }
+  if (t.dataset.portrait) {
+    if (t.dataset.portrait === "another") store("portraitRoll", ++face.roll);
+    return loadFace(true);
   }
   if ("roll" in t.dataset) return choose({ GivenName: null, NameRoll: (choices.NameRoll ?? 0) + 1 });
   if ("find" in t.dataset) { find = null; return startFind(); }
@@ -529,20 +604,18 @@ $("showHidden").addEventListener("change", e => {
   render();
 });
 
-$("seedForm").addEventListener("submit", async e => {
+$("main").addEventListener("submit", e => {
+  if (e.target.id !== "seedForm") return;
   e.preventDefault();
-  const next = await api("PUT", "/api/seed", { Seed: $("seed").value });
-  if (!next) return;
-  ref = next;
-  choices = { Accessories: [], NameRoll: 0 };
-  view = find = sheet = start = null;
-  step = WHO;
-  await choose({});
+  setWorld({ Seed: $("seed").value });
 });
 
 (async () => {
   ref = await api("GET", "/api/reference");
-  $("seed").value = ref.Seed;
+  // What the browser kept of the world is sent to the server when it holds another.
+  const world = stored("world");
+  if (world && ["Seed", "ImageStyle", "ImageBackground"].some(k => typeof world[k] === "string" && world[k] !== ref[k]))
+    ref = await api("PUT", "/api/world", world) ?? ref;
   $("showHidden").checked = showHidden;
   // What the browser kept of the unlocked is sent to the server, which holds it to the lists.
   const kept = stored("unlocked");

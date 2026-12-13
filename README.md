@@ -71,7 +71,7 @@ the start of play, with types of its own (see [The start demo](#the-start-demo))
 ## Concepts
 
 ```text
-Foundation = seed + generator version + Parameter Set
+Foundation = seed + generator version + Parameter Set + image style + image background
 ├─ Playthrough                      the player and the played data: what has changed since the start of play
 └─ World, unbounded
    ├─ Map                           docs/map-generation.md
@@ -99,6 +99,13 @@ Foundation = seed + generator version + Parameter Set
 The root of a game world. It holds the seed for all the generation algorithms, the generator version and exactly one
 Parameter Set. The generator version versions the generation algorithms only, not the parameters.
 
+It also holds how the pictures of the world are made: one image style and one image background, each a value of a list
+of the reference data (`ImageStyle`, `ImageBackground`). The styles are Realistic Photography, Cartoon, Anime and
+Painted, and a foundation that names none is Painted. The backgrounds are Green field (a green field under a blue sky
+with some clouds), White, Black and Neutral, and a foundation that names none is Neutral. Every picture of a world is
+in its style and against its background. No generation rule reads the two: another style makes the same world, with
+other pictures.
+
 A foundation never changes: another Parameter Set makes another foundation, with derived data of its own. During
 phase 1 the parameters are changed in the code, and the world is then generated anew. After phase 1 they are settled:
 there can be different sets for different game modes or difficulty levels, but they do not change during gameplay.
@@ -117,7 +124,8 @@ rules work with are the reference data.
 
 The lists of what the world is made of: the elevations, the bedrocks, the biomes, the flora, the fauna,
 the resources and the crops, and for the society the races, the vocations, the tools, the colors, the looks, the
-abilities, the facets, the convictions, the life stages and the aspects of the beliefs.
+abilities, the facets, the convictions, the life stages and the aspects of the beliefs, and for the pictures the image
+styles and the image backgrounds.
 Each list is a type in `model/static` with one value per entry, written out in code: `Biome.Tundra`, `Resource.Grain`.
 Every type has `All`, the values in the order they are written, and `FromId`. A value has an `Id`, a `Name` and an
 `Index`, its place in `All`.
@@ -753,7 +761,9 @@ workflow and the seed of the picture. A picture that is stored is given back wit
 when what it would be made from has changed, when its portrait is new, or when `--again` asks for it. Git ignores
 the folder. The seed of a picture follows from the world seed and the identity of the person, so a picture that is
 lost comes back the same. `--seed` names another world, `--picture-seed` another picture of the same person,
-`--workflow` another entry of the list and `--out` another folder than `pictures`.
+`--workflow` another entry of the list and `--out` another folder than `pictures`. `--style` and `--background` name
+the image style and the image background of the foundation by their ids (`--style anime --background greenField`):
+the pictures of a world are stored by its seed alone, so a picture in another style takes the place of the stored one.
 
 The map demo shows the same pictures. With the layer Households on, every person of a household has a link
 "page" that opens the page of the person in a new tab: who it is, its household, its looks, its stats and its two
@@ -761,8 +771,9 @@ pictures. A stored picture is shown at once, and one that is not stored is made 
 takes about ten seconds; "Make again" makes a new one. Without ComfyUI the page shows the stored
 pictures only.
 
-The text of a picture is written from the person alone, as
-[docs/society-generation.md](docs/society-generation.md) section 9 has it: its age and sex, the description of its
+The text of a picture is written from the person and the foundation of its world, as
+[docs/society-generation.md](docs/society-generation.md) section 9 has it: the image style and the image background
+of the foundation, in both pictures, then of the person its age and sex, the description of its
 life stage, the text its race has for the picture (one for the portrait, and one more for the whole figure), and
 the description of each component of its looks. The list of workflows is
 `Portraits/ImageWorkflow.cs`: an entry names a workflow that ComfyUI exported in its API format and the inputs a

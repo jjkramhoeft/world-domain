@@ -482,6 +482,28 @@ what was measured:
 - **Not built**: picking the abilities without the draw, the skills, the weights of the needs, a portrait, an authored text, the
   cost of the sex by the player's own, and how the secret comes out in play.
 
+### The changes of 2026-12-13
+
+The user asked that the player chooses the seed, the image style and the image background
+on the first page. The screen before the creation now opens with the world: the seed, which
+was a field of the header, and the style and the background of the pictures of the world
+(`ImageStyle` and `ImageBackground`, which the `Foundation` holds). Each is another
+foundation, so a change of any of the three starts the creation over, on that page; what is
+unlocked is kept. The browser keeps the three, and the server holds them in memory. The
+portrait of the player is in that style and against that background.
+
+The user then asked for the portrait of the player. The looks of "Who you are" show it: the
+stored one of the looks as they are chosen now, or none, with a button that makes it on
+ComfyUI ("Make my portrait", then "Another portrait" for another picture of the same
+looks). Other looks need a new portrait: it is not made on every choice, a picture takes
+some seconds. The start shows the portrait beside the name. A button "Upload portrait" is
+there and disabled: uploading is not built. The player is no `Person` of the model, so the
+text of the picture is written from a `Sitter` of `Portraits`, which holds what a picture
+reads of a person: a person of the world is one, and the demo makes one of the choices of
+the player. The picture is `player-portrait.png` in the folder of the world seed, one per
+world. The text under the portrait is now the one the picture is made from
+(`PicturePrompt`), where it was a text of the demo's own.
+
 ### The changes of 2026-12-12
 
 The user asked for seven changes to the creation. What each rule is and every number in it

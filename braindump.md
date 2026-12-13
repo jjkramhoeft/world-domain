@@ -82,23 +82,31 @@ For NPCs
 
 ----
 
-## Persons should have two ages:
-
-### Age
-The age of the person in years
-### Human Age
-The age of the person in human years, which is calculated based on the race and age of the person.
-This will be used for image generation.
-
-For the seven human races the Age and The human Age are the same, 
-but for other races the Human Age is calculated based on the race and age of the person.
-
-Plan for this change, both in the model and the demo project
-
 The gamestate (or whatever it is called) contains the following:
 
 - changes to the game world.
 - Player Info, current location: coordinates, kingdom, county, hamlet.
-- seed
 - images style type, and image background type.
 - ComfyUI workflow and model used for generating the images.
+
+The Foundation holds
+
+- seed
+
+I would like to expand the foundation to hold more information about how the world is generated.
+
+A new static (smart enum) class that holds the image generation style. Start with the following styles:
+  * Realistic Photography
+  * Cartoon
+  * Anime
+  * Painted (take current one from PicturePrompt's Style) - this should be the default style.
+  
+Refactor the PicturePrompt to use this new class instead of the current string based style.
+
+A new static (smart enum) class that holds the image generation background. Start with the following backgrounds:
+  * a green field with a blue sky and some clouds
+  * white
+  * black
+  * neutral (take current one from last part of PicturePrompt's PortraitFrame) - this should be the default background.
+   
+Refactor the PicturePrompt to use this new class instead of the current sbackground.

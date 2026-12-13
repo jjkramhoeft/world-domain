@@ -139,7 +139,7 @@ app.MapGet("/api/person/picture/{kind}", async (string kind, int i, int j, int h
     if (wanted is null || host.FindPerson(i, j, household, slot) is not { } found) return Results.NotFound();
     try
     {
-        var picture = await store.GetAsync(found.Seed, found.Person, wanted.Value, again ?? false, stop: stop);
+        var picture = await store.GetAsync(found.Foundation, found.Person, wanted.Value, again ?? false, stop: stop);
         // The address of a picture does not change when the picture is made again.
         response.Headers.CacheControl = "no-store";
         return Results.Bytes(await File.ReadAllBytesAsync(picture.File, stop), "image/png");
@@ -232,6 +232,8 @@ namespace MapDemo
                     Seed = f.Seed.Text,
                     SeedValue = f.Seed.Value,
                     GeneratorVersion = f.GeneratorVersion.Number,
+                    ImageStyle = f.ImageStyle.Name,
+                    ImageBackground = f.ImageBackground.Name,
                     TileSize,
                     MaxZoom,
                     BaseMetresPerPixel,
@@ -468,17 +470,17 @@ namespace MapDemo
         /// its households and persons are.
         /// </summary>
         /// <summary>
-        /// A person by its identity, with the text of the seed of its world. Looking takes its kingdom to
+        /// A person by its identity, with the foundation of its world. Looking takes its kingdom to
         /// Peopled. Null when the kingdom has no such household or the household no such person.
         /// </summary>
-        public (string Seed, Person Person)? FindPerson(int i, int j, int household, int slot)
+        public (Foundation Foundation, Person Person)? FindPerson(int i, int j, int household, int slot)
         {
             lock (_gate)
             {
                 var kingdom = _world.Advance(new KingdomId(i, j), KingdomStage.Peopled);
                 var person = household < 0 || slot < 0 ? null : kingdom.Households.ElementAtOrDefault(household)?.Persons.ElementAtOrDefault(slot);
                 Relieve();
-                return person is null ? null : (_world.Foundation.Seed.Text, person);
+                return person is null ? null : (_world.Foundation, person);
             }
         }
 
@@ -507,7 +509,8 @@ namespace MapDemo
                 var looks = p.Looks;
                 var main = looks?.Outfit is null ? null : looks.Outfit.MainColor ?? looks.OutfitMainColor;
                 var accent = looks?.Outfit is null ? null : looks.Outfit.AccentColor ?? looks.OutfitAccentColor;
-                var seed = _world.Foundation.Seed.Text;
+                var foundation = _world.Foundation;
+                var seed = foundation.Seed.Text;
                 Relieve();
                 return new
                 {
@@ -555,7 +558,7 @@ namespace MapDemo
                     Abilities = p.Stats is { } abilities ? Ability.All.Select(a => new { a.Name, a.Description, Value = abilities.Of(a) }) : null,
                     Facets = p.Stats is { } facets ? Facet.All.Select(f => new { f.Name, f.LowEnd, f.HighEnd, f.Description, Value = facets.Of(f) }) : null,
                     Convictions = p.Stats is { } convictions ? Conviction.All.Select(c => new { c.Name, c.Description, Value = convictions.Of(c) }) : null,
-                    Texts = new { Portrait = Portraits.PicturePrompt.Portrait(p), FullBody = Portraits.PicturePrompt.FullBody(p) },
+                    Texts = new { Portrait = Portraits.PicturePrompt.Portrait(p, foundation), FullBody = Portraits.PicturePrompt.FullBody(p, foundation) },
                 };
             }
         }

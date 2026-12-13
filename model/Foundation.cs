@@ -58,11 +58,19 @@ public readonly record struct GeneratorVersion(int Number)
 }
 
 /// <summary>
-/// The root of the game world: the seed, the generator version and exactly one Parameter Set.
-/// All derived data is a pure function of these three.
+/// The root of the game world: the seed, the generator version and exactly one Parameter Set,
+/// and how its pictures are made. All derived data is a pure function of the first three.
 /// </summary>
 /// <remarks>
 /// A foundation is a value: another Parameter Set makes another foundation, whose derived data
-/// is computed anew.
+/// is computed anew. The image style and the image background are read by the pictures only:
+/// another style makes the same world, with other pictures.
 /// </remarks>
-public sealed record Foundation(Seed Seed, GeneratorVersion GeneratorVersion, ParameterSet Parameters);
+public sealed record Foundation(Seed Seed, GeneratorVersion GeneratorVersion, ParameterSet Parameters)
+{
+    /// <summary>The style of every picture of the world.</summary>
+    public ImageStyle ImageStyle { get; init; } = ImageStyle.Default;
+
+    /// <summary>What every picture of the world shows behind the person.</summary>
+    public ImageBackground ImageBackground { get; init; } = ImageBackground.Default;
+}

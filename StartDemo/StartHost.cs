@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Icons;
 using model;
+using Portraits;
 using WorldGenerator;
 using WorldGenerator.Basics;
 using WorldGenerator.Names;
@@ -109,10 +110,14 @@ public sealed class StartHost
         }
     }
 
-    /// <summary>A new seed discards the world and the player.</summary>
-    public void Replace(string seedText)
+    /// <summary>
+    /// Another foundation: its seed, and the image style and the image background of its
+    /// pictures, by their ids. An id that is not in its list gives the default. It discards the
+    /// world and the player, also when only the style or the background is another.
+    /// </summary>
+    public void Replace(string seedText, string? imageStyle, string? imageBackground)
     {
-        var world = World.Create(seedText);
+        var world = World.Create(seedText, imageStyle: Pick(imageStyle, ImageStyle.All), imageBackground: Pick(imageBackground, ImageBackground.All));
         lock (_gate)
         {
             _world = world;
@@ -121,11 +126,31 @@ public sealed class StartHost
         }
     }
 
+    /// <summary>
+    /// The player as the sitter of its portrait, with the foundation of its world. Null until
+    /// the player has chosen who it is. The player is no person of the model: the picture is
+    /// drawn from its choices.
+    /// </summary>
+    public (Foundation Foundation, Sitter Sitter, string Label)? PlayerSitter()
+    {
+        lock (_gate)
+        {
+            if (_player is not { } p) return null;
+            var sitter = new Sitter(p.Race, p.Sex, p.HumanAge, p.Skin, p.Eyes, p.Hair, p.Hairstyle, p.Outfit?.DescriptionIn(p.MainColor, p.AccentColor), p.Accessories);
+            return (_world.Foundation, sitter, $"{p.GivenName} (the player)");
+        }
+    }
+
     // ───────────────────────── The lists ─────────────────────────
 
     public object Reference() => new
     {
         Seed = _world.Foundation.Seed.Text,
+        // The style and the background of the pictures of the world, and what there is to choose from.
+        ImageStyle = _world.Foundation.ImageStyle.Id,
+        ImageBackground = _world.Foundation.ImageBackground.Id,
+        ImageStyles = ImageStyle.All.Select(s => new { s.Id, s.Name, s.Prompt, Default = s == ImageStyle.Default }),
+        ImageBackgrounds = ImageBackground.All.Select(b => new { b.Id, b.Name, b.Prompt, Default = b == ImageBackground.Default }),
         Costs.Points,
         Races = Race.All.Select(r => new
         {
@@ -275,11 +300,9 @@ public sealed class StartHost
                     OutfitFixesColors = outfit?.MainColor is not null,
                     Colors = Color.All.Select(x => new { x.Id, x.Name, x.Hex, OfRace = favourites.Count == 0 || favourites.Contains(x) }),
                     AllAccessories = accessories.Select(x => new { x.Id, x.Name, Kind = x.Kind.Name }),
-                    Portrait = string.Join(" ", new[]
-                    {
-                        LifeStage.Of(now).Description, race.Description, skin?.Description, eyes?.Description, hair?.Description, hairstyle?.Description,
-                        outfit?.DescriptionIn(main, accent), string.Join(" ", worn.Select(x => x.Description)),
-                    }.Where(t => !string.IsNullOrWhiteSpace(t)).Select(Sentence)),
+                    // The text the portrait of the player is made from, in the style and against the background of the world.
+                    Portrait = PicturePrompt.Portrait(
+                        new Sitter(race, sex, now, skin, eyes, hair, hairstyle, outfit?.DescriptionIn(main, accent), worn), _world.Foundation),
                 };
 
                 if (reason is not null)

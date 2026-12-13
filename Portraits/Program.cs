@@ -8,6 +8,7 @@ using WorldGenerator;
 //   portrait <kingdom i> <j> <household> [slot]  the portrait: the stored one, or a new one
 //   fullbody <kingdom i> <j> <household> [slot]  the full-body picture, made from the portrait: the stored one, or a new one
 // Options: --seed <world seed>  --host <address>  --out <folder>  --workflow <id>  --picture-seed <number>
+//          --style <id>  --background <id>  the image style and the image background of the foundation
 //          --again makes the picture even when it is stored
 
 var words = new List<string>();
@@ -23,6 +24,7 @@ if (words.Count == 0) return Usage();
 
 var address = options.GetValueOrDefault("host") ?? Environment.GetEnvironmentVariable(ComfyClient.AddressVariable) ?? ComfyClient.DefaultAddress;
 using var comfy = new ComfyClient(address);
+World? world = null;
 
 switch (words[0])
 {
@@ -31,7 +33,7 @@ switch (words[0])
     case "prompt":
     {
         if (Person() is not { } person) return 1;
-        Console.WriteLine($"{person.Name} ({person.Id})\n\nPortrait:\n{PicturePrompt.Portrait(person)}\n\nFull body:\n{PicturePrompt.FullBody(person)}");
+        Console.WriteLine($"{person.Name} ({person.Id})\n\nPortrait:\n{PicturePrompt.Portrait(person, world!.Foundation)}\n\nFull body:\n{PicturePrompt.FullBody(person, world.Foundation)}");
         return 0;
     }
     case "portrait":
@@ -47,7 +49,7 @@ switch (words[0])
         var started = DateTime.UtcNow;
         try
         {
-            var picture = await store.GetAsync(SeedText(), person, full ? PictureKind.FullBody : PictureKind.Portrait,
+            var picture = await store.GetAsync(world!.Foundation, person, full ? PictureKind.FullBody : PictureKind.Portrait,
                 options.ContainsKey("again"), workflow, options.TryGetValue("picture-seed", out var given) ? uint.Parse(given) : null);
             Console.WriteLine($"{person.Name}: {Path.GetFullPath(picture.File)} ({(picture.Made ? $"made, {picture.Why}, {(DateTime.UtcNow - started).TotalSeconds:0} s" : "stored")})");
             return 0;
@@ -71,12 +73,32 @@ Person? Person()
         return null;
     }
     var at = words.Skip(1).Select(int.Parse).ToList();
-    var kingdom = World.Create(SeedText()).Advance(new KingdomId(at[0], at[1]), KingdomStage.Peopled);
+    if (TheWorld() is not { } made) return null;
+    var kingdom = made.Advance(new KingdomId(at[0], at[1]), KingdomStage.Peopled);
     var slot = at.Count > 3 ? at[3] : 0;
     var person = kingdom.Households.ElementAtOrDefault(at[2])?.Persons.ElementAtOrDefault(slot);
     if (at[2] < 0 || slot < 0 || person is null)
         Fail($"{kingdom.Name} has {kingdom.Households.Count} households, and no person {slot} in a household {at[2]}.");
     return person;
+}
+
+// The world of the seed, with the image style and the image background the options name.
+World? TheWorld()
+{
+    if (world is not null) return world;
+    ImageStyle? style = null;
+    ImageBackground? background = null;
+    if (options.TryGetValue("style", out var styleId) && !ImageStyle.TryFromId(styleId, out style))
+    {
+        Fail($"There is no image style '{styleId}'. The image styles: {string.Join(", ", ImageStyle.All.Select(s => s.Id))}.");
+        return null;
+    }
+    if (options.TryGetValue("background", out var backgroundId) && !ImageBackground.TryFromId(backgroundId, out background))
+    {
+        Fail($"There is no image background '{backgroundId}'. The image backgrounds: {string.Join(", ", ImageBackground.All.Select(b => b.Id))}.");
+        return null;
+    }
+    return world = World.Create(SeedText(), imageStyle: style, imageBackground: background);
 }
 
 async Task<bool> Check(IReadOnlyList<ImageWorkflow> workflows)
@@ -106,6 +128,7 @@ int Usage()
         Portraits portrait <kingdom i> <kingdom j> <household> [person slot]
         Portraits fullbody <kingdom i> <kingdom j> <household> [person slot]
         Options: --seed <world seed>  --host <ComfyUI address>  --out <folder>  --workflow <id>  --picture-seed <number>  --again
+                 --style <image style id>  --background <image background id>
         """);
     return 2;
 }

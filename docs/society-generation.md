@@ -2425,6 +2425,29 @@ the age and the sex of the Stub, the text of the race for the picture, and the d
 of each component of the looks. A full-body picture holds both texts of the race. The
 description of the race is written for a reader and is in no prompt.
 
+**The style and the background.** How the pictures of a world are made is on its foundation:
+one image style and one image background, each a value of a list of the reference data. No
+generation rule reads them.
+
+| `ImageStyle` | Its text |
+| --- | --- |
+| Realistic Photography | Realistic photograph, taken with a portrait lens in natural light, with sharp focus and lifelike detail. |
+| Cartoon | Cartoon illustration with bold clean outlines, simplified shapes and flat bright colors. |
+| Anime | Anime illustration with clean line art, cel shading and large expressive eyes. |
+| Painted, the default | Oil painting in the manner of a realistic fantasy illustration, with visible brushwork. |
+
+| `ImageBackground` | Its text |
+| --- | --- |
+| Green field | against a green field under a blue sky with some clouds |
+| White | against a plain white background in soft even light |
+| Black | against a plain black background in soft even light |
+| Neutral, the default | against a plain neutral background in soft even light |
+
+The text of the style is the first sentence of the prompt of a portrait, and the text of the
+background closes the sentence that frames it. A full-body picture is made from the portrait,
+and its prompt says both again: the sentence that frames the whole figure comes first and
+closes with the text of the background, and the text of the style is the second sentence.
+
 **Texts.** Every hairstyle, outfit and accessory has a `Description` and a `Lore`, like a
 tool (section 8.1). A skin, eye or hair color has a `Description` and no lore: it is a
 color. The description of a color is a part of a sentence, such as "golden-tan skin with

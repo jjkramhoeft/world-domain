@@ -20,8 +20,9 @@ public class PortraitTests(SettledWorld settled)
         foreach (var person in Persons())
         {
             var looks = person.Looks!;
-            var prompt = PicturePrompt.Portrait(person);
-            Assert.StartsWith(PicturePrompt.Style, prompt);
+            var prompt = PicturePrompt.Portrait(person, Foundation);
+            Assert.StartsWith(ImageStyle.Default.Prompt, prompt);
+            Assert.Contains(ImageBackground.Default.Prompt + ".", prompt);
             Assert.Contains($"{person.HumanAge}-year-old", prompt);
             Assert.Contains(LifeStage.Of(person.HumanAge).Description, prompt);
             Assert.Contains(person.Race.PortraitPrompt, prompt);
@@ -33,6 +34,40 @@ public class PortraitTests(SettledWorld settled)
             seen++;
         }
         Assert.True(seen > 100);
+    }
+
+    private Foundation Foundation => settled.World.Foundation;
+
+    [Fact]
+    public void APictureIsInTheStyleAndAgainstTheBackgroundOfItsFoundation()
+    {
+        Assert.Same(ImageStyle.Painted, Foundation.ImageStyle);
+        Assert.Same(ImageBackground.Neutral, Foundation.ImageBackground);
+        Assert.Equal(ImageStyle.All.Count, ImageStyle.All.Select(s => s.Prompt).Distinct().Count());
+        Assert.Equal(ImageBackground.All.Count, ImageBackground.All.Select(b => b.Prompt).Distinct().Count());
+        Assert.All(ImageStyle.All, s => Assert.EndsWith(".", s.Prompt));
+        Assert.All(ImageBackground.All, b => Assert.StartsWith("against ", b.Prompt));
+
+        var person = Persons().First();
+        // The text of the default foundation is the one the stored pictures were made from.
+        Assert.StartsWith("Oil painting in the manner of a realistic fantasy illustration, with visible brushwork. "
+            + "Head-and-shoulders portrait of one person who faces the viewer, the whole face and the neck in the frame, "
+            + "against a plain neutral background in soft even light. ", PicturePrompt.Portrait(person, Foundation));
+        foreach (var style in ImageStyle.All)
+            foreach (var background in ImageBackground.All)
+            {
+                var prompt = PicturePrompt.Portrait(person, Foundation with { ImageStyle = style, ImageBackground = background });
+                Assert.StartsWith(style.Prompt, prompt);
+                Assert.Contains(background.Prompt + ".", prompt);
+                foreach (var other in ImageStyle.All.Where(s => s != style)) Assert.DoesNotContain(other.Prompt, prompt);
+                foreach (var other in ImageBackground.All.Where(b => b != background)) Assert.DoesNotContain(other.Prompt, prompt);
+
+                // The full-body picture says both again, after the frame that names the portrait.
+                var whole = PicturePrompt.FullBody(person, Foundation with { ImageStyle = style, ImageBackground = background });
+                Assert.StartsWith($"{PicturePrompt.FullBodyFrame} {background.Prompt}. {style.Prompt} ", whole);
+                foreach (var other in ImageStyle.All.Where(s => s != style)) Assert.DoesNotContain(other.Prompt, whole);
+                foreach (var other in ImageBackground.All.Where(b => b != background)) Assert.DoesNotContain(other.Prompt, whole);
+            }
     }
 
     [Fact]
@@ -47,7 +82,7 @@ public class PortraitTests(SettledWorld settled)
         Assert.Equal(Race.All.Count, Race.All.Select(r => r.PortraitPrompt).Distinct().Count());
         Assert.Equal(Race.All.Count, Race.All.Select(r => r.FullBodyPrompt).Distinct().Count());
         foreach (var person in Persons())
-            foreach (var prompt in new[] { PicturePrompt.Portrait(person), PicturePrompt.FullBody(person) })
+            foreach (var prompt in new[] { PicturePrompt.Portrait(person, Foundation), PicturePrompt.FullBody(person, Foundation) })
                 Assert.DoesNotContain(person.Race.Description, prompt);
     }
 
@@ -56,7 +91,7 @@ public class PortraitTests(SettledWorld settled)
     {
         foreach (var person in Persons())
         {
-            var prompt = PicturePrompt.Portrait(person);
+            var prompt = PicturePrompt.Portrait(person, Foundation);
             Assert.DoesNotContain(PicturePrompt.BelowMark, prompt);
             foreach (var accessory in person.Looks!.Accessories.Where(a => a.Kind.In(AccessoryType.Ring, AccessoryType.Bracelet, AccessoryType.BodyJewellery)))
                 Assert.DoesNotContain(accessory.Description, prompt);
@@ -69,7 +104,7 @@ public class PortraitTests(SettledWorld settled)
         foreach (var person in Persons())
         {
             var looks = person.Looks!;
-            var prompt = PicturePrompt.FullBody(person);
+            var prompt = PicturePrompt.FullBody(person, Foundation);
             Assert.Contains(PicturePrompt.PortraitMark, prompt);
             Assert.Contains(person.Race.PortraitPrompt, prompt);
             Assert.Contains(person.Race.FullBodyPrompt, prompt);
@@ -82,7 +117,7 @@ public class PortraitTests(SettledWorld settled)
     public void NoPromptHoldsAMarkOfAnOutfitColor()
     {
         foreach (var person in Persons())
-            foreach (var prompt in new[] { PicturePrompt.Portrait(person), PicturePrompt.FullBody(person) })
+            foreach (var prompt in new[] { PicturePrompt.Portrait(person, Foundation), PicturePrompt.FullBody(person, Foundation) })
             {
                 Assert.DoesNotContain(Outfit.MainColorMark, prompt);
                 Assert.DoesNotContain(Outfit.AccentColorMark, prompt);
