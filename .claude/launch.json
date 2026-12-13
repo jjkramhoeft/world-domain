@@ -33,6 +33,23 @@
       "autoPort": false
     },
     {
+      "name": "map-demo-debug-5291",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "MapDemo",
+        "-c",
+        "Debug",
+        "--no-launch-profile",
+        "--",
+        "--urls",
+        "http://localhost:5291"
+      ],
+      "port": 5291,
+      "autoPort": false
+    },
+    {
       "name": "start-demo",
       "runtimeExecutable": "dotnet",
       "runtimeArgs": [

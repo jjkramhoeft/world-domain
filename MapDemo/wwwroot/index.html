@@ -120,13 +120,18 @@
   .hamlet .ico { width: var(--s); height: var(--s); pointer-events: auto; }
   .hamlet .ico.biome { width: var(--b); height: var(--b); }
   #places { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  .place { position: absolute; transform: translateX(-50%); white-space: nowrap; color: #fff; font-size: 11px; font-weight: 600;
+  /* The names are laid out in this layer once for a zoom, and it moves with the view. */
+  #places-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+  #realms { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+  #realms path { fill: none; }
+  .place { position: absolute; white-space: nowrap; color: #fff; font-size: 11px; font-weight: 600;
            text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 3px #000c; }
   .place.city { font-size: 12.5px; }
   .place.village { font-size: 10px; font-weight: 500; }
   .place.wonder { font-size: 11px; font-style: italic; color: #e6d4ff; }
   .place.capital { font-size: 14px; font-weight: 700; letter-spacing: .02em; }
-  .place.realm { transform: translate(-50%, -100%); font-size: 13px; font-weight: 700; font-variant: small-caps; letter-spacing: .06em; color: #ffe9a8; }
+  /* The name of a kingdom, along the curve of its land; its size and spacing are set where it is laid out. */
+  .realm { font-weight: 700; font-variant: small-caps; fill: #ffe9a8; stroke: #000b; stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; }
   /* Atlas mode: names in ink on the land, with a halo of the paper they would be printed on. */
   #map.atlas .place { font-family: "IM Fell English", Georgia, serif; font-weight: 400; color: #2e2418;
                       text-shadow: 0 0 2px #efe6cf, 0 0 2px #efe6cf, 0 0 4px #efe6cfcc; }
@@ -135,8 +140,8 @@
   #map.atlas .place.village { font-size: 11.5px; font-style: italic; }
   #map.atlas .place.capital { font-size: 17px; letter-spacing: .02em; }
   #map.atlas .place.wonder { font-size: 13px; font-style: italic; color: #4a3a6a; }
-  #map.atlas .place.realm { font-family: "IM Fell English SC", Georgia, serif; font-variant: normal; font-size: 21px;
-                            letter-spacing: .14em; color: #5a2e1a; margin-top: -3px; }
+  #map.atlas .realm { font-family: "IM Fell English SC", Georgia, serif; font-weight: 400; font-variant: normal;
+                      fill: #5a2e1a; stroke: #efe6cfd9; stroke-width: 4px; }
   #pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #fff; border-radius: 50%;
          box-shadow: 0 0 0 1.5px #000a; pointer-events: none; display: none; }
   .overlay { position: absolute; background: color-mix(in srgb, var(--panel) 92%, transparent); color: var(--ink);
@@ -210,7 +215,7 @@
     <label><input type="checkbox" value="beliefs">Beliefs</label>
     <select id="belief-shown" aria-label="The belief the belief layer shows" hidden><option value="">The largest of each kingdom</option></select>
   </div>
-  <p class="note">Height, hillshade, final biomes, Prospects, names, population and travel build the height map of every kingdom in view, which takes a moment. Prospects and names also plan the kingdom: its races, its factions and its name. Travel and the population settle it, and plan the kingdoms around it. The population draws a dot for every ten persons of a race in a hamlet, in the color of the race, for all races or for one: the persons of the city, town or village of the hamlet, spread over the hamlet. A hamlet without a settlement holds nobody, and a race with fewer than ten persons in a hamlet has a dot in some of its hamlets. Beliefs tints the land of every kingdom in the color of its largest belief, stronger with its share, and needs no stage. Click a kingdom to list its beliefs: one of them can then be picked, and the map shows how far it reaches and how much of each kingdom it holds. Households changes nothing on the map: a click on a settlement then also lists its households and their persons. The biome and resource icons show only when the map is zoomed in, to a scale bar of 10 km or less: once on every hamlet its biome and its largest resources, all of them at the closest zoom, and none where a name stands. Point at an icon to read what it stands for.</p>
+  <p class="note">Height, hillshade, final biomes, Prospects, names, population and travel build the height map of every kingdom in view, which takes a moment. Prospects and names also plan the kingdom: its races, its factions and its name. Travel and the population settle it, and plan the kingdoms around it. The population draws a dot for every ten persons of a race in a hamlet, in the color of the race, for all races or for one: the persons of the city, town or village of the hamlet, spread over the hamlet. A hamlet without a settlement holds nobody, and a race with fewer than ten persons in a hamlet has a dot in some of its hamlets. Beliefs tints the land of every kingdom in the color of its largest belief, stronger with its share, and needs no stage. Click a kingdom to list its beliefs: one of them can then be picked, and the map shows how far it reaches and how much of each kingdom it holds. Households changes nothing on the map: a click on a settlement then also lists its households and their persons. The biome and resource icons show only when the map is zoomed in, to a scale bar of 10 km or less: once on every hamlet its biome and its largest resources, all of them at the closest zoom, and none where a name stands. Point at an icon to read what it stands for. The names make way for each other: the kingdoms first, the largest land first, each along a curve through its land, then the capitals, the cities, the wonders, the towns and the villages, each in the first of eight places around its point where it stands on no other name. A name with no such place is left out.</p>
 
   <h2>Under the pointer</h2>
   <div id="inspect"><p class="note">Click the map to see the kingdom, county and hamlet at that point. With the Prospects, the names or the population on, it also shows the wonder of the kingdom.</p></div>
@@ -219,7 +224,10 @@
 <main id="map" aria-label="Map">
   <div id="tiles"></div>
   <div id="icons"></div>
-  <div id="places"></div>
+  <div id="places"><div id="places-layer">
+    <svg id="realms" aria-hidden="true"><text id="realm-measure" class="realm" visibility="hidden" style="font-size:100px;letter-spacing:0"></text><g id="realm-names"></g></svg>
+    <div id="points"></div>
+  </div></div>
   <div id="pin"></div>
   <div id="legend" class="overlay"></div>
   <div id="zoom" class="overlay"><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button></div>
@@ -287,34 +295,184 @@ function draw() {
   $('scale').lastElementChild.style.width = km * 1000 / m + 'px';
 }
 
-// The names of the Prospects on show. They are asked for a moment after the view comes to rest, for the
-// view rounded out to whole tiles, so a small pan does not ask again.
-const placesEl = $('places');
+// The names on show. They are asked for a moment after the view comes to rest, for the view rounded out to whole
+// tiles, so a small pan does not ask again. They are laid out once for a zoom, in a layer that moves with the view:
+// a name takes the first of a few places where it stands on no name laid out before it, in the order of
+// namePriority, and is left out where it has none. The kingdoms come first, the largest land first, each along the
+// curve through its land that the server fits.
+const placesEl = $('places'), placesLayer = $('places-layer'), pointsEl = $('points'), realmsEl = $('realm-names'), measureEl = $('realm-measure');
 const markerRadius = { Capital: 10.5, City: 7.5, Town: 4.2, Village: 2.6, Wonder: 9.5 };
 const nameZoom = { Capital: 0, City: 1, Town: 2, Village: 3, Wonder: 1 };
-let names = [], namesKey = '', namesTimer = 0, namesRun = 0;
+const namePriority = { Capital: 0, City: 1, Wonder: 2, Town: 3, Village: 4 };
+// The size of the name of a kingdom in pixels, between the least and the most by the length of its land, and the
+// least spacing of its letters in em; the spacing grows up to the most to spread the name over its land.
+const realmType = { atlas: { least: 13, most: 30, spacing: 0.14 }, other: { least: 12, most: 24, spacing: 0.06 }, mostSpacing: 0.6 };
+// The share of the length of its land that the name of a kingdom spreads over.
+const realmSpread = 0.75;
+let names = [], realms = [], namesKey = '', namesTimer = 0, namesRun = 0, namesStamp = 0, namesLaid = '', namesOrigin = { x: 0, y: 0 };
+// The boxes the names of the kingdoms stand in, one for each letter, in pixels of the layer: the icons make way for them.
+let realmBoxes = [];
+
+// Boxes { x0, y0, x1, y1, owner } in a grid of square buckets, to find the boxes a box overlaps.
+class BoxGrid {
+  constructor(size = 64) { this.size = size; this.buckets = new Map(); }
+  *keys(b) {
+    const s = this.size;
+    for (let gy = Math.floor(b.y0 / s); gy <= Math.floor(b.y1 / s); gy++)
+      for (let gx = Math.floor(b.x0 / s); gx <= Math.floor(b.x1 / s); gx++) yield gx + ',' + gy;
+  }
+  add(b) {
+    for (const key of this.keys(b)) {
+      let bucket = this.buckets.get(key);
+      if (!bucket) this.buckets.set(key, bucket = []);
+      bucket.push(b);
+    }
+  }
+  hits(b, owner) {
+    for (const key of this.keys(b))
+      for (const o of this.buckets.get(key) ?? [])
+        if (o.owner !== owner && b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0) return true;
+    return false;
+  }
+}
+const moved = (b, dx, dy) => ({ x0: b.x0 + dx, y0: b.y0 + dy, x1: b.x1 + dx, y1: b.y1 + dy, owner: b.owner });
+
 function clearNames() {
   clearTimeout(namesTimer);
-  namesRun++; namesKey = ''; names = [];
-  placesEl.replaceChildren();
+  namesRun++; namesKey = ''; names = []; realms = []; realmBoxes = []; namesLaid = '';
+  pointsEl.replaceChildren();
+  realmsEl.replaceChildren();
   layIconsAgain();
 }
 function placeNames() {
   const m = mpp(), left = state.cx - map.clientWidth / 2 * m, top = state.cy - map.clientHeight / 2 * m;
-  const k = Math.min(1.8, Math.max(0.7, 2000 / m / 7));
-  for (const l of names) {
-    l.el.hidden = state.zoom < nameZoom[l.kind];
-    l.el.style.left = (l.x - left) / m + 'px';
-    l.el.style.top = (l.y - top) / m + markerRadius[l.kind] * k + 2 + 'px';
-    if (!l.realm) continue;
-    // The name of the kingdom stands above the marker of its capital.
-    l.realm.style.left = l.el.style.left;
-    l.realm.style.top = (l.y - top) / m - markerRadius[l.kind] * k - 3 + 'px';
-  }
+  const laid = [namesStamp, state.zoom, state.mode === 'atlas', layers().includes('prospects')].join();
+  if (laid !== namesLaid) { namesLaid = laid; layNames(left, top); }
+  placesLayer.style.transform = `translate(${((namesOrigin.x - left) / m).toFixed(1)}px, ${((namesOrigin.y - top) / m).toFixed(1)}px)`;
 }
+// Lay the names out for the current zoom, in pixels from the world point (left, top).
+function layNames(left, top) {
+  namesOrigin = { x: left, y: top };
+  const m = mpp(), at = (x, y) => [(x - left) / m, (y - top) / m];
+  // The markers grow with the zoom, as the tiles draw them.
+  const k = Math.min(1.8, Math.max(0.7, 2000 / m / 7));
+  const taken = new BoxGrid(), marks = new BoxGrid(), majors = new BoxGrid();
+  const shown = names.filter(l => state.zoom >= nameZoom[l.kind]);
+  for (const l of shown) {
+    [l.px, l.py] = at(l.x, l.y);
+    l.r = markerRadius[l.kind] * k;
+    const box = { x0: l.px - l.r, y0: l.py - l.r, x1: l.px + l.r, y1: l.py + l.r, owner: l };
+    marks.add(box);
+    // The name of a kingdom keeps off the capitals and the cities where it can.
+    if (l.kind === 'Capital' || l.kind === 'City') majors.add({ x0: box.x0 - 4, y0: box.y0 - 4, x1: box.x1 + 4, y1: box.y1 + 4, owner: l });
+  }
+
+  // The kingdoms.
+  const type = state.mode === 'atlas' ? realmType.atlas : realmType.other;
+  realmBoxes = [];
+  let html = '';
+  for (const r of realms.toSorted((a, b) => b.Land - a.Land || a.I - b.I || a.J - b.J)) {
+    measureEl.textContent = r.Name;
+    const n = r.Name.length, whole = measureEl.getComputedTextLength() / 100;
+    if (!n || !whole) continue;
+    const widths = Array.from({ length: n }, (_, i) => measureEl.getSubStringLength(i, 1) / 100);
+    const room = realmSpread * 2 * r.Half / m;
+    const size = Math.min(type.most, Math.max(type.least, room / (whole + n * type.spacing)));
+    let spacing = type.spacing;
+    if (size * (whole + n * spacing) < room) spacing = Math.min(realmType.mostSpacing, (room / size - whole) / n);
+    const advances = widths.map(w => size * (w + spacing)), length = advances.reduce((s, a) => s + a, 0);
+
+    // The curve in pixels: from the vertex v, a point t along the direction u lies bend·t² towards n.
+    const [vx, vy] = at(r.X, r.Y), ux = Math.cos(r.Angle), uy = Math.sin(r.Angle), nx = -uy, ny = ux, bend = r.Bend * m;
+    const half = length / 2 * 1.2 + size;
+    const point = t => [vx + ux * t + nx * bend * t * t, vy + uy * t + ny * bend * t * t];
+    // The length along the curve, sampled, to find where each letter stands.
+    const steps = 96, ts = [], arcs = [0];
+    for (let j = 0; j <= steps; j++) ts.push(-half + 2 * half * j / steps);
+    for (let j = 1; j <= steps; j++) {
+      const [x0, y0] = point(ts[j - 1]), [x1, y1] = point(ts[j]);
+      arcs.push(arcs[j - 1] + Math.hypot(x1 - x0, y1 - y0));
+    }
+    const tAt = a => {
+      let j = 1;
+      while (j < steps && arcs[j] < a) j++;
+      return ts[j - 1] + (ts[j] - ts[j - 1]) * Math.max(0, Math.min(1, (a - arcs[j - 1]) / (arcs[j] - arcs[j - 1])));
+    };
+    // A box for every letter, the name centred on the curve: turned with the curve, and the box around that.
+    const base = [];
+    let along = arcs[steps] / 2 - length / 2;
+    for (let i = 0; i < n; i++) {
+      const centre = along + size * widths[i] / 2;
+      along += advances[i];
+      if (/\s/.test(r.Name[i])) continue;
+      const t = tAt(centre), [px, py] = point(t);
+      const dx = ux + 2 * bend * t * nx, dy = uy + 2 * bend * t * ny, d = Math.hypot(dx, dy), cos = dx / d, sin = dy / d;
+      // The middle of a letter stands a third of the size above the curve.
+      const cx = px + sin * 0.33 * size, cy = py - cos * 0.33 * size;
+      const a = size * widths[i] / 2 + 1, b = 0.37 * size + 1;
+      const ex = Math.abs(a * cos) + Math.abs(b * sin), ey = Math.abs(a * sin) + Math.abs(b * cos);
+      base.push({ x0: cx - ex, y0: cy - ey, x1: cx + ex, y1: cy + ey, owner: r });
+    }
+    // The places the name may take: on the curve, then moved up or down across it, or along it.
+    let best = null, bestMajors = Infinity;
+    for (const [across, sideways] of [[0, 0], [1, 0], [-1, 0], [0, -1], [0, 1], [2, 0], [-2, 0], [3, 0], [-3, 0]]) {
+      const dx = -nx * across * 0.9 * size + ux * sideways * 0.15 * length;
+      const dy = -ny * across * 0.9 * size + uy * sideways * 0.15 * length;
+      const boxes = base.map(b => moved(b, dx, dy));
+      if (boxes.some(b => taken.hits(b))) continue;
+      const onMajors = boxes.filter(b => majors.hits(b)).length;
+      if (onMajors < bestMajors) { best = { dx, dy, boxes }; bestMajors = onMajors; }
+      if (!onMajors) break;
+    }
+    if (!best) continue;
+    for (const b of best.boxes) taken.add(b);
+    realmBoxes.push(...best.boxes);
+    const [x0, y0] = point(-half), [x2, y2] = point(half), c = bend * half * half;
+    const f = v => v.toFixed(1), id = `realm-${r.I}-${r.J}`;
+    html += `<path id="${id}" d="M${f(x0 + best.dx)} ${f(y0 + best.dy)}Q${f(vx - nx * c + best.dx)} ${f(vy - ny * c + best.dy)} ${f(x2 + best.dx)} ${f(y2 + best.dy)}"/>`
+      + `<text class="realm" style="font-size:${f(size)}px;letter-spacing:${(spacing * size).toFixed(2)}px">`
+      + `<textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(r.Name)}</textPath></text>`;
+  }
+  realmsEl.innerHTML = html;
+
+  // The Prospects and the wonders: each tries eight places around its point, below it first.
+  for (const l of names) l.el.hidden = !shown.includes(l);
+  const sizes = shown.map(l => [l.el.offsetWidth, l.el.offsetHeight]);
+  const prospects = layers().includes('prospects');
+  const order = shown.map((l, i) => [l, sizes[i]]).toSorted(([a], [b]) => namePriority[a.kind] - namePriority[b.kind]);
+  for (const [l, [w, h]] of order) {
+    const { px: x, py: y, r } = l, g = 2, d = r * 0.72 + 2;
+    const spots = [[x - w / 2, y + r + g], [x + r + g + 1, y - h / 2], [x - w / 2, y - r - g - h], [x - r - g - 1 - w, y - h / 2],
+      [x + d, y + d * 0.4], [x + d, y - d * 0.4 - h], [x - d - w, y + d * 0.4], [x - d - w, y - d * 0.4 - h]];
+    const spot = spots.find(([sx, sy]) => {
+      const box = { x0: sx - 1, y0: sy - 1, x1: sx + w + 1, y1: sy + h + 1 };
+      return !taken.hits(box) && !(prospects && marks.hits(box, l));
+    });
+    if (!spot) { l.el.hidden = true; continue; }
+    taken.add({ x0: spot[0], y0: spot[1], x1: spot[0] + w, y1: spot[1] + h, owner: l });
+    l.el.style.left = spot[0].toFixed(1) + 'px';
+    l.el.style.top = spot[1].toFixed(1) + 'px';
+  }
+  // The icons are laid out again around the names.
+  hamletsStamp++;
+}
+// Where the names stand on the screen, for the icons to make way: a box for each name of a Prospect, and one for
+// each letter of the name of a kingdom.
+function nameRects() {
+  const o = placesLayer.getBoundingClientRect();
+  return [...pointsEl.querySelectorAll('.place:not([hidden])')].map(el => el.getBoundingClientRect())
+    .concat(realmBoxes.map(b => ({ left: o.left + b.x0, right: o.left + b.x1, top: o.top + b.y0, bottom: o.top + b.y1 })));
+}
+// The names are measured in their fonts: once a font has come, they are laid out again.
+document.fonts.addEventListener('loadingdone', () => {
+  if (!names.length && !realms.length) return;
+  namesStamp++;
+  placeNames();
+  placeIcons();
+});
 function namesSoon() {
   clearTimeout(namesTimer);
-  if (!namesOn()) { if (namesKey || names.length) clearNames(); return; }
+  if (!namesOn()) { if (namesKey || names.length || realms.length) clearNames(); return; }
   namesTimer = setTimeout(loadNames, 150);
 }
 async function loadNames() {
@@ -332,26 +490,24 @@ async function loadNames() {
     if (!r.ok) throw new Error(await r.text());
     const list = await r.json();
     if (run !== namesRun) return;
-    names = list.map(p => {
+    names = list.Places.map(p => {
       const el = document.createElement('div');
       el.className = 'place ' + p.Kind.toLowerCase();
       el.textContent = p.Name;
-      let realm = null;
-      if (p.Realm) {
-        realm = document.createElement('div');
-        realm.className = 'place realm';
-        realm.textContent = p.Realm;
-      }
-      return { x: p.X, y: p.Y, kind: p.Kind, el, realm };
+      return { x: p.X, y: p.Y, kind: p.Kind, el };
     });
-    placesEl.replaceChildren(...names.flatMap(l => l.realm ? [l.el, l.realm] : [l.el]));
-    placeNames();
+    realms = list.Kingdoms;
+    pointsEl.replaceChildren(...names.map(l => l.el));
   } catch {
     // The view is too wide for names, or the foundation changed under the request: show none.
-    if (run === namesRun) { names = []; placesEl.replaceChildren(); }
+    if (run !== namesRun) return;
+    names = []; realms = [];
+    pointsEl.replaceChildren();
   }
+  namesStamp++;
+  placeNames();
   // The icons of the hamlets make way for the names.
-  if (run === namesRun) layIconsAgain();
+  layIconsAgain();
 }
 
 // The icon set. Every icon is a symbol, drawn with <use> in the text color of its place: 'i-<set>-<id>' for an icon
@@ -478,7 +634,7 @@ function placeIcons() {
     }).join('');
     // A group that stands on a name moves to another cell of its hamlet, and is left out when every cell has a name
     // on it. The names and the icons move together with the view, so this holds until they are laid out again.
-    const taken = [...placesEl.children].filter(el => !el.hidden).map(el => el.getBoundingClientRect());
+    const taken = nameRects();
     const hits = (r, dx, dy) => taken.some(t =>
       r.left + dx < t.right && r.right + dx > t.left && r.top + dy < t.bottom && r.bottom + dy > t.top);
     if (taken.length)

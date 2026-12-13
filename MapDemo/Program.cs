@@ -192,8 +192,10 @@ namespace MapDemo
     /// The wonder of a kingdom has a label too: the name of its type.
     /// </summary>
     /// <param name="Kind">Capital, City, Town, Village or Wonder. The capital is the seat of the ruling faction, whatever its Prospect is for.</param>
-    /// <param name="Realm">On a capital: the name of the kingdom. Null elsewhere.</param>
-    public sealed record PlaceLabel(double X, double Y, string Name, string Kind, string? Realm);
+    public sealed record PlaceLabel(double X, double Y, string Name, string Kind);
+
+    /// <summary>The names on show: of the Prospects and the wonders, and of the kingdoms along their curves.</summary>
+    public sealed record PlaceLabels(IReadOnlyList<PlaceLabel> Places, IReadOnlyList<KingdomLabel> Kingdoms);
 
     /// <summary>
     /// Holds the one foundation of the demo and its generated world. The world is not thread-safe,
@@ -388,20 +390,28 @@ namespace MapDemo
 
         /// <summary>
         /// The names of the Prospects on show whose spot lies in a rectangle of the world, for the
-        /// labels of the map. The label of a capital also carries the name of the kingdom. It takes
-        /// the kingdoms in the rectangle to Planned, as the Prospects layer of the tiles does. Null
-        /// when the rectangle holds too many kingdoms: the labels are not for the widest view.
+        /// labels of the map, and the name of every kingdom with land in or near it, along the curve
+        /// of its land. It takes the kingdoms in the rectangle to Planned, as the Prospects layer of
+        /// the tiles does. Null when the rectangle holds too many kingdoms: the labels are not for
+        /// the widest view.
         /// </summary>
-        public PlaceLabel[]? PlaceLabels(double left, double top, double width, double height)
+        public PlaceLabels? PlaceLabels(double left, double top, double width, double height)
         {
             lock (_gate)
             {
                 if (KingdomsIn(left, top, width, height, 240) is not { } kingdoms) return null;
 
                 var labels = new List<PlaceLabel>();
+                var realms = new List<KingdomLabel>();
                 foreach (var coord in kingdoms.OrderBy(k => k.Key))
                 {
                     var kingdom = _world.Advance(new KingdomId(coord), KingdomStage.Planned);
+                    if (kingdom.Name is { } realm)
+                    {
+                        var land = kingdom.Hamlets.Where(h => !h.IsOcean).SelectMany(h => h.Cells)
+                            .Select(c => _world.Cells.Hamlets.Site(c.Coord)).ToList();
+                        if (KingdomLabels.Fit(coord.I, coord.J, realm, land) is { } curve) realms.Add(curve);
+                    }
                     var capital = kingdom.Seat;
                     foreach (var prospect in kingdom.Prospects)
                     {
@@ -409,17 +419,14 @@ namespace MapDemo
                         var spot = prospect.Spot;
                         if (spot.X < left || spot.X > left + width || spot.Y < top || spot.Y > top + height) continue;
                         var isCapital = ReferenceEquals(prospect, capital);
-                        labels.Add(new PlaceLabel(
-                            spot.X, spot.Y, prospect.Name,
-                            isCapital ? "Capital" : prospect.For.Name,
-                            isCapital ? kingdom.Name : null));
+                        labels.Add(new PlaceLabel(spot.X, spot.Y, prospect.Name, isCapital ? "Capital" : prospect.For.Name));
                     }
                     if (kingdom.Wonder is { } wonder
                         && wonder.Spot.X >= left && wonder.Spot.X <= left + width && wonder.Spot.Y >= top && wonder.Spot.Y <= top + height)
-                        labels.Add(new PlaceLabel(wonder.Spot.X, wonder.Spot.Y, wonder.Type.Name, "Wonder", null));
+                        labels.Add(new PlaceLabel(wonder.Spot.X, wonder.Spot.Y, wonder.Type.Name, "Wonder"));
                 }
                 Relieve();
-                return labels.ToArray();
+                return new PlaceLabels(labels, realms);
             }
         }
 
