@@ -181,13 +181,22 @@ expected to change late in phase 2, and a race is added or changed by editing th
   human race names no ability and no facet. A race that names none leans nothing.
 - A **description** and a **lore**. The description says what a person of the race looks
   like: build, skin, hair, eyes, dress and the marks that tell the race apart. The lore
-  says where the race comes from and what it tells about itself. A portrait is drawn from
-  the description, so that a race that exists nowhere else looks the same every time. No
+  says where the race comes from and what it tells about itself. No
   rule reads the two texts. Those of the default races are the parts "Appearance" and
   "History and lore" of [races-basis.md](races-basis.md)
   (`model/static/Race.cs`): change them together. The vocations, the tools, the flora, the fauna and the resources carry the
   same two texts (section 8, section 8.1 and
   [map-generation.md](map-generation.md) sections 13.4 and 14).
+- Two **texts for its pictures**, `PortraitPrompt` and `FullBodyPrompt`, so that a race
+  that exists nowhere else looks the same every time. They are written for the image model
+  and not for a reader. The first says what a head-and-shoulders picture shows of every
+  person of the race: the head, the face, the ears, the neck and the marks that tell the
+  race apart. The second says what a full-body picture shows beyond that: the build, the
+  proportions, the limbs and the marks of the body. Both hold only what can be seen, no
+  clothes, and no color or hairstyle that differs from person to person: the looks of the
+  person say those (section 9). A portrait is drawn from the first and a full-body picture
+  from both. No rule reads them. They are in `model/static/Race.cs` only, written from the
+  description.
 
 | Parameter | Default |
 |---|---|
@@ -2407,11 +2416,14 @@ each list, the hair color before it greyed, and the two colors of the outfit:
 The looks are drawn with the person in the Peopled stage (section 9.7), so every generated
 person has them.
 
-**What a portrait is drawn from.** The description of the race (section 2) says what every
-person of the race looks like: the build, the face and the marks that tell the race apart,
-such as the tusks of an Orc or the ears of a Catfolk. The components say what differs
-from person to person. A prompt is to hold both: the age and the sex of the Stub, the
-description of the race, and the description of each component of the looks.
+**What a portrait is drawn from.** A race has two texts for its pictures (section 2). The
+text for the portrait says what a head-and-shoulders picture shows of every person of the
+race: the face and the marks that tell the race apart, such as the tusks of an Orc or the
+ears of a Catfolk. The text for the full-body picture adds the build and the marks of the
+body. The components say what differs from person to person. A prompt is to hold both:
+the age and the sex of the Stub, the text of the race for the picture, and the description
+of each component of the looks. A full-body picture holds both texts of the race. The
+description of the race is written for a reader and is in no prompt.
 
 **Texts.** Every hairstyle, outfit and accessory has a `Description` and a `Lore`, like a
 tool (section 8.1). A skin, eye or hair color has a `Description` and no lore: it is a
@@ -2747,7 +2759,7 @@ holds the names against the tables of the note. What differs:
   Hushfolk.
 - **The race markers are not a list.** The note has 26 race markers: antlers, tusks, a
   salt crust. A marker is fixed for the race and not picked for the person, so it stays in
-  the description of the race (section 2).
+  the description of the race and in its texts for the pictures (section 2).
 - **One list for both sexes.** The note has a list for women, one for men and one for the
   races. Here each kind is one list, and the sex is a limit of `WornBy`.
 - **The colors of the outfits.** The descriptions of the note name the colors of a dyed
@@ -3083,7 +3095,7 @@ a stage says how much a person of that stage has of a grown ability of the group
 
 A life stage has a `Description`: what a picture shows of a person of the stage, its
 build, its face and its bearing. It is one of the texts a portrait is drawn from, with the
-description of the race (section 2) and those of the looks (section 9): a prompt is to
+text of the race for the picture (section 2) and those of the looks (section 9): a prompt is to
 hold the description of the life stage of the person beside its age. No rule reads it. A
 description names no hair, since the looks hold the hair color at the age of the person
 (section 9.7). The defaults are written in `model/static/LifeStage.cs` and describe the

@@ -82,11 +82,18 @@ For NPCs
 
 ----
 
-Persons should have two ages:
+## Persons should have two ages:
 
-- Age: the age of the person in years
-- Human Age: the age of the person in human years, which is calculated based on the race and age of the person.
+### Age
+The age of the person in years
+### Human Age
+The age of the person in human years, which is calculated based on the race and age of the person.
 This will be used for image generation.
+
+For the seven human races the Age and The human Age are the same, 
+but for other races the Human Age is calculated based on the race and age of the person.
+
+Plan for this change, both in the model and the demo project
 
 The gamestate (or whatever it is called) contains the following:
 

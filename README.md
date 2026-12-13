@@ -763,6 +763,7 @@ pictures only.
 
 The text of a picture is written from the person alone, as
 [docs/society-generation.md](docs/society-generation.md) section 9 has it: its age and sex, the description of its
-life stage and its race, and the description of each component of its looks. The list of workflows is
+life stage, the text its race has for the picture (one for the portrait, and one more for the whole figure), and
+the description of each component of its looks. The list of workflows is
 `Portraits/ImageWorkflow.cs`: an entry names a workflow that ComfyUI exported in its API format and the inputs a
 picture sets in it. Nothing is stored in the model: a person is still a Stub, and no generation state is kept.

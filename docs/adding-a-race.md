@@ -29,8 +29,10 @@ A race is twenty-one things, the arguments of its value:
 | `common` | How common the race is in the world (see the frequencies below). |
 | `habitat` | How well the race lives in each of the 17 biomes: 1 tolerated, 2 good or 3 native. A biome that is left out is avoided. |
 | `leaning` | How much the race leans to each of the six types of faction, 0 to 3. Every type must have a value. |
-| `description` | What a person of the race looks like: build, skin, hair, eyes, dress and the marks that tell the race apart. A portrait is drawn from it, so write what a picture must show. |
+| `description` | What a person of the race looks like: build, skin, hair, eyes, dress and the marks that tell the race apart. It is written for a reader: no picture is drawn from it. |
 | `lore` | Where the race comes from and what it tells about itself. |
+| `portrait` | What a head-and-shoulders picture shows of every person of the race: the head, the face, the ears, the neck and the marks that tell the race apart. It is written for the image model: only what can be seen, no clothes, and no color or hairstyle that differs from person to person, since the looks of the person say those. |
+| `fullBody` | What a full-body picture shows beyond `portrait`: the build, the proportions, the limbs and the marks of the body. A full-body picture is drawn from both. |
 | `human` | Optional. `true` for a human people. A kingdom whose ruling faction it leads is then named from the word lists of the human races (society-generation.md section 4.10). Any other race does not set it. |
 | `nameStyle` | Optional. Which name model the names of the race come from: `NameStyle.Common` (British), `NameStyle.Exotic` (elven) or `NameStyle.Dark` (dark elven). Not set, the race has `Common`. |
 | `heightModifier` | Optional. How the height of the land changes the frequency. Not set, the height does not matter to the race. |
@@ -267,11 +269,13 @@ A world is generated with a new race once the race has two things:
        facets: new Dictionary<Facet, int> { [Facet.Curiosity] = 10 },
        convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 15 },
        description: "To be written.",
-       lore: "To be written.");
+       lore: "To be written.",
+       portrait: "To be written.",
+       fullBody: "To be written.");
    ```
 
-   The description and the lore are needed by the compiler, so a race that is tried out
-   has a line of its own for each. `Race.OnlyFrom(200)` and `Race.OnlyBelow(200)` make the
+   The description, the lore and the two texts for the pictures are needed by the compiler,
+   so a race that is tried out has a line of its own for each. `Race.OnlyFrom(200)` and `Race.OnlyBelow(200)` make the
    two step modifiers.
 
 2. **Its place words.** Add a lexicon under `[Race.Moonfolk]` in
@@ -316,7 +320,7 @@ Do step 2 first and look at the numbers. Then change these together:
 
 | Where | What |
 |---|---|
-| [model/static/Race.cs](../model/static/Race.cs) | Write the description and the lore of the race: the parts "Appearance" and "History and lore" of its entry in races-basis.md, each on one line. Add its id to the `appreciated` and `hated` lists of the races that appreciate or hate it. The value stays last in the file, as every new value of the reference data does (readme, "Reference data"), so the race is the last row of every table in the docs too. Update the counts in the summary of the type. |
+| [model/static/Race.cs](../model/static/Race.cs) | Write the description and the lore of the race: the parts "Appearance" and "History and lore" of its entry in races-basis.md, each on one line. Write its two texts for the pictures, `portrait` and `fullBody`, from the description. Add its id to the `appreciated` and `hated` lists of the races that appreciate or hate it. The value stays last in the file, as every new value of the reference data does (readme, "Reference data"), so the race is the last row of every table in the docs too. Update the counts in the summary of the type. |
 | [model/static/Hairstyle.cs](../model/static/Hairstyle.cs), [Outfit.cs](../model/static/Outfit.cs), [Accessory.cs](../model/static/Accessory.cs) | Name the race in the hairstyles, the outfits and the accessories it wears (`WornBy.Races`), or add values for it, each with its description and lore. Every race needs a hairstyle and an outfit for each sex at each wealth: nothing checks it, and a person without one has none. [model/static/RaceGroups.cs](../model/static/RaceGroups.cs) holds the groups of races that dress alike. A new value is a row of [research/portrait-components.md](research/portrait-components.md) first, and it goes last in its list. |
 | [WorldGenerator/Names/SettlementNameLexicons.cs](../WorldGenerator/Names/SettlementNameLexicons.cs) | Write the lexicon of the race: its first parts and its place words for the names of its cities, towns and villages (society-generation.md section 5.3). Every tongue has place words for a city and for a town, and no first part or place word stands twice in a list: nothing checks the two. Adding a lexicon does not change the names the other races give. |
 | [city-and-town-names.md](city-and-town-names.md) | Add the section of the race: what its names are built from, and 50 names. Update the counts at the top. |

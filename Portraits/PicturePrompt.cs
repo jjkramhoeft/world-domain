@@ -4,9 +4,11 @@ namespace Portraits;
 
 /// <summary>
 /// The text a picture of a person is drawn from (society-generation.md section 9): the human age and
-/// the sex of the person, the description of its life stage and of its race, and the description
-/// of each component of its looks, word for word, so that every picture of the person repeats
-/// them. The text knows no image model and no workflow: an <see cref="ImageWorkflow"/> says where
+/// the sex of the person, the description of its life stage, the text its race has for the
+/// picture (<see cref="Race.PortraitPrompt"/>, and <see cref="Race.FullBodyPrompt"/> beside it
+/// for the whole figure) and the description of each component of its looks, word for word, so
+/// that every picture of the person repeats them. The description of the race is for a reader
+/// and is in no picture. The text knows no image model and no workflow: an <see cref="ImageWorkflow"/> says where
 /// it goes.
 /// </summary>
 public static class PicturePrompt
@@ -27,8 +29,8 @@ public static class PicturePrompt
         "The person in " + PortraitMark + " is shown in a full-body shot, standing, facing the viewer, the whole figure from the top of the head to the feet in the frame.";
 
     /// <summary>
-    /// The last words of a full-body picture: the frame once more. After the long description
-    /// of a race, which is mostly about the head, the model otherwise repeats the portrait.
+    /// The last words of a full-body picture: the frame once more. After the text of the race
+    /// for the portrait, which is about the head, the model otherwise repeats the portrait.
     /// </summary>
     public const string FullBodyClose =
         "The picture is a full-body shot taken from a distance: the whole standing figure is in the frame, with the legs and the feet on the ground and empty space above the head.";
@@ -55,10 +57,10 @@ public static class PicturePrompt
 
     /// <summary>
     /// The prompt of a full-body picture of a person, made from its portrait: its height and
-    /// its weight, the description of its race, the whole outfit and every accessory. The race
-    /// is said again because the portrait alone does not hold the face of a race that is far
-    /// from human, such as the Catfolk: the model draws a human face on the whole figure
-    /// without it. The colors and the hair are those of the portrait and are not said again.
+    /// its weight, the two texts of its race, the whole outfit and every accessory. The text of
+    /// the portrait is said again because the portrait alone does not hold the face of a race
+    /// that is far from human, such as the Catfolk: the model draws a human face on the whole
+    /// figure without it. The text of the full-body picture adds the body. The colors and the hair are those of the portrait and are not said again.
     /// </summary>
     public static string FullBody(Person person)
     {
@@ -66,7 +68,8 @@ public static class PicturePrompt
         var who = $"{Pronoun(person)} is a {person.HumanAge}-year-old {Noun(person)} of the {person.Race.Name}";
         return Join([FullBodyFrame,
             person.Stats is { } stats ? $"{who}, {stats.HeightCm} cm tall and {stats.WeightKg} kg in weight" : who,
-            person.Race.Description,
+            person.Race.PortraitPrompt,
+            person.Race.FullBodyPrompt,
             Wears(person, looks?.OutfitDescription),
             .. looks?.Accessories.Select(a => a.Description) ?? [],
             FullBodyClose]);
@@ -79,7 +82,7 @@ public static class PicturePrompt
         var he = Pronoun(person);
         yield return $"A {person.HumanAge}-year-old {Noun(person)} of the {person.Race.Name}.";
         yield return LifeStage.Of(person.HumanAge).Description;
-        yield return person.Race.Description;
+        yield return person.Race.PortraitPrompt;
         if (looks?.SkinColor is { } skin) yield return $"{he} has {skin.Description}.";
         if (looks?.EyeColor is { } eyes) yield return $"{he} has {eyes.Description}.";
         if (looks?.HairColor is { } hair) yield return $"{he} has {hair.Description}.";

@@ -24,7 +24,8 @@ public class PortraitTests(SettledWorld settled)
             Assert.StartsWith(PicturePrompt.Style, prompt);
             Assert.Contains($"{person.HumanAge}-year-old", prompt);
             Assert.Contains(LifeStage.Of(person.HumanAge).Description, prompt);
-            Assert.Contains(person.Race.Description, prompt);
+            Assert.Contains(person.Race.PortraitPrompt, prompt);
+            Assert.DoesNotContain(person.Race.FullBodyPrompt, prompt);
             foreach (var text in new[] { looks.SkinColor?.Description, looks.EyeColor?.Description, looks.HairColor?.Description, looks.Hairstyle?.Description })
                 if (text is not null) Assert.Contains(text, prompt);
             if (looks.OutfitDescription is { } outfit)
@@ -32,6 +33,22 @@ public class PortraitTests(SettledWorld settled)
             seen++;
         }
         Assert.True(seen > 100);
+    }
+
+    [Fact]
+    public void EveryRaceHasATextForEachPictureAndNoPictureHoldsItsDescription()
+    {
+        foreach (var race in Race.All)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(race.PortraitPrompt), race.Id);
+            Assert.False(string.IsNullOrWhiteSpace(race.FullBodyPrompt), race.Id);
+            Assert.NotEqual(race.PortraitPrompt, race.FullBodyPrompt);
+        }
+        Assert.Equal(Race.All.Count, Race.All.Select(r => r.PortraitPrompt).Distinct().Count());
+        Assert.Equal(Race.All.Count, Race.All.Select(r => r.FullBodyPrompt).Distinct().Count());
+        foreach (var person in Persons())
+            foreach (var prompt in new[] { PicturePrompt.Portrait(person), PicturePrompt.FullBody(person) })
+                Assert.DoesNotContain(person.Race.Description, prompt);
     }
 
     [Fact]
@@ -54,7 +71,8 @@ public class PortraitTests(SettledWorld settled)
             var looks = person.Looks!;
             var prompt = PicturePrompt.FullBody(person);
             Assert.Contains(PicturePrompt.PortraitMark, prompt);
-            Assert.Contains(person.Race.Description, prompt);
+            Assert.Contains(person.Race.PortraitPrompt, prompt);
+            Assert.Contains(person.Race.FullBodyPrompt, prompt);
             if (looks.OutfitDescription is { } outfit) Assert.Contains(outfit, prompt);
             foreach (var accessory in looks.Accessories) Assert.Contains(accessory.Description, prompt);
         }
