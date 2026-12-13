@@ -992,6 +992,14 @@ function renderInspect(d) {
       fact(G('Kingdoms', 'rank'), 'Rank', t.Rank, `Rank ${t.Rank} among the settlements of the kingdom`),
       s && fact(G('Map', 'prospect'), 'Prospect', `${s.Class.toLowerCase()}, ${s.Score}`, `Its Prospect: ${s.Class.toLowerCase()}, score ${s.Score}`, prospectMark(s)),
     ]) + '<h4>Races <small>persons</small></h4>' + raceFacts(t.Races) +
+      (t.Vocations
+        ? '<h4>Vocations <small>persons</small></h4>' + facts([
+          ...t.Vocations.map(v => fact(G('Vocations', v.Id), v.Name, n(v.Persons),
+            `${v.Name}: ${count(v.Persons, 'person', 'persons')}, a vocation of ${v.Sector.toLowerCase()}\n${v.Description}`)),
+          t.NoVocation && fact(G('Persons', 'person'), 'None', n(t.NoVocation),
+            `${count(t.NoVocation, 'person', 'persons')} without a vocation: the children, and those no vocation fits`, 'minor'),
+        ])
+        : '<p class="note">The vocations are counted from the persons: tick Households to see them.</p>') +
       (t.Temples?.length ? '<h4>Temples and shrines <small>households of the belief</small></h4>' + t.Temples.map(m =>
         `<div class="faction" style="border-left-color:${esc(m.Belief?.Color ?? 'var(--line)')}">` +
         `<b>${esc(m.Name[0].toUpperCase() + m.Name.slice(1))}</b> <small>${m.Households}</small>` +

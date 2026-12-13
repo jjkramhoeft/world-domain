@@ -823,6 +823,15 @@ namespace MapDemo
                             settlement.Rank,
                             settlement.Persons,
                             Races = settlement.Races.Where(r => r.Persons > 0).Select(r => new { r.Race.Id, r.Race.Name, r.Persons }),
+                            // From the Peopled stage on: the persons of the settlement by vocation, the most first, and
+                            // those without one (a child, or a person no vocation fits).
+                            Vocations = households?
+                                .SelectMany(h => h.Persons)
+                                .Where(p => p.Vocation is not null)
+                                .GroupBy(p => p.Vocation!)
+                                .OrderByDescending(g => g.Count()).ThenBy(g => g.Key.Index)
+                                .Select(g => new { g.Key.Id, g.Key.Name, g.Key.Description, Sector = g.Key.Sector.Name, Persons = g.Count() }),
+                            NoVocation = households?.Sum(h => h.Persons.Count(p => p.Vocation is null)),
                             // From the Housed stage on: the temples and the shrines of a city or a town.
                             Temples = kingdom.Stage >= KingdomStage.Housed
                                 ? settlement.Temples.Select(t => new { t.Name, Kind = t.Kind.Name, t.Households, t.HolyPlace, Belief = BeliefRef(t.Belief) })
