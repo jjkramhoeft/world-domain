@@ -1,7 +1,10 @@
 <Solution>
+  <Folder Name="/model/" />
   <Project Path="Icons/Icons.csproj" />
   <Project Path="MapDemo/MapDemo.csproj" />
   <Project Path="model/WorldDomain.csproj" />
+  <Project Path="Play.Tests/Play.Tests.csproj" />
+  <Project Path="Play/Play.csproj" />
   <Project Path="Portraits/Portraits.csproj" />
   <Project Path="StartDemo/StartDemo.csproj" />
   <Project Path="WorldGenerator.Tests/WorldGenerator.Tests.csproj" />

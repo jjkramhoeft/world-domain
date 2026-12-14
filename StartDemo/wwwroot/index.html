@@ -125,6 +125,24 @@
   .unlock { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; }
   .show { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
   [hidden] { display: none !important; }
+  /* On the road: the map of the land, with what the player knows drawn over it. */
+  .layout.wide { grid-template-columns: minmax(0, 1fr); }
+  .roadmap img { cursor: crosshair; }
+  .roadmap svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .roadmap text { font: 600 11px system-ui, sans-serif; fill: #1b1b1b; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 3px; }
+  .roadmap text.heard { font-weight: 400; font-style: italic; fill: #3b3b3b; }
+  .road { display: grid; grid-template-columns: minmax(0, 900px) minmax(240px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 1100px) { .road { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .panel h3:first-child { margin-top: 2px; }
+  .way { border-top: 1px solid var(--line); padding: 8px 0 4px; }
+  .way:first-of-type { border-top: 0; }
+  .clock { font-size: 20px; font-weight: 700; }
+  .warn { color: var(--warn); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  button.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font: inherit; }
+  button.link:disabled { color: var(--muted); cursor: default; text-decoration: none; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 5px; }
 </style>
 </head>
 <body>
@@ -152,8 +170,8 @@ const glyph = (group, id) => wrap(ref.Glyphs[group]?.[id]);
 const icon = (list, id) => wrap(ref[list].find?.(x => x.Id === id)?.Svg ?? ref[list][id]);
 const NO_BODY = { HeightCm: null, WeightKg: null };
 const NO_LOOKS = { Hairstyle: null, Outfit: null, Accessories: [], GivenName: null };
-const STEPS = ["Before you start", "Who you are", "The find", "The sheet", "The start"];
-const [UNLOCK, WHO, FIND, SHEET, START] = [0, 1, 2, 3, 4];
+const STEPS = ["Before you start", "Who you are", "The find", "The sheet", "The start", "On the road"];
+const [UNLOCK, WHO, FIND, SHEET, START, ROAD] = [0, 1, 2, 3, 4, 5];
 const NEW_SHEET = () => ({ Bought: {}, Facets: {}, Convictions: {}, Skills: {}, Vocation: null, VocationPicked: false, SecondVocation: null });
 // The groups of skills the player has opened on the sheet: they stay open as the sheet is drawn again.
 const openSkillGroups = new Set();
@@ -162,6 +180,8 @@ const stored = key => { try { return JSON.parse(localStorage.getItem("startDemo.
 const store = (key, value) => { try { localStorage.setItem("startDemo." + key, JSON.stringify(value)); } catch { } };
 
 let ref, view, sheet, start, find;
+// The playthrough as the server holds it, the saves, the ways to the hamlet the player last clicked, and what the road step is busy with.
+let road = null, saves = [], ways = null, roadBusy = null, roadError = null;
 let step = UNLOCK, showSecret = false, poll = null;
 let unlocked, showHidden = stored("showHidden") === true;
 let choices = { Accessories: [], NameRoll: 0 };
@@ -176,7 +196,9 @@ async function api(method, url, body) {
 // ───────── The frame: the steps and the creation points ─────────
 
 function renderFrame() {
-  const reach = [true, true, !!view?.Ready, find?.Phase === "done", find?.Phase === "done" && !!sheet?.Ready];
+  const reach = [true, true, !!view?.Ready, find?.Phase === "done", find?.Phase === "done" && !!sheet?.Ready, !!road];
+  document.querySelector("aside").hidden = step === ROAD;
+  document.querySelector(".layout").classList.toggle("wide", step === ROAD);
   $("steps").innerHTML = STEPS.map((name, i) =>
     `<button data-step="${i}" ${i === step ? 'aria-current="step"' : ""} ${reach[i] ? "" : "disabled"}>${i + 1}. ${name}</button>`).join("");
   const costs = step >= SHEET && sheet ? sheet : view;
@@ -201,12 +223,13 @@ async function go(to) {
     start = await api("GET", "/api/start");
     if (start) start.loaded = Date.now();   // the map of this start, not one the browser kept
   }
+  if (step === ROAD) road = await api("GET", "/api/play") ?? road;
   render();
 }
 
 function render() {
   renderFrame();
-  [renderUnlocked, renderChoices, renderFind, renderSheet, renderStart][step]();
+  [renderUnlocked, renderChoices, renderFind, renderSheet, renderStart, renderRoad][step]();
 }
 
 // ───────── Before the creation: the world, and what is unlocked ─────────
@@ -259,6 +282,7 @@ function renderUnlocked() {
   }
   html += `<div class="actions"><button class="primary" data-step-to="${WHO}">To the creation</button>
     <span class="note">${unlocked.Races.length && unlocked.Reasons.length ? "" : "Without a race and a reason there is nothing to create."}</span></div>`;
+  html += `<h2>Playthroughs <small>Saved on the road: a load plays its actions again</small></h2>` + savesHtml();
   $("main").innerHTML = html;
 }
 
@@ -571,7 +595,10 @@ function renderStart() {
       <h3>The score</h3><p>${score(x.Score)}</p>
       <p class="note">Next best: ${x.Next ? `${esc(x.Next.Household)}, in ${esc(x.Next.Place)}. ${score(x.Next.Score)}` : "none"}</p>
       <h3>The search</h3><p class="note">${x.Planned} kingdoms looked at in ${x.Seconds} s. Searched, nearest first: ${x.Searched.map(esc).join(", ")}.</p></div>`;
-  html += `<div class="actions"><button data-step-to="${WHO}">Start over with other choices</button></div>`;
+  html += `<div class="actions"><button class="primary" data-begin>${road ? "Begin a new playthrough from here" : "Begin play: set out from here"}</button>
+    ${road ? `<button data-step-to="${ROAD}">Back to the road</button>` : ""}
+    <button data-step-to="${WHO}">Start over with other choices</button>
+    ${roadError ? `<span class="error">${esc(roadError)}</span>` : ""}</div>`;
   $("main").innerHTML = html;
 }
 
@@ -580,9 +607,171 @@ const place = kind => kind === "capital" ? glyph("Kingdoms", "capital") : glyph(
 
 const score = c => `${c.Total}: the reason prefers it by ${c.Prefers}, ${c.Wealth} of 4 for its wealth, kingdom ${c.Rank + 1}, ${c.AddsParent ? "a parent is added" : "nobody is added"}, ${c.Colors} of 3 colors of a parent, as a ${c.Relation}.`;
 
+
+// ───────── Step 6: on the road ─────────
+
+// The saves, with a button to load each. A save of another world loads that world first.
+function savesHtml() {
+  if (!saves.length) return `<p class="note">No playthrough is saved yet. Begin play from the start, and save on the road.</p>`;
+  return `<table class="stats"><tr><th>Playthrough</th><th>World</th><th>Saved</th><th class="num">Actions</th><th></th></tr>` + saves.map(x =>
+    `<tr><td>${esc(x.Id)}${road?.Id === x.Id ? ` <span class="tag">playing</span>` : ""}</td><td>${esc(x.Seed)}${x.ThisWorld ? "" : ` <span class="tag">another world</span>`}</td>
+      <td>${esc(x.Saved)}</td><td class="num">${x.Actions}</td><td><button data-load="${esc(x.Id)}">Load</button></td></tr>`).join("") + `</table>`;
+}
+
+// A number with its noun, in the plural where it is not one.
+const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+const ROUTE_COLORS = { road: "#8a4b1f", riverRoute: "#2f6fa8", seaLane: "#1d3f73" };
+
+// What the player knows, drawn over the map: the routes, the legs it has travelled, the ways it is weighing and the places.
+function roadSvg(r) {
+  const inside = p => p.X >= -20 && p.X <= r.Map.Width + 20 && p.Y >= -20 && p.Y <= r.Map.Height + 20;
+  let svg = `<svg viewBox="0 0 ${r.Map.Width} ${r.Map.Height}" aria-hidden="true">`;
+  for (const x of r.Routes)
+    svg += `<polyline points="${x.Line}" fill="none" stroke="${ROUTE_COLORS[x.Kind] ?? "#555"}" stroke-width="${x.Seen ? 3 : 2}" ${x.Seen ? "" : 'stroke-dasharray="6 5"'} stroke-linecap="round" opacity=".85"/>`;
+  for (const leg of r.Legs)
+    svg += `<polyline points="${leg.Line}" fill="none" stroke="#c0262d" stroke-width="2.5" stroke-linejoin="round" opacity=".75"/>`;
+  if (r.Leg) svg += `<polyline points="${r.Leg.Line}" fill="none" stroke="#c0262d" stroke-width="4" stroke-linejoin="round"/>`;
+  (ways?.Ways ?? []).forEach((w, i) =>
+    svg += `<polyline points="${w.Line}" fill="none" stroke="#f2b705" stroke-width="${i ? 3 : 4.5}" ${i ? 'stroke-dasharray="8 5"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`);
+  for (const p of r.Places.filter(inside)) {
+    const size = p.KindId === "capital" ? 6.5 : p.KindId === "city" ? 5.5 : p.KindId === "town" ? 4.5 : 3.5;
+    svg += `<circle cx="${p.X}" cy="${p.Y}" r="${size}" fill="${p.Seen ? "#1b1b1b" : "#fff"}" stroke="#1b1b1b" stroke-width="1.5"/>
+      <text x="${p.X + size + 3}" y="${p.Y + 4}" class="${p.Seen ? "" : "heard"}">${esc(p.Name)}</text>`;
+  }
+  svg += `<circle cx="${r.Where.X}" cy="${r.Where.Y}" r="10" fill="none" stroke="#c0262d" stroke-width="3"/>`;
+  return svg + `</svg>`;
+}
+
+function checkAhead(c) {
+  return c.CanTry ? `${esc(c.What === "the way" ? "The way" : "At " + c.What)}: ${esc(c.Skill.toLowerCase())} against ${c.Difficulty}, your score ${c.Score}: <b>${c.Chance} %</b> to make it`
+    : `${esc(c.What === "the way" ? "The way" : "At " + c.What)}: ${esc(c.Skill.toLowerCase())} against ${c.Difficulty}: <b class="warn">a locked skill you cannot try</b>`;
+}
+
+function waysHtml() {
+  if (roadBusy) return `<div class="panel"><p class="note">${esc(roadBusy)}</p></div>`;
+  if (!ways) return `<div class="panel"><h3>Where to</h3><p class="note">Click the map, or a place in the list, to see the ways there. You can go to any land of the kingdoms around you, also where no road leads.</p></div>`;
+  let html = `<div class="panel"><h3>${esc(ways.Place ?? "Where to")}${ways.KingdomName ? ` <span style="text-transform:none;letter-spacing:0">in ${esc(ways.KingdomName)}</span>` : ""}</h3>`;
+  if (ways.Message) html += `<p class="note">${esc(ways.Message)}</p>`;
+  if (ways.Settlement === false) html += `<p class="note">Open land: no settlement stands there.</p>`;
+  else if (ways.Settlement && !ways.Known) html += `<p class="note">A place you have not heard of.</p>`;
+  for (const w of ways.Ways ?? [])
+    html += `<div class="way"><b>${esc(w.Name)}</b>${w.Choice === "Cheapest" ? "" : " (dashed)"}<br>
+      ${w.TravelHours} hours of travel: ${w.Hours.map(h => `${h.Hours} ${esc(h.What)}`).join(", ")}.<br>
+      With rest, about ${Math.round(w.ClockHours / 24 * 10) / 10} days: you arrive on ${esc(w.Arrive)} if nothing goes wrong.
+      <ul class="plain">${w.Check ? `<li>${checkAhead(w.Check)}. A failure costs half as long again.</li>` : `<li>No check of the way: you travel as a passenger.</li>`}
+        ${w.Barriers.map(b => `<li>${checkAhead(b)}. A failure turns you back.</li>`).join("")}</ul>
+      <button class="primary" data-setout="${w.Choice}">Set out by this way</button></div>`;
+  return html + `</div>`;
+}
+
+function renderRoad() {
+  const r = road;
+  if (!r) {
+    $("main").innerHTML = `<h2>On the road</h2>` + (roadBusy ? `<p class="note">${esc(roadBusy)}</p>`
+      : (roadError ? `<p class="error">${esc(roadError)}</p>` : "") + `<p class="note">Begin play from the start, or load a playthrough.</p>` + savesHtml());
+    return;
+  }
+  const p = r.Player, w = r.Where;
+  let html = `<h2>On the road <small>${esc(r.Id)}</small></h2>`;
+  if (r.Warnings.length) html += `<div class="panel">${r.Warnings.map(x => `<p class="warn">${esc(x)}</p>`).join("")}</div>`;
+  if (roadError) html += `<p class="error">${esc(roadError)}</p>`;
+  html += `<div class="road"><div>
+    <div class="who" style="margin-bottom:8px">${p.RaceSvg}<div><b>${esc(p.Name)}</b> · ${esc(p.Race)}, ${p.Age}${p.Vocation ? ` · ${glyph("Vocations", p.VocationId)}${esc(p.Vocation)}` : ""}<br>
+      <span class="clock">${esc(r.Clock.Text.replace(/^d/, "D"))}</span> · ${w.OnALeg ? "on the road from" : "at"} ${w.Settlement ? place(w.Settlement) : ""}${esc(w.Place)}, ${esc(w.Kingdom)}</div></div>
+    <div class="map roadmap" id="roadmap"><img src="/api/play/map.png?at=${esc(r.Map.At)}&v=${r.Map.Version}" width="${r.Map.Width}" height="${r.Map.Height}" alt="The land around you: click it to choose where to go">${roadSvg(r)}</div>
+    <div class="legend"><span><i style="border-color:${ROUTE_COLORS.road}"></i>road</span><span><i style="border-color:${ROUTE_COLORS.riverRoute}"></i>river route</span>
+      <span><i style="border-color:${ROUTE_COLORS.seaLane}"></i>sea lane</span><span><i style="border-top-style:dashed;border-color:#777"></i>heard of</span>
+      <span><i style="border-color:#c0262d"></i>the way you came</span><span><i style="border-color:#f2b705"></i>a way you can take</span>
+      <span>● seen, ○ heard of · ${r.Map.KmPerPixel} km a pixel</span></div>
+    ${r.Preparing ? `<p class="note">The kingdoms ahead of you are being made.</p>` : ""}
+    <h3>What you are after</h3><ul class="plain">${p.After.map(a => `<li><b>${esc(a.Role)}.</b> ${esc(a.Known)}</li>`).join("") || "<li>Nothing yet.</li>"}</ul>
+    <h3>The road so far</h3>${r.Legs.length ? r.Legs.map(l => `<div class="panel"><p>${esc(l.Set)}</p><ul class="plain">${l.Checks.map(c => `<li>${esc(c)}</li>`).join("")}</ul><p>${esc(l.End)}</p></div>`).join("")
+      : `<p class="note">You have not set out yet.</p>`}
+  </div><div>`;
+  if (r.Leg)
+    html += `<div class="panel"><h3>On the road</h3><p>${esc(r.Leg.Set)}</p><ul class="plain">${r.Leg.Checks.map(c => `<li>${esc(c)}</li>`).join("") || "<li>No check.</li>"}</ul>
+      <p>${esc(r.Leg.End)}</p><button class="primary" data-arrive ${roadBusy ? "disabled" : ""}>${r.Leg.Reached ? "Arrive" : "Go on to where you stop"}</button></div>`;
+  else html += waysHtml();
+  html += `<div class="panel"><h3>The playthrough</h3><p>${count(r.Actions, "action")}${r.Unsaved ? `, ${r.Unsaved} not saved` : ", all saved"}.</p>
+    <button data-save>Save</button></div>`;
+  const k = r.Known;
+  html += `<div class="panel"><h3>What you know</h3>
+    <p>${count(k.Settlements.Seen, "place")} seen and ${k.Settlements.HeardOf} heard of; ${count(k.Routes.Seen, "route")} travelled and ${k.Routes.HeardOf} heard of; ${count(k.Factions, "faction")} heard of.</p>
+    <p>Kingdoms: ${k.Kingdoms.map(x => x.Seen ? esc(x.Name) : `<i>${esc(x.Name)}</i>`).join(", ")}.</p>
+    <ul class="plain" style="list-style:none;padding-left:0;max-height:340px;overflow:auto">${r.Places.map(x =>
+      `<li>${place(x.KindId)}<button class="link" data-way-x="${x.X}" data-way-y="${x.Y}" ${r.Leg ? "disabled" : ""}>${x.Seen ? esc(x.Name) : `<i>${esc(x.Name)}</i>`}</button> <span class="note">${esc(x.Kind)}, ${esc(x.Kingdom)}${x.Seen ? "" : ", heard of"}${x.Here ? ", you are here" : ""}</span></li>`).join("")}</ul></div>`;
+  html += `<div class="panel"><h3>Saves</h3>${savesHtml()}</div></div></div>`;
+  $("main").innerHTML = html;
+}
+
+// Asks the server and shows the road as it answers; while it works, the step says what it waits for.
+async function roadCall(busy, method, url) {
+  roadBusy = busy; roadError = null; render();
+  const response = await fetch(url, { method });
+  const answer = await response.json().catch(() => null);
+  roadBusy = null;
+  if (!response.ok) { roadError = answer?.error ?? `The server answered ${response.status}.`; render(); return null; }
+  return answer;
+}
+
+async function waysAt(x, y) {
+  ways = null;
+  ways = await roadCall("Finding the ways there…", "GET", `/api/play/ways?x=${x}&y=${y}`);
+  render();
+}
+
+async function begin() {
+  if (!road) step = ROAD;
+  const answer = await roadCall("Beginning play: the kingdoms around you are being made…", "POST", "/api/play/begin");
+  if (!answer) return;
+  road = answer; ways = null; step = ROAD;
+  render();
+}
+
+async function setOut(choice) {
+  const answer = await roadCall("Setting out…", "POST", `/api/play/setout?kingdom=${encodeURIComponent(ways.Kingdom)}&hamlet=${encodeURIComponent(ways.Hamlet)}&way=${choice}`);
+  if (answer) { road = answer; ways = null; }
+  render();
+}
+
+async function arrive() {
+  const answer = await roadCall("Arriving: the kingdoms around you are being made…", "POST", "/api/play/arrive");
+  if (answer) road = answer;
+  render();
+}
+
+async function savePlay() {
+  const answer = await roadCall("Saving…", "POST", "/api/play/save");
+  if (answer) road = answer;
+  saves = await api("GET", "/api/play/saves") ?? saves;
+  render();
+}
+
+// A load may take the demo to the world of the save: the page reads the lists again, and the creation starts over.
+async function load(id) {
+  step = ROAD;
+  const answer = await roadCall("Loading: the actions of the playthrough are played again…", "POST", `/api/play/load?id=${encodeURIComponent(id)}`);
+  if (!answer) return;
+  const before = ref.Seed + ref.ImageStyle + ref.ImageBackground;
+  ref = await api("GET", "/api/reference") ?? ref;
+  if (ref.Seed + ref.ImageStyle + ref.ImageBackground !== before) {
+    store("world", { Seed: ref.Seed, ImageStyle: ref.ImageStyle, ImageBackground: ref.ImageBackground });
+    view = find = sheet = start = null;
+  }
+  road = answer; ways = null; step = ROAD;
+  render();
+}
+
 // ───────── The events ─────────
 
 $("main").addEventListener("click", e => {
+  // A click on the map of the road asks for the ways to the hamlet there, in the pixels of the map.
+  const map = e.target.closest("#roadmap");
+  if (map && road && !road.Leg && !roadBusy) {
+    const box = map.getBoundingClientRect();
+    return waysAt(Math.round((e.clientX - box.left) / box.width * road.Map.Width), Math.round((e.clientY - box.top) / box.height * road.Map.Height));
+  }
   const t = e.target.closest("button");
   if (!t) return;
   // Another race or sex has other looks and another body: what was picked for the old one is dropped.
@@ -609,6 +798,12 @@ $("main").addEventListener("click", e => {
   if ("roll" in t.dataset) return choose({ GivenName: null, NameRoll: (choices.NameRoll ?? 0) + 1 });
   if ("find" in t.dataset) { find = null; return startFind(); }
   if (t.dataset.stepTo) return go(+t.dataset.stepTo);
+  if ("begin" in t.dataset) return begin();
+  if (t.dataset.setout) return setOut(t.dataset.setout);
+  if ("arrive" in t.dataset) return arrive();
+  if ("save" in t.dataset) return savePlay();
+  if (t.dataset.load) return load(t.dataset.load);
+  if (t.dataset.wayX) return waysAt(+t.dataset.wayX, +t.dataset.wayY);
   if (t.dataset.buy) {
     sheetInput.Bought[t.dataset.buy] = Math.max(0, (sheetInput.Bought[t.dataset.buy] ?? 0) + +t.dataset.by);
     return adjust();
@@ -668,6 +863,9 @@ $("main").addEventListener("submit", e => {
   // What the browser kept of the unlocked is sent to the server, which holds it to the lists.
   const kept = stored("unlocked");
   unlocked = kept && UNLOCKS.every(([list]) => Array.isArray(kept[list])) ? await api("PUT", "/api/unlocked", kept) ?? ref.Unlocked : ref.Unlocked;
+  // A playthrough the server holds, and the saves.
+  road = await api("GET", "/api/play");
+  saves = await api("GET", "/api/play/saves") ?? [];
   await choose({});
 })();
 </script>

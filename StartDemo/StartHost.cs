@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Icons;
+using Play;
 using model;
 using Portraits;
 using WorldGenerator;
@@ -72,9 +73,10 @@ public sealed record HomeFound(
 
 /// <summary>
 /// Holds the one world and the one player of the demo. The world is not thread-safe, so every use
-/// is serialised. The player is kept in memory only: a playthrough store is phase 2.
+/// is serialised. The player is kept in memory until play begins: from then on it is the first
+/// action of a playthrough, which is saved (StartPlay.cs).
 /// </summary>
-public sealed class StartHost
+public sealed partial class StartHost
 {
     /// <summary>How far out a find looks for kingdoms that hold a race, in rings of kingdoms around the center.</summary>
     public const int MaxRing = 8;
@@ -124,6 +126,7 @@ public sealed class StartHost
         {
             _world = world;
             (_player, _job, _sheet, _map) = (null, null, new(), null);
+            (_session, _roadMap) = (null, null);
             _version++;
         }
     }
@@ -530,21 +533,16 @@ public sealed class StartHost
         {
             if (Home is not { } r) return null;
             if (input is not null) _sheet = input;
-            var (player, household, kingdom) = (r.Player, r.Home.Household, r.Home.Kingdom);
+            var player = r.Player;
             var picks = VocationsOf(r);
             var (vocation, second) = (picks.Vocation, picks.Second);
-            // A wonder in the county of the home moves an ability of the player as it does of the others who live there.
-            var wonder = WorldGenerator.Stages.PeopleBuilder.WonderAbilitiesAt(_world.PlanOf(kingdom.Id), r.Home.Settlement.Hamlet);
-            var drawn = _world.StatsRules.StatsOfOneMore(
-                household, Stories.FactionOf(kingdom, household.Faction), 0, player.Race, player.Sex, player.HumanAge, vocation, wonder);
-
-            var costs = new List<(string What, int Points)> { ("The choices before the find", player.Spent) };
+            var drawn = DrawnStats(r, vocation);
+            var skills = SkillsOf(r, picks);
+            var costs = CostsOf(r, picks, drawn, skills.Rows);
             var abilities = Ability.All.Select(a =>
             {
-                var generated = Math.Min(Ability.Highest, drawn.Grown(a) + (a == Ability.Presence ? player.PresenceBonus : 0)
-                    + (second?.MainAbility == a ? Costs.SecondVocationAbility : 0));
-                var bought = Math.Clamp(_sheet.Bought.GetValueOrDefault(a.Id), 0, Ability.Highest - generated);
-                if (bought > 0) costs.Add(($"{a.Name} +{bought}", bought * Costs.AbilityStep));
+                var generated = GeneratedAbility(drawn, a, player, second);
+                var bought = BoughtAbility(a, generated);
                 var trained = new[]
                 {
                     vocation?.MainAbility == a ? "main of your vocation" : vocation?.SecondaryAbility == a ? "secondary of your vocation" : null,
@@ -558,26 +556,17 @@ public sealed class StartHost
                 };
             }).ToList();
 
-            if (vocation is not null && !picks.Free) costs.Add(($"Vocation: {vocation.Name.ToLowerInvariant()}", Costs.Vocation));
-            if (second is not null) costs.Add(($"Second vocation: {second.Name.ToLowerInvariant()}", Costs.SecondVocation));
-
-            var skills = SkillsOf(r, picks);
-            foreach (var s in skills.Rows.Where(s => s.Bought > 0))
-                costs.Add(($"{s.Skill.Name} +{s.Bought}", s.Bought * Costs.SkillStep));
-
             var spent = costs.Sum(c => c.Points);
             return new
             {
                 Abilities = abilities,
                 Facets = Facet.All.Select(f => new
                 {
-                    f.Id, Generated = drawn.Of(f),
-                    Value = _sheet.Facets.TryGetValue(f.Id, out var v) ? Math.Clamp(v, Facet.Lowest, Facet.Highest) : drawn.Of(f),
+                    f.Id, Generated = drawn.Of(f), Value = FacetOf(drawn, f),
                 }),
                 Convictions = Conviction.All.Select(c => new
                 {
-                    c.Id, Generated = drawn.Of(c),
-                    Value = _sheet.Convictions.TryGetValue(c.Id, out var v) ? Math.Clamp(v, Conviction.Lowest, Conviction.Highest) : drawn.Of(c),
+                    c.Id, Generated = drawn.Of(c), Value = ConvictionOf(drawn, c),
                 }),
                 Wealth = new { Level = player.Wealth.Name, player.Wealth.Description },
                 Vocation = vocation?.Id, SecondVocation = second?.Id, VocationGiven = VocationGiven(r), VocationFree = picks.Free,
@@ -608,6 +597,67 @@ public sealed class StartHost
                 Ready = spent <= Costs.Points,
             };
         }
+    }
+
+    /// <summary>The stats a child of the home household would have, with what a wonder in the county of the home adds.</summary>
+    private Stats DrawnStats(HomeFound r, Vocation? vocation)
+    {
+        var (player, household, kingdom) = (r.Player, r.Home.Household, r.Home.Kingdom);
+        // A wonder in the county of the home moves an ability of the player as it does of the others who live there.
+        var wonder = WorldGenerator.Stages.PeopleBuilder.WonderAbilitiesAt(_world.PlanOf(kingdom.Id), r.Home.Settlement.Hamlet);
+        return _world.StatsRules.StatsOfOneMore(
+            household, Stories.FactionOf(kingdom, household.Faction), 0, player.Race, player.Sex, player.HumanAge, vocation, wonder);
+    }
+
+    /// <summary>An ability fully grown as the game gives it: drawn, with the presence of the looks and the main ability of a second vocation.</summary>
+    private static int GeneratedAbility(Stats drawn, Ability a, Player player, Vocation? second) =>
+        Math.Min(Ability.Highest, drawn.Grown(a) + (a == Ability.Presence ? player.PresenceBonus : 0)
+            + (second?.MainAbility == a ? Costs.SecondVocationAbility : 0));
+
+    /// <summary>The steps the player has bought of an ability, held to the highest.</summary>
+    private int BoughtAbility(Ability a, int generated) => Math.Clamp(_sheet.Bought.GetValueOrDefault(a.Id), 0, Ability.Highest - generated);
+
+    private int FacetOf(Stats drawn, Facet f) =>
+        _sheet.Facets.TryGetValue(f.Id, out var v) ? Math.Clamp(v, Facet.Lowest, Facet.Highest) : drawn.Of(f);
+
+    private int ConvictionOf(Stats drawn, Conviction c) =>
+        _sheet.Convictions.TryGetValue(c.Id, out var v) ? Math.Clamp(v, Conviction.Lowest, Conviction.Highest) : drawn.Of(c);
+
+    /// <summary>What the creation costs: the choices before the find, the abilities bought, the vocations and the ranks bought.</summary>
+    private List<(string What, int Points)> CostsOf(HomeFound r, VocationPicks picks, Stats drawn, IReadOnlyList<SkillRow> skills)
+    {
+        var player = r.Player;
+        var costs = new List<(string What, int Points)> { ("The choices before the find", player.Spent) };
+        foreach (var a in Ability.All)
+        {
+            var bought = BoughtAbility(a, GeneratedAbility(drawn, a, player, picks.Second));
+            if (bought > 0) costs.Add(($"{a.Name} +{bought}", bought * Costs.AbilityStep));
+        }
+        if (picks.Vocation is { } vocation && !picks.Free) costs.Add(($"Vocation: {vocation.Name.ToLowerInvariant()}", Costs.Vocation));
+        if (picks.Second is { } second) costs.Add(($"Second vocation: {second.Name.ToLowerInvariant()}", Costs.SecondVocation));
+        foreach (var s in skills.Where(s => s.Bought > 0))
+            costs.Add(($"{s.Skill.Name} +{s.Bought}", s.Bought * Costs.SkillStep));
+        return costs;
+    }
+
+    /// <summary>
+    /// The sheet as the player left it, with every value resolved: what the playthrough holds of
+    /// it. A skill the player holds a rank in is there, and a locked skill it can try at 0.
+    /// </summary>
+    private Sheet ResolvedSheet(HomeFound r)
+    {
+        var picks = VocationsOf(r);
+        var drawn = DrawnStats(r, picks.Vocation);
+        var skills = SkillsOf(r, picks);
+        return new Sheet(picks.Vocation, picks.Second, skills.Grade,
+            Ability.All.ToDictionary(a => a.Id, a =>
+            {
+                var generated = GeneratedAbility(drawn, a, r.Player, picks.Second);
+                return generated + BoughtAbility(a, generated);
+            }),
+            Facet.All.ToDictionary(f => f.Id, f => FacetOf(drawn, f)),
+            Conviction.All.ToDictionary(c => c.Id, c => ConvictionOf(drawn, c)),
+            skills.Rows.Where(s => s.Held && (s.Rank > 0 || s.Skill.Locked)).ToDictionary(s => s.Skill.Id, s => s.Rank));
     }
 
     /// <summary>A skill on the sheet: what the game gives, what the player has bought, and what unlocks it.</summary>

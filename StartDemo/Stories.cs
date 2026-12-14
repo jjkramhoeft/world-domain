@@ -1,4 +1,5 @@
 using model;
+using Play;
 
 namespace StartDemo;
 
@@ -46,7 +47,7 @@ public static class Stories
                 var guards = PersonsOf(kingdom, settlement).Where(p => p.Vocation == Vocation.Guard).Take(3).ToList();
                 after.Add(new("The guards of your hometown", $"The guards of {settlement.Name} have your description. Only a pardon, or proof of who was guilty, opens the gates.",
                     guards.Count == 0 ? $"No guard lives in {settlement.Name}." : "The guards: " + string.Join("; ", guards.Select(Describe)) + ".",
-                    SpotOf(kingdom, settlement), settlement.Name, true));
+                    SpotOf(kingdom, settlement), settlement.Name, true, Settlement: settlement.Id));
                 break;
 
             case "debt":
@@ -59,7 +60,7 @@ public static class Stories
                     knows.Add($"The lender is {lenderHead.Name}.");
                     after.Add(new("The lender", $"{lenderHead.Name} has set a final date. After it the house and the land are theirs.",
                         $"{Describe(lenderHead)}, head of a {lender.Wealth.Name.ToLowerInvariant()} household in {where.Name}.",
-                        SpotOf(kingdom, where), where.Name));
+                        SpotOf(kingdom, where), where.Name, Settlement: where.Id));
                 }
                 break;
 
@@ -81,7 +82,7 @@ public static class Stories
                 after.Add(new("Who gave the order", "Somebody gave the order, and you intend to learn who.",
                     (order is null ? $"No other faction is in {kingdom.Name}." : $"{Describe(order)} of {kingdom.Name}.")
                     + $" The played data is to say that the household of {head.Name} is dead or scattered.",
-                    SpotOf(kingdom, settlement), settlement.Name, true));
+                    SpotOf(kingdom, settlement), settlement.Name, true, Settlement: settlement.Id));
                 break;
 
             case "usurped":
@@ -97,7 +98,7 @@ public static class Stories
                     after.Add(new("The rival family", $"The {rival.Surname} family holds what is yours, and the law has ruled for them.",
                         $"The household of {(rival.Head is { } r ? Describe(r) : rival.Surname)} in {where.Name}: {rival.Wealth.Name.ToLowerInvariant()}"
                         + (FactionOf(kingdom, rival.Faction) is { } rf ? $", of {Describe(rf)}." : "."),
-                        SpotOf(kingdom, where), where.Name));
+                        SpotOf(kingdom, where), where.Name, Settlement: where.Id));
                 }
                 break;
 
@@ -110,7 +111,7 @@ public static class Stories
                     after.Add(new("The holy places", "Your vow sends you to holy places far from home.", "No faction of the type Belief has a seat in the kingdoms that were searched."));
                 foreach (var (k, faction, seat) in holy)
                     after.Add(new("A holy place", $"Your vow sends you to {seat!.Name} in {k.Name}.",
-                        $"The seat of {Describe(faction)}.", SpotOf(k, seat), seat.Name, true));
+                        $"The seat of {Describe(faction)}.", SpotOf(k, seat), seat.Name, true, Settlement: seat.Id));
                 break;
 
             case "journeyman":
@@ -129,7 +130,7 @@ public static class Stories
                 {
                     var where = SettlementOf(k, h.Settlement);
                     after.Add(new("A foreign master", "You must work under foreign masters before the guild lets you open a workshop.",
-                        $"{Describe(h.Head!)}, in {PlaceOf(where, k)}.", SpotOf(k, where), where.Name));
+                        $"{Describe(h.Head!)}, in {PlaceOf(where, k)}.", SpotOf(k, where), where.Name, Settlement: where.Id));
                 }
                 break;
 
@@ -147,7 +148,7 @@ public static class Stories
                     knows.Add($"You were to marry into the {match.Household.Surname} family.");
                     after.Add(new("The other family", $"The {match.Household.Surname} family considers itself insulted, and so does yours.",
                         $"You were to marry {Describe(betrothed)}, of a {match.Household.Wealth.Name.ToLowerInvariant()} household in {where.Name}.",
-                        SpotOf(kingdom, where), where.Name));
+                        SpotOf(kingdom, where), where.Name, Settlement: where.Id));
                 }
                 break;
 
@@ -160,7 +161,7 @@ public static class Stories
                     knows.Add($"The last letter names {t.Settlement.Name}.");
                     after.Add(new("The one who is missing", $"The last letter of {parent?.GivenName ?? "the one who is missing"} names {t.Settlement.Name}.",
                         $"{PlaceOf(t.Settlement, t.Kingdom)}. {parent?.Name ?? "The one who is missing"}, {parent?.Age}, is a person the playthrough added.",
-                        SpotOf(t.Kingdom, t.Settlement), t.Settlement.Name, true));
+                        SpotOf(t.Kingdom, t.Settlement), t.Settlement.Name, true, Settlement: t.Settlement.Id));
                 }
                 break;
 
@@ -173,7 +174,7 @@ public static class Stories
                 after.Add(lifter is { } l
                     ? new("Whoever can lift the curse", "Whoever can lift it lives somewhere else.",
                         $"{Describe(l.Person)}, in {PlaceOf(SettlementOf(l.Kingdom, l.Household.Settlement), l.Kingdom)}.",
-                        SpotOf(l.Kingdom, SettlementOf(l.Kingdom, l.Household.Settlement)), SettlementOf(l.Kingdom, l.Household.Settlement).Name)
+                        SpotOf(l.Kingdom, SettlementOf(l.Kingdom, l.Household.Settlement)), SettlementOf(l.Kingdom, l.Household.Settlement).Name, Settlement: SettlementOf(l.Kingdom, l.Household.Settlement).Id)
                     : new("Whoever can lift the curse", "Whoever can lift it lives somewhere else.", "No healer, priest, mage or seer lives in the kingdoms that were searched."));
                 break;
 
@@ -212,7 +213,7 @@ public static class Stories
                     knows.Add($"Your owner is {ownerHead.Name} of {where.Name}.");
                     after.Add(new("Your owner", $"{ownerHead.Name} has a bill of sale with your description on it, and people paid to return you.",
                         $"{Describe(ownerHead)}, head of a {owner.Wealth.Name.ToLowerInvariant()} household with {owner.ServantCount} servants in {where.Name}.",
-                        SpotOf(start, where), where.Name, true));
+                        SpotOf(start, where), where.Name, true, Settlement: where.Id));
                 }
                 knows.Add("You do not know your parents.");
                 after.Add(new("Your parents", "You know the name of your owner far better than those of your parents.",
