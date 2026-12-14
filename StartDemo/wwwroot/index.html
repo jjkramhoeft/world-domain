@@ -88,6 +88,9 @@
   table.stats th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
   table.stats svg { width: 22px; height: 22px; vertical-align: middle; margin-right: 6px; }
   table.stats .num { text-align: right; font-variant-numeric: tabular-nums; }
+  details.skills { margin: 0 0 6px; }
+  details.skills summary { cursor: pointer; padding: 3px 0; }
+  details.skills > p, details.skills > table { margin-left: 18px; }
   .tag { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 6px; margin-left: 6px; }
   .progress { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; max-width: 640px; }
   .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0; }
@@ -151,7 +154,9 @@ const NO_BODY = { HeightCm: null, WeightKg: null };
 const NO_LOOKS = { Hairstyle: null, Outfit: null, Accessories: [], GivenName: null };
 const STEPS = ["Before you start", "Who you are", "The find", "The sheet", "The start"];
 const [UNLOCK, WHO, FIND, SHEET, START] = [0, 1, 2, 3, 4];
-const NEW_SHEET = () => ({ Bought: {}, Facets: {}, Convictions: {}, Vocation: null, VocationPicked: false, SecondVocation: null });
+const NEW_SHEET = () => ({ Bought: {}, Facets: {}, Convictions: {}, Skills: {}, Vocation: null, VocationPicked: false, SecondVocation: null });
+// The groups of skills the player has opened on the sheet: they stay open as the sheet is drawn again.
+const openSkillGroups = new Set();
 // What the tester has set is kept by the browser: the server holds it in memory only.
 const stored = key => { try { return JSON.parse(localStorage.getItem("startDemo." + key)); } catch { return null; } };
 const store = (key, value) => { try { localStorage.setItem("startDemo." + key, JSON.stringify(value)); } catch { } };
@@ -233,12 +238,12 @@ async function setWorld(change) {
   await choose({});
 }
 
-const UNLOCKS = [["Races", "Races"], ["Reasons", "Reasons to be adventuring"], ["Vocations", "Vocations"]];
+const UNLOCKS = [["Races", "Races"], ["Reasons", "Reasons to be adventuring"], ["Vocations", "Vocations"], ["Skills", "Locked skills"]];
 
 function renderUnlocked() {
   const same = (a, b) => UNLOCKS.every(([list]) => a[list].length === b[list].length && a[list].every(id => b[list].includes(id)));
   let html = worldHtml() + `<h2>What you have unlocked <small>In earlier playthroughs</small></h2>
-    <p class="note" style="max-width:760px">The creation offers only the races, the reasons to be adventuring and the vocations that are unlocked: few at first, so the choice is not too wide, and more with each playthrough. How an entry is unlocked is not decided, so here you set it by hand. A change starts the creation over.</p>
+    <p class="note" style="max-width:760px">The creation offers only the races, the reasons to be adventuring and the vocations that are unlocked, and ranks only in the locked skills that something unlocks: few at first, so the choice is not too wide, and more with each playthrough. How an entry is unlocked is not decided, so here you set it by hand. A change starts the creation over.</p>
     <div class="unlock"><button data-preset="FirstPlaythrough" aria-pressed="${same(unlocked, ref.FirstPlaythrough)}">A first playthrough</button>
       <button data-preset="Everything" aria-pressed="${same(unlocked, ref.Everything)}">Everything</button></div>`;
   for (const [list, title] of UNLOCKS) {
@@ -247,6 +252,7 @@ function renderUnlocked() {
     const card = x => `<button class="card" data-unlock="${list}" data-value="${x.Id}" aria-pressed="${has(x.Id)}">${list === "Races" ? x.Svg : list === "Vocations" ? glyph("Vocations", x.Id) : ""}<span>${esc(x.Name)}</span></button>`;
     const groups = list === "Races" ? ["Human", "Classic", "New"].map(g => [g, ref.Races.filter(r => r.Group === g)])
       : list === "Vocations" ? [...new Set(ref.Vocations.map(v => v.Sector))].map(g => [g, ref.Vocations.filter(v => v.Sector === g)])
+      : list === "Skills" ? [...new Set(ref.Skills.map(s => s.Group))].map(g => [g, ref.Skills.filter(s => s.Group === g)])
       : [["", ref.Reasons]];
     for (const [name, entries] of groups)
       html += (name ? `<h3>${esc(name)}</h3>` : "") + `<div class="cards">${entries.map(card).join("")}</div>`;
@@ -485,6 +491,8 @@ function renderSheet() {
       + (second ? `<p class="note" style="margin-top:8px">${esc(second.Description)} Its main ability is ${esc(second.Main)}.</p>` : "")
     : `<p class="note">Pick a vocation first.</p>`);
 
+  html += skillsHtml(s);
+
   html += `<h2>Facets <small>How you tend to act. Free to move</small></h2>` + s.Facets.map(f =>
     stat("Facets", f, icon("Facets", f.Id) + esc(F[f.Id].Name), 0, 100, F[f.Id].LowEnd, F[f.Id].HighEnd, F[f.Id].Description)).join("");
   html += `<h2>Convictions <small>What you believe. Free to move</small></h2>
@@ -494,6 +502,30 @@ function renderSheet() {
   html += `<div class="actions"><button class="primary" data-step-to="${START}" ${s.Ready ? "" : "disabled"}>Start</button>
     ${s.Ready ? "" : `<span class="error">You have spent more points than you have.</span>`}</div>`;
   $("main").innerHTML = html;
+}
+
+// The skills of the sheet, a group each: what the game gives from the vocations, the race and the grade, and the ranks
+// bought on top. A locked skill can be bought only where something unlocks it; those that nothing does are named below.
+function skillsHtml(s) {
+  let html = `<h2>Skills <small>1 point for each rank, up to ${s.MostBoughtRank}</small></h2>
+    <p class="note" style="max-width:760px">The game gives you the skills of your vocation${s.Grade ? `, as ${esc(s.Grade.toLowerCase())}` : ""}, half of those of your second vocation, and those of your race. Anybody can try an open skill at rank 0. A locked skill cannot be tried until your vocation, your race, your reason or an earlier playthrough unlocks it.</p>`;
+  for (const g of s.Skills) {
+    const shown = g.Skills.filter(x => x.Held), locked = g.Skills.filter(x => !x.Held);
+    const ranks = shown.filter(x => x.Rank > 0);
+    const open = openSkillGroups.has(g.Id) || shown.some(x => x.Bought > 0);
+    html += `<details class="skills" data-group="${g.Id}" ${open ? "open" : ""}><summary><b>${esc(g.Name)}</b> <span class="note">${ranks.length
+      ? ranks.map(x => `${esc(x.Name.toLowerCase())} ${x.Rank}`).join(", ") : "no rank yet"}</span></summary>
+      <p class="note">${esc(g.Description)}</p>
+      <table class="stats"><tr><th>Skill</th><th>Ability</th><th class="num">Given</th><th></th><th class="num">Yours</th></tr>` +
+      shown.map(x => `<tr><td title="${esc(x.Description)}">${esc(x.Name)}${x.Locked ? `<span class="tag">locked</span>` : ""}${x.From.map(f => `<span class="tag">${esc(f)}</span>`).join("")}</td>
+        <td class="note">${esc(x.Ability)}</td><td class="num">${x.Generated}</td>
+        <td><button class="small" data-skill="${x.Id}" data-by="-1" ${x.Bought > 0 ? "" : "disabled"} aria-label="${esc(x.Name)} one less">−</button>
+            <button class="small" data-skill="${x.Id}" data-by="1" ${s.Left > 0 && x.CanBuy ? "" : "disabled"} aria-label="${esc(x.Name)} one more">+</button></td>
+        <td class="num"><b>${x.Rank}</b></td></tr>`).join("") + `</table>` +
+      (locked.length ? `<p class="note">Locked, and nothing unlocks it for you: ${locked.map(x => `<span title="${esc(x.Description)}">${esc(x.Name.toLowerCase())}</span>`).join(", ")}.</p>` : "") +
+      `</details>`;
+  }
+  return html;
 }
 
 function stat(kind, x, name, low, high, lowEnd, highEnd, description) {
@@ -513,6 +545,10 @@ function renderStart() {
     <div class="who">${face.url ? `<img src="${face.url}" alt="Your portrait">` : ""}${p.RaceSvg}<div><b>${esc(p.Name)}</b><br>${esc(p.Race)}, ${esc(p.Sex.toLowerCase())}, ${p.Age} (${esc(p.Stage.toLowerCase())}), ${p.HeightCm} cm, ${p.WeightKg} kg<br>
       ${glyph("Vocations", p.VocationId)}${esc(p.Vocation ?? "No vocation")}${p.SecondVocation ? ` and ${glyph("Vocations", p.SecondVocationId)}${esc(p.SecondVocation.toLowerCase())}` : ""} · ${glyph("Persons", "wealth")}${esc(p.Wealth)}</div></div>
     <h3>${esc(p.Reason)}</h3><p style="max-width:760px">${esc(p.ReasonText)}</p>
+    <h3>Your skills${p.Grade ? ` <span style="text-transform:none;letter-spacing:0">(${esc(p.Grade.toLowerCase())} of your vocation)</span>` : ""}</h3>
+    <ul class="plain">${[...new Set(p.Skills.map(x => x.Group))].map(g => `<li><b>${esc(g)}:</b> ${p.Skills.filter(x => x.Group === g)
+      .map(x => `${esc(x.Name.toLowerCase())} ${x.Rank}${x.Locked ? "*" : ""}`).join(", ")}</li>`).join("") || "<li>None yet.</li>"}</ul>
+    ${p.Skills.some(x => x.Locked) ? `<p class="note">* A locked skill: you can try it, and most cannot.</p>` : ""}
     <h3>Where you stand</h3><p>${glyph(w.KindId === "capital" ? "Kingdoms" : "SettlementKinds", w.KindId)}${esc(w.Settlement)}, ${w.Kind === "capital" ? "the capital" : "a " + esc(w.Kind)} of ${esc(w.Kingdom)}: ${w.Persons} persons.
       ${w.Biome ? `<br>${icon("Biomes", w.Biome.Id)}It stands in ${esc(w.Biome.Name.toLowerCase())}.` : ""}
       ${w.Ruler ? `<br>${glyph("FactionTypes", w.RulerType)}The kingdom is ruled by ${esc(w.Ruler.replace(" (ruling)", ""))}.` : ""}</p>
@@ -583,7 +619,18 @@ $("main").addEventListener("click", e => {
     return adjust();
   }
   if ("second" in t.dataset) { sheetInput.SecondVocation = t.dataset.second || null; return adjust(); }
+  if (t.dataset.skill) {
+    sheetInput.Skills[t.dataset.skill] = Math.max(0, (sheetInput.Skills[t.dataset.skill] ?? 0) + +t.dataset.by);
+    return adjust();
+  }
 });
+
+// A group of skills that is opened stays open when the sheet is drawn again.
+$("main").addEventListener("toggle", e => {
+  const g = e.target.dataset?.group;
+  if (!g) return;
+  if (e.target.open) openSkillGroups.add(g); else openSkillGroups.delete(g);
+}, true);
 
 // A slider says its number while it moves, and is sent when it is let go.
 $("main").addEventListener("input", e => {

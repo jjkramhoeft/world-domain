@@ -895,18 +895,23 @@ $('inspect').addEventListener('toggle', ev => {
   delete details.dataset.later;
 }, true);
 
+// The skills a person holds, a line per group: each skill in words with its rank, a locked one marked.
+const skillLines = groups => groups.map(g =>
+  `<div class="traits"><b>${esc(g.Name)}</b>: ${g.Skills.map(s =>
+    `<span data-tip="${esc(`${s.Name} ${s.Rank} of 10, checked with ${s.Ability.toLowerCase()}${s.Locked ? ', a locked skill' : ''}\n${s.Description}`)}" tabindex="0">${esc(s.Name.toLowerCase())}${s.Locked ? '*' : ''} ${s.Rank}</span>`).join(', ')}</div>`).join('');
+
 function renderPerson(q, o) {
   const summary = `<b>${esc(q.Name)}</b> <span data-tip="${q.Age} years old${q.HumanAge !== q.Age ? `, as a human of ${q.HumanAge}` : ''}">${q.Age}</span> ` +
     // The sex of a person: its name does not always tell.
     chip(G('Sexes', q.Sex.Id), q.Sex.Name) +
     named('HouseholdRoles', q.Role, `${q.Role.Name} of the household\n${q.Role.Description}`) +
-    (q.Vocation ? named('Vocations', q.Vocation, `${q.Vocation.Name}, a vocation of ${q.Vocation.Sector.Name.toLowerCase()}\n${q.Vocation.Description}`) : '') +
+    (q.Vocation ? named('Vocations', q.Vocation, `${q.Vocation.Name}${q.Grade ? ` (${q.Grade.toLowerCase()})` : ''}, a vocation of ${q.Vocation.Sector.Name.toLowerCase()}\n${q.Vocation.Description}`) : '') +
     (q.Race.Id !== o.Race.Id ? raceIcon(q.Race) : '') +
     // The belief of a person is written where it is not that of its household.
     (q.Belief?.Key !== o.Belief?.Key ? (q.Belief ? beliefChip(q.Belief, 'Its belief: ' + q.Belief.Name) : '<span class="chip" tabindex="0" data-tip="It holds no belief">no belief</span>') : '') +
     // The page of the person, with its pictures, in a tab of its own.
     ` <a class="page" href="person.html?i=${o.Kingdom.I}&j=${o.Kingdom.J}&household=${o.Slot}&slot=${q.Slot}" target="_blank" rel="noopener" data-tip="Open the page of ${esc(q.Name)}, with its pictures, in a new tab">page</a>`;
-  if (!q.Looks && !q.Abilities && !q.Facets && !q.Convictions) return `<div class="person">${summary}</div>`;
+  if (!q.Looks && !q.Abilities && !q.Facets && !q.Convictions && !q.Skills?.length) return `<div class="person">${summary}</div>`;
   const ends = (q.Facets ?? []).map(f => f.End).filter(Boolean);
   return fold('person', summary, () => '<div class="body">' +
     facts([
@@ -916,7 +921,8 @@ function renderPerson(q, o) {
     ]) +
     (q.Abilities ? `<h4>Abilities <small>of 20</small></h4>${abilityFacts(q.Abilities)}` : '') +
     (q.Facets ? `<h4>Facets <small>of 100</small></h4>${ends.length ? `<div class="traits">${esc(ends.join(' · '))}</div>` : ''}${facetFacts(q.Facets)}` : '') +
-    (q.Convictions ? `<h4>Convictions <small>−50 to +50</small></h4>${convictionFacts(q.Convictions)}` : '') + '</div>');
+    (q.Convictions ? `<h4>Convictions <small>−50 to +50</small></h4>${convictionFacts(q.Convictions)}` : '') +
+    (q.Skills?.length ? `<h4>Skills <small>${q.Grade ? esc(q.Grade.toLowerCase()) + ', ' : ''}rank of 10</small></h4>${skillLines(q.Skills)}` : '') + '</div>');
 }
 
 function renderInspect(d) {

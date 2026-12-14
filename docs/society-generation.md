@@ -2,7 +2,7 @@
 
 This document describes how the map is populated: the races, the potential population, the
 factions, the cities, towns and villages, the households and the persons, with their vocations,
-their looks and their stats. It is the specification of the society generation, as
+their looks, their stats and their skills. It is the specification of the society generation, as
 [map-generation.md](map-generation.md) is of the map. The [readme](../README.md) defines
 the concepts and holds the names, and the names in this document follow the readme.
 
@@ -16,8 +16,10 @@ the households (section 7), the tools of the vocations (section 8.1) and the loo
 persons (section 9): the portrait components, which are the lists of the reference data
 that the looks are picked from, and the draw of the looks of every person (section 9.7),
 and the stats of the persons (section 10): their abilities, facets, convictions, height
-and weight, and the beliefs (section 11): the beliefs of the world, and the belief of a
-faction, a household and a person, with the temples and the shrines.
+and weight, the beliefs (section 11): the beliefs of the world, and the belief of a
+faction, a household and a person, with the temples and the shrines, and the skills
+(section 12): the skills, the skill groups and the grades, what a vocation and a race unlock
+and boost, and the grade and the skills of every person.
 The rest of sections 8 and 9 holds what is decided and what is still open.
 
 Where this document says "the reference data", it means the lists of `model/static`, each
@@ -46,6 +48,7 @@ Sections 2 and 3 and Appendix A were section 19 and Appendix E of map-generation
 9. [Looks](#9-looks)
 10. [Stats](#10-stats)
 11. [Beliefs](#11-beliefs)
+12. [Skills](#12-skills)
 
 Appendices: [A. The default races](#appendix-a-the-default-races) ·
 [B. Source material](#appendix-b-source-material)
@@ -67,11 +70,12 @@ and the travel network are its inputs.
 | The coat of arms of a kingdom | Planned | Specified and implemented (section 4.11): from the colors of the ruling faction, the kinds and the figures its lead race holds dear, the kinds of its land, its belief, its vocations, its form and the wonder; the water at its seat, the height of its land and the walls of its form lean the band |
 | Cities, towns and villages | Settled; their races and their names Planned | Specified and implemented: the races of a city, a town or a village (section 5.1), which Prospects get one and how many persons live in each (section 5.2), and the name of each (section 5.3). A third of the persons live in the cities, a third in the towns and the rest in the villages |
 | Households | Housed | Specified and implemented (section 6): the households of the factions, then the others of the cities, the towns and the villages. Every person of a kingdom lives in one |
-| Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation, looks and stats |
+| Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation, looks, stats, grade and skills |
 | Vocations | Peopled | The list is in the reference data. Every person gets a vocation by the rule of section 7, in a village with the work of the land at its full share. The rules of a place are decided in part and not specified (section 8) |
 | Tools | none: a list in the reference data | Specified (section 8.1): the tools of each vocation and their emblem weights. The coat of arms of a kingdom draws a tool as its figure (section 4.11) |
 | Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the seven lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colors of its father or its mother |
 | Stats | Peopled; the abilities, the facets, the convictions and the life stages none: lists in the reference data | Specified and implemented (section 10): the abilities, the facets, the convictions, the height and the weight of every person |
+| Skills | Peopled; the skills, the skill groups and the grades none: lists in the reference data | Specified and implemented (section 12): the grade of every person with a vocation, and the skills its vocation and its race give it, each with a rank. No rule reads a skill |
 | Beliefs | none for the beliefs; Planned, Housed and Peopled for who holds one | Specified and implemented (section 11): the beliefs of the world, the beliefs of a kingdom with their shares, the belief of a faction of the type Belief, of a household and of a person, the holy places and the temples and shrines of the cities and towns. The coat of arms reads the belief of a ruling faction of the type Belief (section 4.11), and no other rule reads a belief yet |
 
 ### 1.1 What holds for every step
@@ -111,7 +115,8 @@ Stub → Pending → Realised
 
 - A **Stub** holds every gameplay-relevant fact of the entity at the start of play, and
   is derived data. For a person: name,
-  age, sex, vocation, role, family links, faction membership, home, looks and stats.
+  age, sex, vocation, role, family links, faction membership, home, looks, stats, grade and
+  skills.
 - **Pending** means the authoring by LLM or diffusion model is in flight. On failure the
   entity returns to Stub.
 - **Realised** adds the authored presentation only. For a person: the textual
@@ -2121,7 +2126,8 @@ name, sex, age, race, vocation, role, family links and its household. The househ
 the home, the wealth and the faction. The role is the position in the household for now.
 The Stub also holds the looks of the person (section 9): they are drawn with the person,
 by the rule of section 9.7. And it holds the stats of the person (section 10): its
-abilities, facets and convictions, its height and its weight, drawn after the looks. The textual description, the history and the portrait are
+abilities, facets and convictions, its height and its weight, drawn after the looks, and
+its grade and its skills (section 12), drawn after the stats. The textual description, the history and the portrait are
 authored (section 1.2).
 
 | Parameter | Default |
@@ -2316,6 +2322,8 @@ surname    = the surname of the household                      a person of the f
 | Spouse, father, mother | The identities of the husband or wife, the father and the mother, where they live in the household |
 | Looks | The portrait components of the person (section 9), drawn after the name (section 9.7) |
 | Stats | The abilities, the facets, the convictions, the height and the weight of the person (section 10), drawn after the looks |
+| Grade | Apprentice, journeyman or master in its vocation, from the years since the working age (section 12). None without a vocation |
+| Skills | The skills its vocation and its race list, each with a rank of 0 to 10 (section 12), drawn after the stats |
 
 The home of a person is the city, town or village of its household, and its faction and its wealth
 are those of its household.
@@ -2368,8 +2376,9 @@ Open:
 - The vocations of a village by its land. Its persons draw their vocations as those of a
   town do, with the work of the land at its full share: a third are farmers, and a village
   in a desert holds as many as one in grain land (section 8).
-- The role of a person in its vocation (apprentice, master) and in a faction, and the
-  list of roles (section 8).
+- The role of a person in its vocation and in a faction, and the list of roles (section 8).
+  The grade of section 12 (apprentice, journeyman, master by the years in the vocation) is
+  a first cut of the role in the vocation.
 - The variant of a vocation, the by-work, the share by sex, the factors of the races and
   the Supernatural Field (section 8). A woman holds a vocation like a man today, but for
   the courtesan, who is a woman of 18 or more.
@@ -2402,7 +2411,10 @@ by-work.
 **Vocation and role are two facts.** The vocation is the work, one of the list, with a
 variant (a herder who is a shepherd). The role is the position of the person: in the
 household, in the vocation (apprentice, master) or in a faction. A slave who is a smith
-has the vocation Smith and the role slave. The Stub of a person holds both.
+has the vocation Smith and the role slave. The Stub of a person holds both. The role in
+the vocation is not specified. Its first cut is the grade of section 12: apprentice,
+journeyman or master by the years since the working age, which scales what the vocation
+gives of its skills.
 
 **A person has one vocation and can have a by-work.** The by-work is a second vocation
 beside the main one: the farmer who brews, the smith with a field. Every vocation lists
@@ -3734,8 +3746,8 @@ Open:
   (section 7, "The two ages"), so an Orc is young at twelve. The stages themselves and
   their descriptions are those of the human races: a very old Elf is described as a very
   old human is, where its race shows no age after thirty.
-- **The skills.** What a person can do with its abilities, and how good it is at its
-  vocation, waits for the role of a person in its vocation (section 8).
+- **The skills** are section 12. They are not production: how good a person is at its
+  vocation is still open, and waits for the role of a person in its vocation (section 8).
 - **Magic and the Supernatural field.** Magic is drawn like any ability. Section 8 has
   decided that the mages follow the field.
 - **Kin alike in body.** A child takes its colors from its father and its mother
@@ -4130,6 +4142,477 @@ Open:
   The Wastes.
 - **History.** A belief has a founder and no age. What it split from waits for a calendar.
 - The numbers are first values.
+
+---
+
+## 12. Skills
+
+Stage: Peopled, after the stats (section 10). The lists are in the reference data. Built on
+2026-12-14 from [plans/skills.md](plans/skills.md), which keeps what was weighed and the
+points that were built as it recommended without a ruling.
+
+A **skill** is something a person has learned to do that play asks for: ride, climb, pick a
+lock, haggle. It serves travel, interaction and the actions of a quest. It is not
+production: the vocation is the craft, and no vocation of the economy depends on a skill.
+It is not an ability either: Dexterity is the hand, and Pick locks and Forgery both use it,
+but a person who has learned one has not learned the other. A skill names the ability a
+check adds to its rank.
+
+A **rank** runs from 0 to 10. An **open** skill can be tried by anybody at rank 0. A
+**locked** skill cannot be tried at all until something **unlocks** it. A vocation and a
+race each list skills with a **boost**, the ranks they give. Listing a locked skill
+unlocks it, and a boost of 0 only unlocks. A vocation boosts 0 to 4, a race −2 to 3 and a
+human race at most 2: its way of life teaches, its body does not. A negative boost never
+unlocks, and no list puts one on a locked skill (`Vocation` and `Race` refuse both).
+
+The **grade** of a person is how far it is in its vocation: apprentice, journeyman or
+master by the years since the working age, and for a master by chance. It is the first cut of the role of a person in
+its vocation (section 8), and scales the boosts of the vocation.
+
+No rule of the generator reads a skill. The demos show them, and the start demo lets the
+player buy ranks.
+
+### 12.1 The lists
+
+**Skill groups** (`SkillGroup`), the kind of play a skill serves:
+
+| Group | Covers | What play reads it in |
+|---|---|---|
+| Travel | Moving across the map: mounts, carts, boats, ships, the land of each biome | A journey: speed, cost, the dangers of a route |
+| Wilderness | Living off the land and dealing with beasts | A journey off the roads, a hunt |
+| Body | What a trained body can do: lift, climb, swim, tumble | Quest actions, travel |
+| Combat | Fighting, by kind of weapon | Combat, when it is designed |
+| Stealth | Not being seen, and seeing those who try | Quest actions |
+| Interaction | Dealing with people | Dialogue, trade, a faction |
+| Knowledge | What a person knows and can read | Dialogue, quest clues |
+| Care | Keeping bodies and gear going | Travel, after a fight |
+| Supernatural | Magic and the holy | Quest actions, when magic is designed |
+
+**Skills** (`Skill`), in the order of the list. Locked: the skill cannot be tried until unlocked. The ability is the one a check adds.
+
+**Travel**
+
+| # | Skill | Ability | Locked | What it does |
+|---|---|---|---|---|
+| 1 | Riding | Agility | | Ride a horse, a mule, a camel or a reindeer: speed on the road, long days in the saddle, staying on in a fall or a fight |
+| 2 | Driving | Attunement | | Drive a cart, a wagon, a sled or a team of oxen or dogs, and keep it out of the ditch |
+| 3 | Caravaneering | Wits | | Run a train of pack animals or carts: water, fodder, loads, camps and the order of march |
+| 4 | Boating | Agility | | Row, pole and paddle a small boat on rivers, lakes and the shore |
+| 5 | Seamanship | Agility | yes | Work a sailing ship: rigging, sails, helm and knots, in calm and in storm |
+| 6 | Navigation | Wits | yes | Find the way at sea or in trackless land by the stars, the sun, charts and instruments |
+| 7 | Pathfinding | Attunement | | Find a way through open land without a road: the pass, the ford, the safe spring, and not getting lost |
+| 8 | Mountaineering | Endurance | | Cross mountains and climb peaks: ropes, ice, crevasses, avalanche sense and thin air |
+| 9 | Ice craft | Endurance | | Travel on snow, glaciers and sea ice: skis, snowshoes, thin ice and the cold |
+| 10 | Desert craft | Endurance | | Travel desert and dry scrub: water, heat, dunes, salt flats and sandstorms |
+| 11 | Forest craft | Attunement | | Move through deep forest and rain forest: trails, undergrowth, keeping a heading under the canopy |
+| 12 | Marsh craft | Attunement | | Cross marsh, swamp and mangrove: firm ground, channels, leeches and fevers |
+| 13 | Weather lore | Attunement | | Read the sky: the storm, the snow, the flood, and the right day to set out |
+| 14 | Running | Endurance | | Run far and fast: carry a message, outrun a pursuer, keep a forced march with a load |
+
+**Wilderness**
+
+| # | Skill | Ability | Locked | What it does |
+|---|---|---|---|---|
+| 15 | Survival | Endurance | | Live off the land: food, water, shelter and fire for days away from any settlement |
+| 16 | Tracking | Insight | | Read tracks and signs, and follow a beast or a person for days |
+| 17 | Trapping | Wits | | Set snares, pits and deadfalls for game, or for people |
+| 18 | Fishing | Attunement | | Catch fish with line, net, trap or spear |
+| 19 | Herbalism | Wits | | Find and know plants: food, remedies, poisons, dyes |
+| 20 | Animal handling | Attunement | | Calm, lead and care for beasts: mounts, pack animals, dogs, herds |
+| 21 | Animal training | Attunement | yes | Train a beast to a task: a hawk to hunt, a horse to war, a dog to guard |
+
+**Body**
+
+| # | Skill | Ability | Locked | What it does |
+|---|---|---|---|---|
+| 22 | Athletics | Might | | Lift, push, carry, throw a heavy thing, break down a door, jump a gap |
+| 23 | Climbing | Might | | Climb walls, cliffs, trees, ropes and rigging |
+| 24 | Swimming | Endurance | | Swim, keep afloat in armour or a current, cross a river |
+| 25 | Diving | Endurance | | Dive deep, hold the breath long, work and see under water |
+| 26 | Acrobatics | Agility | | Tumble, balance on a ledge or a rope, fall without harm, squeeze through a gap |
+| 27 | Escape artist | Agility | | Slip bonds and manacles, wriggle through bars and out of a grip |
+
+**Combat**
+
+| # | Skill | Ability | Locked | What it does |
+|---|---|---|---|---|
+| 28 | Blades | Agility | | Swords, sabres, long knives and daggers |
+| 29 | Axes and maces | Might | | Axes, maces, hammers, clubs and flails |
+| 30 | Spears and polearms | Might | | Spears, pikes, halberds and staves |
+| 31 | Bows | Dexterity | | Short bows, long bows, horse bows |
+| 32 | Crossbows | Dexterity | | Crossbows of every size, and their loading |
+| 33 | Throwing | Dexterity | | Knives, javelins, slings, bolas and stones |
+| 34 | Brawling | Might | | Fists, wrestling and the dirty tricks of a tavern fight |
+| 35 | Shields | Endurance | | Block, cover another, hold a shield wall |
+| 36 | Evasion | Agility | | Dodge a blow, an arrow or a falling stone |
+| 37 | Mounted fighting | Agility | yes | Fight from the saddle: the lance, the charge, the bow on horseback |
+| 38 | Tactics | Wits | | Lead a small band in a fight: choose the ground, the moment and who goes where |
+
+**Stealth**
+
+| # | Skill | Ability | Locked | What it does |
+|---|---|---|---|---|
+| 39 | Sneaking | Agility | | Move without being heard or seen |
+| 40 | Hiding | Agility | | Stay unseen while still: in the shadows, behind cover, in a crowd |
+| 41 | Shadowing | Insight | | Follow a person through a town without being noticed |
+| 42 | Watchfulness | Insight | | Keep watch: notice the one who sneaks, the hand in a pocket, the ambush ahead |
+| 43 | Searching | Insight | | Find what is hidden in a place: a door, a compartment, a trap, a clue |
+| 44 | Sleight of hand | Dexterity | | Palm, swap and conjure small things, cheat at dice and cards |
+| 45 | Pick pockets | Dexterity | yes | Take a purse or a key from a person who does not notice, or plant one |
+| 46 | Pick locks | Dexterity | yes | Open a lock without its key |
+| 47 | Disarm traps | Dexterity | yes | Make a found trap safe, or set it off from a distance |
+| 48 | Disguise | Wits | | Look like somebody else: another rank, trade, people or sex |
+| 49 | Forgery | Dexterity | yes | Copy a hand, a seal or a document so that it passes |
+| 50 | Poisons | Wits | yes | Make, use, taste out and treat poisons |
+| 51 | Smuggling | Wits | | Hide goods and carry them past a toll, a gate or a search |
+| 52 | Streetwise | Insight | | Know the underside of a town: the fence, the black market, who to ask and who not to |
+| 53 | Ambush | Wits | | Lay an ambush and strike first from hiding |
+| 54 | Lip reading | Insight | yes | Read what is said from the lips, across a hall or a square |
+
+**Interaction**
+
+| # | Skill | Ability | Locked | What it does |
+|---|---|---|---|---|
+| 55 | Persuasion | Presence | | Win somebody over with reasons and good will |
+| 56 | Deception | Presence | | Lie, bluff and mislead, and keep a story straight |
+| 57 | Intimidation | Presence | | Make somebody afraid enough to do what is asked |
+| 58 | Reading people | Insight | | Tell a lie, a mood or an intent from a face, a voice or a smell |
+| 59 | Haggling | Wits | | Bargain over a price, a wage or a ransom |
+| 60 | Bribery | Insight | | Know whom to bribe, how much and how to offer it without offence |
+| 61 | Etiquette | Presence | | Behave right at a court, a temple or a foreign hearth: titles, gifts, precedence |
+| 62 | Leadership | Presence | | Lead, rally and hold a band together, in a fight and on a long road |
+| 63 | Oratory | Presence | | Move a crowd or an assembly with a speech |
+| 64 | Diplomacy | Wits | | Settle a quarrel, broker a deal between two sides, keep a truce |
+| 65 | Seduction | Beauty | | Charm somebody who is drawn to the person |
+| 66 | Carousing | Endurance | | Drink, sing and make friends in a tavern, and hear what is said there |
+| 67 | Performance | Presence | | Music, song, story and dance before an audience |
+| 68 | Gambling | Wits | | Know the odds of dice, cards and bets, and the players at a table |
+| 69 | Interrogation | Insight | | Get the truth out of somebody who does not want to give it |
+| 70 | Teaching | Presence | | Teach a skill to another: the way the player learns from a person of the world |
+
+**Knowledge**
+
+| # | Skill | Ability | Locked | What it does |
+|---|---|---|---|---|
+| 71 | Reading and writing | Wits | yes | Read and write: letters, signs, contracts, books. Most persons cannot |
+| 72 | Reckoning | Wits | | Count, weigh and keep accounts, and see where the numbers do not add up |
+| 73 | Law | Wits | | The law of a kingdom: rights, courts, fines, contracts and who may judge whom |
+| 74 | History | Wits | | The past: the Old Realms, the Ashen Years, the ruins and who built them |
+| 75 | Heraldry | Wits | | Read a coat of arms, and know the houses and the factions behind it |
+| 76 | Religion | Wits | | The beliefs and their aspects, rites, holy places and taboos |
+| 77 | Arcane lore | Wits | | What is known of magic, its workings, its places and its dangers |
+| 78 | Monster lore | Wits | | The beasts that hunt people: their signs, their lairs, their weak spots |
+| 79 | Geography | Wits | | The lands, the routes, the peoples, and reading and drawing maps |
+| 80 | Engineering | Wits | yes | How mines, bridges, canals, walls, siege engines and mechanisms are built, and how they fail |
+| 81 | Appraisal | Insight | | Judge the worth of a thing: a gem, a horse, a blade, a fake |
+| 82 | Ciphers | Wits | yes | Write and break codes and hidden writing |
+
+**Care**
+
+| # | Skill | Ability | Locked | What it does |
+|---|---|---|---|---|
+| 83 | First aid | Dexterity | | Stop bleeding, bind a wound, set a bone, keep somebody alive until help comes |
+| 84 | Medicine | Wits | yes | Treat illness and wounds properly: surgery, remedies, fevers |
+| 85 | Mending | Dexterity | | Repair gear in the field: a strap, a wheel, a sail, a link of mail |
+
+**Supernatural**
+
+| # | Skill | Ability | Locked | What it does |
+|---|---|---|---|---|
+| 86 | Sense magic | Magic | | Feel a working, a ward or a cursed thing near by |
+| 87 | Spellcraft | Magic | yes | Cast spells |
+| 88 | Ritual | Magic | yes | The long workings: wards, circles, summonings, done with others |
+| 89 | Enchanting | Magic | yes | Bind magic into a thing |
+| 90 | Divination | Magic | yes | Read what is hidden or to come: by cards, bones, stars or trance |
+| 91 | Alchemy | Wits | yes | Make potions, reagents and transmutations |
+| 92 | Rites | Presence | yes | Bless, bury, consecrate and exorcise in the name of a belief |
+
+92 skills, 20 of them locked. The abilities they use: Wits 25, Agility 10, Insight 10,
+Dexterity 10, Endurance 9, Presence 9, Attunement 8, Might 5, Magic 5, Beauty 1.
+
+**Grades** (`Grade`), with the first year in the vocation and the factor on the boosts of
+the vocation:
+
+| Grade | First year in the vocation | Human age | Factor |
+|---|---|---|---|
+| Apprentice | 0 | 14 | 0.5 |
+| Journeyman | 7 | 21 | 1 |
+| Master | 16, by a chance that rises with the years (12.4) | 30 | 1.5 |
+
+An apprentice serves 7 years, as a medieval apprentice did. A journeyman can be a master
+from 16 years in the vocation, and most never are: a master is somebody, not a number of
+years.
+
+### 12.2 What a vocation unlocks and boosts
+
+The table is `Vocation.SkillBoosts`: change them together. A boost is the ranks of a
+journeyman. 4 is the heart of the work, 3 much of it, 2 some, 1 a little, 0 unlocks only.
+Locked skills are in *italics*.
+
+| Vocation | Skills |
+|---|---|
+| Farmer | Weather lore 3, Animal handling 2, Driving 2, Athletics 1, Haggling 1 |
+| Gardener | Herbalism 3, Weather lore 2, Appraisal 1, Haggling 1 |
+| Herder | Animal handling 4, Riding 2, Weather lore 2, Pathfinding 2, Mountaineering 1, *Animal training 1*, Throwing 1 |
+| Fisher | Fishing 4, Boating 3, Swimming 2, Weather lore 2, Diving 1, Marsh craft 1 |
+| Hunter | Tracking 4, Bows 3, Sneaking 3, Survival 2, Trapping 2, Pathfinding 2, Hiding 1, Monster lore 1, *Animal training 1* |
+| Forester | Forest craft 4, Axes and maces 2, Climbing 2, Survival 1, Pathfinding 1 |
+| Miner | Athletics 3, Climbing 2, Searching 1, Appraisal 1, *Engineering 0* |
+| Quarryman | Athletics 4, Climbing 2, Appraisal 1 |
+| Salter | Desert craft 2, Haggling 2, Reckoning 1 |
+| Miller | Reckoning 2, Haggling 2, Mending 2, Athletics 1 |
+| Baker | Haggling 2, Reckoning 2, Athletics 1 |
+| Brewer | Carousing 3, Haggling 2, Herbalism 1, Reckoning 1 |
+| Butcher | Blades 2, Athletics 2, Animal handling 1, Intimidation 1, Haggling 1 |
+| Charcoal burner | Forest craft 3, Survival 2, Weather lore 1 |
+| Smelter | Athletics 2, Appraisal 2, Mending 1 |
+| Tanner | Mending 2, Appraisal 1, Haggling 1, Athletics 1 |
+| Weaver | Mending 3, Appraisal 2, Haggling 1 |
+| Smith | Mending 4, Appraisal 3, Athletics 2, Axes and maces 1 |
+| Carpenter | Mending 3, Climbing 2, Axes and maces 1, *Engineering 1* |
+| Shipwright | Mending 3, Boating 2, *Engineering 2*, *Seamanship 1* |
+| Mason | Climbing 2, Athletics 2, Appraisal 1, *Engineering 2* |
+| Potter | Mending 2, Appraisal 2, Haggling 1 |
+| Glassmaker | Appraisal 2, Mending 2, Haggling 1 |
+| Leatherworker | Mending 3, Appraisal 2, Haggling 1 |
+| Tailor | Mending 3, Disguise 2, Etiquette 1, Haggling 1, Appraisal 1 |
+| Jeweller | Appraisal 4, Haggling 2, *Pick locks 1*, *Forgery 1* |
+| Artist | Appraisal 2, Disguise 1, History 1, Etiquette 1, *Forgery 2* |
+| Artificer | Mending 3, Reckoning 2, *Engineering 4*, *Pick locks 2*, *Disarm traps 2* |
+| Merchant | Haggling 4, Appraisal 3, Reckoning 3, Persuasion 2, Caravaneering 2, Geography 1, Bribery 1, Reading people 1, *Reading and writing 2* |
+| Shopkeeper | Haggling 3, Reckoning 2, Appraisal 2, Reading people 2, Watchfulness 1 |
+| Carter | Driving 4, Animal handling 3, Caravaneering 2, Geography 2, Mending 1, Weather lore 1 |
+| Sailor | Boating 3, Swimming 3, Climbing 2, Weather lore 2, Carousing 1, Brawling 1, *Seamanship 4*, *Navigation 1* |
+| Innkeeper | Reading people 3, Carousing 3, Haggling 2, Streetwise 2, Reckoning 2, Watchfulness 1, Brawling 1, Gambling 1 |
+| Healer | First aid 4, Herbalism 3, Reading people 1, *Medicine 3*, *Poisons 0* |
+| Servant | Etiquette 2, Watchfulness 2, Reading people 2, Mending 1, Sneaking 1 |
+| Entertainer | Performance 4, Acrobatics 3, Sleight of hand 3, Carousing 2, Disguise 2, Persuasion 1, Throwing 1 |
+| Courtesan | Seduction 4, Reading people 3, Etiquette 2, Performance 2, Deception 2, Carousing 1, *Lip reading 1* |
+| Noble | Etiquette 4, Leadership 3, Heraldry 3, Riding 3, Blades 2, Law 2, Diplomacy 2, Tactics 1, *Reading and writing 2*, *Mounted fighting 1* |
+| Official | Law 4, Reckoning 3, Etiquette 2, Bribery 2, Reading people 1, Heraldry 1, *Reading and writing 3* |
+| Soldier | Spears and polearms 3, Shields 3, Blades 2, Running 2, Crossbows 1, Tactics 1, Survival 1, First aid 1, Brawling 1 |
+| Guard | Watchfulness 4, Spears and polearms 2, Blades 2, Shields 2, Intimidation 2, Searching 2, Interrogation 1, Brawling 1, Streetwise 1 |
+| Priest | Religion 4, Oratory 3, Reading people 2, History 1, First aid 1, *Rites 4*, *Reading and writing 2* |
+| Scribe | Reckoning 2, Law 2, Heraldry 1, *Reading and writing 4*, *Ciphers 2*, *Forgery 1* |
+| Scholar | History 4, Geography 2, Arcane lore 2, Religion 2, Teaching 2, Monster lore 1, *Reading and writing 4*, *Ciphers 2*, *Navigation 1* |
+| Mage | Arcane lore 4, Sense magic 3, *Spellcraft 4*, *Ritual 2*, *Reading and writing 2*, *Enchanting 1* |
+| Alchemist | Herbalism 3, Arcane lore 2, Appraisal 1, *Alchemy 4*, *Poisons 2*, *Reading and writing 2*, *Medicine 1* |
+| Seer | Sense magic 3, Reading people 3, Deception 1, *Divination 4*, *Ritual 1*, *Lip reading 1* |
+| Labourer | Athletics 3, Running 1, Climbing 1, Mending 1, Brawling 1 |
+| Beggar | Streetwise 4, Watchfulness 2, Persuasion 2, Deception 2, Hiding 2, Disguise 1, *Pick pockets 1* |
+| Thief | Sneaking 3, Hiding 3, Streetwise 3, Climbing 2, Sleight of hand 2, Escape artist 2, Shadowing 2, Deception 1, Blades 1, Smuggling 1, *Pick pockets 4*, *Pick locks 4*, *Disarm traps 2* |
+| Bandit | Ambush 4, Intimidation 3, Survival 2, Pathfinding 2, Hiding 2, Sneaking 2, Bows 2, Blades 2, Riding 1, Evasion 1 |
+
+Every locked skill is unlocked by at least one vocation. Every open skill is boosted by
+one too, but Ice craft, which only the Hoarkin and the Hearthbloods have. The boosts of a
+vocation sum to 5 to 30 (Thief): a vocation of the margins or of service is what play
+needs most.
+
+### 12.3 What a race unlocks and boosts
+
+The table is `Race.SkillBoosts`: change them together. From the hidden trait, the way of
+life and the vocations of the entry in [races-basis.md](races-basis.md).
+
+| Race | Skills | From |
+|---|---|---|
+| Northmen | *Seamanship 1*, Boating 1, Axes and maces 1, Law 1 | The sea-road, the Thing and its law-speaker |
+| Midlanders | Heraldry 1, Etiquette 1 | Knights and courts of the Old Realm |
+| Saltroad folk | Desert craft 2, Caravaneering 2, Reckoning 1, *Reading and writing 0* | Caravans, and the books they kept |
+| Sunlanders | Animal handling 1, Spears and polearms 1, History 1, Performance 1 | Cattle, and remembered words |
+| Grass riders | Riding 2, Bows 1, Animal handling 1, *Mounted fighting 1* | Life in the saddle, the mounted archer |
+| Rainkeepers | Weather lore 2, Boating 1, *Engineering 0* | The monsoon and the reservoirs |
+| Canal folk | Boating 2, Etiquette 1, *Reading and writing 0*, *Engineering 0* | The canal, the examination, the dike |
+| Elf | Forest craft 2, Bows 2, Sneaking 1, History 1, Herbalism 1 | The old forest, the long memory |
+| Dwarf | Appraisal 2, Law 1, Swimming −2, Riding −1, *Engineering 1*, *Reading and writing 0* | Contracts in writing, short legs and heavy bones |
+| Halfling | Hiding 2, Sneaking 1, Boating 1, Carousing 1, Throwing 1 | Small, river barges, full cellars |
+| Gnome | Appraisal 1, *Engineering 1*, *Pick locks 1*, *Reading and writing 0* | Small exact things, the locksmith |
+| Orc | Survival 2, Intimidation 2, Axes and maces 1 | The poor land, soldiers of the Realms |
+| Hoarkin | Ice craft 3, Swimming 1, Fishing 1, Desert craft −2 | A cold body on the sea ice |
+| Hearthbloods | Mountaineering 3, Ice craft 2, Desert craft −1 | Fever-hot blood in the high cold |
+| Widegaze | Watchfulness 3, Searching −1, *Lip reading 1* | Sight all round and far, poor depth close up |
+| Amberbloods | Forest craft 3, Herbalism 1 | Forest wardens |
+| Brinefolk | Desert craft 2, Appraisal 1, Haggling 1 | The salt flats, the weigh-master |
+| Duskreaders | Tracking 2, Desert craft 2, Watchfulness 1, Sneaking 1 | They see heat: night guides and trackers |
+| Noonfolk | Athletics 1, Weather lore 1 | Field hands of the sun |
+| Boughwalkers | Climbing 3, Acrobatics 2, Forest craft 1, *Ciphers 0* | The canopy, writing in an unseen color |
+| Shoalfolk | Diving 3, Swimming 3, Boating 1, Fishing 1 | A quarter of an hour under water |
+| Swiftborn | Running 3, Acrobatics 1 | A heart at twice the pace, the runners |
+| Flinchless | First aid 2, Shields 1, Intimidation 1, *Medicine 0* | The legion, the world's surgeons |
+| Lanternkin | Reckoning 2, Diplomacy 1, Law 1, *Reading and writing 0* | Notaries, bankers, envoys |
+| Stillfaces | Tracking 3, Reading people 2, Herbalism 1, Gambling 1 | A hound's nose, scent speech, a face that never moves |
+| Twofold | Reading people 1, Haggling 1 | Pedlars and caravan traders of the Going |
+| Bitterbloods | Marsh craft 2, Herbalism 2, *Poisons 3* | The swamp, the poison and its cure |
+| Catfolk | Sneaking 2, Hiding 1, Climbing 1, Acrobatics 1 | A hunter's body, awake at dusk |
+
+A boost of 0 on Reading and writing makes literacy a fact of a people, where it can pay for
+the schooling: a race unlocks Reading and writing only for the persons of a household of
+Comfortable wealth or richer (12.4). A Lanternkin shopkeeper can read and has no rank to
+speak of, and a Lanternkin labourer cannot read. A rank comes from a vocation that writes,
+and a vocation unlocks it at any wealth. The other unlocks of a race hold at any wealth:
+they are the craft of a people, not schooling.
+
+### 12.4 The rule
+
+The rule reads the race, the vocation and the human age of a person and the wealth of its
+household, and changes none of them (`SkillRules`, hash purposes 0x4e0b and 0x4e0c).
+
+| Parameter | Default |
+|---|---|
+| Skill spread | 0.5 |
+| Race skill child age: a race boosts a child from | 5 |
+| Race skill child share | 0.5 |
+| Master chance: the highest chance that a journeyman is a master | 0.5 |
+| Master chance years: the years over which the chance rises to its height | 20 |
+| Race reading wealth: the least wealth at which a race unlocks Reading and writing | 3 (Comfortable) |
+
+```
+stream    = key(0x4e0b, household slot, person slot): one bell for every skill of the list, in its order
+bell      = u1 + u2 + u3 − 1.5                     as in section 10
+
+years     = human age − working age, at least 0    a person with a vocation
+u         = toUnit(key(0x4e0c, household slot, person slot))
+chance    = 0 below 16 years · master chance · min(1, (years − 15) / master chance years) from 16
+grade     = apprentice below 7 years · master where u < chance · journeyman otherwise
+            none without a vocation
+child(h)  = 0 for h < 5 · 0.5 for 5 ≤ h < working age · 1 from it
+
+race(s)   = the boost the race lists for s, none where it lists none, and none for Reading and
+            writing in a household below the race reading wealth
+listed(s) = the vocation of the person lists s, or child(h) > 0 and race(s) is 0 or more
+rank(s)   = vocation(s) · factor(grade) + race(s) · child(human age) + skill spread · 2 · bell(s)
+            rounded (a half up), within 0 to 10
+            vocation(s), race(s) = 0 where they give none
+
+the Stub keeps (s, rank(s)) for every listed s, in the order of the list
+```
+
+- Every skill draws its bell, held or not, so a change of what a vocation lists moves no
+  other rank, and a new skill moves nothing. The skills have a stream of their own, so
+  they move no stat, no look and no other draw of a person.
+- The master is drawn from a stream of its own, 0x4e0c, so the grade moves no bell. The
+  chance rises from 2.5 % at 16 years (a human age of 30) to a half at 35 years (49) and
+  stays there. Since u stays and the chance only rises, a master stays a master as it
+  grows older, and nobody under 30 is one.
+- An open skill that is not listed is rank 0 and takes no draw: a person is not a little
+  good at everything. A locked skill that is not listed is not held: the person cannot
+  try it.
+- A race that lists a skill below 0 (a Dwarf swims at −2) and a vocation that does not
+  list it give no line: the person holds it as an open skill at rank 0, and a check can
+  read the boost of the race. Where the vocation lists it too, the race lowers the rank.
+- A child under 5 holds nothing. A child of 5 to 13 holds what its race gives, at half.
+- The sex moves no skill, and the skills do not age: an old master climbs worse because
+  its Might and its Agility fall (section 10).
+- `Person.Rank(skill)` is the rank, 0 where the person holds none. `Person.Holds(skill)`
+  says whether the person can try it: every open skill, and a locked one it holds. The
+  Stub keeps a skill in two bytes.
+
+**The player** (the start demo, [plans/player-start.md](plans/player-start.md)) has the
+skills a person of its home household would have, from the stream of a slot past its
+persons (`SkillRules.SkillsOfOneMore`, as `StatsRules.StatsOfOneMore` draws its stats). A
+second vocation unlocks its locked skills and gives half its boosts. The player buys ranks
+at 1 creation point each, up to rank 6, in an open skill or one it holds. A locked skill
+is unlocked by the vocations, the race, the reason to be adventuring or an earlier
+playthrough.
+
+### 12.5 What reads a skill
+
+Nothing in the generator. The first readers are the demos, then the game. A proposal for
+the check of phase 2, so that a rank means something before the game exists:
+
+```
+score      = the ability of the skill, at the age of the person, + 2 · rank
+roll       = two dice of six − 7                     −5 to 5, 0 most often
+a check    succeeds when score + roll ≥ difficulty
+difficulty = Easy 8 · Normal 12 · Hard 16 · Very hard 20 · Legendary 26
+opposed    = both roll: Sneaking against Watchfulness, Deception against Reading people,
+             Pick pockets against Watchfulness. The higher wins, the defender on a tie
+a locked skill that is not held: no check
+```
+
+Travel reads a skill by what a route crosses: Riding, Driving, Running or Caravaneering
+on a road, Boating on a river route, Seamanship and Navigation on a sea lane, Pathfinding
+and Survival off the routes, and the craft of the biome (Ice craft, Desert craft, Forest
+craft, Marsh craft, Mountaineering). Weather lore picks the day to set out.
+
+### 12.6 Measured
+
+On 2026-12-14 on 100 kingdoms: the 5 × 5 kingdoms around (0, 0) of the seeds `cellgen`,
+`atlas`, `ember` and `tide`, default Parameter Set, 182,557 persons. Measured again on
+that day with the grade and the reading of [plans/skill-grades.md](plans/skill-grades.md).
+
+| Fact | Value |
+|---|---|
+| Skills held | 1,328,549, 7.3 a person. A person with a vocation holds 4 to 17, median 8 |
+| Grade, of the 147,083 persons with a vocation | Apprentice 12.1 %, journeyman 63.8 %, master 24.1 % |
+| Masters by human age | None under 30. Of the persons with a vocation: 13.1 % at 30 to 39, 39.1 % at 40 to 49, 49.9 % at 50 to 59, 50.0 % from 60 |
+| Ranks | 0: 13.2 %, 1: 38.5 %, 2: 28.0 %, 3: 12.5 %, 4: 5.0 %, 5: 1.8 %, 6: 0.8 %, 7: 0.2 %, 8: 77, 9: 9 |
+| Grown persons (18 and older) who can read | 13.1 %, 7.9 % by a vocation that writes. Destitute and Poor 0 %, Common 0.2 %, Comfortable 45.5 %, Rich 66.4 % |
+| The most held | Mending 37.6 %, Etiquette 34.7 %, Boating 30.5 %, Athletics 29.6 %, Sneaking 29.4 %, Animal handling 27.8 %, Haggling 27.0 %, Weather lore 26.4 %, Engineering 25.9 %, Reading people 23.8 % |
+| The least held | Spellcraft and Enchanting 14 persons each, Alchemy 66, Teaching 95, Arcane lore 175, Seduction 303 |
+| The time | The rule takes 0.5 s of the 34 s that the 100 kingdoms take to the Peopled stage |
+| The size | 13,285 skills a kingdom, 27 KB at two bytes each |
+
+Every skill is held by somebody, no rank is above 10, and none stands at 10: the highest
+is 9, held 9 times. Before the grade was changed, 6.3 % of the ranks were 5 or more and
+two stood at 10; with fewer masters it is 2.8 %.
+
+The share of the cities, the towns and the villages where somebody can try each locked
+skill (300 cities, 960 towns, 2,517 villages). A locked skill is meant to be rare: the
+user ruled on 2026-12-14 that a locked skill need not be found in most towns, since that
+would make the towns too uniform. A town where nobody can pick a lock is a town of its
+own. On that day the tables held 33 more unlocks of a boost of 0 or 1 for a while, which
+brought every locked skill into most towns (Spellcraft into 60 %), and they were taken out
+again for the ruling.
+
+| Locked skill | Cities | Towns | Villages |
+|---|---|---|---|
+| Reading and writing | 100 % | 89 % | 48 % |
+| Engineering | 97 % | 91 % | 71 % |
+| Rites | 97 % | 68 % | 32 % |
+| Pick pockets | 98 % | 79 % | 0 % |
+| Medicine | 81 % | 47 % | 16 % |
+| Poisons | 79 % | 47 % | 15 % |
+| Pick locks | 78 % | 37 % | 4 % |
+| Seamanship | 75 % | 48 % | 12 % |
+| Disarm traps | 74 % | 34 % | 0 % |
+| Animal training | 71 % | 45 % | 62 % |
+| Mounted fighting | 70 % | 22 % | 9 % |
+| Lip reading | 69 % | 36 % | 13 % |
+| Navigation | 68 % | 34 % | 0 % |
+| Forgery | 67 % | 18 % | 0 % |
+| Ciphers | 67 % | 19 % | 2 % |
+| Ritual, Divination | 55 % | 26 % | 10 % |
+| Alchemy | 12 % | 0 % | 0 % |
+| Spellcraft, Enchanting | 2 % | 0 % | 0 % |
+
+The first measurement missed what [plans/skills.md](plans/skills.md) expected twice:
+seven in ten persons with a vocation were masters, from a human age of 29, and a third of
+the grown persons could read, as many in a destitute household as in a common one. The
+user asked on 2026-12-14 for fewer masters, and that young people are not masters, and
+the grade and the reading of a race were changed as
+[plans/skill-grades.md](plans/skill-grades.md) proposed. The vocations with the most
+masters are still Labourer, Farmer and Servant, the most common vocations: a master
+labourer is one who has done the work long, and the list of roles of section 8 is where a
+master who owns the workshop belongs.
+
+### 12.7 Open
+
+- **The grade**, and the list of roles of section 8 that is to replace it: who owns the
+  workshop, and whether a poor household has masters.
+- **Variants.** The guide of Hunter is a Pathfinding master, the falconer an Animal
+  trainer, the locksmith of Jeweller a Pick locks master. A variant can list skills of its
+  own when variants are drawn.
+- **By-work.** When it is drawn, it gives half its boosts, as the second vocation of the
+  player does.
+- **Factions, wonders and tools.** A faction could unlock a skill for its households (a
+  guild of thieves Pick locks), a wonder give one in its county, and a tool aid a check.
+- **Facets.** A candid person could be a worse liar. The check can read the facet, so the
+  rank need not.
+- **Languages.** A list of tongues, and a rank per tongue.
+- **The magic system.** The seven skills of the group Supernatural are placeholders.
+- **The race of a servant.** A servant holds the skills of its own race.
+- **A rank that rises in play**, and a teacher: played data, phase 2.
+- The numbers, the boosts and the list are first values.
 
 ---
 

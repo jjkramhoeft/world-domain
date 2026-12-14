@@ -77,7 +77,8 @@ public sealed class World
         HouseholdRules = new HouseholdRules(foundation.Parameters, foundation.Seed.Value);
         LooksRules = new LooksRules(foundation.Seed.Value);
         StatsRules = new StatsRules(foundation.Parameters, foundation.Seed.Value);
-        PersonRules = new PersonRules(foundation.Parameters, LooksRules, StatsRules, foundation.Seed.Value);
+        SkillRules = new SkillRules(foundation.Parameters, foundation.Seed.Value);
+        PersonRules = new PersonRules(foundation.Parameters, LooksRules, StatsRules, SkillRules, foundation.Seed.Value);
         BeliefRules = new BeliefRules(foundation, Cells, Fields, BiomeRules);
         RiverBeds = new RiverBeds(this);
     }
@@ -111,6 +112,7 @@ public sealed class World
     public PersonRules PersonRules { get; }
     public LooksRules LooksRules { get; }
     public StatsRules StatsRules { get; }
+    public SkillRules SkillRules { get; }
     public BeliefRules BeliefRules { get; }
 
     /// <summary>

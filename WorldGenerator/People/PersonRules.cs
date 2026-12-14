@@ -14,7 +14,7 @@ public readonly record struct HouseholdPlace(SettlementTier Tier, bool OnWater, 
 /// <summary>
 /// The persons of the households of a kingdom (society-generation.md section 7): for every
 /// household its head, the family around the head and the servants, each with a name, a sex, an
-/// age, a position in the household, family links, a vocation, looks and stats. A pure function of the
+/// age, a position in the household, family links, a vocation, looks, stats, a grade and skills. A pure function of the
 /// kingdom's own households, factions and settlements; a household is drawn from a stream of
 /// its own, so no household depends on another.
 /// </summary>
@@ -62,14 +62,17 @@ public sealed class PersonRules
     private readonly double _femaleShare;
     private readonly LooksRules _looks;
     private readonly StatsRules _stats;
+    private readonly SkillRules _skills;
     private readonly Vocation[] _vocations;
     private readonly uint _seed;
 
     /// <param name="looks">The rules of the looks: they draw the looks of every person (section 9.7).</param>
     /// <param name="stats">The rules of the stats: they draw the stats of every person (section 10).</param>
+    /// <param name="skills">The rules of the skills: they draw the grade and the skills of every person (section 12).</param>
     /// <param name="seed">The seed of the foundation: it gives the draws.</param>
-    public PersonRules(ParameterSet parameters, LooksRules looks, StatsRules stats, uint seed = 0)
+    public PersonRules(ParameterSet parameters, LooksRules looks, StatsRules stats, SkillRules skills, uint seed = 0)
     {
+        _skills = skills;
         _parameters = parameters.People;
         _femaleShare = parameters.Housing.FemaleShare;
         _looks = looks;
@@ -264,14 +267,15 @@ public sealed class PersonRules
         for (var slot = 0; slot < drafts.Count; slot++)
             ages[slot] = slot == 0 ? household.HeadAge : AgeAt(slot, drafts[slot]);
 
-        // The looks and the stats, each from streams of their own: they read the persons without
-        // them. A person is then made once more, complete, and never changed.
-        var bare = Enumerable.Range(0, drafts.Count).Select(slot => Make(slot, null, null)).ToList();
+        // The looks, the stats and the skills, each from streams of their own: they read the
+        // persons without them. A person is then made once more, complete, and never changed.
+        var bare = Enumerable.Range(0, drafts.Count).Select(slot => Make(slot, null, null, default)).ToList();
         var looks = _looks.LooksOf(household, faction, bare);
         var stats = _stats.StatsOf(household, faction, bare, place.Abilities);
-        return Enumerable.Range(0, drafts.Count).Select(slot => Make(slot, looks[slot], stats[slot])).ToList();
+        var skills = _skills.SkillsOf(household, bare);
+        return Enumerable.Range(0, drafts.Count).Select(slot => Make(slot, looks[slot], stats[slot], skills[slot])).ToList();
 
-        Person Make(int slot, Looks? ofPerson, Stats? statsOfPerson)
+        Person Make(int slot, Looks? ofPerson, Stats? statsOfPerson, PersonSkills skillsOfPerson)
         {
             var d = drafts[slot];
             return new Person
@@ -290,6 +294,8 @@ public sealed class PersonRules
                 Mother = IdOf(d.Mother),
                 Looks = ofPerson,
                 Stats = statsOfPerson,
+                Grade = skillsOfPerson.Grade,
+                Skills = skillsOfPerson.Skills ?? [],
             };
         }
 

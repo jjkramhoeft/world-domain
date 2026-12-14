@@ -51,6 +51,7 @@ A race is twenty-one things, the arguments of its value:
 | `abilities` | Optional. How the race leans the abilities of its persons, −3 to 3 for the abilities it names. A human race names none. |
 | `facets` | Optional. How the race leans the facets of its persons, −20 to 20 for the facets it names. A human race names none. |
 | `convictions` | Optional. How the race leans the convictions of its persons, −20 to 20 for the convictions it names. |
+| `skills` | The skills the race unlocks and boosts (society-generation.md section 12): −2 to 3, and at most 2 for a human race. A boost of 0 only unlocks a locked skill, and a negative boost cannot stand on a locked one. Take them from the hidden trait, the way of life and the vocations of its entry in races-basis.md. `SkillTests` fails for a race that lists none. |
 
 **The frequencies.** By the plain shares, the races share a hamlet in proportion
 to their frequency in its biome. Only the proportions between the races within one biome
@@ -345,6 +346,7 @@ Do step 2 first and look at the numbers. Then change these together:
 | [society-generation.md](society-generation.md) section 5.3 | Add the row of the race to the table of lexicons, and update the count of 28. |
 | [society-generation.md](society-generation.md) sections 9.2 and 9.6 | Add the row of the race to the table of colors and to the table of what each race wears, and update the counts of the lists that grew. |
 | [society-generation.md](society-generation.md) Appendix A | Add the row to the table. Update the height modifier table and the note below it ("The other 23 races have none"). Add the row to the table of leanings and to the table of appreciated and hated races, and the name to the rows of the races that list it. Add the row to the table of favourite colors and to the table of favoured fauna, flora and figures, to the table of grown ages and lifespans where it is not 18 and 60 (and the count in section 2), and to the table of heights, builds and leanings, and the name to its row in the table of name styles. Update the counts of the name styles in section 2. |
+| [society-generation.md](society-generation.md) section 12.3 | Add the row of the race to the table of the skills of the races, with what they come from. |
 | [races-basis.md](races-basis.md) | Add the entry of the race, its row in the list and in the habitat table, and the counts at the top. |
 | [README.md](../README.md), Race | Update the count ("the 28 values of `Race`") and the number of human peoples. |
 | [map-generation-research.md](map-generation-research.md) section 10.7 | Update the count of 28 and say where the weights of the new race come from. |

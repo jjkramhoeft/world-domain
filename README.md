@@ -43,8 +43,8 @@ The project is in phase 1.
 ## Status
 
 Every [kingdom generation stage](#kingdom-generation-stage) is implemented: the map from the cells to the resources,
-the wonders, the Prospects and the travel network, and the society from the races of a kingdom to the looks and the stats of every
-person.
+the wonders, the Prospects and the travel network, and the society from the races of a kingdom to the looks, the stats
+and the skills of every person.
 
 The tests hold the result of the generator as reference hashes for the default seed: the map, every later stage and
 rendered views. A reference test that fails means every world has changed.
@@ -86,10 +86,11 @@ Foundation = seed + generator version + Parameter Set + image style + image back
       ├─ Faction                    a ruling faction per kingdom, an opposition, lesser factions
       ├─ Kingdom name               the realm of the ruling faction
       ├─ Settlement                 a city, a town or a village: one on every Prospect on show, with a name and races
-      ├─ Household, Person          a family and its servants; a person with a vocation, looks and stats
+      ├─ Household, Person          a family and its servants; a person with a vocation, looks, stats and skills
       ├─ Vocation, Tool             the work of a person, and the tools of the work
       ├─ Looks                      skin, eyes, hair, outfit and accessories of a person
-      └─ Stats                      abilities, facets, convictions, height and weight of a person
+      ├─ Stats                      abilities, facets, convictions, height and weight of a person
+      └─ Skills                     what a person has learned to do that play asks for, and its grade in its vocation
 ```
 
 ### The world
@@ -124,8 +125,8 @@ rules work with are the reference data.
 
 The lists of what the world is made of: the elevations, the bedrocks, the biomes, the flora, the fauna,
 the resources and the crops, and for the society the races, the vocations, the tools, the colors, the looks, the
-abilities, the facets, the convictions, the life stages and the aspects of the beliefs, and for the pictures the image
-styles and the image backgrounds.
+abilities, the facets, the convictions, the life stages, the skills, the skill groups, the grades and the aspects of
+the beliefs, and for the pictures the image styles and the image backgrounds.
 Each list is a type in `model/static` with one value per entry, written out in code: `Biome.Tundra`, `Resource.Grain`.
 Every type has `All`, the values in the order they are written, and `FromId`. A value has an `Id`, a `Name` and an
 `Index`, its place in `All`.
@@ -222,7 +223,7 @@ kingdom never moves backwards. Evicting derived data from storage and recomputin
 | Planned | The wonder of the kingdom, where it holds one. Factions and Prospects for cities, towns and villages. The races of the kingdom, their potential population, and the races and the name of a settlement on each Prospect. The name and the coat of arms of the kingdom. The beliefs that reach the kingdom, the belief of each faction of the type Belief and the holy places | The kingdom Elevated |
 | Settled | Travel network. Actual cities, towns and villages | The kingdom and all bordering kingdoms Planned |
 | Housed | The households of the settlements: those of the factions, then the others of the cities, of the towns and of the villages. The belief of each household, and the temples and shrines of the cities and towns | The kingdom Settled |
-| Peopled | The persons of every household: name, sex, age, vocation, family relations, looks, stats and belief | The kingdom Housed |
+| Peopled | The persons of every household: name, sex, age, vocation, family relations, looks, stats, grade, skills and belief | The kingdom Housed |
 
 Sited is not a state a kingdom is in. It needs only the foundation, so it is a pure function that can be calculated for
 any kingdom at any time. Stored kingdoms start at Outlined.
@@ -446,7 +447,8 @@ A people that can live in the world: the 28 values of `Race`. Seven are human pe
 race has a frequency in each biome, sometimes a height it lives above or below, a leaning to each type of faction, the
 races it appreciates and hates, a name style, its colors, and the kinds of fauna and flora and the figures it holds dear. It has a height and a build, a grown age and a lifespan, and it leans some of the
 abilities, the facets and the convictions of its persons. The human races differ in body and in convictions only: a
-human race leans no ability and no facet.
+human race leans no ability and no facet. A race also unlocks and boosts [skills](#skill-and-skill-group): its way of
+life teaches them, so a human race does too, by at most 2.
 
 #### Main race and minority race
 
@@ -564,14 +566,14 @@ The Age is in the years of its race. The Human Age is how old a human is who is 
 from the race and the Age, and is the Age itself for a person of a human race. The looks, the stats and the pictures of
 a person follow its Human Age.
 The family is of the race of the household; a servant can be of another race and has a surname of its own. A person
-has looks and stats.
+has looks, stats and skills, and a person with a vocation has a [grade](#grade) in it.
 
 #### Vocation and tool
 
 The work a person does: the 51 values of `Vocation`, in nine sectors. A vocation has a lowest settlement tier it is
 found in, a share, and a standing that says which wealth it fits. The head of a household of a faction holds a vocation
-of its faction. A vocation trains two abilities, a main and a secondary one, and can lean a conviction. A tool lists
-the vocations that work with it; no person is given tools yet.
+of its faction. A vocation trains two abilities, a main and a secondary one, can lean a conviction, and unlocks and
+boosts [skills](#skill-and-skill-group). A tool lists the vocations that work with it; no person is given tools yet.
 
 #### Looks
 
@@ -609,6 +611,26 @@ What a person believes: Law, Tradition, Family, Wealth, Faith, Knowledge, Power,
 conviction runs from −50, where the person rejects it, to 50, where it holds it fully. The race, the vocation and the
 faction of the household move it, and a family is alike in its convictions: half of what the draw gives is the
 household's.
+
+#### Skill and skill group
+
+Something a person has learned to do that play asks for: ride, climb, pick a lock, haggle. The 92 values of `Skill`,
+in nine skill groups (`SkillGroup`), each the kind of play it serves: travel, wilderness, body, combat, stealth,
+interaction, knowledge, care and supernatural. A skill is not production, which is the vocation, and not an ability,
+which is what a person can do by nature: a skill names the ability a check adds to it. Its **rank** runs from 0 to 10.
+
+An **open** skill can be tried by anybody, at rank 0 without training. A **locked** skill, such as Pick locks or
+Reading and writing, cannot be tried at all until something **unlocks** it: the vocation or the race of the person,
+and for the player also its reason to be adventuring and earlier playthroughs. A vocation and a race each list
+skills with a **boost**, the ranks they give: listing a locked skill unlocks it, a boost of 0 only unlocks, and a
+negative boost of a race (a Dwarf swims worse) never unlocks. A person holds the skills its vocation and its race
+list, each with its rank. No rule of the generation reads a skill.
+
+#### Grade
+
+How far a person is in its vocation: apprentice, journeyman or master, the three values of `Grade`, by the years
+since the working age and, for a master, by chance. The grade scales what the vocation gives of its skills. It is the first cut of the role of a
+person in its vocation.
 
 #### Life stage
 
@@ -709,7 +731,7 @@ Then open http://localhost:5288. The map pans by dragging and zooms with the whe
   the names or the population on, it also shows the races and the factions of the kingdom, the Prospect of the hamlet and the wonder
   of the kingdom: where it stands, what one sees, what people tell, what this one has drawn and what it does. With the
   travel network or the population on, it shows the settlement of the hamlet with its persons. With Households on, it lists the
-  households of that settlement and every person of them, with age, sex, vocation, looks and stats, and counts the
+  households of that settlement and every person of them, with age, sex, vocation, looks, stats, grade and skills, and counts the
   persons of the settlement by vocation. A faction of the type
   Belief then stands with its belief, a city or a town with its temples and shrines, a household with its belief, and a
   person with its own where it is not that of its household.
@@ -734,14 +756,14 @@ Then open http://localhost:5289. It is a prototype of the creation of the player
 [docs/plans/player-start.md](docs/plans/player-start.md) has it, in five steps:
 
 0. **Before you start**: the seed, the image style and the image background of the world, and what earlier
-   playthroughs have unlocked.
+   playthroughs have unlocked: races, reasons, vocations and locked skills.
 1. **Who you are**: the player picks a race, a sex, an age, a weight, a height, a reason to be adventuring, its wealth,
    its looks and a given name, and pays for some of it with its 10 creation points. The portrait of the looks can be
    made on ComfyUI.
 2. **The find**: the game looks through the kingdoms around the kingdom (0, 0) for the household the player comes
    from. The player is told only what its reason lets it know.
 3. **The sheet**: the abilities, the facets and the convictions a child of that household would have, a vocation and
-   a second vocation, each to adjust, and the wealth.
+   a second vocation, the skills they and the race give, each to adjust, and the wealth.
 4. **The start**: where the player stands, what it knows, what it is after and where it can go, with a map. A switch
    shows the secret: the home that was found, its score and the next best.
 
@@ -797,7 +819,7 @@ the image style and the image background of the foundation by their ids (`--styl
 the pictures of a world are stored by its seed alone, so a picture in another style takes the place of the stored one.
 
 The map demo shows the same pictures. With the layer Households on, every person of a household has a link
-"page" that opens the page of the person in a new tab: who it is, its household, its looks, its stats and its two
+"page" that opens the page of the person in a new tab: who it is, its household, its looks, its stats, its grade and skills and its two
 pictures. A stored picture is shown at once, and one that is not stored is made when the page asks for it, which
 takes about ten seconds; "Make again" makes a new one. Without ComfyUI the page shows the stored
 pictures only.

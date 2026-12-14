@@ -13,6 +13,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Northmen = new(
         "northmen", "Northmen",
         common: 3,
+        skills: new Dictionary<Skill, int> { [Skill.Boating] = 1, [Skill.Seamanship] = 1, [Skill.AxesAndMaces] = 1, [Skill.Law] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.IceAndSnow] = 1,
@@ -72,6 +73,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Midlanders = new(
         "midlanders", "Midlanders",
         common: 3.5,
+        skills: new Dictionary<Skill, int> { [Skill.Etiquette] = 1, [Skill.Heraldry] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 1,
@@ -141,6 +143,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race SaltroadFolk = new(
         "saltroadFolk", "Saltroad folk",
         common: 2.5,
+        skills: new Dictionary<Skill, int> { [Skill.Caravaneering] = 2, [Skill.DesertCraft] = 2, [Skill.ReadingAndWriting] = 0, [Skill.Reckoning] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdDesert] = 2,
@@ -213,6 +216,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Sunlanders = new(
         "sunlanders", "Sunlanders",
         common: 4,
+        skills: new Dictionary<Skill, int> { [Skill.AnimalHandling] = 1, [Skill.SpearsAndPolearms] = 1, [Skill.Performance] = 1, [Skill.History] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.HotDesert] = 1,
@@ -286,6 +290,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race GrassRiders = new(
         "grassRiders", "Grass riders",
         common: 3,
+        skills: new Dictionary<Skill, int> { [Skill.Riding] = 2, [Skill.AnimalHandling] = 1, [Skill.Bows] = 1, [Skill.MountedFighting] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.Tundra] = 1,
@@ -361,6 +366,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Rainkeepers = new(
         "rainkeepers", "Rainkeepers",
         common: 4,
+        skills: new Dictionary<Skill, int> { [Skill.Boating] = 1, [Skill.WeatherLore] = 2, [Skill.Engineering] = 0 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.TemperateBroadleafForest] = 1,
@@ -433,6 +439,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race CanalFolk = new(
         "canalFolk", "Canal folk",
         common: 3.25,
+        skills: new Dictionary<Skill, int> { [Skill.Boating] = 2, [Skill.Etiquette] = 1, [Skill.ReadingAndWriting] = 0, [Skill.Engineering] = 0 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 1,
@@ -509,6 +516,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Elf = new(
         "elf", "Elves",
         common: 4,
+        skills: new Dictionary<Skill, int> { [Skill.ForestCraft] = 2, [Skill.Herbalism] = 1, [Skill.Bows] = 2, [Skill.Sneaking] = 1, [Skill.History] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.BorealForest] = 2,
@@ -591,6 +599,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Dwarf = new(
         "dwarf", "Dwarves",
         common: 7,
+        skills: new Dictionary<Skill, int> { [Skill.Riding] = -1, [Skill.Swimming] = -2, [Skill.ReadingAndWriting] = 0, [Skill.Law] = 1, [Skill.Engineering] = 1, [Skill.Appraisal] = 2 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.IceAndSnow] = 1,
@@ -668,6 +677,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Halfling = new(
         "halfling", "Halflings",
         common: 2,
+        skills: new Dictionary<Skill, int> { [Skill.Boating] = 1, [Skill.Throwing] = 1, [Skill.Sneaking] = 1, [Skill.Hiding] = 2, [Skill.Carousing] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 1,
@@ -741,6 +751,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Gnome = new(
         "gnome", "Gnomes",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.PickLocks] = 1, [Skill.ReadingAndWriting] = 0, [Skill.Engineering] = 1, [Skill.Appraisal] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.Tundra] = 1,
@@ -817,6 +828,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Orc = new(
         "orc", "Orcs",
         common: 1.75,
+        skills: new Dictionary<Skill, int> { [Skill.Survival] = 2, [Skill.AxesAndMaces] = 1, [Skill.Intimidation] = 2 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.Tundra] = 1,
@@ -897,6 +909,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Hoarkin = new(
         "hoarkin", "Hoarkin",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.IceCraft] = 3, [Skill.DesertCraft] = -2, [Skill.Fishing] = 1, [Skill.Swimming] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.IceAndSnow] = 3,
@@ -965,6 +978,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Hearthbloods = new(
         "hearthbloods", "Hearthbloods",
         common: 0.5,
+        skills: new Dictionary<Skill, int> { [Skill.Mountaineering] = 3, [Skill.IceCraft] = 2, [Skill.DesertCraft] = -1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.IceAndSnow] = 2,
@@ -1039,6 +1053,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Widegaze = new(
         "widegaze", "Widegaze",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.Watchfulness] = 3, [Skill.Searching] = -1, [Skill.LipReading] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 3,
@@ -1112,6 +1127,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Amberbloods = new(
         "amberbloods", "Amberbloods",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.ForestCraft] = 3, [Skill.Herbalism] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.BorealForest] = 3,
@@ -1184,6 +1200,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Brinefolk = new(
         "brinefolk", "Brinefolk",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.DesertCraft] = 2, [Skill.Haggling] = 1, [Skill.Appraisal] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 1,
@@ -1259,6 +1276,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Duskreaders = new(
         "duskreaders", "Duskreaders",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.DesertCraft] = 2, [Skill.Tracking] = 2, [Skill.Sneaking] = 1, [Skill.Watchfulness] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdDesert] = 2,
@@ -1325,6 +1343,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Noonfolk = new(
         "noonfolk", "Noonfolk",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.WeatherLore] = 1, [Skill.Athletics] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.TemperateGrassland] = 1,
@@ -1401,6 +1420,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Boughwalkers = new(
         "boughwalkers", "Boughwalkers",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.ForestCraft] = 1, [Skill.Climbing] = 3, [Skill.Acrobatics] = 2, [Skill.Ciphers] = 0 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.TemperateRainForest] = 1,
@@ -1469,6 +1489,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Shoalfolk = new(
         "shoalfolk", "Shoalfolk",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.Boating] = 1, [Skill.Fishing] = 1, [Skill.Swimming] = 3, [Skill.Diving] = 3 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.BorealForest] = 1,
@@ -1543,6 +1564,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Swiftborn = new(
         "swiftborn", "Swiftborn",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.Running] = 3, [Skill.Acrobatics] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.TemperateGrassland] = 2,
@@ -1612,6 +1634,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Flinchless = new(
         "flinchless", "Flinchless",
         common: 0.5,
+        skills: new Dictionary<Skill, int> { [Skill.Shields] = 1, [Skill.Intimidation] = 1, [Skill.FirstAid] = 2, [Skill.Medicine] = 0 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 1,
@@ -1682,6 +1705,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Lanternkin = new(
         "lanternkin", "Lanternkin",
         common: 0.5,
+        skills: new Dictionary<Skill, int> { [Skill.Diplomacy] = 1, [Skill.ReadingAndWriting] = 0, [Skill.Reckoning] = 2, [Skill.Law] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.TemperateGrassland] = 1,
@@ -1755,6 +1779,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Stillfaces = new(
         "stillfaces", "Stillfaces",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.Tracking] = 3, [Skill.Herbalism] = 1, [Skill.ReadingPeople] = 2, [Skill.Gambling] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.BorealForest] = 2,
@@ -1829,6 +1854,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Twofold = new(
         "twofold", "Twofold",
         common: 1,
+        skills: new Dictionary<Skill, int> { [Skill.ReadingPeople] = 1, [Skill.Haggling] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ThornScrub] = 1,
@@ -1897,6 +1923,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Bitterbloods = new(
         "bitterbloods", "Bitterbloods",
         common: 0.5,
+        skills: new Dictionary<Skill, int> { [Skill.MarshCraft] = 2, [Skill.Herbalism] = 2, [Skill.Poisons] = 3 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.TemperateRainForest] = 1,
@@ -1969,6 +1996,7 @@ public sealed class Race : StaticType<Race>
     public static readonly Race Catfolk = new(
         "catfolk", "Catfolk",
         common: 1.8,
+        skills: new Dictionary<Skill, int> { [Skill.Climbing] = 1, [Skill.Acrobatics] = 1, [Skill.Sneaking] = 2, [Skill.Hiding] = 1 },
         habitat: new Dictionary<Biome, int>
         {
             [Biome.ColdSteppe] = 1,
@@ -2218,6 +2246,21 @@ public sealed class Race : StaticType<Race>
     private readonly Lazy<IReadOnlyList<Race>> appreciated;
     private readonly Lazy<IReadOnlyList<Race>> hated;
 
+    /// <summary>
+    /// The skills the race unlocks and boosts (society-generation.md section 12), in the order of
+    /// <see cref="Skill.All"/>: <see cref="LeastSkillBoost"/> to <see cref="MostSkillBoost"/>, and at
+    /// most <see cref="MostHumanSkillBoost"/> for a human race. Listing a locked skill with a boost of
+    /// 0 or more unlocks it. A person has the boosts in full from the working age, and a child in
+    /// part (see the Parameter Set).
+    /// </summary>
+    public IReadOnlyDictionary<Skill, int> SkillBoosts { get; }
+
+    /// <summary>The lowest and the highest boost a race gives a skill.</summary>
+    public const int LeastSkillBoost = -2, MostSkillBoost = 3;
+
+    /// <summary>The highest boost a human race gives a skill: its way of life teaches, its body does not.</summary>
+    public const int MostHumanSkillBoost = 2;
+
     private Race(
         string id, string name,
         double common,
@@ -2243,8 +2286,10 @@ public sealed class Race : StaticType<Race>
         int lifespan = HumanLifespan,
         IDictionary<Ability, int>? abilities = null,
         IDictionary<Facet, int>? facets = null,
-        IDictionary<Conviction, int>? convictions = null) : base(id, name)
+        IDictionary<Conviction, int>? convictions = null,
+        IDictionary<Skill, int>? skills = null) : base(id, name)
     {
+        SkillBoosts = Vocation.SkillBoostsOf(id, skills, LeastSkillBoost, human ? MostHumanSkillBoost : MostSkillBoost);
         if (habitat.Values.Any(w => w is < 0 or > 3))
             throw new ArgumentException($"Race '{id}' has a habitat weight outside 0 to 3.", nameof(habitat));
         Common = common;

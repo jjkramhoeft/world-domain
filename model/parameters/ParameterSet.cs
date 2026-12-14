@@ -668,6 +668,30 @@ public sealed record PeopleParameters
     [Description("How far the draw of a person moves its build, as a standard deviation and a share of the build of its race (society §10).")]
     [Range(0, 0.3)]
     public double BuildSpread { get; init; } = 0.1;
+
+    [Description("How far the draw of a person moves a rank it has from its vocation or its race, as a standard deviation in ranks. The draw reaches three times as far at the most. A skill that nothing lists takes no draw (society §12).")]
+    [Range(0, 10)]
+    public double SkillSpread { get; init; } = 0.5;
+
+    [Description("The human age from which a child has the skills of its race, in part: a younger child holds no skill (society §12).")]
+    [Range(0, int.MaxValue)]
+    public int RaceSkillChildAge { get; init; } = 5;
+
+    [Description("The share of the boosts of its race that a child has from the age above until the working age, 0 to 1. From the working age it has them in full (society §12).")]
+    [Range(0, 1)]
+    public double RaceSkillChildShare { get; init; } = 0.5;
+
+    [Description("The highest chance that a journeyman is a master, 0 to 1. The chance is nothing below the first year of a master on the list of grades (16 years in the vocation, a human age of 30), and rises evenly from there to this height over the years below (society §12.4).")]
+    [Range(0, 1)]
+    public double MasterChance { get; init; } = 0.5;
+
+    [Description("The years in the vocation over which the chance to be a master rises from nothing to its height, counted from the year before the first year of a master (society §12.4).")]
+    [Range(1, int.MaxValue)]
+    public int MasterChanceYears { get; init; } = 20;
+
+    [Description("The least wealth level of a household in which a race that lists Reading and writing unlocks it for its persons: 0 Destitute, 1 Poor, 2 Common, 3 Comfortable, 4 Rich. A vocation that lists it unlocks it at any wealth (society §12.4).")]
+    [Range(0, 4)]
+    public int RaceReadingWealth { get; init; } = 3;
 }
 
 /// <summary>Parameters of the factions of a kingdom (society-generation.md section 4).</summary>

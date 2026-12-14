@@ -11,6 +11,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Farmer = new(
         "farmer", "Farmer", VocationSector.LandAndWater, SettlementTier.Countryside,
         sharePercent: 35, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Driving] = 2, [Skill.WeatherLore] = 3, [Skill.AnimalHandling] = 2, [Skill.Athletics] = 1, [Skill.Haggling] = 1 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Tradition] = 10 },
         description: "Works arable land: ploughs, sows, weeds, reaps and threshes, and keeps a few animals and a garden beside it. Most farmers feed their own house first and owe the rest to a lord, a temple or the market.",
         lore: "The common estate, the measure against which every other standing is set. Bound by custom more than by law: the days owed on the lord's land, the common field, the village assembly. Harvest and sowing rule the year and its feasts. The conflicts are with the lord over dues, with the herder over trampled crops, with the miller over his toll. Fantasy twists: a people that will not plough (the Catfolk), a people that works only by day (the Noonfolk), land whose yield a seer blesses.",
@@ -30,6 +31,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Gardener = new(
         "gardener", "Gardener", VocationSector.LandAndWater, SettlementTier.Countryside,
         sharePercent: 3, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.WeatherLore] = 2, [Skill.Herbalism] = 3, [Skill.Haggling] = 1, [Skill.Appraisal] = 1 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Nature] = 10 },
         description: "Tends trees, vines and gardens: crops that stand for years or need daily care, and that are sold more than eaten at home.",
         lore: "Patient work with a long horizon: an olive tree outlives its planter. Orchards and vineyards are wealth that an army can destroy in a day, so gardeners favour peace and strong walls. The luxury crops are regional secrets, guarded by a town or a lineage. Fantasy twists: a grove that only one people can tend, a poison garden, a spice whose source is kept off every map.",
@@ -54,6 +56,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Herder = new(
         "herder", "Herder", VocationSector.LandAndWater, SettlementTier.Countryside,
         sharePercent: 8, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Riding] = 2, [Skill.Pathfinding] = 2, [Skill.Mountaineering] = 1, [Skill.WeatherLore] = 2, [Skill.AnimalHandling] = 4, [Skill.AnimalTraining] = 1, [Skill.Throwing] = 1 },
         description: "Keeps animals on pasture and moves with them: guards, breeds, milks, shears and drives to market.",
         lore: "Lives apart from the village for much of the year, on the summer pasture or the open range, and is thought half wild for it. Wealth is counted in heads. Whole peoples are herders and scorn the plough. The conflicts are over grazing rights, wells, rustling and winter fodder. Fantasy twists: herds of beasts no farmer could keep, mounts bred for one clan only.",
         variants:
@@ -75,6 +78,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Fisher = new(
         "fisher", "Fisher", VocationSector.LandAndWater, SettlementTier.Countryside,
         sharePercent: 2, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Boating] = 3, [Skill.MarshCraft] = 1, [Skill.WeatherLore] = 2, [Skill.Fishing] = 4, [Skill.Swimming] = 2, [Skill.Diving] = 1 },
         description: "Takes food and goods from water: with net, line, trap and spear, from a boat or the shore, and by diving.",
         lore: "A hard and uncertain living with its own saints and taboos: words not said at sea, days on which no boat goes out. The catch spoils in a day, so the fisher depends on the salter and the fishmonger. Fishing villages are poor, close and suspicious of the land. Fantasy twists: a people that dives where others drown, things in the net that should not be.",
         variants:
@@ -96,6 +100,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Hunter = new(
         "hunter", "Hunter", VocationSector.LandAndWater, SettlementTier.Countryside,
         sharePercent: 1, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Pathfinding] = 2, [Skill.Survival] = 2, [Skill.Tracking] = 4, [Skill.Trapping] = 2, [Skill.AnimalTraining] = 1, [Skill.Bows] = 3, [Skill.Sneaking] = 3, [Skill.Hiding] = 1, [Skill.MonsterLore] = 1 },
         mainAbility: Ability.Attunement, secondaryAbility: Ability.Dexterity,
         convictions: new Dictionary<Conviction, int> { [Conviction.Nature] = 10, [Conviction.Freedom] = 5 },
         description: "Lives from the wild land: hunts, traps, gathers, and knows the way through it.",
@@ -118,6 +123,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Forester = new(
         "forester", "Forester", VocationSector.LandAndWater, SettlementTier.Countryside,
         sharePercent: 1.5, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Pathfinding] = 1, [Skill.ForestCraft] = 4, [Skill.Survival] = 1, [Skill.Climbing] = 2, [Skill.AxesAndMaces] = 2 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Nature] = 15 },
         description: "Fells, hauls and saws timber, cuts firewood, and keeps the wood: plants, coppices and guards it.",
         lore: "Two faces. The woodcutter is a poor man with an axe. The forester is the lord's officer who fines him. Forest law is hated law. Old woods have their own rules about which tree may fall. Fantasy twists: woods with a will, elder trees worth a ship each, peoples who judge every felling.",
@@ -136,6 +142,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Miner = new(
         "miner", "Miner", VocationSector.LandAndWater, SettlementTier.Countryside,
         sharePercent: 0.7, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Athletics] = 3, [Skill.Climbing] = 2, [Skill.Searching] = 1, [Skill.Engineering] = 0, [Skill.Appraisal] = 1 },
         mainAbility: Ability.Might, secondaryAbility: Ability.Endurance,
         description: "Wins ore, coal and gems from the ground: digs pits and shafts, washes river gravel, follows a vein.",
         lore: "Dangerous work, and free where it is rare: miners held their own courts and laws in many lands. A strike makes a town in a year and an empty one in ten. Miners are clannish and proud and carry tales of what knocks in the dark. Fantasy twists: the dwarven hold, things dug up that should have stayed, ore that only one people can smelt.",
@@ -153,6 +160,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Quarryman = new(
         "quarryman", "Quarryman", VocationSector.LandAndWater, SettlementTier.Countryside,
         sharePercent: 0.4, standing: new(2, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Athletics] = 4, [Skill.Climbing] = 2, [Skill.Appraisal] = 1 },
         mainAbility: Ability.Might, secondaryAbility: Ability.Endurance,
         description: "Breaks, splits and dresses stone in an open quarry, and digs sand, gravel and clay.",
         lore: "Heavy, dusty work for the strong and the unfree: quarries are where convicts and captives are sent. A good quarry is known by name, and a cathedral may be built from one hill. Fantasy twists: stone that holds a charm, quarries worked by giants or by the dead.",
@@ -170,6 +178,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Salter = new(
         "salter", "Salter", VocationSector.LandAndWater, SettlementTier.Countryside,
         sharePercent: 0.2, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.DesertCraft] = 2, [Skill.Haggling] = 2, [Skill.Reckoning] = 1 },
         description: "Makes salt: boils brine, rakes sea salt from pans, cuts rock salt.",
         lore: "Salt is the one thing every house must buy, so rulers tax it and smugglers run it. A salt town is rich, hot and bare, since the pans eat the woods around it. Oaths are sworn on salt. Fantasy twists: a people with salt in the blood, salts that keep the dead from rising.",
         variants:
@@ -185,6 +194,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Miller = new(
         "miller", "Miller", VocationSector.Processing, SettlementTier.Countryside,
         sharePercent: 1, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Athletics] = 1, [Skill.Haggling] = 2, [Skill.Reckoning] = 2, [Skill.Mending] = 2 },
         description: "Runs a mill: grinds grain to flour and meal, presses oil, and takes a share of what he grinds as toll.",
         lore: "Holds the lord's monopoly, since tenants must grind at the lord's mill, and is suspected by all of a heavy thumb on the scale. The mill stands apart, by the water, and draws tales. The miller is the richest commoner of a village and the least loved. Fantasy twists: a mill that grinds at night for other customers.",
         variants:
@@ -200,6 +210,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Baker = new(
         "baker", "Baker", VocationSector.Processing, SettlementTier.Town,
         sharePercent: 0.6, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Athletics] = 1, [Skill.Haggling] = 2, [Skill.Reckoning] = 2 },
         description: "Turns flour into bread and other cooked food for sale, and bakes the dough that households bring to the common oven.",
         lore: "The most watched trade in a town. The weight and price of the loaf are fixed by law, and a baker who cheats is paraded with the loaf round his neck. Up before dawn. Bread riots start at the baker's door.",
         variants:
@@ -215,6 +226,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Brewer = new(
         "brewer", "Brewer", VocationSector.Processing, SettlementTier.Countryside,
         sharePercent: 1.2, standing: new(3, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Herbalism] = 1, [Skill.Haggling] = 2, [Skill.Carousing] = 3, [Skill.Reckoning] = 1 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 10 },
         description: "Makes drink: malts and brews ale and beer, presses and ferments wine and cider, makes mead.",
         lore: "In the country brewing is women's by-work in every second house, and the ale-stake over the door is the first inn. In towns it becomes a trade, and in monasteries an art. Drink is safer than water and is wages, medicine and sacrament. Fantasy twists: dwarven beer, halfling cider, a vintage that remembers.",
@@ -232,6 +244,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Butcher = new(
         "butcher", "Butcher", VocationSector.Processing, SettlementTier.Town,
         sharePercent: 0.5, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.AnimalHandling] = 1, [Skill.Athletics] = 2, [Skill.Blades] = 2, [Skill.Intimidation] = 1, [Skill.Haggling] = 1 },
         description: "Slaughters and cuts up animals and sells the meat, and deals with all that an animal or a fish leaves: salts and smokes it, renders the fat.",
         lore: "A rich and rough trade, kept to its own street and banned from fouling the river. Butchers are strong, armed with their tools and quick to riot, and town councils fear them. Blood and offal give the trade a taint that money does not wash off.",
         variants:
@@ -251,6 +264,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation CharcoalBurner = new(
         "charcoalBurner", "Charcoal burner", VocationSector.Processing, SettlementTier.Countryside,
         sharePercent: 0.3, standing: new(2, 2),
+        skills: new Dictionary<Skill, int> { [Skill.ForestCraft] = 3, [Skill.WeatherLore] = 1, [Skill.Survival] = 2 },
         description: "Turns wood into the fuels and stuffs that industry needs, by slow fire in the forest: charcoal, tar, pitch, potash, and lime from limestone.",
         lore: "Lives in the wood by the smoking clamp for weeks, black, poor and seldom seen in the village, and is suspected of dealing with whatever else lives there. Outlaws hide among charcoal burners. Without them no iron is made.",
         variants:
@@ -266,6 +280,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Smelter = new(
         "smelter", "Smelter", VocationSector.Processing, SettlementTier.Countryside,
         sharePercent: 0.2, standing: new(3, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Athletics] = 2, [Skill.Appraisal] = 2, [Skill.Mending] = 1 },
         description: "Turns ore into metal: roasts, smelts and refines it in a furnace, and casts or hammers it into bars.",
         lore: "A secret art. The smelter knows by the color of the flame when the bloom is ready, and passes that on to a son only. In many peoples the smelter is a ritual figure, feared and set apart. The works move when the wood is gone.",
         variants:
@@ -282,6 +297,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Tanner = new(
         "tanner", "Tanner", VocationSector.Processing, SettlementTier.Town,
         sharePercent: 0.4, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Athletics] = 1, [Skill.Haggling] = 1, [Skill.Appraisal] = 1, [Skill.Mending] = 2 },
         description: "Makes leather, fur and parchment from raw hides and pelts, by months of soaking in lime, bark and worse.",
         lore: "The foulest trade in a town, banished downstream and downwind, and its people marry among themselves. Yet leather is in every shoe, saddle, belt and book, and furs are the mark of rank. The furriers are rich where the tanners are shunned.",
         variants:
@@ -297,6 +313,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Weaver = new(
         "weaver", "Weaver", VocationSector.Processing, SettlementTier.Countryside,
         sharePercent: 3.5, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Haggling] = 1, [Skill.Appraisal] = 2, [Skill.Mending] = 3 },
         mainAbility: Ability.Dexterity, secondaryAbility: Ability.Endurance,
         description: "Makes cloth and cordage from fibre and wool: spins, weaves, fulls, dyes and finishes.",
         lore: "The first industry, and the first to split master from hand. Spinning is done in every cottage, mostly by women; weaving is a guild trade; the dyers and fullers are its foul end, the cloth merchants its rich one. Weavers' quarters are crowded, radical and quick to strike. Fantasy twists: cloth that hides its wearer, dyes that only one people can see.",
@@ -318,6 +335,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Smith = new(
         "smith", "Smith", VocationSector.Craft, SettlementTier.Countryside,
         sharePercent: 1, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Athletics] = 2, [Skill.AxesAndMaces] = 1, [Skill.Appraisal] = 3, [Skill.Mending] = 4 },
         mainAbility: Ability.Might, secondaryAbility: Ability.Dexterity,
         description: "Works hot metal with hammer and anvil: makes and mends tools, shoes horses, and in a town forges blades, locks, nails and armour.",
         lore: "The one craftsman every village must have, and the one most wrapped in tale: fire, iron and a strength that seems more than natural. The smithy is where news is traded. In a city the trade splits into a dozen guilds that quarrel over who may make what. Fantasy twists: the smith who forges under a ban or a blessing, rune blades, a people whose smiths are its priests.",
@@ -340,6 +358,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Carpenter = new(
         "carpenter", "Carpenter", VocationSector.Craft, SettlementTier.Countryside,
         sharePercent: 1.5, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Climbing] = 2, [Skill.AxesAndMaces] = 1, [Skill.Engineering] = 1, [Skill.Mending] = 3 },
         description: "Works wood into buildings, vehicles, vessels and tools.",
         lore: "The builder of the common world: house frames, carts, barrels, looms and mills are all his. A master carpenter raises a hall with a crew and a rope. Less secret than the smith and less grand than the mason, and found everywhere. The cooper's barrel is the shipping container of the age.",
         variants:
@@ -360,6 +379,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Shipwright = new(
         "shipwright", "Shipwright", VocationSector.Craft, SettlementTier.Town,
         sharePercent: 0.2, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Boating] = 2, [Skill.Seamanship] = 1, [Skill.Engineering] = 2, [Skill.Mending] = 3 },
         onWater: true,
         description: "Builds and repairs boats and ships.",
         lore: "A ship is the largest machine the age can build, and the yard that builds it is a town's pride and its debt. The craft is by eye and by inheritance, with no drawings. Launches are blessed, and a ship has a name and a luck. Fantasy twists: keels of elder wood, hulls sung into shape.",
@@ -376,6 +396,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Mason = new(
         "mason", "Mason", VocationSector.Craft, SettlementTier.Town,
         sharePercent: 1, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Athletics] = 2, [Skill.Climbing] = 2, [Skill.Engineering] = 2, [Skill.Appraisal] = 1 },
         mainAbility: Ability.Might, secondaryAbility: Ability.Dexterity,
         description: "Builds in stone, brick and earth: cuts and lays stone, burns and lays brick, plasters, tiles and thatches, and plans works such as walls, bridges, wells and canals.",
         lore: "The travelling aristocracy of the crafts. Masons go where the great works are, lodge together on the site, and keep their geometry to themselves. A master mason is architect and contractor in one. Fantasy twists: lodges with real secrets, dwarven stonework that needs no mortar, walls with something bound into the foundation.",
@@ -397,6 +418,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Potter = new(
         "potter", "Potter", VocationSector.Craft, SettlementTier.Town,
         sharePercent: 0.4, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Haggling] = 1, [Skill.Appraisal] = 2, [Skill.Mending] = 2 },
         description: "Shapes and fires clay: pots, bowls and jars, bricks and roof tiles.",
         lore: "A humble and ancient trade that leaves more behind than any other. Potters work at the edge of town, where the clay and the fire risk are. A fine ware (a glaze, a white body) can make a town's name and is a guarded recipe.",
         variants:
@@ -411,6 +433,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Glassmaker = new(
         "glassmaker", "Glassmaker", VocationSector.Craft, SettlementTier.City,
         sharePercent: 0.05, standing: new(4, 5),
+        skills: new Dictionary<Skill, int> { [Skill.Haggling] = 1, [Skill.Appraisal] = 2, [Skill.Mending] = 2 },
         description: "Melts sand or crystal with a flux and blows, casts or grinds the glass.",
         lore: "A prized and jealous art. Glass towns forbid their masters to leave, on pain of death in the tale. Window glass is for temples and the rich; a lens is a wonder. The furnaces never go out. Fantasy twists: glass that holds light, a scrying mirror, vials that keep a living flame.",
         variants:
@@ -426,6 +449,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Leatherworker = new(
         "leatherworker", "Leatherworker", VocationSector.Craft, SettlementTier.Town,
         sharePercent: 1.2, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Haggling] = 1, [Skill.Appraisal] = 2, [Skill.Mending] = 3 },
         description: "Makes goods of leather: shoes above all, and saddles, harness, belts, gloves, purses, sheaths and bottles.",
         lore: "The most numerous craft in any town, since shoes wear out. The shoemaker in his open stall hears and repeats everything, and is the proverbial town philosopher and radical. Shoemakers of new leather and cobblers of old fight over the line between them.",
         variants:
@@ -444,6 +468,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Tailor = new(
         "tailor", "Tailor", VocationSector.Craft, SettlementTier.Town,
         sharePercent: 1.2, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Disguise] = 2, [Skill.Haggling] = 1, [Skill.Etiquette] = 1, [Skill.Appraisal] = 1, [Skill.Mending] = 3 },
         description: "Cuts and sews cloth and fur into clothes, makes hats and hose, and deals in used clothes.",
         lore: "Dress is rank made visible, and laws say who may wear what, so the tailor knows everyone's true standing and debts. Most people wear clothes second or third hand; the old-clothes dealer is as common as the tailor. A sedentary trade, mocked as unmanly and feared as gossip.",
         variants:
@@ -461,6 +486,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Jeweller = new(
         "jeweller", "Jeweller", VocationSector.Craft, SettlementTier.City,
         sharePercent: 0.15, standing: new(5, 5),
+        skills: new Dictionary<Skill, int> { [Skill.PickLocks] = 1, [Skill.Forgery] = 1, [Skill.Haggling] = 2, [Skill.Appraisal] = 4 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Wealth] = 10 },
         description: "Works precious metal, stones and ivory: makes plate, rings and reliquaries, cuts gems, strikes coin, and tests the fineness of metal.",
         lore: "The richest of the crafts and the nearest to banking: the goldsmith keeps other people's treasure and strikes the ruler's coin. Trusted with wealth, so bound by the hardest oaths and the longest terms of office. Fantasy twists: gems that hold a spell, coin that cannot be clipped, a people that reads a stone's flaws at a glance.",
@@ -482,6 +508,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Artist = new(
         "artist", "Artist", VocationSector.Craft, SettlementTier.City,
         sharePercent: 0.1, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Disguise] = 1, [Skill.Forgery] = 2, [Skill.Etiquette] = 1, [Skill.History] = 1, [Skill.Appraisal] = 2 },
         description: "Makes images and ornaments: paints, carves and gilds for temples, courts and rich houses.",
         lore: "A craftsman, not a genius: the painter belongs to a guild, often the saddlers' or the apothecaries', and is paid by the foot. Work is to order, for a patron who sets the subject. Only at a court does an artist gain a name. Fantasy twists: portraits that age for the sitter, statues that watch.",
         variants:
@@ -500,6 +527,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Artificer = new(
         "artificer", "Artificer", VocationSector.Craft, SettlementTier.Capital,
         sharePercent: 0.02, standing: new(5, 5),
+        skills: new Dictionary<Skill, int> { [Skill.PickLocks] = 2, [Skill.DisarmTraps] = 2, [Skill.Reckoning] = 2, [Skill.Engineering] = 4, [Skill.Mending] = 3 },
         mainAbility: Ability.Wits, secondaryAbility: Ability.Dexterity,
         convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 10 },
         description: "Makes mechanisms and instruments, and in a world with magic, devices that hold it.",
@@ -519,6 +547,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Merchant = new(
         "merchant", "Merchant", VocationSector.TradeAndTransport, SettlementTier.City,
         sharePercent: 0.5, standing: new(5, 5),
+        skills: new Dictionary<Skill, int> { [Skill.Caravaneering] = 2, [Skill.Persuasion] = 2, [Skill.ReadingPeople] = 1, [Skill.Haggling] = 4, [Skill.Bribery] = 1, [Skill.ReadingAndWriting] = 2, [Skill.Reckoning] = 3, [Skill.Geography] = 1, [Skill.Appraisal] = 3 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Wealth] = 15 },
         description: "Buys in one place and sells in another, in bulk and over distance, and lends, changes and insures money.",
         lore: "The estate that fits no estate: neither fights, prays nor ploughs, and grows richer than those who do. Merchants rule the towns through their guild and buy their way into the nobility within three generations. Usury is a sin they pay the temple to forgive. Fantasy twists: houses that trade between peoples who cannot meet, contracts witnessed by something that enforces them.",
@@ -540,6 +569,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Shopkeeper = new(
         "shopkeeper", "Shopkeeper", VocationSector.TradeAndTransport, SettlementTier.Town,
         sharePercent: 1.5, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Watchfulness] = 1, [Skill.ReadingPeople] = 2, [Skill.Haggling] = 3, [Skill.Reckoning] = 2, [Skill.Appraisal] = 2 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Wealth] = 10 },
         description: "Sells small quantities to those who live near: from a stall, a shop or a pack.",
         lore: "The small end of trade, mostly poor and often a woman. Hucksters buy at dawn and sell dearer by noon, and are fined for it every week. The pedlar carries needles, ribbons and news to places no merchant visits, and is welcome and suspected in equal parts.",
@@ -556,6 +586,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Carter = new(
         "carter", "Carter", VocationSector.TradeAndTransport, SettlementTier.Town,
         sharePercent: 1.2, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Driving] = 4, [Skill.Caravaneering] = 2, [Skill.WeatherLore] = 1, [Skill.AnimalHandling] = 3, [Skill.Geography] = 2, [Skill.Mending] = 1 },
         mainAbility: Ability.Endurance, secondaryAbility: Ability.Attunement,
         description: "Moves goods and messages by land: with cart, pack animal or his own back.",
         lore: "Rough men of the road who know every inn, toll and ford. Caravan masters are trusted with fortunes; porters are the poorest free men in a town. The road has its own law, and its own tolls, bandits and guides. Fantasy twists: beasts of burden no stable could hold, roads that are only open at certain hours.",
@@ -577,6 +608,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Sailor = new(
         "sailor", "Sailor", VocationSector.TradeAndTransport, SettlementTier.Town,
         sharePercent: 1.2, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Boating] = 3, [Skill.Seamanship] = 4, [Skill.Navigation] = 1, [Skill.WeatherLore] = 2, [Skill.Climbing] = 2, [Skill.Swimming] = 3, [Skill.Brawling] = 1, [Skill.Carousing] = 1 },
         mainAbility: Ability.Agility, secondaryAbility: Ability.Endurance,
         convictions: new Dictionary<Conviction, int> { [Conviction.Freedom] = 10 },
         onWater: true,
@@ -598,6 +630,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Innkeeper = new(
         "innkeeper", "Innkeeper", VocationSector.TradeAndTransport, SettlementTier.Town,
         sharePercent: 0.8, standing: new(4, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Brawling] = 1, [Skill.Watchfulness] = 1, [Skill.Streetwise] = 2, [Skill.ReadingPeople] = 3, [Skill.Haggling] = 2, [Skill.Carousing] = 3, [Skill.Gambling] = 1, [Skill.Reckoning] = 2 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 10 },
         description: "Keeps a house where strangers eat, drink, sleep, wash and stable their animals.",
         lore: "The host knows who came, with what and with whom, and is by turns informer, banker, broker and fence. An inn is where a stranger must lodge by law, and where a deal is witnessed. The tavern is the common room of the poor; the bathhouse has a worse name.",
@@ -615,6 +648,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Healer = new(
         "healer", "Healer", VocationSector.Service, SettlementTier.Countryside,
         sharePercent: 0.5, standing: new(3, 5),
+        skills: new Dictionary<Skill, int> { [Skill.Herbalism] = 3, [Skill.Poisons] = 0, [Skill.ReadingPeople] = 1, [Skill.FirstAid] = 4, [Skill.Medicine] = 3 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 10 },
         description: "Treats the sick, the wounded and women in childbed: with herbs, the knife, the hand and advice.",
         lore: "Three ranks that despise each other. The learned physician reads and prescribes and never cuts. The barber-surgeon cuts, bleeds and shaves. The village healer and the midwife know herbs and are one accusation away from being called witches. Plague makes and breaks them all. Fantasy twists: healing that works, and its price.",
@@ -634,6 +668,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Servant = new(
         "servant", "Servant", VocationSector.Service, SettlementTier.Countryside,
         sharePercent: 7.9, standing: new(2, 2),
+        skills: new Dictionary<Skill, int> { [Skill.Sneaking] = 1, [Skill.Watchfulness] = 2, [Skill.ReadingPeople] = 2, [Skill.Etiquette] = 2, [Skill.Mending] = 1 },
         mainAbility: Ability.Endurance, secondaryAbility: Ability.Insight,
         convictions: new Dictionary<Conviction, int> { [Conviction.Freedom] = -10 },
         description: "Works in another's household for board, lodging and a small wage: in the house, the kitchen, the stable and the yard.",
@@ -656,6 +691,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Entertainer = new(
         "entertainer", "Entertainer", VocationSector.Service, SettlementTier.Town,
         sharePercent: 0.2, standing: new(2, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Acrobatics] = 3, [Skill.Throwing] = 1, [Skill.SleightOfHand] = 3, [Skill.Disguise] = 2, [Skill.Persuasion] = 1, [Skill.Carousing] = 2, [Skill.Performance] = 4 },
         mainAbility: Ability.Presence, secondaryAbility: Ability.Dexterity,
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 15, [Conviction.Freedom] = 10 },
         description: "Performs for pay: sings, plays, tells, acts, tumbles, dances or wrestles.",
@@ -681,6 +717,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Courtesan = new(
         "courtesan", "Courtesan", VocationSector.Service, SettlementTier.Town,
         sharePercent: 0.1, standing: new(1, 5), forSex: Sex.Female, fromAge: 18,
+        skills: new Dictionary<Skill, int> { [Skill.LipReading] = 1, [Skill.Deception] = 2, [Skill.ReadingPeople] = 3, [Skill.Etiquette] = 2, [Skill.Seduction] = 4, [Skill.Carousing] = 1, [Skill.Performance] = 2 },
         mainAbility: Ability.Beauty, secondaryAbility: Ability.Presence,
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 15 },
         description: "Sells company and the bed: from the woman or man of a town's public house to the kept companion of a court, who is paid as much for wit, music and discretion as for anything else.",
@@ -698,6 +735,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Noble = new(
         "noble", "Noble", VocationSector.GovernanceAndWar, SettlementTier.Countryside,
         sharePercent: 1, standing: new(6, 6),
+        skills: new Dictionary<Skill, int> { [Skill.Riding] = 3, [Skill.Blades] = 2, [Skill.MountedFighting] = 1, [Skill.Tactics] = 1, [Skill.Etiquette] = 4, [Skill.Leadership] = 3, [Skill.Diplomacy] = 2, [Skill.ReadingAndWriting] = 2, [Skill.Law] = 2, [Skill.Heraldry] = 3 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Power] = 15, [Conviction.Family] = 10, [Conviction.Tradition] = 10 },
         description: "Holds land and people by right of birth or grant: rules, judges, leads in war and lives from rents and dues.",
         lore: "Those who fight, in the old division of society into those who pray, fight and work. Honour, lineage and land are the whole of life, and each is defended with the sword and the lawsuit. A noble who works with his hands loses the rank. Younger sons go to the temple, to war or to the bad. Fantasy twists: houses of another race, bloodlines with a gift or a curse.",
@@ -718,6 +756,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Official = new(
         "official", "Official", VocationSector.GovernanceAndWar, SettlementTier.Countryside,
         sharePercent: 0.8, standing: new(4, 5),
+        skills: new Dictionary<Skill, int> { [Skill.ReadingPeople] = 1, [Skill.Bribery] = 2, [Skill.Etiquette] = 2, [Skill.ReadingAndWriting] = 3, [Skill.Reckoning] = 3, [Skill.Law] = 4, [Skill.Heraldry] = 1 },
         mainAbility: Ability.Wits, secondaryAbility: Ability.Presence,
         convictions: new Dictionary<Conviction, int> { [Conviction.Law] = 15 },
         description: "Carries out the orders of a ruler, a lord, a town or a temple: collects, counts, judges, inspects and announces.",
@@ -747,6 +786,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Soldier = new(
         "soldier", "Soldier", VocationSector.GovernanceAndWar, SettlementTier.Town,
         sharePercent: 1, standing: new(3, 4),
+        skills: new Dictionary<Skill, int> { [Skill.Running] = 2, [Skill.Survival] = 1, [Skill.Blades] = 2, [Skill.SpearsAndPolearms] = 3, [Skill.Crossbows] = 1, [Skill.Brawling] = 1, [Skill.Shields] = 3, [Skill.Tactics] = 1, [Skill.FirstAid] = 1 },
         mainAbility: Ability.Might, secondaryAbility: Ability.Endurance,
         convictions: new Dictionary<Conviction, int> { [Conviction.Power] = 10, [Conviction.Law] = 5 },
         description: "Fights for pay, for a lord or for an oath: in the field, on the wall and at sea.",
@@ -770,6 +810,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Guard = new(
         "guard", "Guard", VocationSector.GovernanceAndWar, SettlementTier.Town,
         sharePercent: 0.6, standing: new(3, 3),
+        skills: new Dictionary<Skill, int> { [Skill.Blades] = 2, [Skill.SpearsAndPolearms] = 2, [Skill.Brawling] = 1, [Skill.Shields] = 2, [Skill.Watchfulness] = 4, [Skill.Searching] = 2, [Skill.Streetwise] = 1, [Skill.Intimidation] = 2, [Skill.Interrogation] = 1 },
         mainAbility: Ability.Might, secondaryAbility: Ability.Endurance,
         convictions: new Dictionary<Conviction, int> { [Conviction.Law] = 10 },
         description: "Keeps watch and order in one place: a gate, a wall, a road, a store, a person.",
@@ -794,6 +835,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Priest = new(
         "priest", "Priest", VocationSector.FaithAndLearning, SettlementTier.Countryside,
         sharePercent: 2.5, standing: new(4, 5),
+        skills: new Dictionary<Skill, int> { [Skill.ReadingPeople] = 2, [Skill.Oratory] = 3, [Skill.ReadingAndWriting] = 2, [Skill.History] = 1, [Skill.Religion] = 4, [Skill.FirstAid] = 1, [Skill.Rites] = 4 },
         mainAbility: Ability.Presence, secondaryAbility: Ability.Insight,
         convictions: new Dictionary<Conviction, int> { [Conviction.Faith] = 15, [Conviction.Tradition] = 10 },
         description: "Serves a god or the spirits for a community: leads the rites, marks birth, marriage and death, teaches, and keeps the holy place. Includes those who live under a rule apart from the world.",
@@ -815,6 +857,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Scribe = new(
         "scribe", "Scribe", VocationSector.FaithAndLearning, SettlementTier.Town,
         sharePercent: 0.4, standing: new(4, 5),
+        skills: new Dictionary<Skill, int> { [Skill.Forgery] = 1, [Skill.ReadingAndWriting] = 4, [Skill.Reckoning] = 2, [Skill.Law] = 2, [Skill.Heraldry] = 1, [Skill.Ciphers] = 2 },
         mainAbility: Ability.Wits, secondaryAbility: Ability.Dexterity,
         convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 10, [Conviction.Law] = 5 },
         description: "Writes for others: letters, deeds, accounts, court rolls and copies of books; and knows the forms that make a writing valid.",
@@ -837,6 +880,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Scholar = new(
         "scholar", "Scholar", VocationSector.FaithAndLearning, SettlementTier.City,
         sharePercent: 0.15, standing: new(5, 5),
+        skills: new Dictionary<Skill, int> { [Skill.Navigation] = 1, [Skill.Teaching] = 2, [Skill.ReadingAndWriting] = 4, [Skill.History] = 4, [Skill.Religion] = 2, [Skill.ArcaneLore] = 2, [Skill.MonsterLore] = 1, [Skill.Geography] = 2, [Skill.Ciphers] = 2 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 15 },
         description: "Studies and teaches: letters, law, the stars, numbers, the past.",
         lore: "Learning is slow, costly and mostly in the hands of the temple. A school teaches boys their letters; a college of masters and students is a rare and privileged body that answers to no town court. Scholars are poor until a patron finds them. Fantasy twists: lore older than the kingdoms, an examination that makes or breaks a house.",
@@ -858,6 +902,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Mage = new(
         "mage", "Mage", VocationSector.Supernatural, SettlementTier.Capital,
         sharePercent: 0.03, standing: new(5, 5),
+        skills: new Dictionary<Skill, int> { [Skill.ReadingAndWriting] = 2, [Skill.ArcaneLore] = 4, [Skill.SenseMagic] = 3, [Skill.Spellcraft] = 4, [Skill.Ritual] = 2, [Skill.Enchanting] = 1 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 10, [Conviction.Power] = 10 },
         description: "Works magic by learning or by gift: casts, wards, enchants and advises.",
         lore: "The learned mage is a scholar with a dangerous subject: trained for years in a college or by a single master, bound by the college's oath, and watched by temple and crown. The born mage is a child that a village fears and a college claims. Mages serve courts as advisers and weapons, and are the first blamed when a harvest fails. Typical conflicts: college against cabal, mage against witch hunter.",
@@ -875,6 +920,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Alchemist = new(
         "alchemist", "Alchemist", VocationSector.Supernatural, SettlementTier.City,
         sharePercent: 0.05, standing: new(4, 5),
+        skills: new Dictionary<Skill, int> { [Skill.Herbalism] = 3, [Skill.Poisons] = 2, [Skill.ReadingAndWriting] = 2, [Skill.ArcaneLore] = 2, [Skill.Appraisal] = 1, [Skill.Medicine] = 1, [Skill.Alchemy] = 4 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Knowledge] = 15 },
         description: "Prepares substances: medicines, poisons, perfumes, acids, pigments and, by repute, gold.",
         lore: "The respectable end is the apothecary, a guild shopkeeper who sells spices, drugs and sweets alike. The other end works at night with a furnace and a patron's money, promising gold. Both are licensed, taxed and suspected. An alchemist's shop is where a healer buys, a mage orders and a murderer asks no questions. Fantasy twists: potions that work, a people immune to their own poisons.",
@@ -893,6 +939,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Seer = new(
         "seer", "Seer", VocationSector.Supernatural, SettlementTier.Countryside,
         sharePercent: 0.2, standing: new(2, 4),
+        skills: new Dictionary<Skill, int> { [Skill.LipReading] = 1, [Skill.Deception] = 1, [Skill.ReadingPeople] = 3, [Skill.SenseMagic] = 3, [Skill.Ritual] = 1, [Skill.Divination] = 4 },
         mainAbility: Ability.Magic, secondaryAbility: Ability.Insight,
         convictions: new Dictionary<Conviction, int> { [Conviction.Faith] = 10 },
         description: "Knows what others do not: reads signs, finds water and lost things, speaks with spirits, lifts and lays curses.",
@@ -916,6 +963,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Labourer = new(
         "labourer", "Labourer", VocationSector.Margins, SettlementTier.Countryside,
         sharePercent: 11, standing: new(2, 2),
+        skills: new Dictionary<Skill, int> { [Skill.Running] = 1, [Skill.Athletics] = 3, [Skill.Climbing] = 1, [Skill.Brawling] = 1, [Skill.Mending] = 1 },
         mainAbility: Ability.Might, secondaryAbility: Ability.Endurance,
         description: "Sells the strength of the body by the day: digs, carries, loads, mows, threshes and cleans, wherever hands are wanted.",
         lore: "The landless and the toolless. In the country the labourer has a cottage and a garden and works other men's fields; in the town he waits at the hiring place each dawn. Wages are set by law after a plague and paid above it. The labourer is the reserve of every other vocation and the first to go hungry.",
@@ -937,6 +985,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Beggar = new(
         "beggar", "Beggar", VocationSector.Margins, SettlementTier.Town,
         sharePercent: 1.5, standing: new(1, 1),
+        skills: new Dictionary<Skill, int> { [Skill.Hiding] = 2, [Skill.Watchfulness] = 2, [Skill.PickPockets] = 1, [Skill.Disguise] = 1, [Skill.Streetwise] = 4, [Skill.Persuasion] = 2, [Skill.Deception] = 2 },
         mainAbility: Ability.Insight, secondaryAbility: Ability.Presence,
         description: "Lives on alms: too old, sick, maimed or unlucky to work, or unwilling.",
         lore: "The deserving poor have a place: at the temple door, on the almoner's list, in the hospital. The sturdy beggar is whipped out of town. Beggars see and hear everything in a street and sell it. Fantasy twists: a beggars' king, a curse that passes with the coin.",
@@ -955,6 +1004,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Thief = new(
         "thief", "Thief", VocationSector.Margins, SettlementTier.Town,
         sharePercent: 0.3, standing: new(1, 1),
+        skills: new Dictionary<Skill, int> { [Skill.Climbing] = 2, [Skill.EscapeArtist] = 2, [Skill.Blades] = 1, [Skill.Sneaking] = 3, [Skill.Hiding] = 3, [Skill.Shadowing] = 2, [Skill.SleightOfHand] = 2, [Skill.PickPockets] = 4, [Skill.PickLocks] = 4, [Skill.DisarmTraps] = 2, [Skill.Smuggling] = 1, [Skill.Streetwise] = 3, [Skill.Deception] = 1 },
         mainAbility: Ability.Dexterity, secondaryAbility: Ability.Agility,
         convictions: new Dictionary<Conviction, int> { [Conviction.Law] = -15, [Conviction.Wealth] = 10 },
         description: "Takes by stealth or deceit, in a town: cuts purses, breaks houses, receives, smuggles, forges, and kills for pay.",
@@ -977,6 +1027,7 @@ public sealed class Vocation : StaticType<Vocation>
     public static readonly Vocation Bandit = new(
         "bandit", "Bandit", VocationSector.Margins, SettlementTier.Countryside,
         sharePercent: 0.25, standing: new(1, 1),
+        skills: new Dictionary<Skill, int> { [Skill.Riding] = 1, [Skill.Pathfinding] = 2, [Skill.Survival] = 2, [Skill.Blades] = 2, [Skill.Bows] = 2, [Skill.Evasion] = 1, [Skill.Sneaking] = 2, [Skill.Hiding] = 2, [Skill.Ambush] = 4, [Skill.Intimidation] = 3 },
         mainAbility: Ability.Might, secondaryAbility: Ability.Agility,
         convictions: new Dictionary<Conviction, int> { [Conviction.Law] = -15, [Conviction.Freedom] = 10, [Conviction.Power] = 5 },
         description: "Takes by force, outside the towns: robs on the road, raids, rustles, poaches, and at sea takes ships.",
@@ -1062,13 +1113,44 @@ public sealed class Vocation : StaticType<Vocation>
     /// <summary>The variant with the given name; null when the vocation has none of that name.</summary>
     public VocationVariant? Variant(string name) => Variants.FirstOrDefault(v => v.Name == name);
 
+    /// <summary>
+    /// The skills the vocation unlocks and boosts (society-generation.md section 12), in the
+    /// order of <see cref="Skill.All"/>: the ranks a journeyman of the vocation has, 0 to
+    /// <see cref="MostSkillBoost"/>. Listing a locked skill unlocks it; a boost of 0 only unlocks.
+    /// The grade of a person scales the boosts.
+    /// </summary>
+    public IReadOnlyDictionary<Skill, int> SkillBoosts { get; }
+
+    /// <summary>The highest boost a vocation gives a skill.</summary>
+    public const int MostSkillBoost = 4;
+
+    /// <summary>
+    /// The boosts of a list of skills in the order of the skills, refused where one is outside
+    /// <paramref name="least"/> to <paramref name="most"/> or below 0 on a locked skill: a
+    /// negative boost never unlocks.
+    /// </summary>
+    internal static IReadOnlyDictionary<Skill, int> SkillBoostsOf(string id, IDictionary<Skill, int>? skills, int least, int most)
+    {
+        if (skills == null) return new Dictionary<Skill, int>().AsReadOnly();
+        foreach (var (skill, boost) in skills)
+        {
+            if (boost < least || boost > most)
+                throw new ArgumentException($"'{id}' boosts the skill '{skill.Id}' by {boost}, outside {least} to {most}.", nameof(skills));
+            if (boost < 0 && skill.Locked)
+                throw new ArgumentException($"'{id}' boosts the locked skill '{skill.Id}' below 0.", nameof(skills));
+        }
+        return skills.OrderBy(kv => kv.Key.Index).ToDictionary().AsReadOnly();
+    }
+
     private Vocation(
         string id, string name, VocationSector sector, SettlementTier lowestTier,
         double sharePercent, IntRange standing, string description, string lore,
         VocationVariant[] variants, bool onWater = false,
         Ability? mainAbility = null, Ability? secondaryAbility = null,
-        IDictionary<Conviction, int>? convictions = null, Sex? forSex = null, int fromAge = 0) : base(id, name)
+        IDictionary<Conviction, int>? convictions = null, Sex? forSex = null, int fromAge = 0,
+        IDictionary<Skill, int>? skills = null) : base(id, name)
     {
+        SkillBoosts = SkillBoostsOf(id, skills, 0, MostSkillBoost);
         if (fromAge < 0)
             throw new ArgumentException($"Vocation '{id}' has a lowest age below 0.", nameof(fromAge));
         ForSex = forSex;

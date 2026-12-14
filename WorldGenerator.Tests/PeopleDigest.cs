@@ -6,7 +6,7 @@ namespace WorldGenerator.Tests;
 
 /// <summary>
 /// Everything the Housed and the Peopled stage make for one kingdom, written out as text: its
-/// households, and every person of them with its family links, its looks and its stats. Two kingdoms with
+/// households, and every person of them with its family links, its looks, its stats, its grade and its skills. Two kingdoms with
 /// the same digest are the same in every value.
 /// </summary>
 /// <remarks>
@@ -40,7 +40,8 @@ public static class PeopleDigest
                 + $" | {s.LifeStage.Id} {s.GrownHeightCm}/{s.HeightCm}cm {s.GrownWeightKg}/{s.WeightKg}kg"
                 + $" A {string.Join(",", Ability.All.Select(a => $"{s.Grown(a)}/{s.Of(a)}"))}"
                 + $" F {string.Join(",", Facet.All.Select(s.Of))}"
-                + $" C {string.Join(",", Conviction.All.Select(s.Of))}");
+                + $" C {string.Join(",", Conviction.All.Select(s.Of))}"
+                + $" | {p.Grade?.Id ?? "-"} S {string.Join(",", p.Skills.Select(r => $"{r.Skill.Id}:{r.Rank}"))}");
         }
         return o.ToString();
     }

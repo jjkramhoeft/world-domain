@@ -25,7 +25,7 @@ names otherwise:
 | The groups Body, Mind, Bearing, with Attunement in Bearing | `AbilityGroup`: Attunement is of the mind, so the groups have 4, 4 and 2 abilities |
 | Value | Conviction (`Conviction`), −50 to 50 as in the source |
 | Profession | Vocation (`Vocation`) |
-| Skill | Nothing yet: the skills wait (person-stats.md, decision 7) |
+| Skill | Skill (`Skill`, section 12 of [society-generation.md](../society-generation.md)). The start demo sells a rank for 1 cp: the row "Skill" is the cp spent there |
 | Hometown, family | Found by the game and kept mostly secret (player-start.md, decisions 2 and 3) |
 | Faction | The faction of the home household (`Household.Faction`): the player does not choose it |
 | Faith | Nothing yet: it waits for the belief system |
@@ -351,7 +351,8 @@ proposal here is the other way round:
    and 3. With lengths in cp the size of a group matters less, but the Bearing is a short
    edge to lengthen with two abilities. The clusters of facets are a first draft as well.
 2. **What counts on an edge.** The vocation counts on the group of its main ability here.
-   The source counted skills, which wait. The +1 Presence of a color not of the race does
+   The source counted skills. The skills are built since 2026-12-14 and cost 1 cp a rank
+   (skills.md, "The player"), and no edge counts them yet. The +1 Presence of a color not of the race does
    not count.
 3. **Short edges.** With 10 cp, of which race, sex and age take 3 to 6, the edges are small
    numbers, and the cubic rule is easy to meet with 0/0/0 or 1/1/1. If that is too easy,

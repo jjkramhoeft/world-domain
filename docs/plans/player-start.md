@@ -134,7 +134,7 @@ because the domain has no place for it.
 | Attributes | 1 cp for each +1 | The ten abilities, as section 10 gives them to a person of that race, sex and life stage | |
 | Wealth | 1 cp for one level up | `WealthLevel`, from that of the home household and the reason | What the player owns is played data |
 | Professions | 1 cp each | `Vocation`. Those on offer fit the wealth of the household (`PersonRules.Fits`) and the tier of its settlement. A vocation trains two abilities, so it moves the sheet | A second vocation is the by-work, which is open |
-| Skills | 1 cp each | Nothing: the skills wait (person-stats.md, decision 7) | Left out of the first prototype |
+| Skills | 1 cp each | `Skill` (society-generation.md section 12): those the vocations and the race give, at the grade of the age, and 1 cp a rank bought, up to 6, since 2026-12-14 ([skills.md](skills.md), "The player") | A rank that rises in play |
 | Facets | None | The ten facets, as section 10 gives them | |
 | Values | None | The ten convictions, as section 10 gives them: with the leanings of the race, the vocation and the faction, and with what the family holds | |
 | Faith | None | Nothing: waits for the belief system | Left out |
@@ -434,8 +434,8 @@ For the user to rule on:
 - **How far a stat can be moved** from what the game gives.
 - **The classic and the new races.** The cost by group needs the group on `Race`, or the
   cost goes.
-- **Skills.** The sheet of the source spends cp on them, and here they wait for the role
-  of a person in its vocation.
+- **Skills.** Built on 2026-12-14 ([skills.md](skills.md)). What unlocks a locked skill in a
+  playthrough, and which reasons know one, are made up.
 - **The estate.** Seven reasons are about a house and land that a household does not have.
 - **Time.** The reasons speak of years, a final date and a wedding. The world has no
   calendar (readme, "Playthrough").
@@ -557,6 +557,15 @@ is made up for the prototype, where the user did not say it.
   greyed out: the races and the reasons that are not unlocked, the outfits of another
   wealth, and every vocation that is not on offer with the reason (not unlocked, not for
   the wealth of the family, needs a larger settlement, or past the number of the age).
+
+**The skills (2026-12-14).** The sheet has a part "Skills" after the second vocation, a group
+each: what the game gives from the vocations, the grade and the race, drawn by
+`SkillRules.SkillsOfOneMore` from the slot past the household as the stats are, and the
+ranks the player buys at 1 cp each, up to rank 6 (`Costs.SkillStep`, `Costs.MostBoughtRank`).
+A second vocation unlocks its locked skills and gives half its boosts. A locked skill can be
+bought where the vocations, the race, the reason (`Reason.Knows`) or an earlier playthrough
+(`Unlocked.Skills`, a list on the first screen) unlocks it. The start screen names the
+skills of the player. See [skills.md](skills.md), "As built".
 
 What this leaves open, beside the list under "Open": what unlocks an entry, whether a
 playthrough should offer only a part of what is unlocked, whether the trade of the family

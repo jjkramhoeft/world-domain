@@ -50,6 +50,8 @@ public sealed class SheetInput
     /// <summary>The facets the player has set, by id. One that is left out stays as generated.</summary>
     public Dictionary<string, int> Facets { get; set; } = [];
     public Dictionary<string, int> Convictions { get; set; } = [];
+    /// <summary>The ranks bought in each skill, by its id.</summary>
+    public Dictionary<string, int> Skills { get; set; } = [];
 }
 
 /// <summary>The progress of a find, read by the page while it runs.</summary>
@@ -165,6 +167,8 @@ public sealed class StartHost
         Abilities = Ability.All.Select(a => new { a.Id, a.Name, a.Description, Group = a.Group.Name, Svg = IconSet.Svg(a) }),
         Facets = Facet.All.Select(f => new { f.Id, f.Name, f.LowEnd, f.HighEnd, f.Description, Svg = IconSet.Svg(f) }),
         Convictions = Conviction.All.Select(c => new { c.Id, c.Name, c.Description }),
+        // The locked skills: those the player can unlock in an earlier playthrough.
+        Skills = Skill.All.Where(s => s.Locked).Select(s => new { s.Id, s.Name, Group = s.Group.Name, s.Description }),
         // The icons of the biomes, and every glyph by its group and its id: the page shows one beside the word it stands for.
         Biomes = Biome.All.ToDictionary(b => b.Id, b => IconSet.Svg(b)),
         Glyphs = IconSet.GlyphFiles.GroupBy(g => g.Group).ToDictionary(g => g.Key, g => g.ToDictionary(x => x.Id, x => IconSet.Glyph(x.Group, x.Id))),
@@ -557,6 +561,10 @@ public sealed class StartHost
             if (vocation is not null && !picks.Free) costs.Add(($"Vocation: {vocation.Name.ToLowerInvariant()}", Costs.Vocation));
             if (second is not null) costs.Add(($"Second vocation: {second.Name.ToLowerInvariant()}", Costs.SecondVocation));
 
+            var skills = SkillsOf(r, picks);
+            foreach (var s in skills.Rows.Where(s => s.Bought > 0))
+                costs.Add(($"{s.Skill.Name} +{s.Bought}", s.Bought * Costs.SkillStep));
+
             var spent = costs.Sum(c => c.Points);
             return new
             {
@@ -584,10 +592,58 @@ public sealed class StartHost
                     Why = picks.Why.GetValueOrDefault(v),
                 }),
                 Stage = player.Stage.Name,
+                Grade = skills.Grade?.Name,
+                Skills = SkillGroup.All.Select(g => new
+                {
+                    g.Id, g.Name, g.Description,
+                    Skills = skills.Rows.Where(s => s.Skill.Group == g).Select(s => new
+                    {
+                        s.Skill.Id, s.Skill.Name, s.Skill.Description, Ability = s.Skill.Ability.Name, s.Skill.Locked,
+                        s.Held, s.Generated, s.Bought, s.Rank, s.From,
+                        CanBuy = s.Held && s.Rank < Costs.MostBoughtRank,
+                    }),
+                }),
+                Costs.MostBoughtRank,
                 Costs = costs.Select(c => new { c.What, c.Points }), Spent = spent, Left = Costs.Points - spent,
                 Ready = spent <= Costs.Points,
             };
         }
+    }
+
+    /// <summary>A skill on the sheet: what the game gives, what the player has bought, and what unlocks it.</summary>
+    private sealed record SkillRow(Skill Skill, bool Held, int Generated, int Bought, IReadOnlyList<string> From)
+    {
+        public int Rank => Generated + Bought;
+    }
+
+    /// <summary>
+    /// The skills of the player (docs/plans/skills.md, "The player"): what the game gives, drawn as
+    /// section 12 draws those of a person of the household, and what the player has bought on top.
+    /// A locked skill can be tried, and bought, when the vocations, the race, the reason or an earlier
+    /// playthrough unlocks it.
+    /// </summary>
+    private (Grade? Grade, IReadOnlyList<SkillRow> Rows) SkillsOf(HomeFound r, VocationPicks picks)
+    {
+        var player = r.Player;
+        var (vocation, second) = (picks.Vocation, picks.Second);
+        var drawn = _world.SkillRules.SkillsOfOneMore(r.Home.Household, 0, player.Race, player.HumanAge, vocation, second);
+        var rows = Skill.All.Select(skill =>
+        {
+            var given = drawn.Skills.Where(x => x.Skill == skill).Select(x => (int?)x.Rank).FirstOrDefault();
+            var from = new List<string>();
+            if (vocation?.SkillBoosts.ContainsKey(skill) == true) from.Add("your vocation");
+            if (second?.SkillBoosts.ContainsKey(skill) == true) from.Add("your second vocation");
+            // The race reads in a household of its wealth only (society-generation.md section 12.4).
+            if (_world.SkillRules.RaceBoost(player.Race, skill, r.Home.Household.Wealth) is { } byRace) from.Add(byRace < 0 ? $"your race, {byRace}" : "your race");
+            if (skill.Locked && player.Reason.Unlocks.Contains(skill)) from.Add("your reason");
+            if (skill.Locked && _unlocked.Skills.Contains(skill.Id)) from.Add("an earlier playthrough");
+            // A locked skill is held where the draw gives it, or the reason or an earlier playthrough unlocks it.
+            var held = !skill.Locked || given is not null || from.Contains("your reason") || from.Contains("an earlier playthrough");
+            var generated = given ?? 0;
+            var bought = held ? Math.Clamp(_sheet.Skills.GetValueOrDefault(skill.Id), 0, Math.Max(0, Costs.MostBoughtRank - generated)) : 0;
+            return new SkillRow(skill, held, generated, bought, from);
+        }).ToList();
+        return (drawn.Grade, rows);
     }
 
     // ───────────────────────── The start of play ─────────────────────────
@@ -602,6 +658,7 @@ public sealed class StartHost
             var household = home.Household;
             var picks = VocationsOf(r);
             var (vocation, wealth) = (picks.Vocation, player.Wealth);
+            var playerSkills = SkillsOf(r, picks);
             var ruling = r.Start.Ruling;
 
             // The routes of the travel network that start or end where the player stands.
@@ -640,6 +697,10 @@ public sealed class StartHost
                     WeightKg = StatsRules.WeightAt(player.GrownWeightKg, player.GrownHeightCm, player.HumanAge),
                     Vocation = vocation?.Name, VocationId = vocation?.Id, SecondVocation = picks.Second?.Name, SecondVocationId = picks.Second?.Id,
                     Wealth = wealth.Name, Reason = player.Reason.Name, ReasonText = player.Reason.Text,
+                    Grade = playerSkills.Grade?.Name,
+                    // The skills the player has a rank in, and the locked ones it can try at 0.
+                    Skills = playerSkills.Rows.Where(s => s.Rank > 0 || (s.Skill.Locked && s.Held))
+                        .Select(s => new { s.Skill.Name, Group = s.Skill.Group.Name, s.Skill.Locked, s.Rank }),
                 },
                 Where = new
                 {

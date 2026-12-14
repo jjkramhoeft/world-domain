@@ -53,6 +53,9 @@
   figcaption .name { margin-right: auto; }
   .text { margin: 0; max-width: none; padding: 8px 12px; border-top: 1px solid var(--line); color: var(--muted); }
   .wide { grid-column: 1 / -1; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
+  h3 { font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+  .bars small { color: var(--muted); }
   .error { color: var(--warn); }
 </style>
 </head>
@@ -121,6 +124,13 @@
     }).join('')}</div>`;
   }
 
+  // The skills of one group: a bar of the rank of 10 each, the ability a check adds and whether the skill is locked.
+  function skillBars(skills) {
+    return `<div class="bars">${skills.map(s =>
+      `<span title="${esc(s.Description)}">${esc(s.Name)} <small>${esc(s.Ability.toLowerCase())}${s.Locked ? ', locked' : ''}</small></span>`
+      + `<span class="bar"><i style="left:0;width:${s.Rank * 10}%"></i></span><span class="v">${s.Rank}</span>`).join('')}</div>`;
+  }
+
   function render(p) {
     document.title = p.Name;
     $('name').textContent = p.Name;
@@ -144,6 +154,7 @@
             ${row('Sex', esc(p.Sex))}
             ${row('Race', esc(p.Race.Name) + (p.Race.Human ? '' : ` <small>grown at ${p.Race.GrownAge}, lives to about ${p.Race.Lifespan}</small>`))}
             ${row('Vocation', p.Vocation ? described(p.Vocation.Name, `${p.Vocation.Sector}. ${p.Vocation.Description}`) : 'none')}
+            ${row('Grade', p.Grade && esc(p.Grade))}
             ${row('Belief', p.Belief ? `<span class="swatch" style="background:${esc(p.Belief.Color)}"></span> ${esc(p.Belief.Name)}` : 'none')}
             ${p.HeightCm != null ? row('Height', `${p.HeightCm} cm`) + row('Weight', `${p.WeightKg} kg`) : ''}
             ${kin(p.Spouse, p.Sex === 'Male' ? 'Wife' : 'Husband')}
@@ -182,6 +193,8 @@
         ${p.Abilities ? `<section><h2>Abilities <small>of 20, the line at 7 is the average person</small></h2>${bars(p.Abilities, 0, 20, false, false, 7)}</section>` : ''}
         ${p.Convictions ? `<section><h2>Convictions <small>−50 to +50</small></h2>${bars(p.Convictions, -50, 50, true, true)}</section>` : ''}
         ${p.Facets ? `<section class="wide"><h2>Facets <small>of 100</small></h2>${bars(p.Facets, 0, 100, true)}</section>` : ''}
+        ${p.Skills ? `<section class="wide"><h2>Skills <small>rank of 10, from the vocation, the grade and the race. Any other skill is rank 0, and a locked one cannot be tried</small></h2>
+          ${p.Skills.length ? `<div class="skills">${p.Skills.map(g => `<div><h3>${esc(g.Name)}</h3>${skillBars(g.Skills)}</div>`).join('')}</div>` : '<p class="sub">None: a child below five holds no skill.</p>'}</section>` : ''}
       </div>`;
 
     for (const k of kinds) $(`show-${k.id}`).addEventListener('click', e => {

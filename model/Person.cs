@@ -60,6 +60,36 @@ public class Person
     /// <summary>The stats of the person: its abilities, facets, convictions, height and weight (society-generation.md section 10), drawn with the person.</summary>
     public Stats? Stats { get; init; }
 
+    /// <summary>
+    /// How far the person is in its vocation, from its years since the working age
+    /// (society-generation.md section 12). Null without a vocation.
+    /// </summary>
+    public Grade? Grade { get; init; }
+
+    /// <summary>
+    /// The skills the person holds (society-generation.md section 12): every skill its vocation
+    /// or its race lists, with its rank, in the order of <see cref="Skill.All"/>. An open skill
+    /// that is missing is rank 0; a locked skill that is missing is not held. Drawn with the person.
+    /// </summary>
+    public IReadOnlyList<SkillRank> Skills
+    {
+        get => skills;
+        init => skills = value as SkillRanks ?? (value.Count == 0 ? SkillRanks.None : new SkillRanks(value));
+    }
+
+    private readonly SkillRanks skills = SkillRanks.None;
+
+    /// <summary>The rank of the person in a skill: 0 where it holds no rank in it, and for a locked skill it does not hold.</summary>
+    public int Rank(Skill skill)
+    {
+        foreach (var held in Skills)
+            if (held.Skill == skill) return held.Rank;
+        return Skill.LowestRank;
+    }
+
+    /// <summary>Whether the person can try a skill: every open skill, and a locked one that its vocation or its race unlocks.</summary>
+    public bool Holds(Skill skill) => !skill.Locked || Skills.Any(held => held.Skill == skill);
+
     /// <summary>The given name and the surname.</summary>
     public string Name => GivenName + " " + Surname;
 

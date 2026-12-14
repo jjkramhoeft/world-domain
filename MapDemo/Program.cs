@@ -351,6 +351,19 @@ namespace MapDemo
         /// One facet of a person, 0 to 100, for its icon. A facet that stands far from the middle also has
         /// the word of its end.
         /// </summary>
+        /// <summary>The skills a person holds, by group in the order of the groups, each with its rank.</summary>
+        private static object SkillsByGroup(Person p) =>
+            SkillGroup.All
+                .Select(g => new
+                {
+                    g.Name,
+                    Skills = p.Skills.Where(r => r.Skill.Group == g)
+                        .Select(r => new { r.Skill.Name, r.Skill.Description, Ability = r.Skill.Ability.Name, r.Skill.Locked, r.Rank })
+                        .ToList(),
+                })
+                .Where(g => g.Skills.Count > 0)
+                .ToList();
+
         private static object DescribeFacet(Stats stats, Facet facet)
         {
             var value = stats.Of(facet);
@@ -608,6 +621,9 @@ namespace MapDemo
                     Abilities = p.Stats is { } abilities ? Ability.All.Select(a => new { a.Name, a.Description, Value = abilities.Of(a) }) : null,
                     Facets = p.Stats is { } facets ? Facet.All.Select(f => new { f.Name, f.LowEnd, f.HighEnd, f.Description, Value = facets.Of(f) }) : null,
                     Convictions = p.Stats is { } convictions ? Conviction.All.Select(c => new { c.Name, c.Description, Value = convictions.Of(c) }) : null,
+                    // The grade in the vocation and the skills the person holds, by group (society-generation.md section 12).
+                    Grade = p.Grade?.Name,
+                    Skills = SkillsByGroup(p),
                     Texts = new { Portrait = Portraits.PicturePrompt.Portrait(p, foundation), FullBody = Portraits.PicturePrompt.FullBody(p, foundation) },
                 };
             }
@@ -874,6 +890,8 @@ namespace MapDemo
                                     Abilities = p.Stats is { } abilities ? Ability.All.Select(a => abilities.Of(a)) : null,
                                     Facets = p.Stats is { } facets ? Facet.All.Select(f => DescribeFacet(facets, f)) : null,
                                     Convictions = p.Stats is { } convictions ? Conviction.All.Select(c => convictions.Of(c)) : null,
+                                    Grade = p.Grade?.Name,
+                                    Skills = SkillsByGroup(p),
                                 }),
                             }),
                         },

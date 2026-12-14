@@ -1,8 +1,10 @@
 # Plan: skills
 
-Status: proposed 2026-12-14, not implemented. The user has asked for skills and that a
-vocation and a race unlock and boost them. Nothing under "To rule" has a ruling yet.
-Where this plan and the rule documents differ, the rule documents hold.
+Status: implemented 2026-12-14, as society-generation.md section 12. The user asked for
+skills and that a vocation and a race unlock and boost them, and then for this plan to be
+implemented. The seven points of "To rule" were built as recommended, without a ruling on
+each: they are still the user's to rule on (see "As built"). Where this plan and the rule
+documents differ, the rule documents hold.
 
 ## What was asked
 
@@ -370,7 +372,7 @@ vocations of the entry in races-basis.md.
 
 | Race | Skills | From |
 |---|---|---|
-| Northmen | Seamanship 1, Boating 1, Axes and maces 1, Law 1 | The sea-road, the Thing and its law-speaker |
+| Northmen | *Seamanship 1*, Boating 1, Axes and maces 1, Law 1 | The sea-road, the Thing and its law-speaker |
 | Midlanders | Heraldry 1, Etiquette 1 | Knights and courts of the Old Realm |
 | Saltroad folk | Desert craft 2, Caravaneering 2, Reckoning 1, *Reading and writing 0* | Caravans, and the books they kept |
 | Sunlanders | Animal handling 1, Spears and polearms 1, History 1, Performance 1 | Cattle, and remembered words |
@@ -584,11 +586,68 @@ On the 100 kingdoms of section 7 (the 5 × 5 kingdoms around (0, 0) of the seeds
 
 - `dotnet test world-domain.slnx -c Release` passes, with the new tests.
 - Step 8 held: the hashes of the Peopled stage were unchanged before the digest was.
-- Every skill is held by somebody in the 100 kingdoms, and every locked skill by somebody
-  in most towns.
+- Every skill is held by somebody in the 100 kingdoms. (Every locked skill by somebody in
+  most towns was dropped by the ruling of 2026-12-14: see "As built".)
 - No rank is above 10, and under 1 % stand at 10.
 - An evicted kingdom comes back with the same skills (`EvictionTests`).
 - Both demos show the skills.
+
+## As built
+
+Built on 2026-12-14 in the order of "Steps". Step 8 held: with the skills drawn and the
+digest not yet changed, all 495 tests passed, so no person moved. Then the digest wrote
+the grade and the skills, and the five hashes of the Peopled stage were set again.
+
+**Built as recommended, without a ruling.** All seven points of "To rule": a human race
+boosts skills by at most 2 (1), the grade follows the years since the working age (2), 20
+skills are locked (3), the scale of 0 to 10 and the check (4), all 92 skills (5), eleven
+skills of combat (6) and seven supernatural placeholders (7).
+
+**What differs from the plan:**
+
+- The parameters are named `SkillSpread`, `RaceSkillChildAge` and `RaceSkillChildShare`.
+- The skills of a person are kept in two bytes each (`SkillRanks`): a list of
+  `SkillRank` would have taken about sixteen.
+- "Up to 6 at the creation" is read as a rank: the player buys a skill up to rank 6, and
+  a rank the game gives can be higher.
+- The reasons to be adventuring that unlock a skill are made up, as the other numbers of
+  the demo are: Orphan Pick pockets, Stolen Lip reading, Tradition and Usurped Reading and
+  writing, Exile Forgery, Pilgrimage Rites, Runaway Pick locks and Curse Ritual. A first
+  playthrough has no skill unlocked; "Everything" unlocks all 20.
+- The start screen of the demo names the skills of the player too.
+- `Person.Rank(skill)` and `Person.Holds(skill)` are on `Person`, `SkillRules` is
+  `World.SkillRules`, and the grade of a person with a second vocation only is that of
+  its years too.
+- The table of the races had Seamanship of the Northmen in plain type: it is locked, and
+  is now in italics.
+
+**What the measurements say** (society-generation.md section 12.6). Every criterion of
+"Done when" holds but one, which the user has dropped: every skill is held by somebody, no
+rank is above 10 (two stand at 10), an evicted kingdom comes back with the same skills
+(`EvictionTests` reads the digest) and both demos show the skills.
+
+**Ruling of 2026-12-14: a locked skill need not be in most towns.** The first measurement
+had only four locked skills in most towns (Reading and writing, Engineering, Pick pockets
+and Rites), Pick locks in 37 % of them and Spellcraft, Enchanting and Alchemy in none. For
+a while the tables held 33 more unlocks of a boost of 0 or 1 on the vocations a town holds
+(the locksmith of the Smith, the marine and the cavalryman of the Soldier, the monk and
+the shaman of the Priest, the forged licence of the Beggar and so on) and on three races,
+which brought every locked skill into most towns. The user ruled that it is not needed:
+every skill in every town would make the towns too uniform. The unlocks were taken out,
+and the tables are those of this plan. The criterion "every locked skill by somebody in
+most towns" under "Done when" no longer holds as a goal.
+
+Two results miss what this plan expected, and are not criteria of "Done when":
+
+- Seven in ten persons with a vocation are masters (8 % apprentices, 22 % journeymen):
+  most grown persons are 15 years past the working age. Ruling 2 decides it.
+- A third of the grown persons can read, against a tenth or less. The boost of 0 on
+  Reading and writing of five races does it.
+
+These were for the user to rule on. On the same day the user asked for fewer masters,
+and none of them young, and the grade and the reading of a race were changed as
+[skill-grades.md](skill-grades.md) says: a quarter are masters, none under 30, and 13 %
+of the grown persons can read. The glyphs of the skill groups are not drawn.
 
 ## What was weighed
 
