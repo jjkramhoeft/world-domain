@@ -321,11 +321,14 @@ public sealed class HouseholdRules
     private static double Weight(double w) => double.IsFinite(w) && w > 0 ? w : 0;
 
     /// <summary>
-    /// The sex of the head of a household: a man by the chance of the Parameter Set in a family
-    /// of two or more. A person who is alone in its family is a man or a woman with even chance.
+    /// The sex of the head of a household: a man by the male head chance in a family of two or
+    /// more. A person who is alone in its family is a woman by the female share.
     /// </summary>
     public Sex HeadSex(int family, double u) =>
-        u < (family >= 2 ? _parameters.MaleHeadChance : 0.5) ? Sex.Male : Sex.Female;
+        family >= 2 ? (u < _parameters.MaleHeadChance ? Sex.Male : Sex.Female) : SexOf(u, _parameters.FemaleShare);
+
+    /// <summary>A sex that is drawn: a woman below the female share, a man above it.</summary>
+    public static Sex SexOf(double u, double femaleShare) => u < femaleShare ? Sex.Female : Sex.Male;
 
     /// <summary>
     /// The servants of a household: as many as its wealth wants and the settlement has left,

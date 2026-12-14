@@ -590,17 +590,21 @@ public sealed record HousingParameters
     [Description("The age of the head of a household, in years: drawn evenly from this range (society §6).")]
     public IntRange HeadAge { get; init; } = new(20, 65);
 
-    [Description("The chance that the head of a family of two or more persons is a man, 0 to 1. A person who is alone in its family is a man or a woman with even chance (society §6).")]
+    [Description("The chance that the head of a family of two or more persons is a man, 0 to 1. Only a man who heads a household has a wife in it (society §6 and §7). A person who is alone in its family is a woman by the female share (society §6).")]
     [Range(0, 1)]
-    public double MaleHeadChance { get; init; } = 0.8;
+    public double MaleHeadChance { get; init; } = 0.75;
+
+    [Description("The chance that a person whose sex is drawn is a woman, 0 to 1: the head who is alone in its family, and a child, a sibling, a parent and a servant of a household where nothing else decides it (society §6 and §7).")]
+    [Range(0, 1)]
+    public double FemaleShare { get; init; } = 0.56;
 }
 
 /// <summary>Parameters of the Peopled stage: the persons of the households of a kingdom (society-generation.md section 7).</summary>
 public sealed record PeopleParameters
 {
-    [Description("The chance that the head of a family of two or more persons has a husband or a wife in the household, 0 to 1 (society §7).")]
+    [Description("The chance that a man who heads a family of two or more persons has his wife in the household, 0 to 1. A woman who heads a household has no husband in it (society §7).")]
     [Range(0, 1)]
-    public double SpouseChance { get; init; } = 0.75;
+    public double SpouseChance { get; init; } = 0.95;
 
     [Description("The age from which a person holds a vocation, in years. A younger person has none (society §7).")]
     [Range(0, int.MaxValue)]

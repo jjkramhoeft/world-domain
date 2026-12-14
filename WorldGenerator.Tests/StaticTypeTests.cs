@@ -110,6 +110,18 @@ public class StaticTypeTests
     }
 
     [Fact]
+    public void Only_the_courtesan_names_a_sex_or_a_lowest_age_and_it_is_a_woman_from_18()
+    {
+        Assert.Equal([Vocation.Courtesan], Vocation.All.Where(v => v.ForSex != null || v.FromAge > 0));
+        Assert.Same(Sex.Female, Vocation.Courtesan.ForSex);
+        Assert.Equal(18, Vocation.Courtesan.FromAge);
+        Assert.True(Vocation.Courtesan.Allows(Sex.Female, 18));
+        Assert.False(Vocation.Courtesan.Allows(Sex.Female, 17));
+        Assert.False(Vocation.Courtesan.Allows(Sex.Male, 30));
+        Assert.True(Vocation.Farmer.Allows(Sex.Male, 14) && Vocation.Farmer.Allows(Sex.Female, 14));
+    }
+
+    [Fact]
     public void In_finds_a_value_among_others_and_never_null()
     {
         Biome? none = null;

@@ -59,6 +59,7 @@ public sealed class PersonRules
             Magic: Vocation.Mage, Place: Vocation.Official);
 
     private readonly PeopleParameters _parameters;
+    private readonly double _femaleShare;
     private readonly LooksRules _looks;
     private readonly StatsRules _stats;
     private readonly Vocation[] _vocations;
@@ -70,6 +71,7 @@ public sealed class PersonRules
     public PersonRules(ParameterSet parameters, LooksRules looks, StatsRules stats, uint seed = 0)
     {
         _parameters = parameters.People;
+        _femaleShare = parameters.Housing.FemaleShare;
         _looks = looks;
         _stats = stats;
         _vocations = [.. Vocation.All];
@@ -150,15 +152,14 @@ public sealed class PersonRules
         drafts.Add(head);
         var family = Math.Max(1, household.Family);
 
-        // The husband or the wife of the head.
+        // The wife of the head: only a man who heads a household has a spouse in it.
         Draft? spouse = null;
-        if (family >= 2 && uSpouse < _parameters.SpouseChance)
+        if (family >= 2 && head.Sex == Sex.Male && uSpouse < _parameters.SpouseChance)
         {
             var gap = Hashing.Between(-HusbandYounger, HusbandOlder, uGap); // the husband's age minus the wife's
-            var age = head.Sex == Sex.Male ? head.Age - gap : head.Age + gap;
-            spouse = new Draft(HouseholdRole.Spouse, head.Sex == Sex.Male ? Sex.Female : Sex.Male,
-                Math.Clamp(age, MinSpouseAge, MaxAge), household.Race) { Spouse = head };
-            spouse.Vocation = OtherVocation(spouse.Age, head, household.Wealth, place, uSpouseSame, uSpouseVocation);
+            spouse = new Draft(HouseholdRole.Spouse, Sex.Female,
+                Math.Clamp(head.Age - gap, MinSpouseAge, MaxAge), household.Race) { Spouse = head };
+            spouse.Vocation = OtherVocation(spouse, HumanAgeAt(drafts.Count, spouse), head, household.Wealth, place, uSpouseSame, uSpouseVocation);
             head.Spouse = spouse;
             drafts.Add(spouse);
         }
@@ -185,12 +186,12 @@ public sealed class PersonRules
             Draft draft;
             if (pick < child)
             {
-                draft = new Draft(HouseholdRole.Child, uSex < 0.5 ? Sex.Male : Sex.Female,
+                draft = new Draft(HouseholdRole.Child, SexOf(uSex),
                     Hashing.Between(childLow, childHigh, uAge), household.Race) { Father = father, Mother = mother };
             }
             else if (pick < child + parent)
             {
-                var sex = headFather != null ? Sex.Female : headMother != null ? Sex.Male : uSex < 0.5 ? Sex.Male : Sex.Female;
+                var sex = headFather != null ? Sex.Female : headMother != null ? Sex.Male : SexOf(uSex);
                 var low = eldest + ParentAgeGap;
                 var high = Math.Min(MaxAge, sex == Sex.Female ? youngest + MotherAgeSpan : eldest + ParentAgeSpan);
                 draft = new Draft(HouseholdRole.Parent, sex, Hashing.Between(low, Math.Max(low, high), uAge), household.Race);
@@ -208,10 +209,10 @@ public sealed class PersonRules
                 }
                 // The head itself fits every bound but the youngest age, so the range holds an age.
                 var age = low <= high ? Hashing.Between(low, high, uAge) : head.Age;
-                draft = new Draft(HouseholdRole.Sibling, uSex < 0.5 ? Sex.Male : Sex.Female, age, household.Race);
+                draft = new Draft(HouseholdRole.Sibling, SexOf(uSex), age, household.Race);
                 born.Add(draft);
             }
-            draft.Vocation = OtherVocation(draft.Age, head, household.Wealth, place, uSame, uVocation);
+            draft.Vocation = OtherVocation(draft, HumanAgeAt(drafts.Count, draft), head, household.Wealth, place, uSame, uVocation);
             drafts.Add(draft);
         }
 
@@ -233,7 +234,7 @@ public sealed class PersonRules
             for (var i = 0; i < group.Persons; i++)
             {
                 var (uSex, uAge) = (rng.Next(), rng.Next());
-                drafts.Add(new Draft(HouseholdRole.Servant, uSex < 0.5 ? Sex.Male : Sex.Female,
+                drafts.Add(new Draft(HouseholdRole.Servant, SexOf(uSex),
                     Hashing.Between(MinServantAge, MaxServantAge, uAge), group.Race) { Vocation = servantVocation });
             }
 
@@ -261,8 +262,7 @@ public sealed class PersonRules
         // is in the Stub of the household.
         var ages = new int[drafts.Count];
         for (var slot = 0; slot < drafts.Count; slot++)
-            ages[slot] = slot == 0 ? household.HeadAge
-                : AgeRules.AgeOf(_seed, kingdom, household.Slot, slot, drafts[slot].Race, drafts[slot].Age);
+            ages[slot] = slot == 0 ? household.HeadAge : AgeAt(slot, drafts[slot]);
 
         // The looks and the stats, each from streams of their own: they read the persons without
         // them. A person is then made once more, complete, and never changed.
@@ -293,48 +293,59 @@ public sealed class PersonRules
             };
         }
 
+        // The age in the years of the race of a person of the family or a servant at its slot,
+        // and its human age, which a vocation reads.
+        int AgeAt(int slot, Draft d) => AgeRules.AgeOf(_seed, kingdom, household.Slot, slot, d.Race, d.Age);
+        int HumanAgeAt(int slot, Draft d) => d.Race.HumanAgeOf(AgeAt(slot, d));
+
         PersonId? IdOf(Draft? other) => other == null ? null : new PersonId(household.Id, drafts.IndexOf(other));
     }
 
+    /// <summary>A sex that is drawn: a woman by the female share of the Parameter Set.</summary>
+    private Sex SexOf(double u) => HouseholdRules.SexOf(u, _femaleShare);
+
     /// <summary>
     /// The vocation of the head of a household. The head of a household of a faction holds a
-    /// vocation of the faction: one it gathers, or the one of those who lead a faction of its
-    /// type. Any other head holds a vocation whose standing fits the wealth of the household.
+    /// vocation of the faction that its sex and age allow: one it gathers, or else the one of
+    /// those who lead a faction of its type. Any other head holds a vocation whose standing fits
+    /// the wealth of the household.
     /// </summary>
     private Vocation? HeadVocation(Household household, Faction? faction, HouseholdPlace place, double u)
     {
+        var (sex, age) = (household.HeadSex, household.HeadHumanAge);
         if (faction != null)
         {
-            var own = faction.Vocations.ToList();
+            var own = faction.Vocations.Where(v => v.Allows(sex, age)).ToList();
             if (own.Count == 0) own.Add(LeaderVocations[faction.Type]);
             return Draw(own, v => Math.Max(0, v.SharePercent), u) ?? own[0];
         }
-        return FittingVocation(household.Wealth, place, u);
+        return FittingVocation(household.Wealth, place, sex, age, u);
     }
 
     /// <summary>
     /// The vocation of a person of the family other than the head: none below the working age,
-    /// the vocation of the head by chance, otherwise one that fits the wealth of the household.
+    /// which holds on the drawn age; the vocation of the head by chance where the sex and the
+    /// human age of the person allow it; otherwise one that fits the wealth of the household.
     /// </summary>
-    private Vocation? OtherVocation(int age, Draft head, WealthLevel wealth, HouseholdPlace place, double uSame, double uVocation)
+    private Vocation? OtherVocation(Draft person, int humanAge, Draft head, WealthLevel wealth, HouseholdPlace place, double uSame, double uVocation)
     {
-        if (age < _parameters.WorkingAge) return null;
-        if (head.Vocation != null && uSame < _parameters.SameVocationChance) return head.Vocation;
-        return FittingVocation(wealth, place, uVocation);
+        if (person.Age < _parameters.WorkingAge) return null;
+        if (head.Vocation != null && head.Vocation.Allows(person.Sex, humanAge) && uSame < _parameters.SameVocationChance) return head.Vocation;
+        return FittingVocation(wealth, place, person.Sex, humanAge, uVocation);
     }
 
     /// <summary>
-    /// A vocation found in the place whose standing fits the wealth level, by its share. Where
-    /// none fits, the nearest lower level that has one, then the nearest higher; null when the
-    /// place has no vocation at all.
+    /// A vocation found in the place whose standing fits the wealth level and that the sex and
+    /// the human age of the person allow, by its share. Where none fits, the nearest lower level
+    /// that has one, then the nearest higher; null when the place has no vocation at all.
     /// </summary>
-    public Vocation? FittingVocation(WealthLevel wealth, HouseholdPlace place, double u)
+    public Vocation? FittingVocation(WealthLevel wealth, HouseholdPlace place, Sex sex, int age, double u)
     {
         var levels = WealthLevel.All;
         var order = levels.Where(l => l.Value <= wealth.Value).OrderByDescending(l => l.Value).Concat(levels.Where(l => l.Value > wealth.Value));
         foreach (var level in order)
         {
-            var found = Draw(_vocations.Where(v => Fits(v, level)).ToList(), v => WeightIn(v, place), u);
+            var found = Draw(_vocations.Where(v => Fits(v, level) && v.Allows(sex, age)).ToList(), v => WeightIn(v, place), u);
             if (found != null) return found;
         }
         return null;

@@ -497,6 +497,8 @@ public sealed class StartHost
             if (!_unlocked.Vocations.Contains(v.Id)) why[v] = "Not unlocked";
             else if (!PersonRules.Fits(v, household.Wealth)) why[v] = "Not for the wealth of your family";
             else if (v.LowestTier.Index > tier.Index) why[v] = $"Needs a {v.LowestTier.Name.ToLowerInvariant()}";
+            else if (v.ForSex is { } only && only != player.Sex) why[v] = only == Sex.Female ? "Only for a woman" : "Only for a man";
+            else if (player.HumanAge < v.FromAge) why[v] = $"Not before {v.FromAge}";
             else fits.Add(v);
         }
         var coord = household.Id.Kingdom.Coord;

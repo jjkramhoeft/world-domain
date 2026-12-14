@@ -680,7 +680,7 @@ public sealed class Vocation : StaticType<Vocation>
 
     public static readonly Vocation Courtesan = new(
         "courtesan", "Courtesan", VocationSector.Service, SettlementTier.Town,
-        sharePercent: 0.1, standing: new(1, 5),
+        sharePercent: 0.1, standing: new(1, 5), forSex: Sex.Female, fromAge: 18,
         mainAbility: Ability.Beauty, secondaryAbility: Ability.Presence,
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 15 },
         description: "Sells company and the bed: from the woman or man of a town's public house to the kept companion of a court, who is paid as much for wit, music and discretion as for anything else.",
@@ -1044,6 +1044,18 @@ public sealed class Vocation : StaticType<Vocation>
     /// <summary>The lore of the vocation: its standing, its customs and its quarrels (society §8).</summary>
     public string Lore { get; }
 
+    /// <summary>The only sex that holds the vocation; null when both do (society §7). Only the courtesan has one: a woman.</summary>
+    public Sex? ForSex { get; }
+
+    /// <summary>
+    /// The lowest human age at which a person holds the vocation. 0 when the vocation sets none:
+    /// the working age of the Parameter Set then holds alone (society §7). The courtesan is 18.
+    /// </summary>
+    public int FromAge { get; }
+
+    /// <summary>Whether a person of this sex and human age can hold the vocation.</summary>
+    public bool Allows(Sex sex, int humanAge) => (ForSex == null || ForSex == sex) && humanAge >= FromAge;
+
     /// <summary>The tools that list this vocation, in the order of <see cref="Tool.All"/>.</summary>
     public IEnumerable<Tool> Tools => Tool.All.Where(t => t.Vocations.Contains(this));
 
@@ -1055,8 +1067,12 @@ public sealed class Vocation : StaticType<Vocation>
         double sharePercent, IntRange standing, string description, string lore,
         VocationVariant[] variants, bool onWater = false,
         Ability? mainAbility = null, Ability? secondaryAbility = null,
-        IDictionary<Conviction, int>? convictions = null) : base(id, name)
+        IDictionary<Conviction, int>? convictions = null, Sex? forSex = null, int fromAge = 0) : base(id, name)
     {
+        if (fromAge < 0)
+            throw new ArgumentException($"Vocation '{id}' has a lowest age below 0.", nameof(fromAge));
+        ForSex = forSex;
+        FromAge = fromAge;
         if (standing.Min is < 1 or > 6 || standing.Max < standing.Min || standing.Max > 6)
             throw new ArgumentException($"Vocation '{id}' has a standing outside 1 to 6.", nameof(standing));
         if (variants.DistinctBy(v => v.Name).Count() != variants.Length)

@@ -1889,7 +1889,8 @@ households.
 | Wealth weights of a household of a faction | 0, 0, 1, 3, 2 |
 | Servants by wealth | 0, 0, 0, 0 to 1, 1 to 3 |
 | Head age | 20 to 65 |
-| Male head chance | 0.8 |
+| Male head chance | 0.75 |
+| Female share | 0.56 |
 
 The parameters are `Housing` in the Parameter Set.
 
@@ -1999,13 +2000,21 @@ servants = even in the range of its wealth, and no more than the place has left
            each servant is of the race with the most persons left in the place, the first in the list of equals
            a household of a faction of the type Race takes servants of its own race only
 head sex = a man with the male head chance        in a family of two or more
-           a man or a woman with even chance      a person who is alone in its family
+           a woman with the female share          a person who is alone in its family
 head age = even in the head age range             # the range never starts below 16. A human age:
                                                   # the two ages of the head follow from it (section 7, "The two ages")
 surname  = from the surname model of the name style of the race of the family (section 7)
            one of more than 12 characters, or one that an earlier household of the kingdom has, is drawn again
            from the same stream, 10 times at most: the last one is kept
 ```
+
+- Only a man who heads a household has a wife in it (section 7), so a woman who heads a
+  family of two or more is a widow or unwed. The female share is the chance of a woman
+  wherever a sex is drawn, here and in section 7.
+- The defaults were set on 2026-12-14 so that 56 % of the persons are women: a married
+  couple is a man and a woman, so the sexes that are drawn alone cannot give the 56 %, and
+  more women head a household. Before, the male head chance was 0.8 and a person alone was a
+  man or a woman with even chance.
 
 **The Stub** of a household holds:
 
@@ -2117,13 +2126,14 @@ authored (section 1.2).
 
 | Parameter | Default |
 |---|---|
-| Spouse chance | 0.75 |
+| Spouse chance | 0.95 |
 | Working age | 14 |
 | Land work factor | 0.1 |
 | Same vocation chance | 0.6 |
 | Servant vocation | `Servant` |
 
-The parameters are `People` in the Parameter Set. The rule has fixed numbers too:
+The parameters are `People` in the Parameter Set, and the female share of `Housing`
+(section 6) gives every sex that is drawn. The rule has fixed numbers too:
 
 | Fixed number | Value |
 |---|---|
@@ -2152,14 +2162,17 @@ the ages of every race in human years. "The two ages" says what a person keeps o
 **The head** has slot 0. Its sex and its two ages are those of the Stub of the household:
 the family is drawn around its human age.
 
-**The husband or the wife of the head.**
+**The wife of the head.** Only a man who heads a household has a spouse in it: the
+husband is the head.
 
 ```
-if family ≥ 2 and a number < spouse chance:
+if family ≥ 2, the head is a man and a number < spouse chance:
     gap    = even in [−3, 10]                     # the age of the husband minus that of the wife
-    spouse = of the other sex than the head
-             age = head age − gap  (the head is the husband)  or  head age + gap  (the head is the wife), within 16 to 90
+    spouse = a woman, age = head age − gap, within 16 to 90
 ```
+
+A woman who heads a household takes the number too, and has no husband in it. Until
+2026-12-14 the head of either sex had a spouse by the spouse chance, then 0.75.
 
 **The rest of the family**, until the family is as large as the Stub says. Each person
 takes five numbers: role, sex, age, same vocation, vocation.
@@ -2170,14 +2183,14 @@ eldest, youngest = the highest and the lowest age of the head and its siblings s
 
 Child    weight 6    if low ≤ high:   low  = max(0, age of the mother − 45), or 0 without a mother
                                       high = the lower age of the head and its spouse − 16
-                     sex even, age even in [low, high]. Its father and mother are the head and its spouse
+                     sex by the female share, age even in [low, high]. Its father and mother are the head and its spouse
 Parent   weight 1    if the household is not a branch of a house, the head lacks a father or a mother in the
                      household, and eldest + 16 ≤ 90
-                     sex = the one that is missing; even where both are
+                     sex = the one that is missing; by the female share where both are
                      a mother: age even in [eldest + 16, min(90, youngest + 45)]
                      a father: age even in [eldest + 16, min(90, eldest + 35)]
 Sibling  weight 1    always
-                     sex even, age even in [low, high]:
+                     sex by the female share, age even in [low, high]:
                      low  = max(14, head age − 10, age of the mother of the head − 45)
                      high = min(head age + 10, age of each parent of the head − 16)
 ```
@@ -2191,7 +2204,11 @@ Sibling  weight 1    always
   than each of their children in the household, and a mother at most 45.
 
 **The servants** follow the family, race by race as the Stub of the household lists them.
-Each takes two numbers: sex even, age even in 12 to 50.
+Each takes two numbers: sex by the female share, age even in 12 to 50.
+
+```
+sex by the female share = a woman if the number < female share (0.56), a man otherwise
+```
 
 **The vocation.**
 
@@ -2203,17 +2220,20 @@ weight(v, place) = 0                                   if the lowest tier of v i
                    share(v)                            otherwise
 fits(v, wealth)  = the standing of v meets the standing of the wealth:
                    Destitute 1, Poor 2, Common 3, Comfortable 4, Rich 5 to 6
-fitting(wealth)  = by weight(v, place) among the vocations that fit the wealth
+allows(v, person) = the sex of v is none or that of the person, and the human age of the
+                    person is at least the lowest age of v      # only the courtesan has either: a woman, 18
+fitting(wealth)  = by weight(v, place) among the vocations that fit the wealth and allow the person
                    where none has a weight: the nearest lower wealth that has one, then the nearest higher
                    none when no vocation has a weight in the place
 
 the head of a household of a faction:
-    one of the vocations the faction gathers (section 4.7), by share      the first of them where none has a share
-    the vocation of those who lead a faction of its type, where it gathers none:
+    one of the vocations the faction gathers (section 4.7) that allow the head, by share
+                                                                         the first of them where none has a share
+    the vocation of those who lead a faction of its type, where it gathers none that allows the head:
         Family noble · Race noble · Vocation merchant · Belief priest · Magic mage · Place official
 any other head:                  fitting(wealth of the household)
 another person of the family:    none below the working age
-                                 the vocation of the head     with the same vocation chance
+                                 the vocation of the head     with the same vocation chance, if it allows the person
                                  fitting(wealth of the household)     otherwise
 a servant:                       the servant vocation, if it is on
 ```
@@ -2223,6 +2243,9 @@ a servant:                       the servant vocation, if it is on
 - The tier and the water do not bind the head of a household of a faction: the mages of a
   town that is the seat of a circle are mages.
 - A vocation is one of the list. No variant and no by-work is drawn (section 8).
+- The courtesan is a woman of 18 or more, since 2026-12-14. The persons of the family
+  take the same numbers whatever the vocation of the head, so the rule changes no other
+  draw.
 - The work of the land has a small weight inside a city or a town: the farmers, the herders
   and the fishers mostly live in the villages, where their share counts in full.
 - A village is of the tier Countryside, so it holds the vocations of that tier only: no
@@ -2260,6 +2283,7 @@ human age = the human age of the age
   years, and by up to three for a Swiftborn child, who has seven years for the eighteen of
   a human. The limits of this section hold on the drawn age, so such a person can hold a
   vocation at a human age of 12, and be a parent at a human age 13 above that of its child.
+  The lowest age of a vocation alone holds on the human age: a courtesan is 18 in both.
 - A parent is older than its child in both ages: the line only rises.
 - The looks (section 9), the stats (section 10), the belief (section 11.6) and the
   pictures of a person read its human age. Its age is what a player is shown.
@@ -2295,6 +2319,14 @@ surname    = the surname of the household                      a person of the f
 
 The home of a person is the city, town or village of its household, and its faction and its wealth
 are those of its household.
+
+**Measured with the female share** on 2026-12-14 on 100 kingdoms: the 5 × 5 kingdoms
+around (0, 0) of the seeds `cellgen`, `atlas`, `ember` and `tide`, default Parameter Set,
+182,557 persons. Women are 56.0 % of the persons with each pair of seeds. 71 % of the
+heads of a family of two or more have a wife in the household (74.8 % before). Women are
+31 % of the heads, 56 % of the children, the siblings and the servants and 54 % of the
+parents of the head. Every courtesan, about 150, is a woman of 18 or more. The tables
+below are older: their share of men is of the even draw.
 
 **Measured with the villages** on 196 kingdoms (the same as in section 6), 361,482 persons:
 
@@ -2339,7 +2371,8 @@ Open:
 - The role of a person in its vocation (apprentice, master) and in a faction, and the
   list of roles (section 8).
 - The variant of a vocation, the by-work, the share by sex, the factors of the races and
-  the Supernatural Field (section 8). A woman holds a vocation like a man today.
+  the Supernatural Field (section 8). A woman holds a vocation like a man today, but for
+  the courtesan, who is a woman of 18 or more.
 - The oldest of a race. A person is up to 90 in human years, which is an Elf of 886 to 896
   against a lifespan of 500 to 600: as a human of 90 against "about 60 years". The
   Amberbloods live "about 110 years walking, then centuries standing", and nobody stands.
@@ -2407,6 +2440,7 @@ the guide of Hunter, the dyer of Weaver, the boatman of Sailor and the banker of
 | `SharePercent` | The starting share of the labour force of a whole kingdom, in per cent |
 | `Standing` | The social standing, as a range `Min` to `Max` on a scale of six: 1 outcast, 2 poor, 3 common, 4 middling, 5 wealthy, 6 ruling. The wealth of a household picks among the vocations whose standing fits it (section 7) |
 | `OnWater` | The vocation is only found in a place on water: the shipwright and the sailor. By default no |
+| `ForSex`, `FromAge` | The only sex that holds the vocation, and the lowest human age at which a person holds it (section 7). By default none and 0: the courtesan is a woman, from 18 |
 | `Variants` | The smaller trades the vocation covers. Each has a `Name`, a `Description` and a `Lore` |
 | `MainAbility`, `SecondaryAbility` | The two abilities the work trains: those of the sector, unless the vocation names its own (section 10) |
 | `ConvictionLeaning` | How the vocation leans the convictions of those who hold it, −15 to 15 for the convictions it names (section 10) |
@@ -2430,7 +2464,7 @@ those of [research/vocations.md](research/vocations.md) section 3: the index tab
 13 of the 51 vocations have a range: a healer stands from 3 to 5, a courtesan from 1 to 5.
 The shares sum to 100. They are starting values and are not tuned against generated
 kingdoms. A vocation does not yet hold its inputs and outputs, its by-works or its share
-by sex.
+by sex: only the courtesan names a sex, and holds no man.
 
 **Products are names only.** A vocation lists what it consumes and what it produces by id.
 The ids are the resources of the map and the products made from them: iron, cloth, flour,
@@ -3003,7 +3037,7 @@ priest and the mail of the soldier.
 | Armour | Scale shirt and crested helm, Brigandine and sallet, Plate harness, Boiled leather cuirass, Ring hauberk and masked helm, Leaf-scale coat, Quilted cotton armour | Both sexes, of the vocations Soldier and Guard, the plate harness also of the Noble and the leather cuirass of the Bandit |
 | Light dress of women | Slip dress, Breast band and short skirt, Cropped bodice and short skirt, Halter top and short skirt | Women from 18, to 35, 40 or 45. The breast band and short skirt is worn by the unmarried only |
 | Sheer dress of women | Bead-net dress, Lace blouse and sarong, Gauze gown | Women from 18, of the races of the hot lands |
-| Of the courtesan | Courtesan's laced gown, Courtesan's veil and coin belt, Courtesan's front-tied robes, Companion's open shirt | The vocation Courtesan, from 18: three for women and one for men |
+| Of the courtesan | Courtesan's laced gown, Courtesan's veil and coin belt, Courtesan's front-tied robes, Companion's open shirt | The vocation Courtesan, from 18: three for women and one for men. Since 2026-12-14 a courtesan is a woman (section 7), so nobody wears the one for men |
 | Of the singers and dancers | Dancer's bells and flared skirt, Singer's trailing-sleeve gown, Sleeve dancer's robe | Women of the vocation Entertainer. The dancer's bells from 18 |
 | Light dress of Catfolk women | Tail-slit slip dress, Tied top and tail-knot skirt, Sheer robe and tail ribbon | Catfolk women from 18, the first to 45 and the second to 40. Each is cut for the tail and leaves the ears bare |
 

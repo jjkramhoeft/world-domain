@@ -14,12 +14,12 @@ public class PeopleTests(SettledWorld shared)
 
     /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
-    [InlineData(0, 0, "7EF328ADC59FE01D0D436B1F45BC229F978AA9C4CB88B309F3F952A2D5C4FFE0")]
-    [InlineData(1, 0, "D34C2FBA37E9C8D17B2BFF3303AAE1F87F8AE050995A9128FFDD6DE84FA5DB11")]
-    [InlineData(-2, 3, "428044742427423795C2F1213D2E389D7DB68B386736B74D7214A8DBDCA2B8FB")]
+    [InlineData(0, 0, "44399EEDEC4F0A3EFDC9D10BB6A386607BCBB65AC62F45CED1904733BCDD659A")]
+    [InlineData(1, 0, "4C5A70A2E0876E027F832530F7AD3BDA7F13D231F8669B2C5A9D21A7F1237740")]
+    [InlineData(-2, 3, "DEEB496EC3B17DB1BE155CF3D021A75ADA14551ED50F298CAB65051F0D4F82A3")]
     // The wonder of (−1, 0) favours a race and moves an ability; the one of (0, 1) raises wealth.
-    [InlineData(-1, 0, "22BD8522D11BCC877A06E7946D06D6E8665244635AEE545ABB9A115B35519E01")]
-    [InlineData(0, 1, "6DE1F7FB9143E162AA2793CE5040377BF2A3B140BD69F5E68566A6A67F497A39")]
+    [InlineData(-1, 0, "3F780BF9C7C5B140210A3FEAA5C91759335D3C99166E109AE03754E3860F4DA0")]
+    [InlineData(0, 1, "F4AC8A9D269794078E743F1AE165E9E4779342834D2DFCB7306A43F0655B753C")]
     public void A_peopled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, PeopleDigest.Hash(SharedWorld, new KingdomId(i, j)));
@@ -250,6 +250,61 @@ public class PeopleTests(SettledWorld shared)
                 else if (person.Role != HouseholdRole.Head && person.HumanAge < workingAge - (SkipsHumanAges(person.Race) ? 3 : 0))
                     Assert.Null(person.Vocation);
             }));
+    }
+
+    [Fact]
+    public void Only_a_man_who_heads_a_household_has_a_spouse_in_it()
+    {
+        Assert.All(Kingdoms, kingdom =>
+            Assert.All(kingdom.Households, household =>
+            {
+                var head = household.Persons[0];
+                var spouses = household.Persons.Where(p => p.Role == HouseholdRole.Spouse).ToList();
+                if (spouses.Count == 0)
+                {
+                    Assert.Null(head.Spouse);
+                    return;
+                }
+                var wife = Assert.Single(spouses);
+                Assert.Same(Sex.Male, head.Sex);
+                Assert.Same(Sex.Female, wife.Sex);
+                Assert.Equal(wife.Id, head.Spouse);
+                Assert.Equal(head.Id, wife.Spouse);
+            }));
+        // And some men who head a household have a wife in it.
+        Assert.Contains(Kingdoms.SelectMany(k => k.Households), h => h.Persons.Any(p => p.Role == HouseholdRole.Spouse));
+    }
+
+    [Fact]
+    public void A_person_holds_only_a_vocation_its_sex_and_its_age_allow()
+    {
+        Assert.All(Kingdoms, kingdom =>
+            Assert.All(kingdom.Persons, person =>
+            {
+                if (person.Vocation is not { } vocation) return;
+                Assert.True(vocation.Allows(person.Sex, person.HumanAge), $"{person.Sex.Name} of {person.HumanAge} as {vocation.Name}");
+                if (vocation == Vocation.Courtesan)
+                {
+                    Assert.Same(Sex.Female, person.Sex);
+                    Assert.True(person.HumanAge >= 18);
+                }
+            }));
+    }
+
+    /// <summary>
+    /// 56 % of the persons are women. Every sex that is drawn is a woman by the female share, and
+    /// a married couple, a man and a woman, is made up for by the women who head a household.
+    /// </summary>
+    [Fact]
+    public void Women_are_the_female_share_of_the_persons()
+    {
+        var persons = Kingdoms.SelectMany(k => k.Persons).ToList();
+        Assert.True(persons.Count > 3000);
+        var women = (double)persons.Count(p => p.Sex == Sex.Female) / persons.Count;
+        Assert.InRange(women, 0.53, 0.59);
+        // The sexes that are drawn alone: the children, the siblings and the servants.
+        var drawn = persons.Where(p => p.Role.In(HouseholdRole.Child, HouseholdRole.Sibling, HouseholdRole.Servant)).ToList();
+        Assert.InRange((double)drawn.Count(p => p.Sex == Sex.Female) / drawn.Count, 0.52, 0.60);
     }
 
     [Fact]
