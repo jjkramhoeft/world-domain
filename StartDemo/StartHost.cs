@@ -98,6 +98,8 @@ public sealed class StartHost
     private Unlocked _unlocked = Unlocked.FirstPlaythrough;
     private (int Version, byte[] Png, MapView View)? _map;
     private int _version;
+    // The playthrough that was begun last: Begin with the same creation saves it again and begins no other.
+    private Playthrough? _begun;
 
     private uint SeedValue => _world.Foundation.Seed.Value;
     private PeopleParameters People => _world.Parameters.People;
@@ -778,6 +780,38 @@ public sealed class StartHost
                         : null,
                     Searched = r.Searched.Select(k => k.Name), r.Planned, Seconds = Math.Round(r.Seconds, 1),
                 },
+            };
+        }
+    }
+
+    /// <summary>
+    /// Begins the playthrough of the player as it is created now, and writes its first save
+    /// (docs/plans/first-play.md, "The playthrough and its save"): the creation, hour 0, the
+    /// player at the place of the start and what it knows there. Begun twice with the same
+    /// creation on the same world, it is one playthrough: the save is written again. Null
+    /// before a home is found.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The creation costs more points than there are.</exception>
+    public object? Begin(PlaythroughStore store)
+    {
+        lock (_gate)
+        {
+            if (Home is not { } r) return null;
+            var picks = VocationsOf(r);
+            var spent = CostsOf(r, picks, DrawnStats(r, picks.Vocation), SkillsOf(r, picks).Rows).Sum(c => c.Points);
+            if (spent > Costs.Points) throw new InvalidOperationException($"The creation costs {spent} points, and there are {Costs.Points}.");
+
+            var creation = CreationOf(r);
+            var again = _begun is { } was && was.Foundation == FoundationRef.Of(_world.Foundation)
+                && PlaythroughJson.Write(was.Creation) == PlaythroughJson.Write(creation);
+            if (!again) _begun = Playthrough.Begin(_world, creation, r.Start, r.StartSettlement);
+            var begun = _begun!;
+            var file = store.Save(begun);
+            return new
+            {
+                begun.Name, File = file, New = !again,
+                Day = Clock.DayOf(begun.Hour), Hour = Clock.HourOfDay(begun.Hour),
+                Known = begun.Knowledge.Count,
             };
         }
     }

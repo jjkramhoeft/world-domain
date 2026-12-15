@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using model;
+using Play;
 using Portraits;
 using StartDemo;
 
@@ -19,6 +20,9 @@ builder.Services.AddSingleton<StartHost>();
 builder.Services.AddSingleton(new PictureStore(
     new ComfyClient(builder.Configuration[ComfyClient.AddressVariable] ?? ComfyClient.DefaultAddress),
     builder.Configuration[PictureStore.FolderVariable] ?? PictureStore.DefaultFolder()));
+// The saves of the playthroughs: "Begin" writes the first save of one. The folder is PLAYTHROUGHS_FOLDER, or
+// playthroughs beside the solution.
+builder.Services.AddSingleton(new PlaythroughStore(builder.Configuration[PlaythroughStore.FolderVariable] ?? PlaythroughStore.DefaultFolder()));
 var app = builder.Build();
 
 app.UseDefaultFiles();
@@ -81,6 +85,20 @@ app.MapPost("/api/sheet", async (HttpRequest request, StartHost host) =>
 // The start of play, and the map of it.
 app.MapGet("/api/start", (StartHost host) => host.Start() is { } start ? Results.Json(start, StartHost.Json) : Results.NotFound());
 app.MapGet("/api/map.png", (StartHost host) => host.MapPng() is { } png ? Results.Bytes(png, "image/png") : Results.NotFound());
+
+// Begin: the playthrough of the player as it is created, and its first save. Not found before a home is found, and
+// a bad request while the creation costs more points than there are.
+app.MapPost("/api/begin", (StartHost host, PlaythroughStore store) =>
+{
+    try
+    {
+        return host.Begin(store) is { } begun ? Results.Json(begun, StartHost.Json) : Results.NotFound();
+    }
+    catch (InvalidOperationException e)
+    {
+        return Results.BadRequest(new { error = e.Message });
+    }
+});
 
 app.Run();
 

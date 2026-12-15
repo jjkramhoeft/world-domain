@@ -20,31 +20,47 @@ public readonly record struct RouteKey(TravelLink Kind, KingdomId FromKingdom, H
 }
 
 /// <summary>
-/// What the player knows (readme, "Playthrough"): identities of kingdoms, settlements, routes,
-/// factions, households and persons, each heard of or seen, with the hour it was learned. It only
-/// gains: what is seen stays seen. No rule says yet when the player learns something.
+/// A wonder by its kingdom: a wonder has no identity of its own, and a kingdom holds at most one.
+/// </summary>
+public readonly record struct WonderKey(KingdomId Kingdom)
+{
+    public override string ToString() => $"{Kingdom}/W";
+}
+
+/// <summary>
+/// What the player knows (readme, "Playthrough"): identities of kingdoms, hamlets, settlements,
+/// wonders, routes, factions, households and persons, each heard of or seen, with the hour it was
+/// learned. It only gains: what is seen stays seen. <see cref="Arrival"/> and
+/// <see cref="Playthrough.KnownAtStart"/> say when the player learns something.
 /// </summary>
 public sealed class Knowledge
 {
     private readonly Dictionary<KingdomId, Learned> _kingdoms = new();
+    private readonly Dictionary<HamletId, Learned> _hamlets = new();
     private readonly Dictionary<SettlementId, Learned> _settlements = new();
+    private readonly Dictionary<WonderKey, Learned> _wonders = new();
     private readonly Dictionary<RouteKey, Learned> _routes = new();
     private readonly Dictionary<FactionId, Learned> _factions = new();
     private readonly Dictionary<HouseholdId, Learned> _households = new();
     private readonly Dictionary<PersonId, Learned> _persons = new();
 
     public IReadOnlyDictionary<KingdomId, Learned> Kingdoms => _kingdoms;
+    public IReadOnlyDictionary<HamletId, Learned> Hamlets => _hamlets;
     public IReadOnlyDictionary<SettlementId, Learned> Settlements => _settlements;
+    public IReadOnlyDictionary<WonderKey, Learned> Wonders => _wonders;
     public IReadOnlyDictionary<RouteKey, Learned> Routes => _routes;
     public IReadOnlyDictionary<FactionId, Learned> Factions => _factions;
     public IReadOnlyDictionary<HouseholdId, Learned> Households => _households;
     public IReadOnlyDictionary<PersonId, Learned> Persons => _persons;
 
     /// <summary>How many things the player knows of.</summary>
-    public int Count => _kingdoms.Count + _settlements.Count + _routes.Count + _factions.Count + _households.Count + _persons.Count;
+    public int Count => _kingdoms.Count + _hamlets.Count + _settlements.Count + _wonders.Count + _routes.Count + _factions.Count
+        + _households.Count + _persons.Count;
 
     public void Learn(KingdomId id, Familiarity f, int hour) => Learn(_kingdoms, id, f, hour);
+    public void Learn(HamletId id, Familiarity f, int hour) => Learn(_hamlets, id, f, hour);
     public void Learn(SettlementId id, Familiarity f, int hour) => Learn(_settlements, id, f, hour);
+    public void Learn(WonderKey id, Familiarity f, int hour) => Learn(_wonders, id, f, hour);
     public void Learn(RouteKey id, Familiarity f, int hour) => Learn(_routes, id, f, hour);
     public void Learn(FactionId id, Familiarity f, int hour) => Learn(_factions, id, f, hour);
     public void Learn(HouseholdId id, Familiarity f, int hour) => Learn(_households, id, f, hour);

@@ -62,6 +62,20 @@
         "http"
       ],
       "port": 5289
+    },
+    {
+      "name": "play-demo",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "PlayDemo",
+        "-c",
+        "Release",
+        "--launch-profile",
+        "http"
+      ],
+      "port": 5290
     }
   ]
 }

@@ -85,6 +85,21 @@ public sealed class KnowledgeTests
         Assert.Equal(new Learned(Familiarity.Seen, 10), known.Kingdoms[kingdom]);
         Assert.Equal(1, known.Count);
     }
+
+    [Fact]
+    public void Knowledge_holds_hamlets_and_wonders_beside_the_rest()
+    {
+        var known = new Knowledge();
+        var (hamlet, wonder) = (new HamletId(7, -3), new WonderKey(new KingdomId(1, 2)));
+        known.Learn(hamlet, Familiarity.HeardOf, 2);
+        known.Learn(wonder, Familiarity.HeardOf, 2);
+        known.Learn(hamlet, Familiarity.Seen, 9);
+        Assert.Equal(new Learned(Familiarity.Seen, 9), known.Hamlets[hamlet]);
+        Assert.Equal(new Learned(Familiarity.HeardOf, 2), known.Wonders[wonder]);
+        // A wonder is known by its kingdom, and knowing it is not knowing the kingdom.
+        Assert.Empty(known.Kingdoms);
+        Assert.Equal(2, known.Count);
+    }
 }
 
 public sealed class ClockTests

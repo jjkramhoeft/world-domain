@@ -33,3 +33,125 @@ public static class Draws
     /// <summary>A new playthrough seed: drawn once, when the playthrough is made.</summary>
     public static uint NewPlaySeed() => BitConverter.ToUInt32(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));
 }
+
+/// <summary>
+/// The foundation a playthrough is played on, as a save names it: the seed text, the generator
+/// version, and the image style and the image background of its pictures. The Parameter Set is
+/// defined in code only and is not named.
+/// </summary>
+public sealed record FoundationRef(string Seed, int GeneratorVersion, ImageStyle ImageStyle, ImageBackground ImageBackground)
+{
+    public static FoundationRef Of(Foundation foundation) =>
+        new(foundation.Seed.Text, foundation.GeneratorVersion.Number, foundation.ImageStyle, foundation.ImageBackground);
+
+    /// <summary>
+    /// Whether a playthrough of this foundation can be played on another: not on a world of
+    /// another seed, and with a warning on a world of another generator version.
+    /// </summary>
+    public WorldFit FitOf(Foundation world) =>
+        model.Seed.FromText(Seed).Value != world.Seed.Value ? WorldFit.OtherWorld
+        : GeneratorVersion != world.GeneratorVersion.Number ? WorldFit.OtherVersion
+        : WorldFit.Same;
+}
+
+/// <summary>How the foundation of a playthrough fits a world.</summary>
+public enum WorldFit
+{
+    /// <summary>The world the playthrough was begun on.</summary>
+    Same,
+    /// <summary>The same seed, made by another version of the generator: it loads, with a warning.</summary>
+    OtherVersion,
+    /// <summary>A world of another seed: the playthrough does not load into it.</summary>
+    OtherWorld,
+}
+
+/// <summary>
+/// One game played on a foundation (readme, "Playthrough"): the player as it was created, and
+/// everything that has changed since the start of play. It is the state itself, and a save holds
+/// it as it is (docs/plans/first-play.md, "The playthrough and its save"). Only an action of
+/// <c>Play</c> changes it.
+/// </summary>
+public sealed class Playthrough
+{
+    public Playthrough(FoundationRef foundation, uint seed, Creation creation, Position position, Knowledge knowledge, int hour = 0, int actions = 0)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(hour);
+        ArgumentOutOfRangeException.ThrowIfNegative(actions);
+        (Foundation, Seed, Creation, Position, Knowledge, Hour, Actions) = (foundation, seed, creation, position, knowledge, hour, actions);
+    }
+
+    /// <summary>The foundation it is played on.</summary>
+    public FoundationRef Foundation { get; }
+
+    /// <summary>The playthrough seed: drawn once, when the playthrough is made.</summary>
+    public uint Seed { get; }
+
+    /// <summary>The player as it was created.</summary>
+    public Creation Creation { get; }
+
+    /// <summary>What the player knows of the world.</summary>
+    public Knowledge Knowledge { get; }
+
+    /// <summary>Where the player is.</summary>
+    public Position Position { get; internal set; }
+
+    /// <summary>The time of the playthrough: whole hours since the start of play.</summary>
+    public int Hour { get; internal set; }
+
+    /// <summary>How many actions the player has taken. A draw of play is a hash of the seed, this number and the number of the draw.</summary>
+    public int Actions { get; internal set; }
+
+    /// <summary>
+    /// The name of the playthrough, and of its save: the name the player goes by and the
+    /// playthrough seed, in small letters, digits and hyphens.
+    /// </summary>
+    public string Name
+    {
+        get
+        {
+            var words = new string([.. Creation.Name.ToLowerInvariant().Select(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' ? c : ' ')])
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return $"{(words.Length == 0 ? "player" : string.Join('-', words))}-{Seed:x8}";
+        }
+    }
+
+    /// <summary>
+    /// A new playthrough at the start of play: hour 0, no action taken, a seed of its own, and
+    /// the player at a settlement with what it knows there.
+    /// </summary>
+    public static Playthrough Begin(WorldGenerator.World world, Creation creation, Kingdom kingdom, Settlement settlement) =>
+        new(FoundationRef.Of(world.Foundation), Draws.NewPlaySeed(), creation, new Position(kingdom.Id, settlement.Hamlet),
+            KnownAtStart(world, kingdom, settlement, creation.Story));
+
+    /// <summary>
+    /// What the player knows at the start of play (docs/plans/first-play.md, "Knowledge and the
+    /// map"). The start is an arrival (<see cref="Arrival"/>): the player sees the hamlet, the
+    /// settlement and the kingdom it stands in, and hears of the hamlets around. Beside that it
+    /// has heard of the ruling faction, of the routes of the travel network from where it stands
+    /// with the settlements at their other ends, and of the settlements its story tells it the
+    /// place of. The kingdom at the other end of a route is taken to Settled, so what the player
+    /// knows does not depend on what the world held.
+    /// </summary>
+    public static Knowledge KnownAtStart(WorldGenerator.World world, Kingdom kingdom, Settlement settlement, Story story)
+    {
+        var known = new Knowledge();
+        Arrival.Teach(known, world, new Position(kingdom.Id, settlement.Hamlet), 0);
+        if (kingdom.Ruling is { } ruling) known.Learn(ruling.Id, Familiarity.HeardOf, 0);
+
+        void HearOf(SettlementId id)
+        {
+            known.Learn(id, Familiarity.HeardOf, 0);
+            known.Learn(id.Kingdom, Familiarity.HeardOf, 0);
+        }
+
+        foreach (var route in kingdom.Routes.Where(r => r.From == settlement.Hamlet || r.To == settlement.Hamlet))
+        {
+            known.Learn(RouteKey.Of(route), Familiarity.HeardOf, 0);
+            var (otherKingdom, otherHamlet) = route.From == settlement.Hamlet ? (route.ToKingdom, route.To) : (route.FromKingdom, route.From);
+            if (world.Advance(otherKingdom, KingdomStage.Settled).Settlements.FirstOrDefault(s => s.Hamlet == otherHamlet) is { } end) HearOf(end.Id);
+        }
+        foreach (var part in story.After)
+            if (part is { PlaceKnown: true, Settlement: { } place }) HearOf(place);
+        return known;
+    }
+}

@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play demo</title>
+<style>
+  :root {
+    --bg: #f4f2ec; --panel: #fbfaf6; --ink: #1f2328; --muted: #646b73; --line: #d9d5c9;
+    --accent: #2f6f4f; --accent-ink: #ffffff; --field: #ffffff; --warn: #9a3412;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --panel: #1c2026; --ink: #e6e3da; --muted: #9aa1a9; --line: #313741;
+      --accent: #6fbf94; --accent-ink: #10231a; --field: #12151a; --warn: #f0a070;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 20px; background: var(--panel);
+           border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  h1 { font-size: 17px; margin: 0; }
+  h2 { font-size: 20px; margin: 22px 0 2px; }
+  h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 6px; }
+  p { margin: 4px 0 8px; }
+  .note { color: var(--muted); font-size: 12.5px; }
+  .error { color: var(--warn); }
+  .clock { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; max-width: 1180px; margin: 0 auto; padding: 4px 20px 60px; }
+  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+  aside { align-self: start; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-top: 22px; }
+  aside h3:first-child { margin-top: 0; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 6px;
+           padding: 6px 12px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lead { font-size: 15.5px; max-width: 70ch; }
+  .lead p { margin: 2px 0; }
+  .walked { color: var(--muted); margin: 10px 0 0; }
+  .facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 5px 12px; max-width: 760px; margin: 0; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .chips span { display: inline-flex; align-items: center; white-space: nowrap; }
+  .lore { border-left: 3px solid var(--line); padding: 2px 12px; color: var(--muted); max-width: 70ch; }
+  .steps { display: grid; gap: 6px; max-width: 760px; padding: 0; margin: 0; list-style: none; }
+  .step { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 8px 12px; }
+  .step:hover:not(:disabled) { border-color: var(--accent); }
+  .step .way { color: var(--muted); font-size: 12.5px; }
+  .step .to { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+  .step .to small { color: var(--muted); }
+  .step .cost { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .step .cost b { font-size: 15px; }
+  .step .cost small { color: var(--muted); display: block; }
+  .tag { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 6px; white-space: nowrap; }
+  .tag.quiet { color: var(--muted); border-color: var(--line); }
+  table.saves { border-collapse: collapse; width: 100%; max-width: 860px; }
+  table.saves th, table.saves td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.saves th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  table.stats { border-collapse: collapse; width: 100%; }
+  table.stats td { padding: 1px 0; vertical-align: middle; }
+  table.stats td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .who { display: flex; gap: 10px; align-items: center; }
+  .who svg { width: 40px; height: 40px; flex: none; }
+  .who b { font-size: 16px; }
+  ul.plain { margin: 4px 0; padding-left: 18px; }
+  details summary { cursor: pointer; color: var(--muted); }
+  /* The map: tiles in the colors of the atlas, which do not follow the theme, so what is written on them has colors of its own. */
+  .mapbox { position: relative; height: 440px; max-width: 900px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px;
+            background: #e0d9c8; cursor: grab; touch-action: none; user-select: none; }
+  .mapbox.dragging { cursor: grabbing; }
+  .mapbox img.tile { position: absolute; left: 0; top: 0; width: 256px; height: 256px; max-width: none; pointer-events: none; }
+  .mapbox .over { position: absolute; inset: 0; pointer-events: none; color: #2a241c; }
+  .mapbox .over > * { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+  .mapbox .name { font-size: 12px; font-weight: 600; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; display: flex; align-items: center; transform: translate(-11px, -50%); }
+  .mapbox .name.heard { font-weight: 400; font-style: italic; }
+  .mapbox .name .i { margin-right: 3px; }
+  .mapbox .name .i svg { width: 20px; height: 20px; }
+  .mapbox .gives { display: flex; gap: 1px; transform: translate(-50%, 9px); opacity: .8; }
+  .mapbox .gives .i { margin: 0; }
+  .mapbox .gives .i svg { width: 20px; height: 20px; }
+  .mapbox .you { width: 16px; height: 16px; border-radius: 50%; background: #b3261e; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #2a241c; }
+  .mapbox .go { pointer-events: auto; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #fffdf7; color: #2a241c;
+                border: 1.5px solid #2a241c; cursor: pointer; }
+  .mapbox .go.road { border-color: #7a2e12; }
+  .mapbox .go:hover:not(:disabled) { background: #2a241c; color: #fffdf7; }
+  .mapbox .picked { width: 22px; height: 22px; border-radius: 50%; border: 2px dashed #2a241c; }
+  .mapbox .tools { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
+  .mapbox .tools button { width: 32px; height: 32px; padding: 0; font-size: 17px; line-height: 1; background: #fffdf7; color: #2a241c; border-color: #b9b1a0; }
+  .mapbox .scale { position: absolute; left: 8px; bottom: 8px; font-size: 11px; color: #2a241c; border: 1.5px solid #2a241c; border-top: 0; padding: 0 4px 1px;
+                   background: rgba(255, 253, 247, .7); text-align: center; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -2px; margin-right: 5px; }
+  .look { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 10px 14px; max-width: 900px; margin-top: 8px; }
+  .look h4 { margin: 0 0 2px; font-size: 14px; }
+  /* An icon beside the word it stands for: never smaller than 20 pixels, and in the color of the text. */
+  .i { display: inline-flex; vertical-align: middle; margin-right: 6px; flex: none; }
+  .i svg { width: 22px; height: 22px; }
+  h2 .i svg { width: 28px; height: 28px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Play demo</h1>
+  <span id="playthrough" class="note"></span>
+  <span id="clock" class="clock"></span>
+  <button id="toSaves" hidden>Saves</button>
+</header>
+<div class="layout">
+  <main id="main">
+    <div id="place" aria-live="polite"><p class="note">Loading…</p></div>
+    <section id="mapSection" hidden>
+      <h3>The map of what you know</h3>
+      <div class="mapbox" id="map">
+        <div id="tiles"></div>
+        <div class="over" id="over"></div>
+        <div class="tools">
+          <button id="zoomIn" title="Closer" aria-label="Closer">+</button>
+          <button id="zoomOut" title="Further away" aria-label="Further away">−</button>
+          <button id="toYou" title="Back to where you are" aria-label="Back to where you are">◎</button>
+        </div>
+        <div class="scale" id="scale"></div>
+      </div>
+      <p class="note legend"><span><i style="background:#566b58"></i>Seen</span><span><i style="background:#9ba38f"></i>Heard of</span><span><i style="background:#e0d9c8"></i>Not known</span><span><i style="background:#84a2ac"></i>Sea</span>
+        <span>Drag to move the map. Click a hamlet to look at what you know of it, or a number of hours to walk there.</span></p>
+      <div id="look" aria-live="polite"></div>
+    </section>
+    <div id="steps"></div>
+  </main>
+  <aside id="side" hidden></aside>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// An icon is shown beside the word it stands for, and says nothing by itself: it is hidden from a screen reader.
+const wrap = svg => svg ? `<span class="i" aria-hidden="true">${svg}</span>` : "";
+const glyph = (group, id) => wrap(icons.Glyphs[group]?.[id]);
+const icon = (list, id) => wrap(icons[list]?.[id]);
+const place = kind => kind === "capital" ? glyph("Kingdoms", "capital") : glyph("SettlementKinds", kind);
+const lower = s => String(s ?? "").toLowerCase();
+const hours = h => `${h} ${h === 1 ? "hour" : "hours"}`;
+const time = c => `Day ${c.Day}, ${String(c.HourOfDay).padStart(2, "0")}:00`;
+// The steps are listed clockwise from the north.
+const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+
+let icons, play = null, busy = false, message = null;
+
+async function api(method, url) {
+  const response = await fetch(url, { method });
+  if (response.status === 204 || response.status === 404) return null;
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(body?.error ?? `The server answered ${response.status}.`);
+  return body;
+}
+
+// ───────── The saves ─────────
+
+async function showSaves() {
+  play = null;
+  renderFrame();
+  const list = await api("GET", "/api/saves");
+  const rows = list.Saves.map(s => s.Error
+    ? `<tr><td>${esc(s.Name)}</td><td colspan="4" class="error">${esc(s.Error)}</td><td></td></tr>`
+    : `<tr><td><b>${esc(s.Player)}</b><br><span class="note">${esc(s.Name)}</span></td><td>${esc(s.Race)}</td><td>${time(s)}</td><td>${esc(s.Seed)}</td>
+        <td class="note">${new Date(s.Written).toLocaleString()}</td><td><button class="primary" data-load="${esc(s.Name)}">${s.Name === list.Loaded ? "Go on" : "Load"}</button></td></tr>`).join("");
+  $("steps").innerHTML = "";
+  $("place").innerHTML = `<h2>The playthroughs</h2>
+    ${message ? `<p class="error">${esc(message)}</p>` : ""}
+    ${list.Saves.length
+      ? `<table class="saves"><tr><th>Player</th><th>Race</th><th>Time</th><th>World</th><th>Saved</th><th></th></tr>${rows}</table>
+         <p class="note">The first load of a world takes some seconds: the kingdom of the player is made.</p>`
+      : `<p>There is no save yet. Create a player in the start demo and press Begin on its last page, then come back here.</p>`}
+    <p class="note">The saves are in ${esc(list.Folder)}.</p>`;
+  message = null;
+}
+
+async function load(name) {
+  await act(() => api("POST", "/api/load?name=" + encodeURIComponent(name)), "Making the world of this playthrough…");
+}
+
+// ───────── The game ─────────
+
+// One thing at a time: the buttons are off while the server works.
+async function act(what, waiting) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll("#place button, #steps button, #look button, #over button").forEach(b => b.disabled = true);
+  if (waiting) $("place").insertAdjacentHTML("afterbegin", `<p class="note">${esc(waiting)}</p>`);
+  try {
+    play = await what() ?? play;
+    message = null;
+  } catch (e) {
+    message = e.message;
+  }
+  busy = false;
+  if (play) render(); else showSaves();
+}
+
+function renderFrame() {
+  $("playthrough").textContent = play ? play.Player.Name : "";
+  $("clock").textContent = play ? time(play.Clock) : "";
+  $("toSaves").hidden = !play;
+  $("side").hidden = !play;
+  $("mapSection").hidden = !play;
+}
+
+function render() {
+  renderFrame();
+  const p = play.Place, s = p.Settlement, w = p.Wonder, t = play.Taken;
+  const title = s ? `${place(s.KindId)}${esc(s.Name)}` : `${icon("Biomes", p.Biome?.Id)}${esc(p.Biome?.Name ?? "Land")}`;
+  const list = (items, none) => items.length ? `<span class="chips">${items.join("")}</span>` : `<span class="note">${none}</span>`;
+  let html = `${play.World.Warning ? `<p class="error">${esc(play.World.Warning)}</p>` : ""}${message ? `<p class="error">${esc(message)}</p>` : ""}
+    <h2>${title}</h2>
+    ${t ? `<p class="walked">You walked ${hours(t.Hours)}${t.Road ? " by the road" : ""}: ${t.Km} km.</p>` : ""}
+    <div class="lead">${p.Text.map(line => `<p>${esc(line)}</p>`).join("")}</div>`;
+
+  if (w) html += `<h3>${glyph("Map", "wonder")}The wonder: ${esc(w.Name)} <span class="tag quiet">${esc(lower(w.Kind))}</span></h3>
+    <p style="max-width:70ch">${esc(w.Description)}</p><p class="lore">${esc(w.Lore)}</p>`;
+
+  if (s) html += `<h3>The settlement</h3><dl class="facts">
+      <dt>Kind</dt><dd>${place(s.KindId)}${esc(s.Kind)} of ${esc(p.Kingdom)}</dd>
+      <dt>Who lives here</dt><dd>${glyph("Persons", "person")}${s.Persons} persons in ${glyph("Persons", "household")}${s.Households} households</dd>
+      <dt>Races</dt><dd>${list(s.Races.map(r => `<span>${icon("Races", r.Id)}${esc(r.Name)} ${r.Persons}</span>`), "None.")}</dd>
+      <dt>Temples</dt><dd>${list(s.Temples.map(x => `<span>${esc(x.Name)} <span class="note">&nbsp;${esc(lower(x.Kind))}${x.HolyPlace ? ", a holy place" : ""}</span></span>`), "None.")}</dd>
+    </dl>`;
+
+  html += `<h3>The land</h3><dl class="facts">
+      <dt>Ground</dt><dd>${glyph("Elevations", p.Elevation?.Id)}${esc(p.Elevation?.Name ?? "")}${p.IsCoastal ? `, ${glyph("Map", "coast")}by the sea` : ""}</dd>
+      <dt>Biome</dt><dd>${icon("Biomes", p.Biome?.Id)}${esc(p.Biome?.Name ?? "")}<br><span class="note">${esc(p.Biome?.Description ?? "")}</span></dd>
+      <dt>${glyph("Map", "flora")}Flora</dt><dd>${esc(p.Flora.join(", ") || "None.")}</dd>
+      <dt>${glyph("Map", "fauna")}Fauna</dt><dd>${esc(p.Fauna.join(", ") || "None.")}</dd>
+      <dt>Resources</dt><dd>${list(p.Resources.map(r => `<span>${icon("Resources", r.Id)}${esc(r.Variant ?? r.Name)}</span>`), "None worth the name.")}</dd>
+    </dl>`;
+
+  $("place").innerHTML = html;
+  const steps = [...play.Steps].sort((a, b) => COMPASS.indexOf(a.Direction) - COMPASS.indexOf(b.Direction) || a.Hours - b.Hours);
+  $("steps").innerHTML = `<h3>Where you can go</h3>
+    ${steps.length ? `<ul class="steps">${steps.map(stepRow).join("")}</ul>` : `<p class="note">No land lies beside this place: you cannot walk on from here.</p>`}`;
+  renderSide();
+  arrive();
+}
+
+function stepRow(x) {
+  const to = x.Settlement
+    ? `${place(x.Settlement.KindId)}<b>${esc(x.Settlement.Name)}</b> <small>${esc(lower(x.Settlement.Kind))} in ${esc(lower(x.Biome?.Name))}</small>`
+    : `${icon("Biomes", x.Biome?.Id)}<span>${esc(x.Biome?.Name ?? "Land")}</span>`;
+  const words = `${hours(x.Hours)} ${x.Direction} to ${x.Settlement ? x.Settlement.Name : lower(x.Biome?.Name ?? "land")}`;
+  return `<li><button class="step" data-step="${x.I},${x.J}" aria-label="${esc(words)}">
+      <span class="way">${esc(x.Direction)}</span>
+      <span class="to">${to}
+        <small>${glyph("Elevations", x.Elevation?.Id)}${esc(lower(x.Elevation?.Name))}</small>
+        ${x.Wonder ? `<span class="tag">${esc(x.Wonder)}</span>` : ""}
+        ${x.Kingdom ? `<span class="tag quiet">into ${esc(x.Kingdom)}</span>` : ""}
+        ${x.Road ? `<span class="tag">road</span>` : ""}
+        ${x.Seen ? `<span class="tag quiet">seen on day ${x.SeenDay}</span>` : ""}</span>
+      <span class="cost"><b>${hours(x.Hours)}</b><small>${x.Km} km</small></span>
+    </button></li>`;
+}
+
+function renderSide() {
+  const q = play.Player, k = play.Known;
+  const known = (name, x) => x.Seen + x.HeardOf ? `<tr><td>${name}</td><td>${x.Seen} seen, ${x.HeardOf} heard of</td></tr>` : "";
+  $("side").innerHTML = `<h3>The player</h3>
+    <div class="who">${icons.Races[q.Race.Id] ?? ""}<div><b>${esc(q.Name)}</b><br>${esc(q.Race.Name)}, ${esc(lower(q.Sex))}, ${q.Age} <span class="note">(${esc(lower(q.Stage))})</span></div></div>
+    <p style="margin-top:8px">${q.Vocation ? `${glyph("Vocations", q.Vocation.Id)}${esc(q.Vocation.Name)}${q.Grade ? ` <span class="note">(${esc(lower(q.Grade))})</span>` : ""}` : "No vocation"}${
+      q.SecondVocation ? ` and ${glyph("Vocations", q.SecondVocation.Id)}${esc(lower(q.SecondVocation.Name))}` : ""}<br>${glyph("Persons", "wealth")}${esc(q.Wealth)}</p>
+    <h3>The clock</h3>
+    <p><b>${time(play.Clock)}</b><br><span class="note">${play.Clock.Hour} hours and ${play.Clock.Actions} ${play.Clock.Actions === 1 ? "action" : "actions"} since the start of play</span></p>
+    <h3>What you know</h3>
+    <table class="stats">${known("Kingdoms", k.Kingdoms)}${known("Hamlets", k.Hamlets)}${known("Settlements", k.Settlements)}${known("Wonders", k.Wonders)}${known("Routes", k.Routes)}${known("Factions", k.Factions)}${known("Persons", k.Persons)}</table>
+    <h3>${esc(q.Reason.Name)}</h3>
+    <p class="note">${esc(q.Reason.Text)}</p>
+    ${q.Knows.length ? `<ul class="plain">${q.Knows.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${q.After.length ? `<h3>What you are after</h3><ul class="plain">${q.After.map(a => `<li><b>${esc(a.Role)}.</b> ${esc(a.Known)}</li>`).join("")}</ul>` : ""}
+    <h3>Abilities</h3>
+    <table class="stats">${q.Abilities.map(a => `<tr><td>${icon("Abilities", a.Id)}${esc(a.Name)}</td><td>${a.Now}</td></tr>`).join("")}</table>
+    <h3>Skills</h3>
+    ${q.Skills.map(g => `<p><b>${esc(g.Name)}:</b> ${g.Skills.map(x => `${esc(lower(x.Name))} ${x.Rank}${x.Locked ? "*" : ""}`).join(", ")}</p>`).join("") || `<p class="note">None yet.</p>`}
+    ${q.Skills.some(g => g.Skills.some(x => x.Locked)) ? `<p class="note">* A locked skill: you can try it, and most cannot.</p>` : ""}
+    <details><summary>For the tester</summary><p class="note">The playthrough ${esc(play.Name)} on the world ${esc(play.World.Seed)}. The server holds ${play.Held} kingdoms, and this view took ${play.Seconds} s to make. Of the tiles of the map it has drawn ${play.Map.Drawn} and answered ${play.Map.Kept} from those it kept.</p></details>`;
+}
+
+// ───────── The map ─────────
+
+// What the page holds of the map: the zoom level, the point of the world in its middle, the tiles it shows, what is
+// written on them and the hamlet that was looked at.
+const map = { z: 3, cx: 0, cy: 0, tiles: new Map(), known: null, version: null, name: null, picked: null };
+const scaleOf = () => play.Map.MetresPerPixel[map.z];
+
+// After a load or a step: the map goes back to the player, and what is written on it is asked for again.
+async function arrive() {
+  if (map.name !== play.Name) { map.tiles.forEach(img => img.remove()); map.tiles.clear(); map.z = 3; map.known = null; }
+  [map.name, map.cx, map.cy, map.picked] = [play.Name, play.Map.X, play.Map.Y, null];
+  $("look").innerHTML = "";
+  drawMap();
+  if (map.version !== play.Map.Version || !map.known) {
+    map.version = play.Map.Version;
+    map.known = await api("GET", "/api/known").catch(() => null);
+    drawMap();
+  }
+}
+
+function drawMap() {
+  if (!play) return;
+  const box = $("map"), W = box.clientWidth, H = box.clientHeight, m = scaleOf(), T = play.Map.TileSize;
+  if (!W) return;
+  const left = map.cx - W / 2 * m, top = map.cy - H / 2 * m;
+  const px = x => (x - left) / m, py = y => (y - top) / m;
+  const inView = (x, y, room = 40) => px(x) > -room && px(x) < W + room && py(y) > -room && py(y) < H + room;
+
+  // The tiles in view. A tile keeps its picture until the new one has come, so a step does not make the map blink.
+  const wanted = new Set();
+  for (let ty = Math.floor(top / (T * m)); ty <= Math.floor((top + H * m) / (T * m)); ty++)
+    for (let tx = Math.floor(left / (T * m)); tx <= Math.floor((left + W * m) / (T * m)); tx++) {
+      const key = `${map.z}/${tx}/${ty}`;
+      wanted.add(key);
+      let img = map.tiles.get(key);
+      if (!img) {
+        img = new Image();
+        img.className = "tile"; img.alt = ""; img.draggable = false;
+        $("tiles").append(img);
+        map.tiles.set(key, img);
+      }
+      const src = `/api/tiles/${play.Name}/${play.Map.Version}/${key}.png`;
+      if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; }
+      // Whole pixels by left and top: a tile that is moved by a transform is not snapped to the pixels of the screen, and a seam shows.
+      img.style.left = `${Math.round(tx * T - left / m)}px`;
+      img.style.top = `${Math.round(ty * T - top / m)}px`;
+    }
+  for (const [key, img] of map.tiles) if (!wanted.has(key)) { img.remove(); map.tiles.delete(key); }
+
+  // What is written on the tiles, the most important first: a name is left out where it would stand on one before it.
+  const at = (x, y) => `left:${px(x).toFixed(1)}px;top:${py(y).toFixed(1)}px`;
+  const taken = [];
+  const fits = (x, y, text) => {
+    const r = { l: px(x) - 12, t: py(y) - 10, r: px(x) + 16 + text.length * 6.6, b: py(y) + 10 };
+    if (taken.some(o => r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t)) return false;
+    taken.push(r);
+    return true;
+  };
+  let html = "";
+  const k = map.known;
+  if (k) {
+    if (map.z >= 3)
+      html += k.Hamlets.filter(h => inView(h.X, h.Y)).map(h => `<div class="gives" style="${at(h.X, h.Y)}">${h.Resources.map(r => icon("Resources", r)).join("")}</div>`).join("");
+    const mostRank = [1, 2, 3, 3, 3][map.z];
+    for (const s of [...k.Settlements].sort((a, b) => a.Rank - b.Rank || b.Seen - a.Seen))
+      if (s.Rank <= mostRank && inView(s.X, s.Y) && fits(s.X, s.Y, s.Name))
+        html += `<div class="name ${s.Seen ? "" : "heard"}" style="${at(s.X, s.Y)}">${place(s.KindId)}${esc(s.Name)}</div>`;
+    if (map.z >= 1)
+      for (const w of k.Wonders)
+        if (inView(w.X, w.Y) && fits(w.X, w.Y, w.Name))
+          html += `<div class="name ${w.Seen ? "" : "heard"}" style="${at(w.X, w.Y)}">${glyph("Map", "wonder")}${esc(w.Name)}</div>`;
+  }
+  if (map.picked && inView(map.picked.X, map.picked.Y)) html += `<div class="picked" style="${at(map.picked.X, map.picked.Y)}"></div>`;
+  // The steps on offer, each by its hours: a click walks there. From far away the hours would stand on each other.
+  if (map.z >= 1)
+    html += play.Steps.filter(x => inView(x.X, x.Y, 0)).map(x => `<button class="go ${x.Road ? "road" : ""}" data-step="${x.I},${x.J}" style="${at(x.X, x.Y)};transform:translate(-50%, ${x.Settlement ? "-150%" : "-50%"})"
+      title="Walk ${hours(x.Hours)} ${esc(x.Direction)}${x.Settlement ? " to " + esc(x.Settlement.Name) : ""}" aria-label="Walk ${hours(x.Hours)} ${esc(x.Direction)}${x.Settlement ? " to " + esc(x.Settlement.Name) : ""}">${x.Hours} h</button>`).join("");
+  html += `<div class="you" style="${at(play.Map.X, play.Map.Y)}" title="You are here"></div>`;
+  $("over").innerHTML = html;
+
+  // The scale: a round number of km near 100 pixels.
+  const km = [1, 2, 5, 10, 20, 50, 100].reduce((best, c) => Math.abs(c * 1000 / m - 100) < Math.abs(best * 1000 / m - 100) ? c : best);
+  $("scale").style.width = `${km * 1000 / m}px`;
+  $("scale").textContent = `${km} km`;
+  $("zoomIn").disabled = map.z >= play.Map.MetresPerPixel.length - 1;
+  $("zoomOut").disabled = map.z <= 0;
+}
+
+function zoom(by) {
+  const z = Math.max(0, Math.min(play.Map.MetresPerPixel.length - 1, map.z + by));
+  if (z === map.z) return;
+  map.z = z;
+  drawMap();
+}
+
+// A look at a point of the map: what the player knows of the hamlet there.
+async function look(x, y) {
+  const seen = await api("GET", `/api/look?x=${x}&y=${y}`).catch(() => null);
+  if (!seen) return;
+  map.picked = seen.X === undefined ? null : { X: seen.X, Y: seen.Y };
+  let html;
+  if (seen.Known === "sea") html = `<p class="note">The sea.</p>`;
+  else if (seen.Known === "nothing") html = `<p class="note">You know nothing of this land.</p>`;
+  else {
+    const h = seen.Heard, p = seen.Place, s = h.Settlement;
+    html = `<h4>${s ? `${place(s.KindId)}${esc(s.Name)}` : `${icon("Biomes", h.Biome?.Id)}${esc(h.Biome?.Name ?? "Land")}`}</h4>
+      <p class="note">${seen.Here ? "You are here." : seen.Known === "seen" ? `You were here, first on day ${seen.Day}.` : `You have heard of it, on day ${seen.Day}, and have not been there.`}</p>
+      ${p ? p.Text.map(line => `<p>${esc(line)}</p>`).join("")
+          : `<p>${icon("Biomes", h.Biome?.Id)}${esc(h.Biome?.Name ?? "Land")}, ${glyph("Elevations", h.Elevation?.Id)}${esc(lower(h.Elevation?.Name))}, in ${esc(h.Kingdom)}.${
+              s ? ` ${esc(s.Name)} stands there, a ${esc(lower(s.Kind))}.` : ""}${h.Wonder ? ` A wonder is there: ${esc(h.Wonder)}.` : ""}</p>`}
+      ${p?.Wonder ? `<p class="lore">${esc(p.Wonder.Lore)}</p>` : ""}
+      ${p ? `<p><span class="chips">${p.Resources.map(r => `<span>${icon("Resources", r.Id)}${esc(r.Variant ?? r.Name)}</span>`).join("") || `<span class="note">No resources worth the name.</span>`}</span></p>` : ""}
+      ${seen.Step ? `<button class="primary" data-step="${seen.I},${seen.J}">Walk there: ${hours(seen.Step.Hours)}${seen.Step.Road ? " by the road" : ""}, ${seen.Step.Km} km</button>`
+                  : seen.Here ? "" : `<p class="note">It is not beside the place you are at: you walk there step by step.</p>`}`;
+  }
+  $("look").innerHTML = `<div class="look">${html}</div>`;
+  drawMap();
+}
+
+// Dragging moves the map, and a click that did not drag looks at the hamlet under it.
+(function () {
+  const box = $("map");
+  let from = null;
+  box.addEventListener("pointerdown", e => {
+    if (e.target.closest("button") || !play) return;
+    from = { x: e.clientX, y: e.clientY, cx: map.cx, cy: map.cy, moved: false };
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener("pointermove", e => {
+    if (!from) return;
+    const [dx, dy] = [e.clientX - from.x, e.clientY - from.y];
+    if (!from.moved && Math.hypot(dx, dy) < 5) return;
+    from.moved = true;
+    box.classList.add("dragging");
+    [map.cx, map.cy] = [from.cx - dx * scaleOf(), from.cy - dy * scaleOf()];
+    drawMap();
+  });
+  const done = e => {
+    if (!from) return;
+    const was = from;
+    from = null;
+    box.classList.remove("dragging");
+    if (was.moved || e.type !== "pointerup") return;
+    const r = box.getBoundingClientRect(), m = scaleOf();
+    look(map.cx + (e.clientX - r.left - r.width / 2) * m, map.cy + (e.clientY - r.top - r.height / 2) * m);
+  };
+  box.addEventListener("pointerup", done);
+  box.addEventListener("pointercancel", done);
+  box.addEventListener("dblclick", e => { if (!e.target.closest("button")) zoom(1); });
+  $("zoomIn").addEventListener("click", () => zoom(1));
+  $("zoomOut").addEventListener("click", () => zoom(-1));
+  $("toYou").addEventListener("click", () => { [map.cx, map.cy] = [play.Map.X, play.Map.Y]; drawMap(); });
+  addEventListener("resize", drawMap);
+})();
+
+// ───────── The events ─────────
+
+$("main").addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (!t || busy) return;
+  if (t.dataset.load) return load(t.dataset.load);
+  if (t.dataset.step) {
+    const [i, j] = t.dataset.step.split(",");
+    return act(() => api("POST", `/api/step?i=${i}&j=${j}`));
+  }
+});
+$("toSaves").addEventListener("click", () => { if (!busy) showSaves(); });
+
+(async function start() {
+  try {
+    icons = await api("GET", "/api/icons");
+    play = await api("GET", "/api/play");
+    if (play) render(); else await showSaves();
+  } catch (e) {
+    $("place").innerHTML = `<p class="error">${esc(e.message)}</p>`;
+  }
+})();
+</script>
+</body>
+</html>

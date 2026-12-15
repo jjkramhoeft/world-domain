@@ -56,7 +56,11 @@ person, and a name of its own for a [wonder](#wonder).
 Nothing of phase 2 is in the domain model. The start demo is a first prototype of it: the creation of the player and
 the start of play (see [The start demo](#the-start-demo)). The first types of play are in the project `Play`: the
 player, the check of a skill, what the player knows, and the seed and the clock of a playthrough (see
-[Playthrough](#playthrough)). Nothing is played yet: a first cut of travel and of saving was built and withdrawn.
+[Playthrough](#playthrough)). A playthrough is made and saved: "Begin" in the start demo writes its first save. The
+play demo loads it and plays the loop of a place: the player arrives, looks, and walks on by a step to a neighbouring
+hamlet (see [The play demo](#the-play-demo)). A first cut of travel and of saving was built and withdrawn, and
+[docs/plans/first-play.md](docs/plans/first-play.md) plans the first parts of play: its first five steps of eight are
+built. Not built: the persons of a place and the pictures, and talk.
 
 ## Projects
 
@@ -67,10 +71,11 @@ player, the check of a skill, what the player knows, and the seed and the clock 
 | `Icons` | `Icons` | An SVG icon for every race, biome, resource, ability and facet, one file per value, and the glyphs the demos show beside their words: `IconSet` gives the icon of a value and a glyph of a group |
 | `MapDemo` | `MapDemo` | The map demo: a web map viewer on top of the generator, and a page that shows the icons |
 | `StartDemo` | `StartDemo` | A prototype of the creation of the player and of the start of play, on top of the generator. See [docs/plans/player-start.md](docs/plans/player-start.md) |
-| `Play` | `Play` | The types of a playthrough, apart from the domain model: the player as it was created, the check of a skill, what the player knows, the clock and the draws. It reads the generator and writes nothing of the model |
+| `PlayDemo` | `PlayDemo` | The game as a web app: it loads a playthrough the start demo began, shows the place the player is at and takes its steps. See [docs/plans/first-play.md](docs/plans/first-play.md) |
+| `Play` | `Play` | The types of a playthrough, apart from the domain model: the player as it was created, the check of a skill, what the player knows, the clock and the draws, the playthrough itself with the store of its saves, the step between hamlets and the place. It reads the generator and writes nothing of the model |
 | `Portraits` | `Portraits` | The pictures of a person, made on a ComfyUI machine: the text of a picture from the looks of the person, the list of workflows, and a command that makes the portrait and a full-body picture. Also the picture of the coat of arms of a kingdom |
 | `WorldGenerator.Tests` | `WorldGenerator.Tests` | Tests of the generator and of the icon set |
-| `Play.Tests` | `Play.Tests` | Tests of the check, the knowledge and the clock |
+| `Play.Tests` | `Play.Tests` | Tests of the check, the knowledge, the clock, the playthrough with its save, the step, the arrival and the place |
 
 ## Concepts
 
@@ -161,7 +166,8 @@ All data of a world belongs to one of three classes, each named by where it come
   truth and is never regenerated or evicted.
 * **Played data** comes from play: what the player does, and what changes in the world as time passes. Where the
   player is, what it owns, a death, a move, a price, the progress of a quest. It belongs to a playthrough, it is
-  stored as the source of truth, and it cannot be recomputed. Nothing of it exists yet: it comes with phase 2.
+  stored as the source of truth, and it cannot be recomputed. The first of it is the playthrough as it stands at the
+  start of play, with its save (see [Playthrough](#playthrough)). The rest comes with phase 2.
 
 Derived data describes the world at the start of play, and it never changes.
 Played data is laid over it: it points at derived data by identity and says what is different now.
@@ -188,11 +194,35 @@ The start of play is the moment the derived data describes: the age of a person 
   settlement.
 * **Check**: an attempt at something with a [skill](#skill-and-skill-group), by the player or by a person: the ability of the skill
   plus twice the rank, plus two dice of six less 7, against a **difficulty**. A locked skill that is not held fails.
-* **Knowledge**: what the player knows of the world: a set of identities of kingdoms, settlements, routes, factions,
-  households and persons, each **heard of** or **seen**, with the hour it was learned. It only gains.
+* **Knowledge**: what the player knows of the world: a set of identities of kingdoms, hamlets, settlements, wonders,
+  routes, factions, households and persons, each **heard of** or **seen**, with the hour it was learned. It only
+  gains. A wonder has no identity of its own and is known by its kingdom, which holds at most one.
+* **Arrival**: what the player learns on arriving at a hamlet. It sees the hamlet, its kingdom, and its settlement and
+  its wonder where it has them. It hears of every neighbouring hamlet of land, with its kingdom, its settlement and
+  its wonder. The persons of a settlement are not learned on arrival.
+* **Save**: the playthrough as one JSON file in the folder `playthroughs/`, named by the name the player goes by and
+  the playthrough seed. The state is the truth of a save: the file holds the playthrough as it is, and a load reads it
+  back. A value of the reference data is written by its id, and an entity by its identity. A save names its foundation
+  by the seed text, the generator version, the image style and the image background, and a playthrough is not played
+  on a world of another seed.
+* **Action**: one thing the player does that changes the playthrough. The playthrough counts its actions.
+* **Step**: the move of the player from the hamlet it is at to a neighbouring hamlet of land, and the first action.
+  It costs whole hours: the km between the sites of the two hamlets, times the factor of the ground (1, 1.15, 1.8 and
+  4, from flat land to mountains) and the road cost of the biome of the hamlet entered, over a pace of 4 km an hour,
+  and half of it where a road of the travel network runs between the two. A step asks no check and always arrives.
+  An ocean hamlet is no step. A step into another kingdom peoples that kingdom.
+* **Place**: a hamlet as the player meets it: the land (its kingdom, its county and the hamlet), the settlement that
+  stands on it, the wonder where the hamlet holds it, and the persons of the settlement. It is derived data read for
+  a position, and a playthrough holds nothing of it. Its text is built from the data: a sentence for the land, one
+  for the settlement or for its absence, and one for the wonder.
 
-The code is the project `Play`. How the player travels, what makes it learn something, what moves the clock and how a
-playthrough is saved are not decided.
+A playthrough begins at hour 0 with the player at a settlement, and the start is an arrival there. Beside what an
+arrival teaches, the player has heard of the ruling faction, of the routes of the travel network from where it stands
+with the settlements at their other ends, and of the settlements its story tells it the place of.
+
+The code is the project `Play`, and the play demo plays it and draws the map of what the player knows. Only a step
+moves the clock, and a step ends in an arrival. The persons of a place with their pictures, and talk, are planned in
+[docs/plans/first-play.md](docs/plans/first-play.md) and not built.
 
 #### Randomness
 
@@ -782,15 +812,48 @@ Then open http://localhost:5289. It is a prototype of the creation of the player
 3. **The sheet**: the abilities, the facets and the convictions a child of that household would have, a vocation and
    a second vocation, the skills they and the race give, each to adjust, and the wealth.
 4. **The start**: where the player stands, what it knows, what it is after and where it can go, with a map. A switch
-   shows the secret: the home that was found, its score and the next best.
+   shows the secret: the home that was found, its score and the next best. **Begin** makes the playthrough of the
+   player and writes its first save, to `playthroughs/` or the folder `PLAYTHROUGHS_FOLDER` names. Git ignores the
+   folder. Begin with the same player a second time writes the same save again.
 
 The page shows the icons of the set beside the words they stand for: the races, the abilities, the facets, the biomes,
 and the glyphs of the vocations, the convictions, the looks, the household roles, the settlement kinds and the faction
 types.
 
-The player and what the playthrough adds to the world are types of `Play`. Nothing of it is played data of the
-domain yet. The player is kept in memory only: a restart of the app starts over. The browser keeps the world and what
+The player and what the playthrough adds to the world are types of `Play`. Until Begin is pressed the player is kept
+in memory only: a restart of the app starts over. The play demo loads the save. The browser keeps the world and what
 is unlocked, and the portrait of the player is stored with the pictures.
+
+### The play demo
+
+```powershell
+dotnet run --project PlayDemo -c Release
+```
+
+Then open http://localhost:5290. It is the game of [docs/plans/first-play.md](docs/plans/first-play.md) as far as it
+is built: the loop of a place.
+
+* **The playthroughs**: the saves of the folder `playthroughs/`, the one written last first. A save is begun in the
+  start demo. Loading one makes its world, which takes some seconds the first time.
+* **The place**: where the player is, in words, with the settlement (its kind, its persons and households, its races
+  and its temples), the wonder (what one sees and what people tell) and the land (the ground, the biome, the flora,
+  the fauna and the resources).
+* **The map of what you know**: the land in the colors of the atlas, under a veil. A hamlet the player has seen is in
+  the color of its biome, one it has only heard of is washed out, and land it knows nothing of shows as a shape:
+  the sea, the coast and the land, and nothing else. On known land the map has the rivers, the lakes, the roads, the
+  border of a kingdom, the names of the settlements and the wonders, and from close by the three resources a hamlet
+  the player has seen holds most of. The player is a red dot, and every step on offer stands at its hamlet as its
+  hours: a click walks there. The map moves by dragging and has five zoom levels, from 640 to 40 m a pixel. A click
+  on a hamlet says what the player knows of it: the place where it has been there, what it heard where it has not.
+* **Where you can go**: a step to every neighbouring hamlet of land, clockwise from the north, with what the player
+  has heard of it (its settlement or its biome, its ground, a wonder, another kingdom), whether a road leads there,
+  the km and the hours. A click takes the step: the clock moves, the player arrives, and the save is written.
+* **The player**: who it is, the day and the hour, how much it knows, its reason and what it is after, its abilities
+  and its skills.
+
+The rules are those of `Play`: the demo holds one world and one playthrough and shows them. A restart loses nothing.
+Past 400 kingdoms it evicts down to the 250 that were read last. Looking at the map makes no kingdom: land the player
+knows nothing of is drawn from the cells alone.
 
 ### The portraits
 

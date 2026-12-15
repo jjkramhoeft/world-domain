@@ -162,6 +162,8 @@ const stored = key => { try { return JSON.parse(localStorage.getItem("startDemo.
 const store = (key, value) => { try { localStorage.setItem("startDemo." + key, JSON.stringify(value)); } catch { } };
 
 let ref, view, sheet, start, find;
+// The answer of Begin for the start that is shown: the playthrough and the file of its save.
+let begun = null;
 let step = UNLOCK, showSecret = false, poll = null;
 let unlocked, showHidden = stored("showHidden") === true;
 let choices = { Accessories: [], NameRoll: 0 };
@@ -200,6 +202,7 @@ async function go(to) {
   if (step === START) {
     start = await api("GET", "/api/start");
     if (start) start.loaded = Date.now();   // the map of this start, not one the browser kept
+    begun = null;
   }
   render();
 }
@@ -571,8 +574,18 @@ function renderStart() {
       <h3>The score</h3><p>${score(x.Score)}</p>
       <p class="note">Next best: ${x.Next ? `${esc(x.Next.Household)}, in ${esc(x.Next.Place)}. ${score(x.Next.Score)}` : "none"}</p>
       <h3>The search</h3><p class="note">${x.Planned} kingdoms looked at in ${x.Seconds} s. Searched, nearest first: ${x.Searched.map(esc).join(", ")}.</p></div>`;
-  html += `<div class="actions"><button data-step-to="${WHO}">Start over with other choices</button></div>`;
+  html += `<h3>Begin</h3>
+    <p class="note" style="max-width:760px">Begin makes the playthrough of this player and writes its first save: who you are, day 1 at hour 0, where you stand and what you know there. The game itself is not built yet.</p>
+    ${begun ? `<p id="begun">${begun.error ? esc(begun.error) : `${begun.New ? "Saved" : "Saved again"} as <b>${esc(begun.Name)}</b>: day ${begun.Day}, hour ${begun.Hour}, ${begun.Known} things known.<br><span class="note">${esc(begun.File)}</span>`}</p>` : ""}
+    <div class="actions"><button data-begin>Begin</button> <button data-step-to="${WHO}">Start over with other choices</button></div>`;
   $("main").innerHTML = html;
+}
+
+// Begin: the server makes the playthrough and writes its save, and says where.
+async function begin() {
+  const response = await fetch("/api/begin", { method: "POST" });
+  begun = response.ok ? await response.json() : { error: (await response.json().catch(() => null))?.error ?? "The playthrough could not be begun." };
+  render();
 }
 
 // The glyph of a place: that of the capital, or that of the kind of its settlement.
@@ -608,6 +621,7 @@ $("main").addEventListener("click", e => {
   }
   if ("roll" in t.dataset) return choose({ GivenName: null, NameRoll: (choices.NameRoll ?? 0) + 1 });
   if ("find" in t.dataset) { find = null; return startFind(); }
+  if ("begin" in t.dataset) return begin();
   if (t.dataset.stepTo) return go(+t.dataset.stepTo);
   if (t.dataset.buy) {
     sheetInput.Bought[t.dataset.buy] = Math.max(0, (sheetInput.Bought[t.dataset.buy] ?? 0) + +t.dataset.by);
