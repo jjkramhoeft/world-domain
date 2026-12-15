@@ -66,6 +66,44 @@
   .who b { font-size: 16px; }
   ul.plain { margin: 4px 0; padding-left: 18px; }
   details summary { cursor: pointer; color: var(--muted); }
+  /* The pictures: a stored one is shown at once, and a new one is made only when its button is pressed. */
+  .scene { max-width: 760px; margin: 10px 0 4px; }
+  .scene img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+  .scene .tools2 { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
+  .frame { width: 168px; height: 168px; flex: none; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: hidden;
+           display: grid; place-items: center; text-align: center; padding: 10px; color: var(--muted); font-size: 12.5px; }
+  .frame:has(img) { padding: 0; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  aside .frame { width: 100%; height: auto; aspect-ratio: 1; margin: 8px 0; }
+  /* Who is here: everybody of the settlement, to search and to filter. */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; max-width: 760px; }
+  .filters input, .filters select { background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; min-width: 0; }
+  .filters input { flex: 1 1 180px; }
+  .filters select { flex: 1 1 150px; max-width: 240px; }
+  .people { display: grid; gap: 4px; max-width: 760px; padding: 0; margin: 0; list-style: none; }
+  .person { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 5px 10px; }
+  .person:hover:not(:disabled) { border-color: var(--accent); }
+  .person[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .person .who2 { display: flex; align-items: center; min-width: 0; }
+  .person small { color: var(--muted); }
+  .person .work { display: flex; align-items: center; color: var(--muted); font-size: 12.5px; min-width: 0; }
+  .card2 { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+           padding: 12px 14px; max-width: 760px; margin: 0 0 10px; }
+  .card2 .body { flex: 1 1 320px; min-width: 0; }
+  .card2 h4 { margin: 0 0 2px; font-size: 16px; display: flex; align-items: center; }
+  .card2 .kin { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .card2 .kin button { padding: 2px 8px; font-size: 12.5px; }
+  /* The talk: the topics to ask about, and what was said, the newest last. */
+  .talk { flex: 1 1 100%; border-top: 1px solid var(--line); padding-top: 10px; }
+  .talk .topics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .talk .said { max-width: 64ch; }
+  .talk .said p { margin: 2px 0; }
+  .talk .said .q { color: var(--muted); margin-top: 8px; }
+  .talk .said .q:first-child { margin-top: 0; }
+  .talk .said .none { font-style: italic; color: var(--muted); }
+  .talk .said details { margin: 0 0 4px; font-size: 12.5px; color: var(--muted); }
+  .talk .said details p { margin: 1px 0 1px 14px; }
+  .talk label { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
   /* The map: tiles in the colors of the atlas, which do not follow the theme, so what is written on them has colors of its own. */
   .mapbox { position: relative; height: 440px; max-width: 900px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px;
             background: #e0d9c8; cursor: grab; touch-action: none; user-select: none; }
@@ -111,6 +149,7 @@
 <div class="layout">
   <main id="main">
     <div id="place" aria-live="polite"><p class="note">Loading…</p></div>
+    <section id="people" hidden></section>
     <section id="mapSection" hidden>
       <h3>The map of what you know</h3>
       <div class="mapbox" id="map">
@@ -167,6 +206,7 @@ async function showSaves() {
     : `<tr><td><b>${esc(s.Player)}</b><br><span class="note">${esc(s.Name)}</span></td><td>${esc(s.Race)}</td><td>${time(s)}</td><td>${esc(s.Seed)}</td>
         <td class="note">${new Date(s.Written).toLocaleString()}</td><td><button class="primary" data-load="${esc(s.Name)}">${s.Name === list.Loaded ? "Go on" : "Load"}</button></td></tr>`).join("");
   $("steps").innerHTML = "";
+  $("people").hidden = true;
   $("place").innerHTML = `<h2>The playthroughs</h2>
     ${message ? `<p class="error">${esc(message)}</p>` : ""}
     ${list.Saves.length
@@ -187,7 +227,7 @@ async function load(name) {
 async function act(what, waiting) {
   if (busy) return;
   busy = true;
-  document.querySelectorAll("#place button, #steps button, #look button, #over button").forEach(b => b.disabled = true);
+  document.querySelectorAll("#place button, #people button, #steps button, #look button, #over button").forEach(b => b.disabled = true);
   if (waiting) $("place").insertAdjacentHTML("afterbegin", `<p class="note">${esc(waiting)}</p>`);
   try {
     play = await what() ?? play;
@@ -215,7 +255,8 @@ function render() {
   let html = `${play.World.Warning ? `<p class="error">${esc(play.World.Warning)}</p>` : ""}${message ? `<p class="error">${esc(message)}</p>` : ""}
     <h2>${title}</h2>
     ${t ? `<p class="walked">You walked ${hours(t.Hours)}${t.Road ? " by the road" : ""}: ${t.Km} km.</p>` : ""}
-    <div class="lead">${p.Text.map(line => `<p>${esc(line)}</p>`).join("")}</div>`;
+    <div class="lead">${p.Text.map(line => `<p>${esc(line)}</p>`).join("")}</div>
+    <div class="scene" id="scene"></div>`;
 
   if (w) html += `<h3>${glyph("Map", "wonder")}The wonder: ${esc(w.Name)} <span class="tag quiet">${esc(lower(w.Kind))}</span></h3>
     <p style="max-width:70ch">${esc(w.Description)}</p><p class="lore">${esc(w.Lore)}</p>`;
@@ -241,6 +282,9 @@ function render() {
     ${steps.length ? `<ul class="steps">${steps.map(stepRow).join("")}</ul>` : `<p class="note">No land lies beside this place: you cannot walk on from here.</p>`}`;
   renderSide();
   arrive();
+  showScene();
+  showPeople();
+  showFace();
 }
 
 function stepRow(x) {
@@ -264,6 +308,7 @@ function renderSide() {
   const q = play.Player, k = play.Known;
   const known = (name, x) => x.Seen + x.HeardOf ? `<tr><td>${name}</td><td>${x.Seen} seen, ${x.HeardOf} heard of</td></tr>` : "";
   $("side").innerHTML = `<h3>The player</h3>
+    <div id="face"></div>
     <div class="who">${icons.Races[q.Race.Id] ?? ""}<div><b>${esc(q.Name)}</b><br>${esc(q.Race.Name)}, ${esc(lower(q.Sex))}, ${q.Age} <span class="note">(${esc(lower(q.Stage))})</span></div></div>
     <p style="margin-top:8px">${q.Vocation ? `${glyph("Vocations", q.Vocation.Id)}${esc(q.Vocation.Name)}${q.Grade ? ` <span class="note">(${esc(lower(q.Grade))})</span>` : ""}` : "No vocation"}${
       q.SecondVocation ? ` and ${glyph("Vocations", q.SecondVocation.Id)}${esc(lower(q.SecondVocation.Name))}` : ""}<br>${glyph("Persons", "wealth")}${esc(q.Wealth)}</p>
@@ -281,6 +326,229 @@ function renderSide() {
     ${q.Skills.map(g => `<p><b>${esc(g.Name)}:</b> ${g.Skills.map(x => `${esc(lower(x.Name))} ${x.Rank}${x.Locked ? "*" : ""}`).join(", ")}</p>`).join("") || `<p class="note">None yet.</p>`}
     ${q.Skills.some(g => g.Skills.some(x => x.Locked)) ? `<p class="note">* A locked skill: you can try it, and most cannot.</p>` : ""}
     <details><summary>For the tester</summary><p class="note">The playthrough ${esc(play.Name)} on the world ${esc(play.World.Seed)}. The server holds ${play.Held} kingdoms, and this view took ${play.Seconds} s to make. Of the tiles of the map it has drawn ${play.Map.Drawn} and answered ${play.Map.Kept} from those it kept.</p></details>`;
+}
+
+// ───────── The pictures ─────────
+
+// A picture of the server: the stored one, none, or why it cannot be made.
+async function picture(url) {
+  const response = await fetch(url);
+  if (response.status === 200) return { url: URL.createObjectURL(await response.blob()) };
+  if (response.status === 204 || response.status === 404) return { none: true };
+  return { error: (await response.json().catch(() => null))?.error ?? "The picture could not be made." };
+}
+
+// What the page holds of the pictures: that of the place the player is at, and that of the player.
+const pics = { scene: null, sceneOf: null, face: null, faceOf: null, making: new Set() };
+const sceneKey = () => `${play.Name}/${play.Map.X},${play.Map.Y}`;
+
+async function showScene(how) {
+  const key = sceneKey();
+  if (how || pics.sceneOf !== key) {
+    if (how) { pics.making.add("scene"); drawScene(); }
+    else [pics.scene, pics.sceneOf] = [null, key];
+    const got = await picture("/api/place/picture" + (how ? `?${how}=true` : ""));
+    pics.making.delete("scene");
+    if (key !== sceneKey()) return;
+    pics.scene = got.error && pics.scene?.url ? { ...pics.scene, error: got.error } : got;
+  }
+  drawScene();
+}
+
+function drawScene() {
+  const box = $("scene"), x = pics.scene, making = pics.making.has("scene");
+  if (!box || !x) return;
+  box.innerHTML = `${x.url ? `<img src="${x.url}" alt="A picture of this place">` : ""}
+    <div class="tools2">${making ? `<span class="note">The picture is being made: this takes some seconds.</span>`
+      : `<button data-scene="${x.url ? "again" : "make"}">${x.url ? "Another picture" : "Make a picture of this place"}</button>`}
+      ${x.error ? `<span class="error">${esc(x.error)}</span>` : ""}</div>`;
+}
+
+async function showFace(make) {
+  if (make || pics.faceOf !== play.Name) {
+    if (make) { pics.making.add("face"); drawFace(); }
+    else [pics.face, pics.faceOf] = [null, play.Name];
+    const name = play.Name;
+    // Another roll is another picture of the same looks: the browser keeps which one was made last.
+    const key = "playDemo.roll." + name;
+    const roll = +(localStorage.getItem(key) ?? 0) + (make === "another" ? 1 : 0);
+    const got = await picture("/api/player/portrait" + (make ? `?make=true&roll=${roll}` : ""));
+    pics.making.delete("face");
+    if (name !== play?.Name) return;
+    if (make && got.url) localStorage.setItem(key, roll);
+    pics.face = got.error && pics.face?.url ? { ...pics.face, error: got.error } : got;
+  }
+  drawFace();
+}
+
+function drawFace() {
+  const box = $("face"), x = pics.face, making = pics.making.has("face");
+  if (!box || !x) return;
+  box.innerHTML = `${x.url ? `<div class="frame"><img src="${x.url}" alt="Your portrait"></div>` : ""}
+    <p>${making ? `<span class="note">Your portrait is being made: this takes some seconds.</span>`
+      : `<button data-face="${x.url ? "another" : "make"}">${x.url ? "Another portrait" : "Make your portrait"}</button>`}
+      ${x.error ? `<br><span class="error">${esc(x.error)}</span>` : ""}</p>`;
+}
+
+// ───────── Who is here ─────────
+
+// Everybody of the settlement, as the server lists them: those the player has met first, then those who meet the
+// public. The page searches and filters the list, and shows the person that was opened last.
+const people = { of: null, list: null, text: "", home: "", work: "", all: false, open: null, face: null, noVoice: null };
+// For the tester: the answers as the facts of the rule, without the text model. The browser keeps the choice.
+let plainLines = localStorage.getItem("playDemo.plain") === "true";
+const FIRST_SHOWN = 30;
+
+async function showPeople() {
+  const key = sceneKey();
+  if (people.of !== key) {
+    Object.assign(people, { of: key, list: null, text: "", home: "", work: "", all: false, open: null, face: null });
+    $("people").hidden = true;
+    if (play.Place.Settlement) people.list = await api("GET", "/api/persons").catch(() => null);
+    if (key !== sceneKey()) return;
+  }
+  drawPeople();
+}
+
+function drawPeople() {
+  const box = $("people"), l = people.list;
+  box.hidden = !l;
+  if (!l) return;
+  const works = [...new Map(l.Persons.filter(p => p.Vocation).map(p => [p.Vocation, p.VocationName])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  const homes = [...l.Households].sort((a, b) => a.Surname.localeCompare(b.Surname) || a.Slot - b.Slot);
+  box.innerHTML = `<h3>${glyph("Persons", "person")}Who is here</h3>
+    <div id="person" aria-live="polite"></div>
+    <div class="filters">
+      <input type="search" id="whoText" placeholder="Search a name" aria-label="Search a name" value="${esc(people.text)}">
+      <select id="whoHome" aria-label="Household"><option value="">Every household (${homes.length})</option>${homes.map(h =>
+        `<option value="${h.Slot}" ${String(h.Slot) === people.home ? "selected" : ""}>${esc(h.Surname)}, ${esc(lower(h.Wealth))} (${h.Size})</option>`).join("")}</select>
+      <select id="whoWork" aria-label="Vocation"><option value="">Every vocation</option>${works.map(([id, name]) =>
+        `<option value="${id}" ${id === people.work ? "selected" : ""}>${esc(name)}</option>`).join("")}</select>
+    </div>
+    <div id="peopleList"></div>`;
+  drawPeopleList();
+  drawPerson();
+}
+
+function drawPeopleList() {
+  const l = people.list, text = people.text.trim().toLowerCase();
+  const found = l.Persons.filter(p => (!text || p.Name.toLowerCase().includes(text)) && (!people.home || String(p.Household) === people.home) && (!people.work || p.Vocation === people.work));
+  const shown = people.all ? found : found.slice(0, FIRST_SHOWN);
+  const home = slot => l.Households.find(h => h.Slot === slot);
+  $("peopleList").innerHTML = `<p class="note">${found.length === l.Persons.length ? `${found.length} persons live here.` : `${found.length} of ${l.Persons.length} persons.`}
+      Those you have met stand first, then those whose work is to meet people.</p>
+    <ul class="people">${shown.map(p => `<li><button class="person" data-meet="${p.Household},${p.Slot}" aria-pressed="${people.open?.Person.Household === p.Household && people.open?.Person.Slot === p.Slot}">
+        <span class="who2">${icon("Races", p.Race)}<span><b>${esc(p.Name)}</b> <small>${p.Age}</small></span></span>
+        <span class="work">${p.Vocation ? `${glyph("Vocations", p.Vocation)}${esc(p.VocationName)}` : esc(lower(p.RoleName))}</span>
+        <span>${p.Met ? `<span class="tag">met</span>` : p.Heard ? `<span class="tag quiet">heard of</span>` : ""}</span>
+      </button></li>`).join("")}</ul>
+    ${found.length > shown.length ? `<p><button data-all>Show all ${found.length}</button></p>` : ""}
+    ${found.length ? "" : `<p class="note">Nobody here answers to that.</p>`}`;
+}
+
+// The player meets a person: it opens it in the list. The first time it is an action, and the person is known from then on.
+async function meet(household, slot) {
+  let met;
+  try {
+    met = await api("POST", `/api/meet?household=${household}&slot=${slot}`);
+  } catch (e) {
+    $("person").innerHTML = `<p class="error">${esc(e.message)}</p>`;
+    return;
+  }
+  if (!met) return;
+  [people.open, people.face, people.noVoice] = [met, null, null];
+  [play.Known, play.Clock] = [met.Known, met.Clock];
+  const row = people.list.Persons.find(p => p.Household === household && p.Slot === slot);
+  if (row) row.Met = true;
+  renderFrame();
+  renderSide();
+  drawFace();
+  drawPeopleList();
+  drawPerson();
+  $("person").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  showPortrait();
+}
+
+async function showPortrait(how) {
+  const open = people.open;
+  if (!open) return;
+  if (how) { pics.making.add("person"); drawPerson(); }
+  const got = await picture(`/api/person/portrait?household=${open.Person.Household}&slot=${open.Person.Slot}` + (how ? `&${how}=true` : ""));
+  pics.making.delete("person");
+  if (people.open !== open) return;
+  people.face = got.error && people.face?.url ? { ...people.face, error: got.error } : got;
+  drawPerson();
+}
+
+function drawPerson() {
+  const box = $("person"), m = people.open;
+  if (!box) return;
+  if (!m) { box.innerHTML = ""; return; }
+  const q = m.Person, h = m.Home, f = people.face, making = pics.making.has("person");
+  const looks = [q.Skin && `${lower(q.Skin)} skin`, q.Eyes && `${lower(q.Eyes)} eyes`, q.Hair && `${lower(q.Hair)} hair`, q.Hairstyle && lower(q.Hairstyle)].filter(Boolean).join(", ");
+  box.innerHTML = `<div class="card2">
+    <div><div class="frame">${f?.url ? `<img src="${f.url}" alt="The portrait of ${esc(q.Name)}">` : making ? "The portrait is being made: this takes some seconds." : "No portrait yet."}</div>
+      <p style="margin-top:6px">${making ? "" : `<button data-portrait="${f?.url ? "again" : "make"}">${f?.url ? "Another portrait" : "Make the portrait"}</button>`}
+        ${f?.error ? `<br><span class="error">${esc(f.error)}</span>` : ""}</p></div>
+    <div class="body">
+      <h4>${icon("Races", q.Race.Id)}${esc(q.Name)}</h4>
+      <p>${esc(q.Race.Name)}, ${esc(lower(q.Sex))}, ${q.Age} <span class="note">(${esc(lower(q.Stage))})</span>${q.HeightCm ? `, ${q.HeightCm} cm and ${q.WeightKg} kg` : ""}<br>
+        ${q.Vocation ? `${glyph("Vocations", q.Vocation.Id)}${esc(q.Vocation.Name)}${q.Grade ? ` <span class="note">(${esc(lower(q.Grade))})</span>` : ""}` : "No vocation"}</p>
+      ${q.Vocation ? `<p class="note">${esc(q.Vocation.Description)}</p>` : ""}
+      <p>${looks ? esc(looks[0].toUpperCase() + looks.slice(1)) + "." : ""} ${q.Outfit ? esc(q.Outfit) : ""}${q.Accessories.length ? ` ${esc(q.Accessories.join(", "))}.` : ""}</p>
+      <p>${glyph("HouseholdRoles", q.Role.Id)}${esc(q.Role.Name)} of the household ${esc(h.Surname)}: ${glyph("Persons", "wealth")}${esc(lower(h.Wealth.Name))}. <span class="note">${esc(h.Wealth.Description)}</span></p>
+      <div class="kin">${h.Members.filter(x => x.Slot !== q.Slot).map(x =>
+        `<button data-meet="${q.Household},${x.Slot}" title="${esc(x.RoleName)}${x.VocationName ? ", " + esc(lower(x.VocationName)) : ""}">${esc(x.Name)} <small>${x.Age}</small>${x.Met ? ` <span class="tag">met</span>` : ""}</button>`).join("")}</div>
+      <p class="note" style="margin-top:8px">${m.First ? "You have met now." : `You met on day ${m.MetDay}.`}</p>
+    </div>
+    <div class="talk">
+      <h3 style="margin-top:0">Ask ${esc(q.Name.split(" ")[0])}</h3>
+      <div class="topics">${m.Topics.map(t => `<button data-ask="${t.Id}" title="${esc(t.Name)}">${esc(t.Question)}</button>`).join("")}</div>
+      <label title="For the tester: the facts of the rule as they are, without the text model"><input type="checkbox" id="plain" ${plainLines ? "checked" : ""}> Plain lines: the facts as the rule gives them</label>
+      ${people.noVoice ? `<p class="note">The answer is in plain lines: ${esc(people.noVoice)}</p>` : ""}
+      <div class="said" id="said">${m.Said.map(x => saidRow(x, q)).join("") || `<p class="note">Nothing has been said yet. A talk costs no time.</p>`}</div>
+    </div></div>`;
+}
+
+// One answer of a talk: the question as the player asked it, and what the person told, as plain lines.
+function saidRow(x, q) {
+  const name = esc(q.Name.split(" ")[0]);
+  // Where the text model worded the answer, the facts it was given are under it: they are what the player has learned.
+  const facts = x.Facts ? `<details><summary>The facts</summary>${x.Facts.map(line => `<p>${esc(line)}</p>`).join("")}</details>` : "";
+  const answer = x.Result === "Told" ? x.Lines.map(line => `<p>${esc(line)}</p>`).join("") + facts
+    : `<p class="none">${x.Result === "Unknown" ? `${name} knows nothing of that.` : `${name} has no more to tell of that.`}</p>`;
+  return `<p class="q">Day ${x.Day}. You ask: ${esc(x.Question)}</p>${answer}`;
+}
+
+// The player asks the person that is open about a topic. What it tells is learned: the map and the list follow.
+async function ask(topic) {
+  const open = people.open;
+  if (!open) return;
+  let told;
+  try {
+    told = await api("POST", `/api/ask?household=${open.Person.Household}&slot=${open.Person.Slot}&topic=${encodeURIComponent(topic)}${plainLines ? "&plain=true" : ""}`);
+  } catch (e) {
+    $("said").insertAdjacentHTML("beforeend", `<p class="error">${esc(e.message)}</p>`);
+    return;
+  }
+  if (!told || people.open !== open) return;
+  open.Said.push(told.Said);
+  people.noVoice = told.NoVoice;
+  [play.Known, play.Clock, play.Map.Version] = [told.Known, told.Clock, told.Version];
+  renderFrame();
+  renderSide();
+  drawFace();
+  drawPerson();
+  $("said").lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  if (!told.Acted) return;
+  // Somebody the person told of is heard of in the list, and what it told of the land is on the map.
+  const list = await api("GET", "/api/persons").catch(() => null);
+  if (list && people.open === open) { people.list = list; drawPeopleList(); }
+  if (map.version !== play.Map.Version) {
+    map.version = play.Map.Version;
+    map.known = await api("GET", "/api/known").catch(() => map.known);
+    drawMap();
+  }
 }
 
 // ───────── The map ─────────
@@ -448,8 +716,32 @@ $("main").addEventListener("click", e => {
     const [i, j] = t.dataset.step.split(",");
     return act(() => api("POST", `/api/step?i=${i}&j=${j}`));
   }
+  if (t.dataset.scene) return showScene(t.dataset.scene);
+  if (t.dataset.portrait) return showPortrait(t.dataset.portrait);
+  if (t.dataset.meet) return meet(...t.dataset.meet.split(",").map(Number));
+  if (t.dataset.ask) return ask(t.dataset.ask);
+  if ("all" in t.dataset) { people.all = true; return drawPeopleList(); }
 });
 $("toSaves").addEventListener("click", () => { if (!busy) showSaves(); });
+// The portrait of the player is in the part beside the place.
+$("side").addEventListener("click", e => {
+  const t = e.target.closest("button[data-face]");
+  if (t) showFace(t.dataset.face);
+});
+$("people").addEventListener("change", e => {
+  if (e.target.id !== "plain") return;
+  plainLines = e.target.checked;
+  localStorage.setItem("playDemo.plain", plainLines);
+});
+// The search and the two filters of the persons: only the list is drawn again, so the cursor stays where it is.
+$("people").addEventListener("input", e => {
+  if (e.target.id === "whoText") people.text = e.target.value;
+  else if (e.target.id === "whoHome") people.home = e.target.value;
+  else if (e.target.id === "whoWork") people.work = e.target.value;
+  else return;
+  people.all = false;
+  drawPeopleList();
+});
 
 (async function start() {
   try {

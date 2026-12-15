@@ -38,6 +38,8 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
     private const uint SitterSeedPurpose = 0x7b03;
     // The coat of arms of a kingdom.
     private const uint CoatSeedPurpose = 0x7b04;
+    // The picture of a place: a hamlet.
+    private const uint PlaceSeedPurpose = 0x7b05;
 
     private static readonly TimeSpan Wait = TimeSpan.FromMinutes(10);
 
@@ -173,6 +175,41 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
         }
     }
 
+    /// <summary>The file the picture of a place is kept in, whether it is there or not.</summary>
+    public string PlaceFileOf(string worldSeed, HamletId hamlet) =>
+        Path.Combine(Folder, Seed.FromText(worldSeed).Text, $"H{hamlet.Coord.I}_{hamlet.Coord.J}-place.png");
+
+    /// <summary>The seed the picture of a place is made with: it follows from the world and the hamlet.</summary>
+    public static uint PlaceSeedOf(string worldSeed, HamletId hamlet) =>
+        Hashing.Hash4(Seed.FromText(worldSeed).Value, PlaceSeedPurpose, hamlet.Coord.I, hamlet.Coord.J);
+
+    /// <summary>
+    /// The picture of a place: the stored one, or a new one from ComfyUI, made from the text alone
+    /// as a wide picture. It is kept by the world and the hamlet, so every playthrough of a
+    /// world shares it.
+    /// </summary>
+    /// <param name="label">What the place is, for the text file.</param>
+    /// <param name="prompt">The text of the picture: <see cref="PlacePrompt"/>.</param>
+    /// <param name="again">Make the picture even when it is stored.</param>
+    /// <param name="make">False to get the stored picture only: null when there is none of this place.</param>
+    /// <exception cref="PictureUnavailableException">ComfyUI is not there or cannot run the workflow.</exception>
+    public async Task<StoredPicture?> PlaceAsync(Foundation foundation, HamletId hamlet, string label, string prompt,
+        bool again = false, bool make = true, CancellationToken stop = default)
+    {
+        var workflow = ImageWorkflow.All.First(w => !w.NeedsPortrait && w.AspectRatio is not null);
+        var worldSeed = foundation.Seed.Text;
+        await one.WaitAsync(stop);
+        try
+        {
+            return await StoreAsync(foundation, PlaceFileOf(worldSeed, hamlet), label, prompt, PlaceSeedOf(worldSeed, hamlet), workflow, again, null, make, stop,
+                ImageWorkflow.Wide);
+        }
+        finally
+        {
+            one.Release();
+        }
+    }
+
     private async Task<StoredPicture> OneAsync(Foundation foundation, Person person, PictureKind kind, ImageWorkflow workflow,
         uint? pictureSeed, bool again, StoredPicture? portrait, CancellationToken stop)
     {
@@ -183,14 +220,15 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
     }
 
     /// <summary>The picture in a file: the stored one while it is what it would be made from now, a new one otherwise. Null when it would be made and <paramref name="make"/> is false.</summary>
+    /// <param name="aspectRatio">The shape of the picture, where it is not that of the workflow. The text file names it.</param>
     private async Task<StoredPicture?> StoreAsync(Foundation foundation, string file, string label, string prompt, uint seed, ImageWorkflow workflow,
-        bool again, StoredPicture? portrait, bool make, CancellationToken stop)
+        bool again, StoredPicture? portrait, bool make, CancellationToken stop, string? aspectRatio = null)
     {
         var worldSeed = foundation.Seed.Text;
         var textFile = Path.ChangeExtension(file, ".txt");
         // The text file says what the picture was made from: the picture is reused while that is what it would be made from now.
         // A full-body picture names the portrait it was made from by a fingerprint of its file, so a new portrait makes it old.
-        var made = $"{label}\nworkflow {workflow.Id}, picture seed {seed}";
+        var made = $"{label}\nworkflow {workflow.Id}, picture seed {seed}{(aspectRatio is null ? "" : $", {aspectRatio}")}";
         var text = portrait is null ? $"{made}\n\n{prompt}\n" : $"{made}, portrait {await FingerprintAsync(portrait.File, stop)}\n\n{prompt}\n";
         var stored = File.Exists(file) && File.Exists(textFile) ? await File.ReadAllTextAsync(textFile, stop) : null;
 
@@ -219,7 +257,7 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
         var name = Path.GetFileNameWithoutExtension(file);
         var uploaded = portrait is null ? null
             : await Comfy.UploadAsync(await File.ReadAllBytesAsync(portrait.File, stop), $"world-domain-{Seed.FromText(worldSeed).Text}-{Path.GetFileName(portrait.File)}", stop);
-        var picture = await Comfy.MakeAsync(workflow.Fill(prompt, seed, $"world-domain/{name}", uploaded), Wait, stop);
+        var picture = await Comfy.MakeAsync(workflow.Fill(prompt, seed, $"world-domain/{name}", uploaded, aspectRatio), Wait, stop);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         await File.WriteAllBytesAsync(file, picture, stop);
         await File.WriteAllTextAsync(textFile, text, stop);

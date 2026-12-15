@@ -88,11 +88,11 @@ app.MapGet("/api/map.png", (StartHost host) => host.MapPng() is { } png ? Result
 
 // Begin: the playthrough of the player as it is created, and its first save. Not found before a home is found, and
 // a bad request while the creation costs more points than there are.
-app.MapPost("/api/begin", (StartHost host, PlaythroughStore store) =>
+app.MapPost("/api/begin", (StartHost host, PlaythroughStore store, PictureStore pictures) =>
 {
     try
     {
-        return host.Begin(store) is { } begun ? Results.Json(begun, StartHost.Json) : Results.NotFound();
+        return host.Begin(store, pictures) is { } begun ? Results.Json(begun, StartHost.Json) : Results.NotFound();
     }
     catch (InvalidOperationException e)
     {

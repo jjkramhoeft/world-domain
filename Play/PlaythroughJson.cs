@@ -26,7 +26,11 @@ public static class PlaythroughJson
         List<Entry<KingdomId>>? Kingdoms, List<Entry<HamletId>>? Hamlets, List<Entry<SettlementId>>? Settlements, List<Entry<WonderKey>>? Wonders,
         List<Entry<RouteKey>>? Routes, List<Entry<FactionId>>? Factions, List<Entry<HouseholdId>>? Households, List<Entry<PersonId>>? Persons);
 
-    private sealed record Save(int Format, FoundationRef Foundation, uint Seed, int Actions, int Hour, Position Position, Creation Creation, Known Knowledge);
+    private sealed record Remembered(PersonId Person, int First, int Last, HamletId Where, Dictionary<string, int>? Told);
+
+    // The memories are not in a save from before they were kept: such a save loads without them.
+    private sealed record Save(int Format, FoundationRef Foundation, uint Seed, int Actions, int Hour, Position Position, Creation Creation, Known Knowledge,
+        List<Remembered>? Memories = null);
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -57,7 +61,28 @@ public static class PlaythroughJson
         return JsonSerializer.Serialize(new Save(Format, playthrough.Foundation, playthrough.Seed, playthrough.Actions, playthrough.Hour,
             playthrough.Position, playthrough.Creation,
             new Known(Entries(k.Kingdoms), Entries(k.Hamlets), Entries(k.Settlements), Entries(k.Wonders), Entries(k.Routes), Entries(k.Factions),
-                Entries(k.Households), Entries(k.Persons))), Options);
+                Entries(k.Households), Entries(k.Persons)),
+            [.. playthrough.Memories.All.Select(m => new Remembered(m.Key, m.Value.First, m.Value.Last, m.Value.Where, new(m.Value.Told)))]), Options);
+    }
+
+    private static readonly JsonSerializerOptions LineOptions = new(Options) { WriteIndented = false };
+
+    /// <summary>The lines of one answer as one line of text: the file of the lines holds one answer a line.</summary>
+    public static string Write(Said said) => JsonSerializer.Serialize(said, LineOptions);
+
+    /// <summary>The lines of one answer from a line of the file of the lines.</summary>
+    /// <exception cref="SaveException">The line is no answer.</exception>
+    public static Said ReadSaid(string line)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<Said>(line, LineOptions) is { Topic: not null, Lines: not null } said ? said
+                : throw new SaveException("A line of the talks cannot be read: a part of it is missing.");
+        }
+        catch (Exception e) when (e is JsonException or FormatException or InvalidOperationException or ArgumentException)
+        {
+            throw new SaveException("A line of the talks cannot be read: " + e.Message, e);
+        }
     }
 
     /// <summary>The creation of a player as text: two creations are the same where their texts are.</summary>
@@ -95,9 +120,11 @@ public static class PlaythroughJson
         foreach (var e in save.Knowledge.Factions ?? []) knowledge.Learn(e.Id, e.As, e.Hour);
         foreach (var e in save.Knowledge.Households ?? []) knowledge.Learn(e.Id, e.As, e.Hour);
         foreach (var e in save.Knowledge.Persons ?? []) knowledge.Learn(e.Id, e.As, e.Hour);
+        var memories = new Memories();
+        foreach (var m in save.Memories ?? []) memories.Put(m.Person, new Memory(m.First, m.Last, m.Where, m.Told));
         try
         {
-            return new Playthrough(save.Foundation, save.Seed, save.Creation, save.Position, knowledge, save.Hour, save.Actions);
+            return new Playthrough(save.Foundation, save.Seed, save.Creation, save.Position, knowledge, save.Hour, save.Actions, memories);
         }
         catch (ArgumentOutOfRangeException e)
         {

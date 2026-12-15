@@ -8,6 +8,7 @@
   <Project Path="PlayDemo/PlayDemo.csproj" />
   <Project Path="Portraits/Portraits.csproj" />
   <Project Path="StartDemo/StartDemo.csproj" />
+  <Project Path="Voices/Voices.csproj" />
   <Project Path="WorldGenerator.Tests/WorldGenerator.Tests.csproj" />
   <Project Path="WorldGenerator/WorldGenerator.csproj" />
 </Solution>

@@ -153,6 +153,94 @@ public class PortraitTests(SettledWorld settled)
     }
 
     [Fact]
+    public void OnlyAWorkflowThatNamesTheShapeOfItsPicturesMakesAWideOne()
+    {
+        var wide = ImageWorkflow.ForPortrait;
+        Assert.NotNull(wide.AspectRatio);
+        var filled = wide.Fill("text", 7, "name", aspectRatio: ImageWorkflow.Wide);
+        Assert.Equal(ImageWorkflow.Wide, filled[wide.AspectRatio!.Node]!["inputs"]![wide.AspectRatio.Input]!.GetValue<string>());
+        // A picture that names no shape keeps the one of the export.
+        Assert.Equal(wide.Load()[wide.AspectRatio.Node]!["inputs"]![wide.AspectRatio.Input]!.GetValue<string>(),
+            wide.Fill("text", 7, "name")[wide.AspectRatio.Node]!["inputs"]![wide.AspectRatio.Input]!.GetValue<string>());
+        Assert.Null(ImageWorkflow.ForFullBody.AspectRatio);
+        Assert.Throws<ArgumentException>(() => ImageWorkflow.ForFullBody.Fill("text", 7, "name", "portrait.png", ImageWorkflow.Wide));
+    }
+
+    [Fact]
+    public void ThePictureOfAPlaceHoldsItsLandItsSettlementAndItsWonder()
+    {
+        var kingdom = settled.World.Advance(new KingdomId(0, 0), KingdomStage.Housed);
+        County CountyOf(Hamlet hamlet) => kingdom.Counties.First(c => c.Id == hamlet.County);
+        foreach (var settlement in kingdom.Settlements)
+        {
+            var hamlet = kingdom.Hamlets.First(h => h.Id == settlement.Hamlet);
+            var households = kingdom.Households.Count(h => h.Settlement == settlement.Id);
+            var prompt = PlacePrompt.Place(hamlet, CountyOf(hamlet), settlement, households, null, Foundation);
+
+            Assert.StartsWith(Foundation.ImageStyle.Prompt, prompt);
+            Assert.Contains(PlacePrompt.Frame, prompt);
+            Assert.Contains(hamlet.Biome!.Description, prompt);
+            Assert.Contains(CountyOf(hamlet).Elevation!.Description, prompt);
+            Assert.Contains(settlement.Kind.Description, prompt);
+            Assert.Contains($"of about {households} houses", prompt);
+            Assert.Contains($"the home of the {settlement.Races.MaxBy(r => r.Persons)!.Race.Name}", prompt);
+            Assert.Contains(settlement.Capital ? "the capital of a kingdom" : $"a {settlement.Kind.Name.ToLowerInvariant()}", prompt);
+            Assert.EndsWith(PlacePrompt.Close, prompt);
+            // A place has no background of a portrait, and its name is in no picture: the image model would write it.
+            Assert.DoesNotContain(Foundation.ImageBackground.Prompt, prompt);
+            Assert.DoesNotContain(settlement.Name, prompt);
+            Assert.DoesNotContain(PlacePrompt.Empty, prompt);
+            foreach (var flora in hamlet.Flora.Where(f => !f.Sea)) Assert.Contains(flora.Name.ToLowerInvariant(), prompt);
+        }
+
+        // Where nobody lives the picture says so, and by the sea it says that.
+        var empty = kingdom.Hamlets.First(h => !h.IsOcean && kingdom.Settlements.All(s => s.Hamlet != h.Id));
+        Assert.Contains(PlacePrompt.Empty, PlacePrompt.Place(empty, CountyOf(empty), null, null, null, Foundation));
+        if (kingdom.Hamlets.FirstOrDefault(h => !h.IsOcean && h.IsCoastal) is { } coastal)
+            Assert.Contains("The sea is in sight", PlacePrompt.Place(coastal, CountyOf(coastal), null, null, null, Foundation));
+        Assert.DoesNotContain("The sea is in sight", PlacePrompt.Place(kingdom.Hamlets.First(h => !h.IsOcean && !h.IsCoastal), CountyOf(empty), null, null, null, Foundation));
+
+        // A wonder is in the picture by what one sees of it, word for word.
+        var wonder = new Wonder { Type = WonderType.All[0], Hamlet = empty.Id, County = empty.County, Spot = empty.Site };
+        Assert.Contains(WonderType.All[0].Description, PlacePrompt.Place(empty, CountyOf(empty), null, null, wonder, Foundation));
+
+        // Another style gives another picture of the same place.
+        var other = ImageStyle.All.First(s => s != Foundation.ImageStyle);
+        Assert.StartsWith(other.Prompt, PlacePrompt.Place(empty, CountyOf(empty), null, null, null, other));
+    }
+
+    [Fact]
+    public async Task ThePictureOfAPlaceIsKeptByItsWorldAndItsHamletAndNamesItsShape()
+    {
+        // No ComfyUI answers at the address, so the store fails exactly where it would make a picture.
+        var folder = Path.Combine(Path.GetTempPath(), $"world-domain-store-{Guid.NewGuid():N}");
+        var store = new PictureStore(new ComfyClient("http://127.0.0.1:9"), folder);
+        var (hamlet, seed) = (new HamletId(11, -3), Foundation.Seed.Text);
+        try
+        {
+            var file = store.PlaceFileOf(seed, hamlet);
+            Assert.Equal(Path.Combine(folder, seed, "H11_-3-place.png"), file);
+            Assert.NotEqual(PictureStore.PlaceSeedOf(seed, hamlet), PictureStore.PlaceSeedOf(seed, new HamletId(-3, 11)));
+
+            // Nothing is stored: asked for the stored one there is none, and to make one ComfyUI is asked.
+            Assert.Null(await store.PlaceAsync(Foundation, hamlet, "a place", "the text", make: false));
+            await Assert.ThrowsAsync<PictureUnavailableException>(() => store.PlaceAsync(Foundation, hamlet, "a place", "the text"));
+
+            // A stored picture of this text, this seed and this shape is the picture of the place: one of another text is not.
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllBytes(file, [1]);
+            File.WriteAllText(Path.ChangeExtension(file, ".txt"),
+                $"a place\nworkflow {ImageWorkflow.ForPortrait.Id}, picture seed {PictureStore.PlaceSeedOf(seed, hamlet)}, {ImageWorkflow.Wide}\n\nthe text\n");
+            Assert.False((await store.PlaceAsync(Foundation, hamlet, "a place", "the text", make: false))!.Made);
+            Assert.Null(await store.PlaceAsync(Foundation, hamlet, "a place", "another text", make: false));
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
+
+    [Fact]
     public async Task AFullBodyPictureIsOldOnceItsPortraitIsNew()
     {
         // No ComfyUI answers at the address, so the store fails exactly where it would make a picture.

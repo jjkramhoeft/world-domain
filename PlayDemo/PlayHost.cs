@@ -3,6 +3,7 @@ using System.Text.Json;
 using Icons;
 using model;
 using Play;
+using Portraits;
 using WorldGenerator;
 
 namespace PlayDemo;
@@ -26,6 +27,13 @@ public sealed class PlayHost(PlaythroughStore store)
     };
 
     private readonly object _gate = new();
+
+    /// <summary>
+    /// A view as it is now, written out. Every view is frozen before the host lets go of the
+    /// world: a list that is only read when the answer is written would read the world and the
+    /// playthrough after that, beside whatever the next request does to them.
+    /// </summary>
+    private static object Frozen(object view) => JsonSerializer.SerializeToElement(view, Json);
     private World? _world;
     private PlayMap? _map;
     private Playthrough? _playthrough;
@@ -71,14 +79,14 @@ public sealed class PlayHost(PlaythroughStore store)
                 _ => throw new SaveException($"The save is of the world '{foundation.Seed}', which could not be made."),
             };
             _playthrough = playthrough;
-            return ViewOf(playthrough, _world, null);
+            return Frozen(ViewOf(playthrough, _world, null));
         }
     }
 
     /// <summary>The game as it stands. Null before a save is loaded.</summary>
     public object? View()
     {
-        lock (_gate) return _playthrough is { } playthrough && _world is { } world ? ViewOf(playthrough, world, null) : null;
+        lock (_gate) return _playthrough is { } playthrough && _world is { } world ? Frozen(ViewOf(playthrough, world, null)) : null;
     }
 
     /// <summary>
@@ -94,7 +102,206 @@ public sealed class PlayHost(PlaythroughStore store)
             store.Save(playthrough);
             if (world.HeldCount > MaxHeldKingdoms) world.EvictOldest(KeptKingdoms);
             world.Trim();
-            return ViewOf(playthrough, world, taken);
+            return Frozen(ViewOf(playthrough, world, taken));
+        }
+    }
+
+    // ───────────────────────── The persons ─────────────────────────
+
+    /// <summary>
+    /// Everybody of the settlement the player is at (docs/plans/first-play.md, point 7): the
+    /// persons it has met first, then those of the vocations that meet the public, then the rest
+    /// by their households. The order is a matter of the view. Null where nobody lives.
+    /// </summary>
+    public object? Persons(PictureStore pictures)
+    {
+        lock (_gate)
+        {
+            if (_playthrough is not { } playthrough || _world is not { } world) return null;
+            var place = Place.Of(world, playthrough.Position);
+            if (place.Settlement is null) return null;
+            var known = playthrough.Knowledge.Persons;
+            var seed = world.Foundation.Seed.Text;
+            var households = place.Kingdom.Households.Where(h => h.Settlement == place.Settlement.Id).ToList();
+            return Frozen(new
+            {
+                Households = households.Select(h => new { h.Slot, h.Surname, Wealth = h.Wealth.Name, Size = h.Persons.Count }),
+                Persons = households.SelectMany(h => h.Persons.Select(p => new
+                    {
+                        Household = h.Slot, p.Slot, p.Name, Race = p.Race.Id, Sex = p.Sex.Id, p.Age,
+                        Vocation = p.Vocation?.Id, VocationName = p.Vocation?.Name, Role = p.Role.Id, RoleName = p.Role.Name,
+                        Met = Met(known, p.Id), Heard = known.ContainsKey(p.Id) && !Met(known, p.Id), Public = Rules.MeetsThePublic(p.Vocation),
+                        Portrait = Met(known, p.Id) && File.Exists(pictures.FileOf(seed, p.Id, PictureKind.Portrait)),
+                    }))
+                    .OrderBy(p => p.Met ? 0 : p.Public ? 1 : 2).ThenBy(p => p.Household).ThenBy(p => p.Slot),
+            });
+        }
+    }
+
+    /// <summary>
+    /// The player meets a person of the settlement it is at: what it sees of it and of its
+    /// household. The first meeting is an action, and the save is written. Null before a save is loaded.
+    /// </summary>
+    public object? Meet(int household, int slot)
+    {
+        lock (_gate)
+        {
+            if (_playthrough is not { } playthrough || _world is not { } world) return null;
+            var id = new PersonId(playthrough.Position.Kingdom, household, slot);
+            var first = Meetings.Meet(playthrough, world, id);
+            // Saved every time: a meeting that is no action still moves the last hour of the memory.
+            store.Save(playthrough);
+            var place = Place.Of(world, playthrough.Position);
+            var home = place.Kingdom.Households[household];
+            var person = home.Persons[slot];
+            var met = playthrough.Knowledge.Persons[id];
+            return Frozen(new
+            {
+                First = first, MetDay = Clock.DayOf(met.Hour),
+                Person = new
+                {
+                    Household = household, Slot = slot, person.Name, Race = new { person.Race.Id, person.Race.Name }, Sex = person.Sex.Name, person.Age,
+                    Stage = LifeStage.Of(person.HumanAge).Name,
+                    Vocation = person.Vocation is { } vocation ? new { vocation.Id, vocation.Name, vocation.Description } : null,
+                    Grade = person.Grade?.Name,
+                    Role = new { person.Role.Id, person.Role.Name },
+                    // What one sees of a person: its build and its looks. Its abilities, its facets and its skills do not show.
+                    person.Stats?.HeightCm, person.Stats?.WeightKg,
+                    Skin = person.Looks?.SkinColor?.Name, Eyes = person.Looks?.EyeColor?.Name, Hair = person.Looks?.HairColor?.Name,
+                    Hairstyle = person.Looks?.Hairstyle?.Name, Outfit = person.Looks?.OutfitDescription,
+                    Accessories = person.Looks?.Accessories.Select(a => a.Name) ?? [],
+                },
+                Home = new
+                {
+                    home.Surname, Wealth = new { home.Wealth.Name, home.Wealth.Description }, Race = home.Race.Name,
+                    Members = home.Persons.Select(p => new
+                    {
+                        p.Slot, p.Name, p.Age, Role = p.Role.Id, RoleName = p.Role.Name, Vocation = p.Vocation?.Id, VocationName = p.Vocation?.Name,
+                        Met = Met(playthrough.Knowledge.Persons, p.Id),
+                    }),
+                },
+                // What the player can ask the person about, how far the person has told of each, and what was said before.
+                Topics = Topic.All.Select(t => new { t.Id, t.Name, t.Question, Asked = playthrough.Memories.Of(id)?.Asked(t) ?? false }),
+                Said = store.SaidBy(playthrough.Name, id).Select(said => SaidView(said)),
+                Known = KnownView(playthrough.Knowledge),
+                Clock = new { playthrough.Hour, Day = Clock.DayOf(playthrough.Hour), HourOfDay = Clock.HourOfDay(playthrough.Hour), playthrough.Actions },
+            });
+        }
+    }
+
+    /// <summary>Whether the player has met a person: one it has only heard of is not met.</summary>
+    private static bool Met(IReadOnlyDictionary<PersonId, Learned> known, PersonId id) =>
+        known.TryGetValue(id, out var learned) && learned.Familiarity == Familiarity.Seen;
+
+    private static object SaidView(Said said) => new
+    {
+        Day = Clock.DayOf(said.Hour), said.Topic, Question = Topic.FromId(said.Topic)?.Question ?? said.Topic,
+        Result = said.Result.ToString(), said.Lines, said.By,
+        // The facts of the rule, where a model worded the lines.
+        Facts = said.Told,
+    };
+
+    /// <summary>
+    /// The player asks a person of the settlement it is at about a topic (docs/plans/first-play.md,
+    /// "What a person tells is a rule" and "The LLM"). The rule decides the facts and the
+    /// knowledge gains them, and the save is written. Then the facts are put into the words of
+    /// the person, where a voice is given and ComfyUI is there: the host has let go of the world
+    /// by then, so the game does not wait on the model. What was said is kept beside the save
+    /// where the asking was an action: the words of the person, or the facts where there are none.
+    /// Null before a save is loaded.
+    /// </summary>
+    /// <param name="voice">Who words the facts. Null for the plain lines.</param>
+    /// <exception cref="ArgumentException">There is no such topic.</exception>
+    public async Task<object?> AskAsync(int household, int slot, string topicId, Voices.Voice? voice, CancellationToken stop)
+    {
+        Playthrough playthrough;
+        Told told;
+        Said said;
+        Voices.Speaker? speaker = null;
+        Func<int, uint> seedOf;
+        bool more;
+        lock (_gate)
+        {
+            if (_playthrough is not { } held || _world is not { } world) return null;
+            playthrough = held;
+            var topic = Topic.FromId(topicId) ?? throw new ArgumentException($"There is no topic '{topicId}'.");
+            var id = new PersonId(playthrough.Position.Kingdom, household, slot);
+            told = Talks.Ask(playthrough, world, id, topic);
+            said = new Said(id, playthrough.Hour, topic.Id, told.Result, told.Lines);
+            store.Save(playthrough);
+            // The words follow from the playthrough and the action, so the same asking gives the same words.
+            var (seed, action) = (playthrough.Seed, playthrough.Actions);
+            seedOf = attempt => Draws.SeedOf(seed, Draws.LinePurpose, action, attempt);
+            more = playthrough.Memories.Of(id)!.ToldOf(topic) > 1;
+            if (voice is not null && told is { Result: TalkResult.Told, Acted: true })
+            {
+                var place = Place.Of(world, playthrough.Position);
+                var home = place.Kingdom.Households[household];
+                speaker = Voices.Speaker.Of(home.Persons[slot], home, place.Settlement!, place.Kingdom);
+            }
+        }
+
+        // Only an answer with facts goes to the model: that a person knows nothing, or has no more, is said by the rule.
+        string? why = null;
+        if (speaker is not null && voice is not null)
+        {
+            var worded = await voice.SayAsync(speaker, told.Topic.Question, told.Lines, seedOf, more, stop);
+            if (worded is not null) said = said with { Lines = [worded.Line], By = worded.By, Told = told.Lines };
+            else why = voice.Why;
+        }
+
+        lock (_gate)
+        {
+            if (told.Acted) store.Keep(playthrough, said);
+            return Frozen(new
+            {
+                Said = SaidView(said), told.More, told.Acted,
+                // Why the answer is in plain lines though a voice was asked for.
+                NoVoice = why,
+                Known = KnownView(playthrough.Knowledge),
+                Clock = new { playthrough.Hour, Day = Clock.DayOf(playthrough.Hour), HourOfDay = Clock.HourOfDay(playthrough.Hour), playthrough.Actions },
+                // The map is drawn again when the player has learned something.
+                Version = playthrough.Knowledge.Count,
+            });
+        }
+    }
+
+    // ───────────────────────── The pictures ─────────────────────────
+
+    /// <summary>The place the player is at, as its picture is made: the hamlet, what it is and the text. Null before a save is loaded.</summary>
+    public (Foundation Foundation, HamletId Hamlet, string Label, string Prompt)? PlacePicture()
+    {
+        lock (_gate)
+        {
+            if (_playthrough is not { } playthrough || _world is not { } world) return null;
+            var place = Place.Of(world, playthrough.Position);
+            int? households = place.Settlement is { } s ? place.Kingdom.Households.Count(h => h.Settlement == s.Id) : null;
+            var label = $"{place.Settlement?.Name ?? place.Hamlet.Biome?.Name ?? "Land"}, {place.Kingdom.Name} ({place.Hamlet.Id})";
+            return (world.Foundation, place.Hamlet.Id, label, PlacePrompt.Place(place.Hamlet, place.County, place.Settlement, households, place.Wonder, world.Foundation));
+        }
+    }
+
+    /// <summary>A person the player has met in the settlement it is at, for its portrait. Null for anybody else.</summary>
+    public (Foundation Foundation, Person Person)? PersonPicture(int household, int slot)
+    {
+        lock (_gate)
+        {
+            if (_playthrough is not { } playthrough || _world is not { } world) return null;
+            var id = new PersonId(playthrough.Position.Kingdom, household, slot);
+            if (!Met(playthrough.Knowledge.Persons, id)) return null;
+            return Place.Of(world, playthrough.Position).Persons.FirstOrDefault(p => p.Id == id) is { } person ? (world.Foundation, person) : null;
+        }
+    }
+
+    /// <summary>The player as the sitter of its portrait, which is kept under the name of the playthrough. Null before a save is loaded.</summary>
+    public (Foundation Foundation, string Name, string Label, Sitter Sitter)? PlayerPicture()
+    {
+        lock (_gate)
+        {
+            if (_playthrough is not { } playthrough || _world is not { } world) return null;
+            var p = playthrough.Creation.Player;
+            var sitter = new Sitter(p.Race, p.Sex, p.HumanAge, p.Skin, p.Eyes, p.Hair, p.Hairstyle, p.Outfit?.DescriptionIn(p.MainColor, p.AccentColor, p.Fabric), p.Accessories);
+            return (world.Foundation, playthrough.Name, $"{playthrough.Creation.Name} (the player of {playthrough.Name})", sitter);
         }
     }
 
@@ -120,7 +327,7 @@ public sealed class PlayHost(PlaythroughStore store)
             var kingdoms = new Dictionary<KingdomId, Kingdom>();
             Kingdom Of(KingdomId id) => kingdoms.TryGetValue(id, out var k) ? k : kingdoms[id] = world.Advance(id, KingdomStage.Settled);
             Hamlet HamletOf(HamletId id) => Of(new KingdomId(world.Cells.HamletShapeOf(id.Coord).Kingdom)).Hamlets.First(h => h.Id == id);
-            return new
+            return Frozen(new
             {
                 Settlements = known.Settlements.Select(entry =>
                 {
@@ -140,7 +347,7 @@ public sealed class PlayHost(PlaythroughStore store)
                     var site = map.SiteOf(entry.Key);
                     return new { site.X, site.Y, Resources = HamletOf(entry.Key).Resources.Listed.OrderByDescending(r => r.Amount.Amount).Take(3).Select(r => r.Resource.Id) };
                 }),
-            };
+            });
         }
     }
 
@@ -163,14 +370,14 @@ public sealed class PlayHost(PlaythroughStore store)
             var here = at == playthrough.Position;
             var step = here ? null : Steps.From(world, playthrough.Position).FirstOrDefault(s => s.To == at);
             var seen = learned.Familiarity == Familiarity.Seen;
-            return new
+            return Frozen(new
             {
                 Known = seen ? "seen" : "heardOf", Here = here, I = id.Coord.I, J = id.Coord.J, site.X, site.Y,
                 Day = Clock.DayOf(learned.Hour),
                 Heard = HeardView(world, at),
                 Place = seen ? PlaceView(Place.Of(world, at)) : null,
                 Step = step is null ? null : new { step.Hours, step.Road, Km = Math.Round(step.Km, 1) },
-            };
+            });
         }
     }
 
@@ -259,7 +466,7 @@ public sealed class PlayHost(PlaythroughStore store)
         {
             I = step.To.Hamlet.Coord.I, J = step.To.Hamlet.Coord.J, hamlet.Site.X, hamlet.Site.Y,
             step.Hours, step.Road, Km = Math.Round(step.Km, 1),
-            Direction = Direction(from.Hamlet.Site, hamlet.Site),
+            Direction = Compass.Of(from.Hamlet.Site, hamlet.Site),
             Biome = hamlet.Biome is { } biome ? new { biome.Id, biome.Name } : null,
             Elevation = county.Elevation is { } elevation ? new { elevation.Id, elevation.Name } : null,
             Settlement = settlement is null ? null : new { settlement.Name, Kind = settlement.Capital ? "Capital" : settlement.Kind.Name, KindId = KindIdOf(settlement) },
@@ -269,14 +476,6 @@ public sealed class PlayHost(PlaythroughStore store)
             Seen = learned.Familiarity == Familiarity.Seen && playthrough.Knowledge.Hamlets.ContainsKey(step.To.Hamlet),
             SeenDay = learned.Familiarity == Familiarity.Seen ? Clock.DayOf(learned.Hour) : (int?)null,
         };
-    }
-
-    /// <summary>The direction of one site from another, as one of eight. Y runs south.</summary>
-    private static string Direction(WorldPoint from, WorldPoint to)
-    {
-        string[] names = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
-        var turn = Math.Atan2(to.Y - from.Y, to.X - from.X) / (Math.PI / 4);
-        return names[((int)Math.Round(turn) % 8 + 8) % 8];
     }
 
     private static object KnownView(Knowledge known)

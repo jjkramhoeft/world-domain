@@ -789,10 +789,11 @@ public sealed class StartHost
     /// (docs/plans/first-play.md, "The playthrough and its save"): the creation, hour 0, the
     /// player at the place of the start and what it knows there. Begun twice with the same
     /// creation on the same world, it is one playthrough: the save is written again. Null
-    /// before a home is found.
+    /// before a home is found. The stored portrait of the player goes with the playthrough: it
+    /// is copied under the name of the playthrough, where the game finds it.
     /// </summary>
     /// <exception cref="InvalidOperationException">The creation costs more points than there are.</exception>
-    public object? Begin(PlaythroughStore store)
+    public object? Begin(PlaythroughStore store, PictureStore pictures)
     {
         lock (_gate)
         {
@@ -807,9 +808,24 @@ public sealed class StartHost
             if (!again) _begun = Playthrough.Begin(_world, creation, r.Start, r.StartSettlement);
             var begun = _begun!;
             var file = store.Save(begun);
+
+            // The portrait the player made of these looks, whichever roll it is: the one of other looks is left behind.
+            var portrait = false;
+            if (PlayerSitter() is { } sitter)
+            {
+                var folder = Path.Combine(pictures.Folder, _world.Foundation.Seed.Text);
+                var (from, to) = (Path.Combine(folder, "player-portrait"), Path.Combine(folder, $"{begun.Name}-portrait"));
+                if (File.Exists(from + ".png") && File.Exists(from + ".txt")
+                    && File.ReadAllText(from + ".txt").EndsWith($"\n\n{PicturePrompt.Portrait(sitter.Sitter, sitter.Foundation)}\n", StringComparison.Ordinal))
+                {
+                    File.Copy(from + ".png", to + ".png", true);
+                    File.Copy(from + ".txt", to + ".txt", true);
+                    portrait = true;
+                }
+            }
             return new
             {
-                begun.Name, File = file, New = !again,
+                begun.Name, File = file, New = !again, Portrait = portrait,
                 Day = Clock.DayOf(begun.Hour), Hour = Clock.HourOfDay(begun.Hour),
                 Known = begun.Knowledge.Count,
             };

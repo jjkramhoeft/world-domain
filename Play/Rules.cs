@@ -21,6 +21,32 @@ public static class Rules
     /// cost grid (map-generation.md section 16.1). The biome factor beside it is
     /// <see cref="model.BiomeFactors.RoadCost"/>.
     /// </summary>
+    /// <summary>
+    /// The vocations that meet the public: the list of the persons of a settlement puts them
+    /// before the others. A first list (docs/plans/first-play.md, "First values").
+    /// </summary>
+    public static bool MeetsThePublic(model.Vocation? vocation) => model.StaticTypeExtensions.In(vocation,
+        model.Vocation.Innkeeper, model.Vocation.Shopkeeper, model.Vocation.Merchant, model.Vocation.Carter, model.Vocation.Sailor,
+        model.Vocation.Guard, model.Vocation.Priest, model.Vocation.Entertainer, model.Vocation.Healer, model.Vocation.Beggar);
+
+    /// <summary>The human age from which a person tells the player anything. A first value.</summary>
+    public const int TalksFromAge = 5;
+
+    /// <summary>The human age from which a person tells of the kingdom, of the roads and of what lies beyond. A first value.</summary>
+    public const int KnowsTheKingdomFromAge = 12;
+
+    /// <summary>How many households of standing a person tells of, the richest first. A first value.</summary>
+    public const int HouseholdsOfStandingTold = 5;
+
+    /// <summary>
+    /// Whether a person knows of the kingdoms around its own: by a vocation that deals with
+    /// far places, or by a rank in a skill of the way. A first list.
+    /// </summary>
+    public static bool KnowsTheKingdomsAround(model.Person person) =>
+        model.StaticTypeExtensions.In(person.Vocation, model.Vocation.Merchant, model.Vocation.Carter, model.Vocation.Sailor,
+            model.Vocation.Scholar, model.Vocation.Official, model.Vocation.Noble)
+        || person.Rank(model.Skill.Geography) > 0 || person.Rank(model.Skill.Navigation) > 0 || person.Rank(model.Skill.Caravaneering) > 0;
+
     public static double GroundFactor(model.Elevation elevation) =>
         elevation == model.Elevation.FlatLand ? 1
         : elevation == model.Elevation.Lowland ? 1.15

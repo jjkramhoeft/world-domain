@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\model\WorldDomain.csproj" />
+    <ProjectReference Include="..\Play\Play.csproj" />
+    <ProjectReference Include="..\Portraits\Portraits.csproj" />
+    <ProjectReference Include="..\WorldGenerator\WorldGenerator.csproj" />
+  </ItemGroup>
+
+  <!-- The workflows of TextWorkflow, as ComfyUI exports them in its API format. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\docs\llm_qwen3vl_text_gen.json" LogicalName="Voices.Workflows.llm_qwen3vl_text_gen.json" />
+  </ItemGroup>
+
+</Project>

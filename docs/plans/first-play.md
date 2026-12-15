@@ -1,20 +1,92 @@
 # Plan: the first parts of play
 
-Status: **proposed** on 2026-12-15, with the first five of its eight steps built that day:
-the playthrough and its save, the step with its hours, what an arrival teaches, `PlayDemo`
-with the place and the steps, and the map under its veil (see "As built"). The loop of a
-place can be played. The other steps are not implemented: the persons and the pictures,
-and talk. It turns the part "Game Play Planning"
-of [braindump.md](../../braindump.md) into a plan for the first parts of the game. The user
+Status: **built** on 2026-12-15, all eight steps, as a first cut: see "Where it stands" and
+"As built". It turns the part "Game Play Planning" of [braindump.md](../../braindump.md) into
+a plan for the first parts of the game. The user
 ruled on its thirteen points that day: see "Decided". Three rulings differ from what the
 plan recommended: everybody of a settlement is listed (point 7), a talk costs no time
 (point 8), and the LLM runs through ComfyUI (point 10). The design below is written to the
-rulings. Nothing of it is in the readme yet.
+rulings. The readme has what was built, in its parts "Playthrough" and "Build and run".
 
 It is the first plan of phase 2 (readme, "Phases"), in the place of
 [playthrough-and-travel.md](playthrough-and-travel.md), which was built and withdrawn. It
 does not build from that plan. It keeps what that plan left in the project `Play`, and it
 reads its measurements.
+
+## Where it stands
+
+Written on 2026-12-15, at the end of the day the plan was made and its eight steps were
+built. Read this first when the work is taken up again.
+
+**Built**: all eight steps. The loop of a place is played in `PlayDemo`: a save from the
+start demo is loaded, the player looks at the place and its picture, meets the persons of a
+settlement and asks them about four topics, hears the answer in the words of the person
+where the text model is there, walks on by a step, and sees what it knows on the map. "As
+built" holds each step with what differs from the design and what was measured.
+
+**Committed**: steps 1 to 5, in the commit 3686af0 ("play 1"). **Not committed**: steps 6,
+7 and 8, the persons, the pictures, the talk and the project `Voices`.
+
+**Tests**: all 579 pass, 72 in `Play.Tests` and 507 in `WorldGenerator.Tests`.
+
+```powershell
+dotnet test world-domain.slnx -c Release
+```
+
+**To play**: create a player in the start demo and press Begin on its last page, then load
+the save in the play demo. A save of the tests is there to load at once,
+`playthroughs/jennah-math-bb9aac7d.json`: a potter in the town Torvtorg on day 20, who has
+met three persons and asked each of them. Git ignores the folder.
+
+```powershell
+dotnet run --project StartDemo -c Release
+```
+
+```powershell
+dotnet run --project PlayDemo -c Release
+```
+
+### What to do first
+
+1. **Look at ComfyUI.** It stopped answering at 192.168.0.191:8188 on 2026-12-15 during the
+   fourth measurement of step 8, after some 330 lines within the hour. The machine still
+   answered a ping, and the port took a connection and said nothing. Why is not known. The
+   game goes on without it: the answers are the plain facts, and a stored picture is shown.
+
+   ```powershell
+   dotnet run --project Voices -c Release -- check
+   ```
+
+2. **Try the talk with ComfyUI up.** The last change of step 8, a second try after a line
+   that only recites its facts, was measured by the command and not seen in the browser.
+
+   ```powershell
+   dotnet run --project Voices -c Release -- measure 6
+   ```
+
+3. **Read "The words of a person are weak"** in "As built", step 8, and decide where the
+   talk goes from here: another model, another text for the model, or the plain facts.
+
+### For the user to look at
+
+Built without a ruling, or measured with a result worth a look:
+
+- **The pace** (step 2): one step takes 83 hours, and 12 % of all steps more than 16. The
+  pace, the share of a road and the factors of the ground are first values in `Rules`.
+- **A hamlet that is only heard of is washed out** on the map (step 5). Point 6 gives it the
+  color of its biome, as a hamlet that was seen.
+- **What the player sees of a person** (step 6): everything that shows, and nothing of its
+  abilities, its facets, its convictions and its skills.
+- **The topic "Somebody" is left out**, and a person under 5 tells nothing (step 7).
+- **The words of a person** (step 8): two answers of three come in words of the model, and
+  about one of those in ten says something the facts do not hold.
+- **The host evicts** past 400 kingdoms, down to 250 (step 4): a guess.
+- **The readme says the project is in phase 1.** "What changes in the readme" moves it to
+  phase 2 when this is built. The line was left for the user.
+- **The port 5290** is also that of the launch setting `map-demo-5290`.
+
+**Not tried**: the copy of the portrait of the player at Begin, with a portrait of the same
+looks in the store (step 6).
 
 ## What was asked
 
@@ -671,6 +743,194 @@ through three kingdoms took 1.4 s in all, the save written after each, and the s
 - **The page** shows no seam between tiles at a pixel ratio of 1.25, and fits a screen of
   375 pixels.
 
+**Step 6, who is there and the pictures**, on 2026-12-15, in `Play` (`Meetings`, `Rules`),
+`Portraits` (`PlacePrompt`, `PictureStore.PlaceAsync`, `ImageWorkflow`), `PlayDemo` and
+`StartDemo`, with tests in `Play.Tests` and `WorldGenerator.Tests`. What the design left
+open, and what differs from it:
+
+- **Meeting is an action** (`Meetings.Meet`): the player opens a person of the settlement it
+  is at, and the person and its household are seen from then on. The first meeting counts
+  as an action and is saved. It costs no time (point 8). A person met again is no action.
+  Nobody is met who does not live where the player is.
+- **What the player sees of a person** was not ruled on. It sees what shows: the name, the
+  race, the sex, the age, the height and the weight, the vocation with its grade, the looks
+  and the household with its wealth and its members. The abilities, the facets, the
+  convictions and the skills do not show: they are what a check and a talk read later.
+- **The list** is every person of the settlement, ordered by the host: those met, then those
+  of the ten vocations that meet the public (`Rules.MeetsThePublic`), then the rest by
+  household. The page searches by name and filters by household and by vocation, and shows
+  the first 30 with a button for all. A person that is met keeps its place in the list
+  until the player comes back.
+- **The picture of a place** (`PlacePrompt`) is in the image style of the foundation and has
+  no image background. Its text: a wide view of a landscape, the biome and the elevation by
+  their descriptions, what grows there, the sea where it is near, then the settlement (its
+  kind, about how many houses, the race most of its persons are of, and the description of
+  its kind) or that nobody lives there, and the wonder by what one sees of it. The name of
+  a place is not in the text: the image model would write it into the picture.
+- **A place picture is wide**: 1360 by 768 pixels. The workflow of the portrait makes it,
+  with its resolution node set to 16:9. `ImageWorkflow` gained the input that names the
+  shape of a picture, and a picture that names none is made as before, so no stored
+  portrait is made again.
+- **The portrait of the player** is kept under the name of its playthrough. Begin in the
+  start demo copies the stored portrait there, where it was made of the same looks. The
+  play demo makes one on a button, and another roll gives another picture.
+- **Every picture waits for its button.** A stored picture is shown at once. Nothing is
+  asked of ComfyUI by arriving, by opening a person or by looking at the map.
+- **The Portraits command has no word for a place.** The play demo makes the picture.
+- **A fault of step 4 was found and mended here.** The host gave its answers as lists that
+  were only read while the answer was written, after the host had let go of the world. With
+  the persons and the pictures asked for beside a step, two requests then read and advanced
+  the world at once, and a step failed with "The world cannot evict while a kingdom is
+  advancing". Every view of the host is now written out before it lets go (`Frozen`).
+
+**Measured** in the browser, with ComfyUI on the local network:
+
+- **The picture of a place**: 6.8 s, of the town Torvtorg with its 11 houses in boreal
+  forest on flat land.
+- **Two portraits**, of a person and of the player, asked for together: 12 s for both. The
+  store makes one picture at a time.
+- **The list** of a town of 46 persons in 11 households draws at once. The capital of the
+  default seed has 338 persons.
+- **Not tried**: the copy of the portrait at Begin with a portrait of the same looks in the
+  store. No such portrait was there.
+
+**Step 7, topics and memory**, on 2026-12-15, in `Play` (`Talk.cs`, `Memory.cs`,
+`Network.cs`, `Arrival`, `Meetings`, `Rules`, the save and the store), `PlayDemo` and
+`Play.Tests`. What the design left open, and what differs from it:
+
+- **Four topics, not five.** "Somebody" is left out. It was to tell of a person or a
+  household by its name and where it lives, for the persons the story of the player is
+  after. Two things stand against it now. The list of a settlement shows everybody with its
+  name, its vocation and its household (point 7), so there is nobody left to tell of in the
+  settlement the player is at. And the story names what the player is after in words: a
+  part of it holds a settlement at the most, and no person or household by its identity,
+  so there is nothing to ask after elsewhere. Finding what the story is after is the work
+  of a quest, which is postponed.
+- **What a person tells, in its order.** Of this place: the settlement with its temples,
+  then up to five households of standing, the richest first, each with its head. A
+  household of standing is one of a faction or a rich one. Of the kingdom: who rules it,
+  its capital, its wonder. Of the roads: every route of the travel network from the
+  settlement, with the settlement at its other end, or that none starts here. Of the
+  kingdoms around: each of the eight bordering kingdoms that has a capital, those a route
+  leads into first, with its capital and the route across the border.
+- **A person under 5 tells nothing.** The design let anybody tell of the place. The human
+  ages are in `Rules`: 5 to tell anything, 12 for the kingdom, the roads and the kingdoms
+  around.
+- **The facts are plain statements**, not the words of the person: "Its capital is
+  Haverminster, to the east." They say a direction where a place lies elsewhere. They are
+  what the LLM of step 8 is given, and they alone decide what the player learns.
+- **Asking is meeting.** A person that is asked is met by it. An asking is an action where
+  the playthrough changed: something was told, or the memory learned that the person knows
+  nothing of the topic or has no more. Asked again after that, nothing changes and it is no
+  action. A talk costs no time (point 8) and asks no check.
+- **The memory** holds the hour of the first and the last meeting, the hamlet, and how far
+  the person has told of each topic. That number is all "what it told" needs: the order is
+  fixed, so a person goes on where it stopped, also after a load. A person met before the
+  memories were kept gets its memory at the next meeting, with its first hour from the
+  knowledge. The save has the memories as one more list, and its format is still 1.
+- **The lines** are kept in `<name>.talks` beside the save (point 11), one answer a line,
+  with who said them, the hour, the topic and "facts" for who worded them. An answer is
+  kept where the asking was an action. The page shows them on every later visit.
+- **A settlement is always heard of with its hamlet** (`Arrival.HearOf`), so the map has
+  land under a name. That holds for a talk and now for the start too: step 3 learned the
+  settlement at the end of a route without its hamlet.
+- **The routes at a settlement include those a bordering kingdom decided**
+  (`Network.RoutesAt`). A route between two kingdoms is in the list of one of them only,
+  and the first try in the browser showed a town whose person told of two routes while
+  five end there. The topic of the roads and the start read the routes of the kingdom and
+  of its eight neighbours, which are taken to Settled for it.
+- **A person the player has only heard of is not met.** The list of a settlement marks it
+  "heard of", and it has no portrait and no card until the player opens it.
+
+**Measured** in the browser, in the town Torvtorg, asking an official everything:
+
+- **19 askings**, of which 15 told something and 4 ended a topic: 3 things of the place, 2
+  of the kingdom, 2 of the roads (5 after the routes of the neighbours were read) and 8 of
+  the kingdoms around.
+- **The knowledge** went from 143 things to 177: six kingdoms heard of with their capitals,
+  and the routes into four of them. The map showed the new names at once.
+- **An asking** takes 0.06 s once the kingdoms around are held. The first asking that
+  reads a kingdom across the border settles it, as a step at the border does.
+- **After a restart** the 15 answers were there, and the person went on with its third
+  road.
+
+**Step 8, the LLM**, on 2026-12-15: the new project `Voices` (`TextWorkflow`, `TalkPrompt`,
+`Voice` and a command), `ComfyClient` in `Portraits`, `PlayHost.AskAsync` and the page, with
+`VoiceTests` in `Play.Tests`. What the design left open, and what differs from it:
+
+- **The workflow** is the export of the user, `docs/llm_qwen3vl_text_gen.json`, as the one
+  entry of `TextWorkflow`. A line sets its system text, its prompt, its seed and its
+  temperature (0.8), and reads the text of its node "7". `ComfyClient` got `TextAsync`
+  beside `MakeAsync`, and reads what a workflow lacks from any export.
+- **The rule comes first, and the words after it.** `PlayHost.AskAsync` asks the rule,
+  writes the save, and lets go of the world. Then the facts are worded, and what was said
+  is kept: the words with the facts they came from and the id of the workflow, or the
+  facts alone. So the game never waits on the model for what the player learns.
+- **Only an answer with facts goes to the model.** That a person knows nothing, or has no
+  more, is said by the rule. The trial of the workflow showed the model inventing roads
+  when it was told to say it had no more.
+- **Who speaks** (`Speaker`): the name, the human age, the sex, the race, the vocation and
+  the grade, the role in the household and its wealth, the settlement and the kingdom, up
+  to three traits and one conviction. A trait is the end of a facet the person is at least
+  20 from the middle on, the furthest first, and never Decency. The conviction is the
+  strongest one of 20 or more. No number of the stats is in the text.
+- **Not in the text**: what the person has said to the player before, and its belief. The
+  design named both. Earlier lines would be facts the model might tell again as new.
+- **A line is read against its facts** (`Voice.Keeps`) before it is taken. Every name and
+  every number of the facts is in the line, and the line has none of its own beside the
+  names of the speaker. The same holds for the words that say what a thing is: the eight
+  directions, the kinds of a route and of a settlement, the levels of wealth and the
+  vocations. The line does not say that there is no more to tell, has no stage directions
+  and is not longer than 420 characters. What a line adds in other common words is not
+  read.
+- **Two tries.** A line that is the facts word for word is no line of the person, and a
+  line that does not keep to its facts is not taken. Either way the model is asked once
+  more, with another seed and the words "say it in your own words this time". After that
+  the answer is the plain facts.
+- **The seed of a line** follows from the playthrough seed, the number of the action and
+  the try (`Draws.SeedOf`, purpose 0x7c03), so the same asking gives the same words.
+- **Without ComfyUI** an answer is the facts, and the page says why. A ComfyUI that is up
+  but does not answer is asked first, for five seconds at the most, and then left alone for
+  a minute.
+- **The page** shows the words of the person with the facts folded under them, and has a
+  switch for plain lines, which asks the model nothing.
+- **The command** of `Voices`: `check`, `prompt` (the text of a person, without ComfyUI),
+  `talk` (a person and a topic) and `measure` (every topic asked of some persons of the
+  capital of the kingdom (0, 0), with every line and its facts).
+- **One fact was worded anew** for the model: "One of the leading households here is the
+  household Lamble". As "The household Lamble is rich" it was told as an answer to "What
+  is this place?", and as "A household of standing here" it came back as "the household
+  standing here".
+
+**The words of a person are weak.** Measured with `measure`, on persons of the capital of
+the default seed, every topic asked to its end:
+
+| The text for the model | Answers | Word for word | What the lines did |
+|---|---|---|---|
+| The manner alone | 115 | 49 % | "Its head" became "rules this place", and a household was told as "this place is" |
+| With "where a fact is about you, say I" | 98 | 63 % | False claims: "I serve the household Mathert", "I am not Wildroun" |
+| With two examples, and no "say I" | 98 | 59 % | Nothing false. Some lines closed with "that's all there is to it" |
+| The same, and a second try after a line that recites | 97 | not taken | 61 lines in words of the model, 36 answers left as the facts |
+
+- **The model recites.** It is a model of 4 billion parameters. Told to keep every name
+  and number, it gives the facts back as they are in half of its lines or more. Given room,
+  it changes what they say.
+- **With the second try, two answers of three are in other words**: 17 at the first try
+  and 44 at the second, of 97. The other 36 failed the reading both times, most often for
+  leaving out "rich" (13) or for closing with "that's all" (8).
+- **About one worded line in ten says something the facts do not hold**, of the 48 that
+  were read: "That's who owns it", "No other place holds that title here", and once a route
+  told wrong: "you go past Songxicun, then Lianglongqiao, and on to Lanley". The reading
+  does not catch these. The knowledge of the player is not touched by them: it follows the
+  facts, which the page shows under the line.
+- **The character shows little.** A line reads much the same from a timid carter and from a
+  stiff noble.
+- **It is fast**: 0.3 to 1.3 s a line, 0.4 in the middle. A line asked while a picture was
+  being made waited 5.5 s.
+- **Not measured**: the last text with ComfyUI up in the browser, since ComfyUI stopped
+  answering during the fourth run ("Where it stands"). What was seen in the browser after
+  that is the other case: five seconds, then the plain facts and the reason.
+
 ## What was weighed
 
 - **Every component in full in one plan.** The inventory, trade, gathering and crafting
@@ -716,9 +976,14 @@ through three kingdoms took 1.4 s in all, the save written after each, and the s
   does not see it.
 - **The travel modes**: a mount, a cart, a boat, and a ride on a route of the network, with
   what unlocks each and what it costs.
-- **The workflows of text on ComfyUI.** The user defines them later: the export, the node
-  that takes the text and the one that gives the lines, and what keeps the model loaded.
-  Until then step 8 cannot be built, and the steps before it do not wait for it.
+- **The words of a person.** The model of `docs/llm_qwen3vl_text_gen.json` recites its
+  facts or bends them ("As built", step 8). A larger model is another export and another
+  entry of `TextWorkflow`. Open with it: what keeps a text model loaded beside the models
+  of the pictures, whether the facts stay folded under a line or stand beside it, and
+  whether a line that the reading cannot vouch for is shown at all.
+- **Asking after somebody.** The topic that was left out, and with it how the player finds
+  what its story is after: a part of the story needs the identity of its person or its
+  household before anybody can be asked about it.
 - **Time in the world**: whether persons age, die or move, and how the played data says so
   (point 13 leaves it for a plan of its own). Day and night are part of it.
 - **What a talk costs**, once something makes time matter (point 8).

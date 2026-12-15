@@ -33,6 +33,8 @@ public sealed class PlaythroughTests
 
     private static Playthrough FullPlaythrough()
     {
+        var memories = new Memories();
+        memories.Put(new PersonId(Home, 17, 2), new Memory(30, 44, new HamletId(40, -12), new Dictionary<string, int> { [Topic.ThisPlace.Id] = 2, [Topic.TheKingdomsAround.Id] = 0 }));
         var known = new Knowledge();
         known.Learn(Home, Familiarity.Seen, 0);
         known.Learn(new KingdomId(3, -1), Familiarity.HeardOf, 12);
@@ -45,7 +47,7 @@ public sealed class PlaythroughTests
         known.Learn(new HouseholdId(Home, 17), Familiarity.Seen, 30);
         known.Learn(new PersonId(Home, 17, 2), Familiarity.Seen, 30);
         var foundation = new FoundationRef("cellgen", 1, ImageStyle.All[^1], ImageBackground.All[^1]);
-        return new Playthrough(foundation, 0xdeadbeef, FullCreation(), new Position(Home, new HamletId(40, -12)), known, hour: 30, actions: 7);
+        return new Playthrough(foundation, 0xdeadbeef, FullCreation(), new Position(Home, new HamletId(40, -12)), known, hour: 30, actions: 7, memories);
     }
 
     [Fact]
@@ -84,6 +86,13 @@ public sealed class PlaythroughTests
         Assert.Equal(before.Knowledge.Households, after.Knowledge.Households);
         Assert.Equal(before.Knowledge.Persons, after.Knowledge.Persons);
         Assert.Equal(10, after.Knowledge.Count);
+
+        var (remembered, again) = (before.Memories.Of(new PersonId(Home, 17, 2))!, after.Memories.Of(new PersonId(Home, 17, 2))!);
+        Assert.Single(after.Memories.All);
+        Assert.Equal((remembered.First, remembered.Last, remembered.Where), (again.First, again.Last, again.Where));
+        Assert.Equal((30, 44), (again.First, again.Last));
+        Assert.Equal(remembered.Told, again.Told);
+        Assert.Equal((2, true, 0, false), (again.ToldOf(Topic.ThisPlace), again.Asked(Topic.TheKingdomsAround), again.ToldOf(Topic.TheRoads), again.Asked(Topic.TheRoads)));
     }
 
     [Fact]
@@ -94,10 +103,12 @@ public sealed class PlaythroughTests
         var knowledge = save["Knowledge"]!.AsObject();
         Assert.True(knowledge.Remove("Hamlets"));
         Assert.True(knowledge.Remove("Wonders"));
+        Assert.True(save.AsObject().Remove("Memories"));
 
         var after = PlaythroughJson.Read(save.ToJsonString());
         Assert.Empty(after.Knowledge.Hamlets);
         Assert.Empty(after.Knowledge.Wonders);
+        Assert.Empty(after.Memories.All);
         Assert.Equal(before.Knowledge.Settlements, after.Knowledge.Settlements);
         Assert.Equal(before.Knowledge.Persons, after.Knowledge.Persons);
     }
@@ -189,6 +200,21 @@ public sealed class PlaythroughTests
             Assert.Equal(2, store.List().Count);
             Assert.NotNull(store.List().Single(s => s.Name == "broken").Error);
 
+            // The lines of the talks lie beside the save, one answer a line, and are no save of their own.
+            var (who, other) = (new PersonId(Home, 17, 2), new PersonId(Home, 17, 0));
+            Assert.Empty(store.SaidBy(playthrough.Name, who));
+            store.Keep(playthrough, new Said(who, 30, Topic.ThisPlace.Id, TalkResult.Told, ["Öst-Hallow is a town.", "It has a temple."]));
+            store.Keep(playthrough, new Said(other, 31, Topic.TheKingdom.Id, TalkResult.Unknown, []));
+            store.Keep(playthrough, new Said(who, 32, Topic.ThisPlace.Id, TalkResult.NoMore, [], "llm"));
+            File.AppendAllText(store.LinesFileOf(playthrough.Name), "not a line\n");
+            var said = store.SaidBy(playthrough.Name, who);
+            Assert.Equal([30, 32], said.Select(s => s.Hour));
+            Assert.Equal(["Öst-Hallow is a town.", "It has a temple."], said[0].Lines);
+            Assert.Equal((Topic.ThisPlace.Id, TalkResult.Told, Said.Facts, "llm"), (said[0].Topic, said[0].Result, said[0].By, said[1].By));
+            Assert.Equal(TalkResult.Unknown, Assert.Single(store.SaidBy(playthrough.Name, other)).Result);
+            Assert.Equal(3, File.ReadAllLines(store.LinesFileOf(playthrough.Name)).Length - 1);
+            Assert.Equal(2, store.List().Count);
+
             Assert.Throws<SaveException>(() => store.Load("nobody-00000000"));
             Assert.Throws<SaveException>(() => store.Load("../ada-stone-deadbeef"));
         }
@@ -218,15 +244,19 @@ public sealed class PlaythroughTests
         Assert.Equal(new Learned(Familiarity.Seen, 0), known.Hamlets[capital.Hamlet]);
         var around = Steps.From(world, playthrough.Position).Select(s => s.To.Hamlet).ToList();
         Assert.NotEmpty(around);
-        Assert.Equal(around.Append(capital.Hamlet).ToHashSet(), known.Hamlets.Keys.ToHashSet());
         Assert.All(around, h => Assert.Equal(new Learned(Familiarity.HeardOf, 0), known.Hamlets[h]));
+        // A settlement is never known without the hamlet it stands on: the ends of the routes and the place of the story too.
+        var settlements = world.Kingdoms.SelectMany(k => k.Settlements).ToDictionary(s => s.Id);
+        Assert.All(known.Settlements.Keys, id => Assert.Contains(settlements[id].Hamlet, known.Hamlets.Keys));
+        Assert.Equal(around.Append(capital.Hamlet).Concat(known.Settlements.Keys.Select(id => settlements[id].Hamlet)).ToHashSet(), known.Hamlets.Keys.ToHashSet());
         Assert.Equal(new Learned(Familiarity.HeardOf, 0), known.Factions[kingdom.Ruling!.Id]);
         Assert.Equal(Familiarity.HeardOf, known.Settlements[elsewhere.Id].Familiarity);
         Assert.DoesNotContain(new KingdomId(5, 5), known.Kingdoms.Keys);
 
         // Every route from the capital is heard of, with the settlement at its other end.
-        var routes = kingdom.Routes.Where(r => r.From == capital.Hamlet || r.To == capital.Hamlet).ToList();
+        var routes = Network.RoutesAt(world, kingdom.Id, capital.Hamlet);
         Assert.NotEmpty(routes);
+        Assert.Superset(kingdom.Routes.Where(r => r.From == capital.Hamlet || r.To == capital.Hamlet).Select(RouteKey.Of).ToHashSet(), routes.Select(RouteKey.Of).ToHashSet());
         Assert.Equal(routes.Select(RouteKey.Of).ToHashSet(), known.Routes.Keys.ToHashSet());
         foreach (var route in routes)
         {

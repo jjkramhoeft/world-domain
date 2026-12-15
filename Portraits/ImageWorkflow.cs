@@ -22,6 +22,7 @@ public sealed record ImageWorkflow
         Prompt = new("28", "value"),
         Seed = new("18:7", "seed"),
         FilePrefix = new("9", "filename_prefix"),
+        AspectRatio = new("19", "aspect_ratio"),
     };
 
     /// <summary>A full-body picture of a person, from the text and its portrait.</summary>
@@ -75,6 +76,15 @@ public sealed record ImageWorkflow
     /// <summary>Whether the workflow makes its picture from a portrait.</summary>
     public bool NeedsPortrait => Portrait is not null;
 
+    /// <summary>
+    /// Where the shape of the picture goes, by the words ComfyUI has for it: null for a workflow
+    /// whose pictures have one shape. A picture that names no shape keeps the one of the export.
+    /// </summary>
+    public NodeInput? AspectRatio { get; init; }
+
+    /// <summary>The shape of a wide picture, as the resolution node of ComfyUI names it.</summary>
+    public const string Wide = "16:9 (Widescreen)";
+
     /// <summary>The workflow as it was exported.</summary>
     public JsonObject Load()
     {
@@ -88,8 +98,11 @@ public sealed record ImageWorkflow
     /// The workflow of one picture: the exported workflow with the text, the seed and the name
     /// to save under, and the name of the uploaded portrait where the workflow takes one.
     /// </summary>
-    public JsonObject Fill(string prompt, uint seed, string filePrefix, string? portrait = null)
+    /// <param name="aspectRatio">The shape of the picture, where it is not that of the export: <see cref="Wide"/>.</param>
+    public JsonObject Fill(string prompt, uint seed, string filePrefix, string? portrait = null, string? aspectRatio = null)
     {
+        if (aspectRatio is not null && AspectRatio is null)
+            throw new ArgumentException($"The workflow '{Id}' makes pictures of one shape.", nameof(aspectRatio));
         if (NeedsPortrait != portrait is not null)
             throw new ArgumentException($"The workflow '{Id}' {(NeedsPortrait ? "needs" : "takes no")} portrait.", nameof(portrait));
         var workflow = Load();
@@ -97,6 +110,7 @@ public sealed record ImageWorkflow
         Set(workflow, Seed, seed);
         Set(workflow, FilePrefix, filePrefix);
         if (Portrait is not null) Set(workflow, Portrait, portrait);
+        if (aspectRatio is not null) Set(workflow, AspectRatio!, aspectRatio);
         return workflow;
     }
 
@@ -104,7 +118,7 @@ public sealed record ImageWorkflow
     public IReadOnlyList<NodeInput> Unknown()
     {
         var workflow = Load();
-        return new[] { Prompt, Seed, FilePrefix, Portrait }.OfType<NodeInput>()
+        return new[] { Prompt, Seed, FilePrefix, Portrait, AspectRatio }.OfType<NodeInput>()
             .Where(i => workflow[i.Node]?["inputs"]?.AsObject().ContainsKey(i.Input) != true).ToList();
     }
 

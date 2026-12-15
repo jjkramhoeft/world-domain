@@ -4,6 +4,8 @@
     <ProjectReference Include="..\Icons\Icons.csproj" />
     <ProjectReference Include="..\model\WorldDomain.csproj" />
     <ProjectReference Include="..\Play\Play.csproj" />
+    <ProjectReference Include="..\Portraits\Portraits.csproj" />
+    <ProjectReference Include="..\Voices\Voices.csproj" />
     <ProjectReference Include="..\WorldGenerator\WorldGenerator.csproj" />
   </ItemGroup>
 

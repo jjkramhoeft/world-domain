@@ -56,6 +56,39 @@ public sealed partial class PlaythroughStore(string folder)
         return file;
     }
 
+    /// <summary>The file of the lines of a playthrough: what was said in its talks, one answer a line. It lies beside the save.</summary>
+    public string LinesFileOf(string name) => Path.ChangeExtension(FileOf(name), ".talks");
+
+    /// <summary>
+    /// Keeps the lines of an answer: they are added to the file of the lines of the playthrough,
+    /// and never written again.
+    /// </summary>
+    public void Keep(Playthrough playthrough, Said said)
+    {
+        Directory.CreateDirectory(Folder);
+        File.AppendAllText(LinesFileOf(playthrough.Name), PlaythroughJson.Write(said) + "\n");
+    }
+
+    /// <summary>What a person has said to the player of a playthrough, the oldest first. A line that cannot be read is left out.</summary>
+    public IReadOnlyList<Said> SaidBy(string name, model.PersonId person)
+    {
+        var file = LinesFileOf(name);
+        if (!File.Exists(file)) return [];
+        var said = new List<Said>();
+        foreach (var line in File.ReadLines(file))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            try
+            {
+                if (PlaythroughJson.ReadSaid(line) is { } one && one.Person == person) said.Add(one);
+            }
+            catch (SaveException)
+            {
+            }
+        }
+        return said;
+    }
+
     /// <summary>The playthrough of a save.</summary>
     /// <exception cref="SaveException">There is no such save, or it cannot be read.</exception>
     public Playthrough Load(string name)

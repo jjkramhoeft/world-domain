@@ -59,8 +59,9 @@ player, the check of a skill, what the player knows, and the seed and the clock 
 [Playthrough](#playthrough)). A playthrough is made and saved: "Begin" in the start demo writes its first save. The
 play demo loads it and plays the loop of a place: the player arrives, looks, and walks on by a step to a neighbouring
 hamlet (see [The play demo](#the-play-demo)). A first cut of travel and of saving was built and withdrawn, and
-[docs/plans/first-play.md](docs/plans/first-play.md) plans the first parts of play: its first five steps of eight are
-built. Not built: the persons of a place and the pictures, and talk.
+[docs/plans/first-play.md](docs/plans/first-play.md) plans the first parts of play: its eight steps are built, as a
+first cut. The player can ask a person about a topic, and what the person tells is a rule, in plain lines. A text
+model on ComfyUI puts those lines into the words of the person. Its words are weak yet: the plan says how.
 
 ## Projects
 
@@ -72,10 +73,11 @@ built. Not built: the persons of a place and the pictures, and talk.
 | `MapDemo` | `MapDemo` | The map demo: a web map viewer on top of the generator, and a page that shows the icons |
 | `StartDemo` | `StartDemo` | A prototype of the creation of the player and of the start of play, on top of the generator. See [docs/plans/player-start.md](docs/plans/player-start.md) |
 | `PlayDemo` | `PlayDemo` | The game as a web app: it loads a playthrough the start demo began, shows the place the player is at and takes its steps. See [docs/plans/first-play.md](docs/plans/first-play.md) |
-| `Play` | `Play` | The types of a playthrough, apart from the domain model: the player as it was created, the check of a skill, what the player knows, the clock and the draws, the playthrough itself with the store of its saves, the step between hamlets and the place. It reads the generator and writes nothing of the model |
+| `Play` | `Play` | The types of a playthrough, apart from the domain model: the player as it was created, the check of a skill, what the player knows, the clock and the draws, the playthrough itself with the store of its saves, the step between hamlets, the place, and the talk with a person by topics. It reads the generator and writes nothing of the model |
+| `Voices` | `Voices` | The lines of a talk in the words of a person, written by a text model on the ComfyUI machine: the text for the model from the person and the facts, the list of text workflows, the reading of a line against its facts, and a command |
 | `Portraits` | `Portraits` | The pictures of a person, made on a ComfyUI machine: the text of a picture from the looks of the person, the list of workflows, and a command that makes the portrait and a full-body picture. Also the picture of the coat of arms of a kingdom |
 | `WorldGenerator.Tests` | `WorldGenerator.Tests` | Tests of the generator and of the icon set |
-| `Play.Tests` | `Play.Tests` | Tests of the check, the knowledge, the clock, the playthrough with its save, the step, the arrival and the place |
+| `Play.Tests` | `Play.Tests` | Tests of the check, the knowledge, the clock, the playthrough with its save, the step, the arrival, the place and the talk |
 
 ## Concepts
 
@@ -200,11 +202,26 @@ The start of play is the moment the derived data describes: the age of a person 
 * **Arrival**: what the player learns on arriving at a hamlet. It sees the hamlet, its kingdom, and its settlement and
   its wonder where it has them. It hears of every neighbouring hamlet of land, with its kingdom, its settlement and
   its wonder. The persons of a settlement are not learned on arrival.
+* **Meeting**: the player opens a person of the settlement it is at. The person and its household are seen from then
+  on. The first meeting of a person is an action, and it costs no time. The player sees of a person what shows: its
+  name, its race, its sex, its age, its build, its vocation with its grade, its looks and its household. Its
+  abilities, its facets, its convictions and its skills do not show.
 * **Save**: the playthrough as one JSON file in the folder `playthroughs/`, named by the name the player goes by and
   the playthrough seed. The state is the truth of a save: the file holds the playthrough as it is, and a load reads it
   back. A value of the reference data is written by its id, and an entity by its identity. A save names its foundation
   by the seed text, the generator version, the image style and the image background, and a playthrough is not played
-  on a world of another seed.
+  on a world of another seed. The lines of the talks are kept beside the save, in a file of the same name, one answer
+  a line: they are stored and never written again.
+* **Topic**: what the player asks a person of the settlement it is at about. There are four: this place, the kingdom,
+  the roads from here and the kingdoms around. A person tells one thing of a topic at a time, in a fixed order, until
+  it has no more. What it tells is a rule, and the facts are plain lines. The player hears of what is told: a
+  household of standing and its head, the ruling faction, the capital, the wonder, a route with the settlement at
+  its other end, a kingdom across the border with its capital. A person under 5 tells nothing, and one under 12
+  nothing of the kingdom, the roads or the kingdoms around. Of the kingdoms around tells only who deals with far
+  places: a merchant, a carter, a sailor, a scholar, an official or a noble, or anybody with a rank in Geography,
+  Navigation or Caravaneering. Asking is an action where the playthrough changes, and it costs no time.
+* **Memory**: what a playthrough holds of a person the player has met: the hour they met first and last, where, and
+  how far the person has told of each topic.
 * **Action**: one thing the player does that changes the playthrough. The playthrough counts its actions.
 * **Step**: the move of the player from the hamlet it is at to a neighbouring hamlet of land, and the first action.
   It costs whole hours: the km between the sites of the two hamlets, times the factor of the ground (1, 1.15, 1.8 and
@@ -218,11 +235,18 @@ The start of play is the moment the derived data describes: the age of a person 
 
 A playthrough begins at hour 0 with the player at a settlement, and the start is an arrival there. Beside what an
 arrival teaches, the player has heard of the ruling faction, of the routes of the travel network from where it stands
-with the settlements at their other ends, and of the settlements its story tells it the place of.
+with the settlements at their other ends, and of the settlements its story tells it the place of. A route between
+two kingdoms is decided by one of them, so the routes from a settlement are those of its kingdom and of the kingdoms
+that border it. A settlement is always heard of with the hamlet it stands on.
 
 The code is the project `Play`, and the play demo plays it and draws the map of what the player knows. Only a step
-moves the clock, and a step ends in an arrival. The persons of a place with their pictures, and talk, are planned in
-[docs/plans/first-play.md](docs/plans/first-play.md) and not built.
+moves the clock, and a step ends in an arrival.
+
+The facts of an answer can be put into the words of the person by a text model (the project `Voices`). The model
+decides nothing: the rule has told the facts and the knowledge has gained them before the model is asked. A line of
+the model is authored data: it is kept beside the save with the facts it came from, and never written again. It is
+taken only where it holds every name, number and naming word of its facts and none of its own, and otherwise the
+answer is the facts as they are.
 
 #### Randomness
 
@@ -837,7 +861,14 @@ is built: the loop of a place.
   start demo. Loading one makes its world, which takes some seconds the first time.
 * **The place**: where the player is, in words, with the settlement (its kind, its persons and households, its races
   and its temples), the wonder (what one sees and what people tell) and the land (the ground, the biome, the flora,
-  the fauna and the resources).
+  the fauna and the resources). Its picture is wide and shows the land with the settlement or the wonder in it. A
+  stored picture is shown at once, and a new one is made only when its button is pressed, as for every picture here.
+* **Who is here**: every person of the settlement, those the player has met first, then those whose work is to meet
+  people. The list is searched by name and filtered by household and by vocation. A click on a person meets it: the
+  page shows what the player sees of it, its portrait, and its household, whose members can be met from there.
+  Under it the player asks the person about a topic, by one of four questions, and the page shows what was said, on
+  this visit and before. What a person tells of the land is on the map at once. Where ComfyUI is up, an answer is
+  in the words of the person, with the facts folded under it: a switch asks for the plain facts instead.
 * **The map of what you know**: the land in the colors of the atlas, under a veil. A hamlet the player has seen is in
   the color of its biome, one it has only heard of is washed out, and land it knows nothing of shows as a shape:
   the sea, the coast and the land, and nothing else. On known land the map has the rivers, the lakes, the roads, the
@@ -848,12 +879,49 @@ is built: the loop of a place.
 * **Where you can go**: a step to every neighbouring hamlet of land, clockwise from the north, with what the player
   has heard of it (its settlement or its biome, its ground, a wonder, another kingdom), whether a road leads there,
   the km and the hours. A click takes the step: the clock moves, the player arrives, and the save is written.
-* **The player**: who it is, the day and the hour, how much it knows, its reason and what it is after, its abilities
-  and its skills.
+* **The player**: its portrait, who it is, the day and the hour, how much it knows, its reason and what it is after,
+  its abilities and its skills. Begin in the start demo carries the portrait of the player over, where one was made
+  of the same looks.
 
 The rules are those of `Play`: the demo holds one world and one playthrough and shows them. A restart loses nothing.
 Past 400 kingdoms it evicts down to the 250 that were read last. Looking at the map makes no kingdom: land the player
 knows nothing of is drawn from the cells alone.
+
+### The voices
+
+The lines of a talk are put into the words of a person on the ComfyUI machine that makes the pictures, by a workflow
+of text. The address is the same: `http://192.168.0.191:8188`, or the one `COMFYUI_URL` or `--host` names.
+
+```powershell
+dotnet run --project Voices -c Release -- check
+```
+
+`check` says whether ComfyUI is up and has what each workflow of text needs. The other words of the command take a
+person by its kingdom, its household and its slot, as the portraits do:
+
+```powershell
+dotnet run --project Voices -c Release -- prompt 0 0 17
+```
+
+```powershell
+dotnet run --project Voices -c Release -- talk 0 0 17 0 theKingdom --tellings 3
+```
+
+```powershell
+dotnet run --project Voices -c Release -- measure 6
+```
+
+`prompt` prints the text a line of the person is written from, and needs no ComfyUI. `talk` asks the person about a
+topic (`thisPlace`, `theKingdom`, `theRoads` or `theKingdomsAround`) and prints the facts and the line. `measure`
+asks every topic of some persons of the capital of the kingdom (0, 0) and prints every line with its facts, and how
+many lines were taken at the first try, at the second, or not at all.
+
+The workflow is `docs/llm_qwen3vl_text_gen.json`, an export of ComfyUI in its API format: a new model is a new export
+and a new entry of `TextWorkflow`. The text for the model says who speaks (its name, age, race, vocation, household,
+settlement, up to three traits from its facets and its strongest conviction), how it is to answer, and the question
+with the facts. A line is read against its facts before it is taken, and asked for once more where it only recites
+them or does not keep to them. The model is small and its lines are weak:
+[docs/plans/first-play.md](docs/plans/first-play.md) holds what was measured.
 
 ### The portraits
 
@@ -885,6 +953,13 @@ dotnet run --project Portraits -c Release -- coat 0 -1
 
 `coat` gives the picture of the coat of arms of a kingdom, and `prompt` with a kingdom alone prints its blazon and the
 text of its picture.
+
+The picture of a place is made by the play demo and has no command. Its text is that of `PlacePrompt`: the image
+style, a wide view of the land, the biome and the elevation of the hamlet with what grows there, the sea where it is
+near, and then the settlement (its kind, about how many houses and the race most of its persons are of), or that
+nobody lives there, and the wonder by what one sees of it. The name of a place is in no picture. It is a picture of
+1360 by 768 pixels, kept by the world seed and the hamlet (`H5_5-place.png`), so every playthrough of a world shares
+it.
 
 A picture is stored and made once. It is a file of 1024 by 1024 pixels in `pictures/<world seed>/`, named by the
 person (`K0_0-H17-P0-portrait.png`), with a text file beside it that says what it was made from: the text, the

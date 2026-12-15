@@ -55,11 +55,17 @@ public sealed class ComfyClient(string address) : IDisposable
     /// a model file. Empty when the workflow can run. It says that the models are installed,
     /// not that they are in memory: ComfyUI loads a model with the first picture that needs it.
     /// </summary>
-    public async Task<IReadOnlyList<string>> MissingAsync(ImageWorkflow workflow, CancellationToken stop = default)
+    public Task<IReadOnlyList<string>> MissingAsync(ImageWorkflow workflow, CancellationToken stop = default) =>
+        // The portrait is uploaded with the picture: the file the export names need not be there.
+        MissingAsync(workflow.Load(), (id, name) => workflow.Portrait == new NodeInput(id, name), stop);
+
+    /// <summary>What an exported workflow needs that this ComfyUI does not have, whatever it makes: a picture or a text.</summary>
+    /// <param name="given">The inputs a run fills in: the value the export holds for them need not be there.</param>
+    public async Task<IReadOnlyList<string>> MissingAsync(JsonObject workflow, Func<string, string, bool>? given = null, CancellationToken stop = default)
     {
         var missing = new List<string>();
         var types = new Dictionary<string, JsonObject?>();
-        foreach (var (id, node) in workflow.Load())
+        foreach (var (id, node) in workflow)
         {
             var type = node!["class_type"]!.GetValue<string>();
             if (!types.TryGetValue(type, out var info))
@@ -72,8 +78,7 @@ public sealed class ComfyClient(string address) : IDisposable
 
             foreach (var (name, value) in node["inputs"]!.AsObject())
             {
-                // The portrait is uploaded with the picture: the file the export names need not be there.
-                if (workflow.Portrait == new NodeInput(id, name)) continue;
+                if (given?.Invoke(id, name) == true) continue;
                 if (value is not JsonValue held || !held.TryGetValue<string>(out var text)) continue;
                 if (Choices(info, name) is { Count: > 0 } choices && !choices.Contains(text))
                     missing.Add($"'{text}' for the input {name} of the node {id} ({type})");
@@ -114,6 +119,31 @@ public sealed class ComfyClient(string address) : IDisposable
     /// </summary>
     public async Task<byte[]> MakeAsync(JsonObject workflow, TimeSpan wait, CancellationToken stop = default)
     {
+        var done = await RunAsync(workflow, wait, TimeSpan.FromSeconds(1), stop);
+        var image = done["outputs"]!.AsObject()
+            .SelectMany(o => o.Value?["images"]?.AsArray() ?? [])
+            .FirstOrDefault() ?? throw new InvalidOperationException("ComfyUI made no picture.");
+        var query = string.Join("&", new[] { "filename", "subfolder", "type" }
+            .Select(k => $"{k}={Uri.EscapeDataString(image![k]?.GetValue<string>() ?? "")}"));
+        return await http.GetByteArrayAsync($"view?{query}", stop);
+    }
+
+    /// <summary>
+    /// Makes one text: queues the filled workflow, waits until ComfyUI is done with it and gives
+    /// the text of one of its nodes. Throws as <see cref="MakeAsync"/> does. A text takes under
+    /// a second, so ComfyUI is asked often.
+    /// </summary>
+    /// <param name="output">The node whose text is the answer.</param>
+    public async Task<string> TextAsync(JsonObject workflow, string output, TimeSpan wait, CancellationToken stop = default)
+    {
+        var done = await RunAsync(workflow, wait, TimeSpan.FromMilliseconds(120), stop);
+        return (done["outputs"]?[output]?["text"] as JsonArray)?.FirstOrDefault()?.GetValue<string>()
+            ?? throw new InvalidOperationException($"ComfyUI gave no text at the node {output}.");
+    }
+
+    /// <summary>Queues a workflow and waits until ComfyUI is done with it: what its history holds of the run.</summary>
+    private async Task<JsonObject> RunAsync(JsonObject workflow, TimeSpan wait, TimeSpan between, CancellationToken stop)
+    {
         using var queued = await http.PostAsJsonAsync("prompt", new JsonObject { ["prompt"] = workflow }, stop);
         var answer = await queued.Content.ReadAsStringAsync(stop);
         if (!queued.IsSuccessStatusCode)
@@ -123,19 +153,13 @@ public sealed class ComfyClient(string address) : IDisposable
         var until = DateTime.UtcNow + wait;
         while (DateTime.UtcNow < until)
         {
-            await Task.Delay(TimeSpan.FromSeconds(1), stop);
+            await Task.Delay(between, stop);
             var history = await http.GetFromJsonAsync<JsonObject>($"history/{id}", stop);
             if (history?[id] is not JsonObject done) continue;
-
             if (done["status"]?["status_str"]?.GetValue<string>() != "success")
-                throw new InvalidOperationException($"ComfyUI failed at the picture: {done["status"]?.ToJsonString()}");
-            var image = done["outputs"]!.AsObject()
-                .SelectMany(o => o.Value?["images"]?.AsArray() ?? [])
-                .FirstOrDefault() ?? throw new InvalidOperationException("ComfyUI made no picture.");
-            var query = string.Join("&", new[] { "filename", "subfolder", "type" }
-                .Select(k => $"{k}={Uri.EscapeDataString(image![k]?.GetValue<string>() ?? "")}"));
-            return await http.GetByteArrayAsync($"view?{query}", stop);
+                throw new InvalidOperationException($"ComfyUI failed at the workflow: {done["status"]?.ToJsonString()}");
+            return done;
         }
-        throw new TimeoutException($"ComfyUI was not done with the picture after {wait.TotalSeconds:0} seconds.");
+        throw new TimeoutException($"ComfyUI was not done with the workflow after {wait.TotalSeconds:0} seconds.");
     }
 }

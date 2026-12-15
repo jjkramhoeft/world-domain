@@ -33,6 +33,20 @@ public static class Arrival
         }
     }
 
+    /// <summary>
+    /// The player hears of a hamlet, by a talk or at the start: the hamlet with its kingdom, its
+    /// settlement and its wonder, as it hears of a hamlet beside the one it arrives at.
+    /// </summary>
+    public static void HearOf(Knowledge known, World world, Position of, int hour) =>
+        Learn(known, world.Advance(of.Kingdom, KingdomStage.Settled), of.Hamlet, Familiarity.HeardOf, hour);
+
+    /// <summary>The player hears of a settlement: of its hamlet, so that a settlement is never known without the land it stands on.</summary>
+    public static void HearOf(Knowledge known, World world, SettlementId id, int hour)
+    {
+        var kingdom = world.Advance(id.Kingdom, KingdomStage.Settled);
+        Learn(known, kingdom, kingdom.Settlements.First(s => s.Id == id).Hamlet, Familiarity.HeardOf, hour);
+    }
+
     /// <summary>A hamlet with its kingdom, and its settlement and its wonder where it has them, all as well as each other.</summary>
     private static void Learn(Knowledge known, Kingdom kingdom, HamletId hamlet, Familiarity familiarity, int hour)
     {
