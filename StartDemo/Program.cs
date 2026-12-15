@@ -7,9 +7,8 @@ using StartDemo;
 // The start demo: a prototype of the creation of the player and of the start of play
 // (docs/plans/player-start.md). The player chooses who it is, the game finds the household it
 // comes from in the generated world and keeps it mostly secret, the game gives the player its
-// stats and the player adjusts them. Then play begins (docs/plans/playthrough-and-travel.md): the
-// player travels, and the playthrough is saved as its log of actions. It writes no entity of the
-// model: the player and what the playthrough adds to the world are types of Play.
+// stats and the player adjusts them. It writes no entity of the model: the player and what the
+// playthrough adds to the world are types of Play.
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
@@ -82,29 +81,6 @@ app.MapPost("/api/sheet", async (HttpRequest request, StartHost host) =>
 // The start of play, and the map of it.
 app.MapGet("/api/start", (StartHost host) => host.Start() is { } start ? Results.Json(start, StartHost.Json) : Results.NotFound());
 app.MapGet("/api/map.png", (StartHost host) => host.MapPng() is { } png ? Results.Bytes(png, "image/png") : Results.NotFound());
-
-// On the road: the playthrough. Play begins with the player as it is made; the page asks for the ways to the hamlet
-// at a pixel of the map, sets out by one, and arrives. A save is the log of actions, and a load plays it again.
-app.MapPost("/api/play/begin", (StartHost host) => host.BeginPlay() is { } road ? Results.Json(road, StartHost.Json) : Results.BadRequest());
-app.MapGet("/api/play", (StartHost host) => host.Road() is { } road ? Results.Json(road, StartHost.Json) : Results.NotFound());
-app.MapGet("/api/play/map.png", (StartHost host) => host.RoadMapPng() is { } png ? Results.Bytes(png, "image/png") : Results.NotFound());
-app.MapGet("/api/play/ways", (double x, double y, StartHost host) => host.Ways(x, y) is { } ways ? Results.Json(ways, StartHost.Json) : Results.NotFound());
-app.MapPost("/api/play/setout", (string kingdom, string hamlet, string? way, StartHost host) =>
-    host.SetOut(kingdom, hamlet, way ?? "Cheapest") is { } road ? Results.Json(road, StartHost.Json) : Results.BadRequest());
-app.MapPost("/api/play/arrive", (StartHost host) => host.Arrive() is { } road ? Results.Json(road, StartHost.Json) : Results.BadRequest());
-app.MapPost("/api/play/save", (StartHost host) => host.SavePlay() is { } road ? Results.Json(road, StartHost.Json) : Results.BadRequest());
-app.MapGet("/api/play/saves", (StartHost host) => Results.Json(host.Saves(), StartHost.Json));
-app.MapPost("/api/play/load", (string id, StartHost host) =>
-{
-    try
-    {
-        return Results.Json(host.LoadPlay(id), StartHost.Json);
-    }
-    catch (Exception e) when (e is InvalidOperationException or System.Text.Json.JsonException or NotSupportedException or FormatException)
-    {
-        return Results.BadRequest(new { error = e.Message });
-    }
-});
 
 app.Run();
 

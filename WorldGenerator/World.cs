@@ -320,13 +320,6 @@ public sealed class World
     }
 
     /// <summary>
-    /// The travel cost grids of the 3 × 3 kingdoms around a kingdom on one raster: a read-only
-    /// copy, made each time it is asked for. It takes the nine kingdoms to the Detailed stage and
-    /// reads their cost grids, which the world holds with their data.
-    /// </summary>
-    public TravelRaster TravelRasterAround(KingdomId id) => TravelRaster.Around(this, id);
-
-    /// <summary>
     /// Whether two ocean counties are on the same sea: a sea is a connected set of ocean counties. This
     /// is not stored as a kingdom fact, because the world is unbounded; it is answered by a search
     /// over the kingdoms that are Outlined or later, held or not, so a sea that connects only

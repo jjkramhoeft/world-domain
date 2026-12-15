@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using model;
 using WorldGenerator.People;
 
@@ -12,7 +11,6 @@ public sealed record Player(
     SkinColor? Skin, EyeColor? Eyes, HairColor? Hair, Hairstyle? Hairstyle, Outfit? Outfit, Color? MainColor, Color? AccentColor, Fabric? Fabric,
     IReadOnlyList<Accessory> Accessories, string GivenName, int Spent, int PresenceBonus)
 {
-    [JsonIgnore]
     public LifeStage Stage => LifeStage.Of(HumanAge);
 }
 
@@ -28,7 +26,6 @@ public enum Relation { Child, Sibling }
 /// <param name="State">Where the person is at the start of play: dead or missing.</param>
 public sealed record AddedPerson(string GivenName, string Surname, Sex Sex, int Age, int HumanAge, string Role, string State)
 {
-    [JsonIgnore]
     public string Name => GivenName + " " + Surname;
 }
 
@@ -46,8 +43,7 @@ public sealed record Story(IReadOnlyList<string> Knows, IReadOnlyList<Part> Afte
 /// <summary>
 /// The sheet as the player left it (docs/plans/player-start.md, part three): the vocations, the
 /// abilities fully grown, the facets, the convictions and the skills it holds with their ranks,
-/// each by the id of its value. It is what the creation produced, so a replay reads it and does
-/// not draw it again.
+/// each by the id of its value.
 /// </summary>
 /// <param name="Skills">The rank of every skill the player holds, by id: a locked skill it can try is there at 0, an open skill it has no rank in is not.</param>
 public sealed record Sheet(
@@ -56,16 +52,15 @@ public sealed record Sheet(
     IReadOnlyDictionary<string, int> Skills);
 
 /// <summary>
-/// The creation of the player as the first action of a playthrough holds it: the choices, the
-/// sheet, and what the find produced: the home household by its identity, what the player is to
-/// its head, a parent the playthrough adds and the story of its reason.
+/// The creation of the player as a playthrough holds it: the choices, the sheet, and what the find
+/// produced: the home household by its identity, what the player is to its head, a parent the
+/// playthrough adds and the story of its reason.
 /// </summary>
 /// <param name="Surname">The surname of the home household: the player's, whether it knows it or not.</param>
 public sealed record Creation(Player Player, Sheet Sheet, HouseholdId Home, Relation Relation, string Surname, AddedPerson? Parent, Story Story)
     : ICheckTaker
 {
     /// <summary>The name the player goes by: with its surname where its story lets it know it.</summary>
-    [JsonIgnore]
     public string Name => Story.SurnameKnown ? $"{Player.GivenName} {Surname}" : Player.GivenName;
 
     /// <summary>An ability at the age of the player, from the sheet fully grown.</summary>

@@ -1,6 +1,25 @@
 # Plan: the playthrough, the clock and travel
 
-Status: implemented 2026-12-14 in its eight steps, in the project `Play`, the step "On the
+Status: **withdrawn** by the user on 2026-12-15, as not good enough. It was implemented on
+2026-12-14 (commit bebb9be, where the code still is) and taken out again. Do not build from
+it: what follows is kept as it was written, for its rulings and its measurements.
+
+**Kept**, in the project `Play` and the readme ("Playthrough"): the player as it is created
+(`Creation`, `Player`, `Sheet`, `Story`, `Reason`), the check of skills.md for the player or
+a person (`Checks`), the type `Knowledge` with heard of and seen, the playthrough seed with
+its draws, the clock in hours and the position at a hamlet.
+
+**Taken out**: the log of actions with its replay and the saves, the ways and their barriers,
+the leg and the pace, what the player learns on the way, the advance of the kingdoms ahead,
+`TravelRaster` with what it added to `CostGrid` and `World`, and the step "On the road" of
+`StartDemo`.
+
+**What it showed**: a check of the way over the land failed for nearly every new player, so
+the difficulties are to be set again before a check is asked; a barrier hardly mattered, as
+the way around it cost about 4 % more; and a save of 100 legs took 13.6 s to replay. How a
+playthrough is saved is open again (points 2 and 14).
+
+The status as it stood: implemented 2026-12-14 in its eight steps, in the project `Play`, the step "On the
 road" of `StartDemo` and `Play.Tests`; see "As built". Two measurements are open for the user:
 the checks of a way over the land fail for nearly every player fresh from the creation (the
 aim of "To measure" cannot be met on the scale of skills.md), and a save of 100 legs replays in

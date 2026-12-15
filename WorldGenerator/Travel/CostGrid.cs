@@ -31,12 +31,6 @@ internal sealed class CostGrid
     /// <summary>The estimated height of land cells in metres.</summary>
     public required float[] HeightM { get; init; }
     public required List<RiverLink> Links { get; init; }
-    /// <summary>The hamlet of each cell of this kingdom, by its root cell: the hamlet its centre lies in.</summary>
-    public required GridCoord[] Hamlet { get; init; }
-    /// <summary>The elevation of the county of each land cell, by its index; 0 (Ocean) for the others.</summary>
-    public required byte[] ElevationIndex { get; init; }
-    /// <summary>Whether the centre of a land cell lies in a lake.</summary>
-    public required bool[] InLake { get; init; }
 
     public static CostGrid Build(World world, DetailWork detail)
     {
@@ -82,9 +76,6 @@ internal sealed class CostGrid
             }
 
         var kind = new byte[w * h];
-        var hamlets = new GridCoord[w * h];
-        var elevation = new byte[w * h];
-        var lake = new bool[w * h];
         var cost = new float[w * h];
         var height = new float[w * h];
         var slope = new double[w * h];
@@ -94,7 +85,6 @@ internal sealed class CostGrid
                 var e = (y + 1) * ew + x + 1;
                 if (!own[e]) continue;
                 var c = y * w + x;
-                hamlets[c] = hamlet[e];
                 var shore = false;
                 for (var dy = -1; dy <= 1 && !shore; dy++)
                     for (var dx = -1; dx <= 1; dx++)
@@ -115,8 +105,6 @@ internal sealed class CostGrid
                 var cx = (i0 + x + 0.5) * CellSize;
                 var cy = (j0 + y + 0.5) * CellSize;
                 var type = cells.CountyElevation(county[e]);
-                elevation[c] = (byte)type.Index;
-                lake[c] = detail.InLake(cx, cy);
                 var countyFactor =
                     type == Elevation.FlatLand ? 1
                     : type == Elevation.Lowland ? 1.15
@@ -124,7 +112,7 @@ internal sealed class CostGrid
                     : 4;
                 var biome = detail.Find(hamlet[e])?.Biome?.Biome;
                 var biomeFactor = biome?.Factors.RoadCost ?? 1;
-                cost[c] = (float)(countyFactor * biomeFactor * (lake[c] ? 8 : 1));
+                cost[c] = (float)(countyFactor * biomeFactor * (detail.InLake(cx, cy) ? 8 : 1));
                 // The unblurred hillslope: the type's hillslope × the multiplier × the relief at the point.
                 slope[c] = HeightRules.TypeHillslope(world, type, cx, cy);
                 height[c] = float.NaN;
@@ -226,9 +214,6 @@ internal sealed class CostGrid
             Cost = cost,
             HeightM = height,
             Links = links,
-            Hamlet = hamlets,
-            ElevationIndex = elevation,
-            InLake = lake,
         };
     }
 }

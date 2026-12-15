@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="Play.Tests" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\model\WorldDomain.csproj" />
     <ProjectReference Include="..\WorldGenerator\WorldGenerator.csproj" />
   </ItemGroup>

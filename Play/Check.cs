@@ -3,7 +3,7 @@ using model;
 namespace Play;
 
 /// <summary>
-/// Whoever makes a check: the player, or a person of the world, for the plans after this one.
+/// Whoever makes a check: the player, or a person of the world.
 /// </summary>
 public interface ICheckTaker
 {
@@ -26,11 +26,10 @@ public sealed class PersonTaker(Person person) : ICheckTaker
 }
 
 /// <summary>One check, and what came of it.</summary>
-/// <param name="What">What was checked, in words: "the way", "a river".</param>
+/// <param name="What">What was checked, in words: "a lock", "a river".</param>
 /// <param name="Ability">The ability of the skill at the age of the one who checked.</param>
 /// <param name="Roll">Two dice of six less 7: −5 to 5.</param>
-/// <param name="Words">Why it failed, in words, where it did.</param>
-public sealed record CheckResult(string What, Skill Skill, int Difficulty, int Ability, int Rank, int Roll, bool Success, string? Words = null)
+public sealed record CheckResult(string What, Skill Skill, int Difficulty, int Ability, int Rank, int Roll, bool Success)
 {
     /// <summary>The ability plus twice the rank.</summary>
     public int Score => Ability + 2 * Rank;

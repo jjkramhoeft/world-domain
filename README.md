@@ -38,8 +38,7 @@ support the desired gameplay. Fantasy and magical elements are allowed.
 | 2. Gameplay development | Game client and UI interaction, and persisting player interaction with the game world. Here the core game mechanics for travel, exploration and progression are evolved. |
 | 3. Playable game, initial release | Also prelaunch automated play, and statistics on the distribution and variety of the game world and its people. |
 
-The project is in phase 1, and the first part of phase 2 is built: a playthrough that is saved and replayed, a clock,
-and travel over the land and along the travel network (see [Playthrough](#playthrough)).
+The project is in phase 1.
 
 ## Status
 
@@ -54,11 +53,10 @@ Not generated yet: the names of the factions, the counties and the hamlets, the 
 anything but a kingdom, a way to the travel network for the villages no road passes, the tools and the emblems of a
 person, and a name of its own for a [wonder](#wonder).
 
-The first played data is built, in the project `Play` and not in the domain model: a playthrough saved as its log of
-actions, the clock, the position of the player, its legs over the land and along the travel network with the checks of
-its skills on the way, and what the player knows. The start demo creates the player, and its step "On the road" plays
-it (see [The start demo](#the-start-demo)). Not built yet: meeting a person, a quest, the needs, money and anything
-that moves in the world while the player travels.
+Nothing of phase 2 is in the domain model. The start demo is a first prototype of it: the creation of the player and
+the start of play (see [The start demo](#the-start-demo)). The first types of play are in the project `Play`: the
+player, the check of a skill, what the player knows, and the seed and the clock of a playthrough (see
+[Playthrough](#playthrough)). Nothing is played yet: a first cut of travel and of saving was built and withdrawn.
 
 ## Projects
 
@@ -68,17 +66,17 @@ that moves in the world while the player travels.
 | `WorldGenerator` | `WorldGenerator` | The algorithms of docs/map-generation.md and docs/society-generation.md, one folder per layer. `World` is the entry point |
 | `Icons` | `Icons` | An SVG icon for every race, biome, resource, ability and facet, one file per value, and the glyphs the demos show beside their words: `IconSet` gives the icon of a value and a glyph of a group |
 | `MapDemo` | `MapDemo` | The map demo: a web map viewer on top of the generator, and a page that shows the icons |
-| `StartDemo` | `StartDemo` | A prototype of the creation of the player and of the start of play, on top of the generator, and of the first play: travel. See [docs/plans/player-start.md](docs/plans/player-start.md) |
-| `Play` | `Play` | The played data of a playthrough: the log of actions and the save, the replay, the clock, the position, the legs and their checks, and what the player knows. It reads the generator and writes nothing of the model. See [docs/plans/playthrough-and-travel.md](docs/plans/playthrough-and-travel.md) |
+| `StartDemo` | `StartDemo` | A prototype of the creation of the player and of the start of play, on top of the generator. See [docs/plans/player-start.md](docs/plans/player-start.md) |
+| `Play` | `Play` | The types of a playthrough, apart from the domain model: the player as it was created, the check of a skill, what the player knows, the clock and the draws. It reads the generator and writes nothing of the model |
 | `Portraits` | `Portraits` | The pictures of a person, made on a ComfyUI machine: the text of a picture from the looks of the person, the list of workflows, and a command that makes the portrait and a full-body picture. Also the picture of the coat of arms of a kingdom |
 | `WorldGenerator.Tests` | `WorldGenerator.Tests` | Tests of the generator and of the icon set |
-| `Play.Tests` | `Play.Tests` | Tests of the playthrough: the replay, the draws, the ways and the knowledge |
+| `Play.Tests` | `Play.Tests` | Tests of the check, the knowledge and the clock |
 
 ## Concepts
 
 ```text
 Foundation = seed + generator version + Parameter Set + image style + image background
-├─ Playthrough                      the player and the played data: a log of actions, replayed to the clock, the position and the knowledge
+├─ Playthrough                      the player and the played data: what has changed since the start of play
 └─ World, unbounded
    ├─ Map                           docs/map-generation.md
    │  ├─ Kingdom ▸ County ▸ Hamlet  three nested levels, each built from Cells
@@ -163,9 +161,7 @@ All data of a world belongs to one of three classes, each named by where it come
   truth and is never regenerated or evicted.
 * **Played data** comes from play: what the player does, and what changes in the world as time passes. Where the
   player is, what it owns, a death, a move, a price, the progress of a quest. It belongs to a playthrough, it is
-  stored as the source of truth, and it cannot be recomputed from the foundation. What is stored is the log of the
-  actions of the playthrough: the state of the playthrough (where the player is, the hour, what it knows) is replayed
-  from the log and the foundation, and is never stored as the truth.
+  stored as the source of truth, and it cannot be recomputed. Nothing of it exists yet: it comes with phase 2.
 
 Derived data describes the world at the start of play, and it never changes.
 Played data is laid over it: it points at derived data by identity and says what is different now.
@@ -181,30 +177,22 @@ Everything the generator of this repo makes is derived data.
 
 One game played on a foundation: the player, and everything that has changed since the start of play.
 A playthrough references exactly one foundation and owns its played data. It has a seed of its own, the playthrough
-seed, drawn once when it is made: every random draw of play is a hash of it, of the number of the action and of the
-number of the draw within the action, so the same save gives the same results and two playthroughs of one world differ.
+seed, drawn once when it is made: every random draw of play is a hash of it, of the number of the action of the player
+and of the number of the draw within the action, so two playthroughs of one world differ.
 
 The start of play is the moment the derived data describes: the age of a person is its age at the start of play.
 
-* **Action**: one thing the player does, a record in the **log** of the playthrough: the creation of the player,
-  setting out on a leg, arriving. An action keeps what it produced (the hours, the checks, where the player ended), so
-  a replay can tell where a change of a rule of play first changes a save. The log is the save: a load replays it.
 * **Clock**: the time of the playthrough, a whole number of hours since the start of play. Day 1 begins at hour 0,
-  and a day is 24 hours. There are no months or seasons yet, and only the player spends time: nothing in the world
-  ages or moves with it.
-* **Position**: where the player is: at a hamlet, or on a leg. At a hamlet where a settlement stands, the player is
-  at that settlement.
-* **Leg**: one journey of the player from the hamlet it stands at to a hamlet of land it chooses, by the cheapest
-  way over the land and along the travel network. A leg makes one check for the way and one for each barrier on it:
-  ground that needs a skill, the mountains and a river or a lake without a bridge. On a failed barrier the player
-  turns back.
-* **Pace**: how far a way goes in a day of travel, in travel cost: on foot, on a mount, with a cart and by boat. A day
-  of travel is 8 hours on land and on the rivers, and 24 on a sea lane, where the ship sails on through the night.
+  and a day is 24 hours. There are no months or seasons yet.
+* **Position**: where the player is: at a hamlet. Where a settlement stands on the hamlet, the player is at that
+  settlement.
+* **Check**: an attempt at something with a [skill](#skill-and-skill-group), by the player or by a person: the ability of the skill
+  plus twice the rank, plus two dice of six less 7, against a **difficulty**. A locked skill that is not held fails.
 * **Knowledge**: what the player knows of the world: a set of identities of kingdoms, settlements, routes, factions,
   households and persons, each **heard of** or **seen**, with the hour it was learned. It only gains.
 
-The rules of play are in [docs/plans/playthrough-and-travel.md](docs/plans/playthrough-and-travel.md), and the code is
-the project `Play`.
+The code is the project `Play`. How the player travels, what makes it learn something, what moves the clock and how a
+playthrough is saved are not decided.
 
 #### Randomness
 
@@ -272,8 +260,7 @@ height map. The potential population reads the final form, and so do the Prospec
 persons live.
 
 The policy for when a kingdom advances (Detailed within some distance of the player, say) is not part of the domain
-model. The model only knows the stage and its preconditions. Play holds the policy: the kingdom the player stands in
-is Peopled and the kingdoms around it Settled.
+model. The model only knows the stage and its preconditions.
 
 #### Entity generation state
 
@@ -440,9 +427,6 @@ network yet: a road goes through a village it passes within 4 km, and no route s
 route between Prospects in two kingdoms is decided by exactly one kingdom, so the network does not depend on the order
 the kingdoms are generated in. A `TravelRoute` is one such link, and its kind is a `TravelLink`: road, river route or
 sea lane.
-
-Play reads the network for its roads, river routes and sea lanes, and also crosses the land off it: a way can leave a
-road for the land and the land for a road, so the villages that no road passes can be reached.
 
 #### Wonder
 
@@ -786,8 +770,7 @@ dotnet run --project StartDemo -c Release
 ```
 
 Then open http://localhost:5289. It is a prototype of the creation of the player and of the start of play, as
-[docs/plans/player-start.md](docs/plans/player-start.md) has it, and of the first play, as
-[docs/plans/playthrough-and-travel.md](docs/plans/playthrough-and-travel.md) has it, in six steps:
+[docs/plans/player-start.md](docs/plans/player-start.md) has it, in five steps:
 
 0. **Before you start**: the seed, the image style and the image background of the world, and what earlier
    playthroughs have unlocked: races, reasons, vocations and locked skills.
@@ -799,23 +782,15 @@ Then open http://localhost:5289. It is a prototype of the creation of the player
 3. **The sheet**: the abilities, the facets and the convictions a child of that household would have, a vocation and
    a second vocation, the skills they and the race give, each to adjust, and the wealth.
 4. **The start**: where the player stands, what it knows, what it is after and where it can go, with a map. A switch
-   shows the secret: the home that was found, its score and the next best. A button begins play from there.
-5. **On the road**: the clock, the map around the player with the places it has seen and heard of and the routes it
-   knows, and the legs it has travelled with their checks in words. A click on the map, or on a place it knows, shows
-   the ways there: the cheapest, and the cheapest without a barrier where it differs, with the hours, the checks and
-   the player's chance. The player sets out by one and arrives. The playthrough is saved on a button, and the first
-   step and this one list the saves to load.
+   shows the secret: the home that was found, its score and the next best.
 
 The page shows the icons of the set beside the words they stand for: the races, the abilities, the facets, the biomes,
 and the glyphs of the vocations, the convictions, the looks, the household roles, the settlement kinds and the faction
 types.
 
-The player and what the playthrough adds to the world are types of `Play`, and none of the domain model. Until play
-begins the player is kept in memory only: a restart of the app starts the creation over. Once it begins, the creation is
-the first action of a playthrough, and a save is a file in `playthroughs/` beside the solution (or the folder
-`PLAYTHROUGHS_FOLDER` names), which git ignores: its log of actions, which a load plays again. A save of another world
-loads that world. The browser keeps the world and what is unlocked, and the portrait of the player is stored with the
-pictures.
+The player and what the playthrough adds to the world are types of `Play`. Nothing of it is played data of the
+domain yet. The player is kept in memory only: a restart of the app starts over. The browser keeps the world and what
+is unlocked, and the portrait of the player is stored with the pictures.
 
 ### The portraits
 

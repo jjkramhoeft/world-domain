@@ -73,10 +73,9 @@ public sealed record HomeFound(
 
 /// <summary>
 /// Holds the one world and the one player of the demo. The world is not thread-safe, so every use
-/// is serialised. The player is kept in memory until play begins: from then on it is the first
-/// action of a playthrough, which is saved (StartPlay.cs).
+/// is serialised. The player is kept in memory only: a store of the playthrough is phase 2.
 /// </summary>
-public sealed partial class StartHost
+public sealed class StartHost
 {
     /// <summary>How far out a find looks for kingdoms that hold a race, in rings of kingdoms around the center.</summary>
     public const int MaxRing = 8;
@@ -126,7 +125,6 @@ public sealed partial class StartHost
         {
             _world = world;
             (_player, _job, _sheet, _map) = (null, null, new(), null);
-            (_session, _roadMap) = (null, null);
             _version++;
         }
     }
@@ -641,15 +639,15 @@ public sealed partial class StartHost
     }
 
     /// <summary>
-    /// The sheet as the player left it, with every value resolved: what the playthrough holds of
-    /// it. A skill the player holds a rank in is there, and a locked skill it can try at 0.
+    /// The player as the playthrough holds it, with every value of the sheet resolved. A skill the player holds a rank in is
+    /// there, and a locked skill it can try at 0.
     /// </summary>
-    private Sheet ResolvedSheet(HomeFound r)
+    private Creation CreationOf(HomeFound r)
     {
         var picks = VocationsOf(r);
         var drawn = DrawnStats(r, picks.Vocation);
         var skills = SkillsOf(r, picks);
-        return new Sheet(picks.Vocation, picks.Second, skills.Grade,
+        var sheet = new Sheet(picks.Vocation, picks.Second, skills.Grade,
             Ability.All.ToDictionary(a => a.Id, a =>
             {
                 var generated = GeneratedAbility(drawn, a, r.Player, picks.Second);
@@ -658,6 +656,7 @@ public sealed partial class StartHost
             Facet.All.ToDictionary(f => f.Id, f => FacetOf(drawn, f)),
             Conviction.All.ToDictionary(c => c.Id, c => ConvictionOf(drawn, c)),
             skills.Rows.Where(s => s.Held && (s.Rank > 0 || s.Skill.Locked)).ToDictionary(s => s.Skill.Id, s => s.Rank));
+        return new Creation(r.Player, sheet, r.Home.Household.Id, r.Home.Relation, r.Home.Household.Surname, r.Parent, r.Story);
     }
 
     /// <summary>A skill on the sheet: what the game gives, what the player has bought, and what unlocks it.</summary>
@@ -706,9 +705,8 @@ public sealed partial class StartHost
             if (Home is not { } r) return null;
             var (player, home, story) = (r.Player, r.Home, r.Story);
             var household = home.Household;
-            var picks = VocationsOf(r);
-            var (vocation, wealth) = (picks.Vocation, player.Wealth);
-            var playerSkills = SkillsOf(r, picks);
+            var creation = CreationOf(r);
+            var sheet = creation.Sheet;
             var ruling = r.Start.Ruling;
 
             // The routes of the travel network that start or end where the player stands.
@@ -741,16 +739,16 @@ public sealed partial class StartHost
             {
                 Player = new
                 {
-                    Name = story.SurnameKnown ? $"{player.GivenName} {household.Surname}" : player.GivenName,
+                    creation.Name,
                     Race = player.Race.Name, RaceSvg = IconSet.Svg(player.Race), Sex = player.Sex.Name, player.Age, player.HumanAge, Stage = player.Stage.Name,
                     HeightCm = StatsRules.HeightAt(player.GrownHeightCm, player.HumanAge),
                     WeightKg = StatsRules.WeightAt(player.GrownWeightKg, player.GrownHeightCm, player.HumanAge),
-                    Vocation = vocation?.Name, VocationId = vocation?.Id, SecondVocation = picks.Second?.Name, SecondVocationId = picks.Second?.Id,
-                    Wealth = wealth.Name, Reason = player.Reason.Name, ReasonText = player.Reason.Text,
-                    Grade = playerSkills.Grade?.Name,
+                    Vocation = sheet.Vocation?.Name, VocationId = sheet.Vocation?.Id, SecondVocation = sheet.SecondVocation?.Name, SecondVocationId = sheet.SecondVocation?.Id,
+                    Wealth = player.Wealth.Name, Reason = player.Reason.Name, ReasonText = player.Reason.Text,
+                    Grade = sheet.Grade?.Name,
                     // The skills the player has a rank in, and the locked ones it can try at 0.
-                    Skills = playerSkills.Rows.Where(s => s.Rank > 0 || (s.Skill.Locked && s.Held))
-                        .Select(s => new { s.Skill.Name, Group = s.Skill.Group.Name, s.Skill.Locked, s.Rank }),
+                    Skills = Skill.All.Where(s => sheet.Skills.ContainsKey(s.Id))
+                        .Select(s => new { s.Name, Group = s.Group.Name, s.Locked, Rank = creation.RankOf(s) }),
                 },
                 Where = new
                 {
