@@ -1,0 +1,103 @@
+{
+  "5": {
+    "inputs": {
+      "clip_name": "qwen3vl_4b_int8_convrot.safetensors",
+      "type": "stable_diffusion",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "7": {
+    "inputs": {
+      "source": [
+        "10",
+        0
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "result",
+      "cnr_id": "comfy-core",
+      "ver": "0.25.0"
+    }
+  },
+  "10": {
+    "inputs": {
+      "prompt": [
+        "13",
+        0
+      ],
+      "max_length": 512,
+      "sampling_mode": "on",
+      "sampling_mode.temperature": [
+        "15",
+        0
+      ],
+      "sampling_mode.top_k": 64,
+      "sampling_mode.top_p": 0.95,
+      "sampling_mode.min_p": 0.05,
+      "sampling_mode.repetition_penalty": 1.05,
+      "sampling_mode.presence_penalty": 0,
+      "sampling_mode.seed": [
+        "16",
+        0
+      ],
+      "thinking": false,
+      "use_default_template": true,
+      "mtp": "auto",
+      "clip": [
+        "5",
+        0
+      ],
+      "system_prompt": [
+        "14",
+        0
+      ]
+    },
+    "class_type": "TextGenerateV2",
+    "_meta": {
+      "title": "Generate Text"
+    }
+  },
+  "13": {
+    "inputs": {
+      "value": "A handsom norse male ask you who rules this city."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "prompt"
+    }
+  },
+  "14": {
+    "inputs": {
+      "value": "You a fair maiden in fantasy town named Lubeck.\nYou give short answers, but you like to flit.\nYou do not know the handsome norse male ask ink the question.\nYou know the rule of this city to be Jogn the Terribel - an evil turant"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "system_prompt"
+    }
+  },
+  "15": {
+    "inputs": {
+      "value": 0.9
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "temperature"
+    }
+  },
+  "16": {
+    "inputs": {
+      "value": 1001
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "seed"
+    }
+  }
+}
