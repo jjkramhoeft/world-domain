@@ -79,6 +79,7 @@ public sealed class World
         StatsRules = new StatsRules(foundation.Parameters, foundation.Seed.Value);
         SkillRules = new SkillRules(foundation.Parameters, foundation.Seed.Value);
         PersonRules = new PersonRules(foundation.Parameters, LooksRules, StatsRules, SkillRules, foundation.Seed.Value);
+        NeedRules = new NeedRules(foundation.Parameters);
         BeliefRules = new BeliefRules(foundation, Cells, Fields, BiomeRules);
         RiverBeds = new RiverBeds(this);
     }
@@ -113,6 +114,8 @@ public sealed class World
     public LooksRules LooksRules { get; }
     public StatsRules StatsRules { get; }
     public SkillRules SkillRules { get; }
+    /// <summary>The needs of the persons (society-generation.md section 13): calculated when asked for, in no stage.</summary>
+    public NeedRules NeedRules { get; }
     public BeliefRules BeliefRules { get; }
 
     /// <summary>

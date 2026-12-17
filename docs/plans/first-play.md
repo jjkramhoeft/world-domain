@@ -468,7 +468,9 @@ coins, hours pass, and an item is made. A part of the place.
 
 Quests, building and the estate, fight, companions, the other travel modes and bought
 rides, setbacks and meetings on the way, and the needs (health, hunger, stress). The
-braindump asks for none of them now.
+braindump asks for none of them now. (Since then: the needs of a person at the start of play
+are built, with a fifth topic of the talk, see [needs.md](needs.md). The needs of the player
+are still later.)
 
 ## First values
 

@@ -168,7 +168,7 @@ public sealed partial class Voice(ComfyClient comfy, TextWorkflow? workflow = nu
         ["that's all", "that is all", "all i know", "all there is", "nothing more", "nothing else", "no more", "the only", "only way", "only road"];
 
     /// <summary>The words a fact of the rule opens with, which are no names.</summary>
-    private static readonly HashSet<string> Openers = ["This", "Its", "It", "To", "A", "An", "The", "No", "One"];
+    private static readonly HashSet<string> Openers = ["This", "Its", "It", "To", "A", "An", "The", "No", "One", "I", "My", "There"];
 
     [GeneratedRegex(@"\d+")]
     private static partial Regex Number();

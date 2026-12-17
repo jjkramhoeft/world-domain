@@ -692,6 +692,198 @@ public sealed record PeopleParameters
     [Description("The least wealth level of a household in which a race that lists Reading and writing unlocks it for its persons: 0 Destitute, 1 Poor, 2 Common, 3 Comfortable, 4 Rich. A vocation that lists it unlocks it at any wealth (society §12.4).")]
     [Range(0, 4)]
     public int RaceReadingWealth { get; init; } = 3;
+
+    [Description("The needs of a person: what weighs each, and what meets it at the start of play (society §13).")]
+    public NeedParameters Needs { get; init; } = new();
+}
+
+/// <summary>
+/// Parameters of the needs of a person (society-generation.md section 13). A weight and a
+/// satisfaction run from 0 to 100. They move nothing the generator stores.
+/// </summary>
+public sealed record NeedParameters
+{
+    [Description("The weight of Food before the Endurance of the person moves it (society §13).")]
+    [Range(0, 100)]
+    public double FoodWeight { get; init; } = 70;
+
+    [Description("The weight of Drink before the Endurance of the person and the heat of the land move it (society §13).")]
+    [Range(0, 100)]
+    public double DrinkWeight { get; init; } = 60;
+
+    [Description("The weight of Rest before the Endurance and the Discipline of the person move it (society §13).")]
+    [Range(0, 100)]
+    public double RestWeight { get; init; } = 50;
+
+    [Description("The weight of Safety before the Boldness of the person moves it (society §13).")]
+    [Range(0, 100)]
+    public double SafetyWeight { get; init; } = 50;
+
+    [Description("The weight of Income before the Greed of the person and its conviction Wealth move it (society §13).")]
+    [Range(0, 100)]
+    public double IncomeWeight { get; init; } = 40;
+
+    [Description("The weight of Belonging before the Sociability of the person and its conviction Family move it (society §13).")]
+    [Range(0, 100)]
+    public double BelongingWeight { get; init; } = 50;
+
+    [Description("The weight of Purpose before the facets and the convictions of the person move it (society §13).")]
+    [Range(0, 100)]
+    public double PurposeWeight { get; init; } = 40;
+
+    [Description("The weight of Love before the Decency of the person moves it (society §13).")]
+    [Range(0, 100)]
+    public double LoveWeight { get; init; } = 40;
+
+    [Description("The weight of Love from the age below on, before the Decency of the person moves it (society §13).")]
+    [Range(0, 100)]
+    public double OldLoveWeight { get; init; } = 20;
+
+    [Description("The human age from which Love weighs less (society §13).")]
+    [Range(0, int.MaxValue)]
+    public int OldLoveAge { get; init; } = 60;
+
+    [Description("The least weight of Food and of Drink: nobody does without (society §13).")]
+    [Range(0, 100)]
+    public double LeastBodyWeight { get; init; } = 30;
+
+    [Description("What a point of Endurance above or below the average adds to the weight of Food and takes from that of Drink and of Rest (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double EnduranceWeight { get; init; } = 2;
+
+    [Description("What the hottest land adds to the weight of Drink (society §13).")]
+    [Range(0, 100)]
+    public double HeatWeight { get; init; } = 20;
+
+    [Description("The temperature of a hamlet in °C from which its heat counts (society §13).")]
+    public double WarmC { get; init; } = 20;
+
+    [Description("The temperature of a hamlet in °C at which its heat counts in full (society §13).")]
+    public double HotC { get; init; } = 30;
+
+    [Description("What a point of a facet moves the weight of the need that follows it: Boldness that of Safety, Greed of Income, Sociability of Belonging and Decency of Love (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double FacetWeight { get; init; } = 0.5;
+
+    [Description("What a point of Discipline takes from the weight of Rest (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double DisciplineRestWeight { get; init; } = 0.2;
+
+    [Description("What a point of Discipline, and one of Curiosity, adds to the weight of Purpose (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double PurposeFacetWeight { get; init; } = 0.25;
+
+    [Description("What a point of a conviction adds to the weight of the need that follows it: Wealth to Income, Family to Belonging, and the stronger of Faith and Knowledge to Purpose where it is held (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double ConvictionWeight { get; init; } = 0.5;
+
+    [Description("How well a household of each wealth level is fed on land of a middling food supply (society §13).")]
+    public PerWealthLevel<double> Food { get; init; } = new(25, 45, 70, 85, 95);
+
+    [Description("How far the food supply of the hamlet moves the satisfaction of Food, from no supply to a full one: half of it down and half of it up (society §13).")]
+    [Range(0, 100)]
+    public double LandFood { get; init; } = 40;
+
+    [Description("The satisfaction of Drink in a place without river, lake or rain (society §13).")]
+    [Range(0, 100)]
+    public double DryDrink { get; init; } = 50;
+
+    [Description("What a river, a lake or a wet land adds to the satisfaction of Drink at the most (society §13).")]
+    [Range(0, 100)]
+    public double WaterDrink { get; init; } = 45;
+
+    [Description("How well a household of each wealth level is housed (society §13).")]
+    public PerWealthLevel<double> Rest { get; init; } = new(25, 50, 70, 85, 90);
+
+    [Description("What a servant has less of Rest than the family it serves (society §13).")]
+    [Range(0, 100)]
+    public double ServantRest { get; init; } = 10;
+
+    [Description("How safe a village, a town and a city is without guards or outlaws (society §13).")]
+    public PerSettlementKind<double> Safety { get; init; } = new(62, 66, 70);
+
+    [Description("What a guard or a soldier in a hundred persons of a settlement adds to its Safety (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double GuardSafety { get; init; } = 4;
+
+    [Description("The most the guards and the soldiers of a settlement add to its Safety (society §13).")]
+    [Range(0, 100)]
+    public double MostGuardSafety { get; init; } = 20;
+
+    [Description("What a thief or a bandit in a hundred persons of a settlement takes from its Safety (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double OutlawSafety { get; init; } = 5;
+
+    [Description("The most the thieves and the bandits of a settlement take from its Safety (society §13).")]
+    [Range(0, 100)]
+    public double MostOutlawSafety { get; init; } = 30;
+
+    [Description("What an opposition in the kingdom takes from the Safety of every settlement (society §13).")]
+    [Range(0, 100)]
+    public double OppositionSafety { get; init; } = 10;
+
+    [Description("What a wealth level above or below Common adds to the Safety of a household or takes from it (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double WealthSafety { get; init; } = 5;
+
+    [Description("How well a household of each wealth level lives by what it earns (society §13).")]
+    public PerWealthLevel<double> Income { get; init; } = new(10, 35, 60, 80, 90);
+
+    [Description("What a grown person without a vocation has less of Income (society §13).")]
+    [Range(0, 100)]
+    public double IdleIncome { get; init; } = 15;
+
+    [Description("The satisfaction of Belonging of a person of the family who is alone in it (society §13).")]
+    [Range(0, 100)]
+    public double AloneBelonging { get; init; } = 40;
+
+    [Description("The satisfaction of Belonging of a servant: its own family is elsewhere (society §13).")]
+    [Range(0, 100)]
+    public double ServantBelonging { get; init; } = 45;
+
+    [Description("What a husband or a wife in the household adds to Belonging, and for a person under 18 a father or a mother (society §13).")]
+    [Range(0, 100)]
+    public double CloseBelonging { get; init; } = 20;
+
+    [Description("What each other person of the family in the household adds to Belonging (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double KinBelonging { get; init; } = 8;
+
+    [Description("The most persons of the family that count for Belonging (society §13).")]
+    [Range(0, int.MaxValue)]
+    public int MostKin { get; init; } = 4;
+
+    [Description("What the faction of a household adds to the Belonging of its persons (society §13).")]
+    [Range(0, 100)]
+    public double FactionBelonging { get; init; } = 5;
+
+    [Description("The satisfaction of Purpose of a person without a vocation (society §13).")]
+    [Range(0, 100)]
+    public double IdlePurpose { get; init; } = 20;
+
+    [Description("The satisfaction of Purpose of an apprentice (society §13).")]
+    [Range(0, 100)]
+    public double WorkPurpose { get; init; } = 35;
+
+    [Description("What each grade above apprentice adds to the Purpose of a person (society §13).")]
+    [Range(0, double.PositiveInfinity)]
+    public double GradePurpose { get; init; } = 15;
+
+    [Description("What a belief adds to the Purpose of a person that holds one (society §13).")]
+    [Range(0, 100)]
+    public double BeliefPurpose { get; init; } = 10;
+
+    [Description("The satisfaction of Love of a person without a husband or a wife in the household (society §13).")]
+    [Range(0, 100)]
+    public double SingleLove { get; init; } = 25;
+
+    [Description("The satisfaction of Love of a person with a husband or a wife in the household (society §13).")]
+    [Range(0, 100)]
+    public double MarriedLove { get; init; } = 80;
+
+    [Description("The urgency from which a need is pressing: the person speaks of it when it is asked (society §13).")]
+    [Range(0, 100)]
+    public double PressingUrgency { get; init; } = 40;
 }
 
 /// <summary>Parameters of the factions of a kingdom (society-generation.md section 4).</summary>

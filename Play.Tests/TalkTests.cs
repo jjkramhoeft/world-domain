@@ -75,7 +75,8 @@ public sealed class TalkTests(StepWorld shared) : IClassFixture<StepWorld>
         var child = Capital.Persons.First(p => p.HumanAge >= Rules.TalksFromAge && p.HumanAge < Rules.KnowsTheKingdomFromAge);
         var small = Capital.Persons.First(p => p.HumanAge < Rules.TalksFromAge);
         Assert.True(Talks.CanTell(child, Topic.ThisPlace));
-        Assert.All(Topic.All.Where(t => t != Topic.ThisPlace), t => Assert.False(Talks.CanTell(child, t)));
+        Assert.True(Talks.CanTell(child, Topic.HowYouFare));
+        Assert.All(Topic.All.Where(t => t != Topic.ThisPlace && t != Topic.HowYouFare), t => Assert.False(Talks.CanTell(child, t)));
         Assert.All(Topic.All, t => Assert.False(Talks.CanTell(small, t)));
 
         var asked = Talks.Ask(playthrough, World, child.Id, Topic.TheKingdom);
@@ -195,6 +196,69 @@ public sealed class TalkTests(StepWorld shared) : IClassFixture<StepWorld>
         var again = new List<IReadOnlyList<string>>();
         for (Told one; (one = Talks.Ask(there2, fresh, knows.Id, Topic.TheKingdomsAround)).Result == TalkResult.Told;) again.Add(one.Lines);
         Assert.Equal(told.Select(t => t.Lines), again);
+    }
+
+    /// <summary>docs/plans/needs.md: the pressing needs, the most urgent first, each with its reason; Love never, and a child of three needs only.</summary>
+    [Fact]
+    public void Asked_how_it_fares_a_person_tells_its_pressing_needs_and_never_love()
+    {
+        var kingdom = Capital.Kingdom;
+        var working = World.Parameters.People.WorkingAge;
+        int silent = 0, loving = 0, children = 0, destitute = 0;
+        foreach (var settlement in kingdom.Settlements.Where(s => s.Capital || s.Rank % 5 == 0))
+        {
+            var place = World.NeedRules.PlaceOf(kingdom, settlement);
+            foreach (var home in kingdom.Households.Where(h => h.Settlement == settlement.Id))
+                foreach (var person in home.Persons.Where(p => p.HumanAge >= Rules.TalksFromAge))
+                {
+                    var needs = World.NeedRules.NeedsOf(place, home, person);
+                    var told = Troubles.NeedsToldBy(World, needs, person);
+                    var lines = Troubles.Of(World, kingdom, settlement, home, person);
+                    Assert.Equal(told.Count, lines.Count);
+                    Assert.Equal(lines.Count, lines.Distinct().Count());
+                    Assert.DoesNotContain(Need.Love, told);
+                    Assert.All(lines, l => Assert.DoesNotMatch("(?i)\\b(love|lover|partner|bed)\\b", l));
+                    Assert.Equal(told.OrderByDescending(needs.UrgencyOf), told);
+                    Assert.All(told, n => Assert.True(needs.UrgencyOf(n) >= 40));
+                    if (needs.UrgencyOf(Need.Love) >= 40) loving++;
+                    if (lines.Count == 0) silent++;
+                    if (person.HumanAge < working)
+                    {
+                        children += lines.Count;
+                        Assert.All(told, n => Assert.True(Rules.ChildTellsOf(n)));
+                        Assert.All(lines, l => Assert.DoesNotContain(":", l));
+                    }
+                    else Assert.All(lines, l => Assert.Matches("^(My|I) .+: .+\\.$", l));
+                    // The reason is true of the household: one that says it is poor is poor.
+                    foreach (var wealth in WealthLevel.All.Where(w => w != home.Wealth))
+                        Assert.All(lines, l => Assert.DoesNotContain($" is {wealth.Name.ToLowerInvariant()}", l));
+                    if (place.FoodSupply >= 0.5) Assert.All(lines, l => Assert.DoesNotContain("the land here feeds few", l));
+                    if (place.Outlaws == 0 || person.Vocation.In(Vocation.Thief, Vocation.Bandit)) Assert.All(lines, l => Assert.DoesNotContain("outlaws", l));
+                    if (person.Spouse is not null) Assert.All(lines, l => Assert.DoesNotMatch("I have no (husband|wife)", l));
+                    if (home.Wealth == WealthLevel.Destitute && person.HumanAge >= working && lines.Count > 0) destitute++;
+                }
+        }
+        Assert.All(new[] { silent, loving, children, destitute }, n => Assert.True(n > 0, $"silent {silent}, loving {loving}, children {children}, destitute {destitute}"));
+    }
+
+    [Fact]
+    public void How_a_person_fares_is_told_one_need_at_a_time_and_teaches_nothing()
+    {
+        IReadOnlyList<string> Troubled(Person p) => Troubles.Of(World, Capital.Kingdom, Capital.Settlement!, Capital.Kingdom.Households[p.Household.Slot], p);
+        var playthrough = At(shared.Capital);
+        var person = Adult(p => Troubled(p).Count >= 2);
+        var told = AskAll(playthrough, person.Id, Topic.HowYouFare);
+        Assert.Equal(Troubled(person), told.Select(t => Assert.Single(t.Lines)));
+        Assert.Equal(told.Count, playthrough.Memories.Of(person.Id)!.ToldOf(Topic.HowYouFare));
+        // Only the meeting is learned: the person and its household. A talk costs no time.
+        Assert.Equal([person.Id], playthrough.Knowledge.Persons.Keys);
+        Assert.Empty(playthrough.Knowledge.Factions);
+        Assert.Equal(3, playthrough.Hour);
+
+        var content = Adult(p => Troubled(p).Count == 0);
+        Assert.Equal("I have nothing to complain of.", Assert.Single(Assert.Single(AskAll(playthrough, content.Id, Topic.HowYouFare)).Lines));
+        var small = Capital.Persons.First(p => p.HumanAge < Rules.TalksFromAge);
+        Assert.Equal(TalkResult.Unknown, Talks.Ask(playthrough, World, small.Id, Topic.HowYouFare).Result);
     }
 
     [Fact]

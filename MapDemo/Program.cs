@@ -364,6 +364,33 @@ namespace MapDemo
                 .Where(g => g.Skills.Count > 0)
                 .ToList();
 
+        /// <summary>The needs a person has, each with its three numbers, and its stress.</summary>
+        private static object DescribeNeeds(PersonNeeds needs) => new
+        {
+            Stress = Math.Round(needs.Stress),
+            MostPressing = needs.MostPressing?.Name,
+            List = Need.All.Where(needs.Has).Select(n => new
+            {
+                n.Name, n.Description, Weight = needs.WeightOf(n), Satisfaction = needs.SatisfactionOf(n), Urgency = Math.Round(needs.UrgencyOf(n)),
+            }),
+        };
+
+        /// <summary>
+        /// The needs of a settlement: the mean stress of its grown persons, and how many of them have
+        /// each need as their most pressing one, the most first.
+        /// </summary>
+        private object? DescribeNeeds(Kingdom kingdom, Settlement settlement, IReadOnlyList<Household> households)
+        {
+            var place = _world.NeedRules.PlaceOf(kingdom, settlement);
+            var grown = households.SelectMany(h => h.Persons.Where(p => p.HumanAge >= Need.GrownAge).Select(p => (Person: p, Needs: _world.NeedRules.NeedsOf(place, h, p)))).ToList();
+            return grown.Count == 0 ? null : new
+            {
+                Stress = Math.Round(WorldGenerator.People.NeedRules.StressOf(grown)),
+                MostPressing = grown.GroupBy(x => x.Needs.MostPressing!).OrderByDescending(g => g.Count()).ThenBy(g => g.Key.Index)
+                    .Select(g => new { g.Key.Name, g.Key.Description, Persons = g.Count() }),
+            };
+        }
+
         private static object DescribeFacet(Stats stats, Facet facet)
         {
             var value = stats.Of(facet);
@@ -624,6 +651,8 @@ namespace MapDemo
                     // The grade in the vocation and the skills the person holds, by group (society-generation.md section 12).
                     Grade = p.Grade?.Name,
                     Skills = SkillsByGroup(p),
+                    // The needs of the person at the start of play: calculated here, and held by nothing (society-generation.md section 13).
+                    Needs = settlement is null ? null : DescribeNeeds(_world.NeedRules.NeedsOf(_world.NeedRules.PlaceOf(kingdom, settlement), home, p)),
                     Texts = new { Portrait = Portraits.PicturePrompt.Portrait(p, foundation), FullBody = Portraits.PicturePrompt.FullBody(p, foundation) },
                 };
             }
@@ -848,6 +877,8 @@ namespace MapDemo
                                 .OrderByDescending(g => g.Count()).ThenBy(g => g.Key.Index)
                                 .Select(g => new { g.Key.Id, g.Key.Name, g.Key.Description, Sector = g.Key.Sector.Name, Persons = g.Count() }),
                             NoVocation = households?.Sum(h => h.Persons.Count(p => p.Vocation is null)),
+                            // From the Peopled stage on: the stress of the settlement and what its grown persons need most.
+                            Needs = households is null ? null : DescribeNeeds(kingdom, settlement, households),
                             // From the Housed stage on: the temples and the shrines of a city or a town.
                             Temples = kingdom.Stage >= KingdomStage.Housed
                                 ? settlement.Temples.Select(t => new { t.Name, Kind = t.Kind.Name, t.Households, t.HolyPlace, Belief = BeliefRef(t.Belief) })

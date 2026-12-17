@@ -11,7 +11,7 @@ using WorldGenerator;
 //   talk    <kingdom i> <j> <household> [slot] [topic] what the person tells of a topic, as facts and in its words
 //   measure [persons]                                  every topic asked of some persons of the capital of the kingdom (0, 0)
 // Options: --seed <world seed>  --host <address>  --workflow <id>  --tellings <number> for talk: how many times the topic is asked
-// The topics: thisPlace, theKingdom, theRoads, theKingdomsAround.
+// The topics: thisPlace, theKingdom, theRoads, theKingdomsAround, howYouFare.
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = System.Text.Encoding.UTF8;

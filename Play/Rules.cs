@@ -35,6 +35,15 @@ public static class Rules
     /// <summary>The human age from which a person tells of the kingdom, of the roads and of what lies beyond. A first value.</summary>
     public const int KnowsTheKingdomFromAge = 12;
 
+    /// <summary>The needs a person below the working age speaks of: a child does not talk of what troubles the grown.</summary>
+    public static bool ChildTellsOf(model.Need need) => model.StaticTypeExtensions.In(need, model.Need.Food, model.Need.Rest, model.Need.Belonging);
+
+    /// <summary>
+    /// What a cause takes from a need before a person names it as a second reason, in points of
+    /// the satisfaction. The first reason is the cause that takes the most. A first value.
+    /// </summary>
+    public const double SecondReasonFrom = 10;
+
     /// <summary>How many households of standing a person tells of, the richest first. A first value.</summary>
     public const int HouseholdsOfStandingTold = 5;
 

@@ -101,6 +101,7 @@ Foundation = seed + generator version + Parameter Set + image style + image back
       ├─ Vocation, Tool             the work of a person, and the tools of the work
       ├─ Looks                      skin, eyes, hair, outfit and accessories of a person
       ├─ Stats                      abilities, facets, convictions, height and weight of a person
+      ├─ Need and stress            what a person needs, how well it is met, and how it bears on the person
       └─ Skills                     what a person has learned to do that play asks for, and its grade in its vocation
 ```
 
@@ -136,8 +137,8 @@ rules work with are the reference data.
 
 The lists of what the world is made of: the elevations, the bedrocks, the biomes, the flora, the fauna,
 the resources and the crops, and for the society the races, the vocations, the tools, the colors, the looks, the
-abilities, the facets, the convictions, the life stages, the skills, the skill groups, the grades and the aspects of
-the beliefs, and for the pictures the image styles and the image backgrounds.
+abilities, the facets, the convictions, the needs, the life stages, the skills, the skill groups, the grades and the
+aspects of the beliefs, and for the pictures the image styles and the image backgrounds.
 Each list is a type in `model/static` with one value per entry, written out in code: `Biome.Tundra`, `Resource.Grain`.
 Every type has `All`, the values in the order they are written, and `FromId`. A value has an `Id`, a `Name` and an
 `Index`, its place in `All`.
@@ -212,14 +213,15 @@ The start of play is the moment the derived data describes: the age of a person 
   by the seed text, the generator version, the image style and the image background, and a playthrough is not played
   on a world of another seed. The lines of the talks are kept beside the save, in a file of the same name, one answer
   a line: they are stored and never written again.
-* **Topic**: what the player asks a person of the settlement it is at about. There are four: this place, the kingdom,
-  the roads from here and the kingdoms around. A person tells one thing of a topic at a time, in a fixed order, until
+* **Topic**: what the player asks a person of the settlement it is at about. There are five: this place, the kingdom,
+  the roads from here, the kingdoms around and how the person fares. A person tells one thing of a topic at a time, in a fixed order, until
   it has no more. What it tells is a rule, and the facts are plain lines. The player hears of what is told: a
   household of standing and its head, the ruling faction, the capital, the wonder, a route with the settlement at
   its other end, a kingdom across the border with its capital. A person under 5 tells nothing, and one under 12
   nothing of the kingdom, the roads or the kingdoms around. Of the kingdoms around tells only who deals with far
   places: a merchant, a carter, a sailor, a scholar, an official or a noble, or anybody with a rank in Geography,
-  Navigation or Caravaneering. Asking is an action where the playthrough changes, and it costs no time.
+  Navigation or Caravaneering. Asked how it fares, a person tells its pressing needs, the most urgent first, each with
+  the reason for it, and a child only that it is hungry, tired or alone. Love is never told. Asking is an action where the playthrough changes, and it costs no time.
 * **Memory**: what a playthrough holds of a person the player has met: the hour they met first and last, where, and
   how far the person has told of each topic.
 * **Action**: one thing the player does that changes the playthrough. The playthrough counts its actions.
@@ -683,6 +685,19 @@ conviction runs from −50, where the person rejects it, to 50, where it holds i
 faction of the household move it, and a family is alike in its convictions: half of what the draw gives is the
 household's.
 
+#### Need and stress
+
+What a person cannot well do without: Food, Drink, Rest, Safety, Income, Belonging, Purpose and Love. Each need has two
+numbers from 0 to 100: its **weight**, how much it matters to the person, and its **satisfaction**, how well it is met.
+The weight follows from the stats of the person, and the satisfaction at the start of play from its household, its
+family, its work, its settlement and its land. A person has the needs of its age: Income and Purpose from the age it
+works at, and Love only from 18, in human years.
+
+The **urgency** of a need is its weight times what is missing of it. The need of the highest urgency is the **most
+pressing need** of the person, and its **stress**, 0 to 100, is how much of all its needs is not met. The stress of a
+household or a settlement is the mean of its grown persons. Nothing of it is stored and no draw is in it: it is
+calculated from the rest when it is asked for. What play changes of a need is played data, and not built yet.
+
 #### Skill and skill group
 
 Something a person has learned to do that play asks for: ride, climb, pick a lock, haggle. The 92 values of `Skill`,
@@ -866,7 +881,7 @@ is built: the loop of a place.
 * **Who is here**: every person of the settlement, those the player has met first, then those whose work is to meet
   people. The list is searched by name and filtered by household and by vocation. A click on a person meets it: the
   page shows what the player sees of it, its portrait, and its household, whose members can be met from there.
-  Under it the player asks the person about a topic, by one of four questions, and the page shows what was said, on
+  Under it the player asks the person about a topic, by one of five questions, and the page shows what was said, on
   this visit and before. What a person tells of the land is on the map at once. Where ComfyUI is up, an answer is
   in the words of the person, with the facts folded under it: a switch asks for the plain facts instead.
 * **The map of what you know**: the land in the colors of the atlas, under a veil. A hamlet the player has seen is in
@@ -912,7 +927,7 @@ dotnet run --project Voices -c Release -- measure 6
 ```
 
 `prompt` prints the text a line of the person is written from, and needs no ComfyUI. `talk` asks the person about a
-topic (`thisPlace`, `theKingdom`, `theRoads` or `theKingdomsAround`) and prints the facts and the line. `measure`
+topic (`thisPlace`, `theKingdom`, `theRoads`, `theKingdomsAround` or `howYouFare`) and prints the facts and the line. `measure`
 asks every topic of some persons of the capital of the kingdom (0, 0) and prints every line with its facts, and how
 many lines were taken at the first try, at the second, or not at all.
 

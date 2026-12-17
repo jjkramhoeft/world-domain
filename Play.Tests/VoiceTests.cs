@@ -116,6 +116,8 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
     [InlineData("One of the leading households here is the household Baine: it is rich. Its head is Farzena Baine, an official.", "The Baine household is rich. Farzena Baine is its head, and she's an official.")]
     [InlineData("This is Qajar Territory, ruled by the temple state of the Midlanders.", "Well, I can tell you that much. This is Qajar Territory, and the temple state of the Midlanders rules it.")]
     [InlineData("Its capital is Haverminster, to the east.", "Haverminster's our capital, off to the east. I'm from Torvtorg myself.")]
+    [InlineData("My household is short of food: it is destitute.", "We're destitute, stranger. There's never enough food in the house.")]
+    [InlineData("There is not enough to eat at home.", "We don't have enough to eat at home.")]
     public void A_line_that_keeps_to_its_facts_is_taken(string fact, string line) =>
         Assert.Null(Voice.Keeps([fact], line, Known));
 
@@ -131,6 +133,7 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
     [InlineData("Haverminster is the capital, with 338 persons in 87 households.", "Haverminster is the capital, some 300 persons in 87 households.", "leaves out 338")]
     [InlineData("One of the leading households here is the household Baine: it is rich. Its head is Farzena Baine, an official.", "The Baine household lives here. Farzena Baine is in charge.", "leaves out 'rich'")]
     [InlineData("Its capital is Haverminster.", "", "it is empty")]
+    [InlineData("My household is short of food: it is destitute.", "We're poor, and there's never enough food.", "leaves out 'destitute'")]
     public void A_line_that_does_not_keep_to_its_facts_is_not(string fact, string line, string fault) =>
         Assert.Contains(fault, Voice.Keeps([fact], line, Known));
 

@@ -131,6 +131,13 @@
       + `<span class="bar"><i style="left:0;width:${s.Rank * 10}%"></i></span><span class="v">${s.Rank}</span>`).join('')}</div>`;
   }
 
+  // The needs of a person: a bar of how well each is met, with how much it matters and how urgent it is beside its name.
+  function needBars(needs) {
+    return `<div class="bars">${needs.List.map(n =>
+      `<span title="${esc(n.Description)}">${esc(n.Name)} <small>weight ${n.Weight}, urgency ${n.Urgency}</small></span>`
+      + `<span class="bar"><i style="left:0;width:${n.Satisfaction}%"></i></span><span class="v">${n.Satisfaction}</span>`).join('')}</div>`;
+  }
+
   function render(p) {
     document.title = p.Name;
     $('name').textContent = p.Name;
@@ -192,6 +199,8 @@
         </section>` : ''}
         ${p.Abilities ? `<section><h2>Abilities <small>of 20, the line at 7 is the average person</small></h2>${bars(p.Abilities, 0, 20, false, false, 7)}</section>` : ''}
         ${p.Convictions ? `<section><h2>Convictions <small>−50 to +50</small></h2>${bars(p.Convictions, -50, 50, true, true)}</section>` : ''}
+        ${p.Needs ? `<section class="wide"><h2>Needs <small>how well each is met, of 100, at the start of play</small></h2>${needBars(p.Needs)}
+          <p class="sub" style="margin-top:8px">Stress ${p.Needs.Stress} of 100. The most pressing need is ${esc(p.Needs.MostPressing)}.</p></section>` : ''}
         ${p.Facets ? `<section class="wide"><h2>Facets <small>of 100</small></h2>${bars(p.Facets, 0, 100, true)}</section>` : ''}
         ${p.Skills ? `<section class="wide"><h2>Skills <small>rank of 10, from the vocation, the grade and the race. Any other skill is rank 0, and a locked one cannot be tried</small></h2>
           ${p.Skills.length ? `<div class="skills">${p.Skills.map(g => `<div><h3>${esc(g.Name)}</h3>${skillBars(g.Skills)}</div>`).join('')}</div>` : '<p class="sub">None: a child below five holds no skill.</p>'}</section>` : ''}

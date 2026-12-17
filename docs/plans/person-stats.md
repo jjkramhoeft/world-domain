@@ -48,7 +48,7 @@ four places:
 | Race, gender, age, looks, hometown, family, wealth, faction, professions, guilds | Here already: `Race`, `Sex`, `Age`, `Looks`, `Settlement`, `Household`, `WealthLevel`, `Faction`, `Vocation`, and a guild is a form of faction |
 | Attributes, facets, values, height, weight | **This plan**: derived data on the Stub of a person |
 | Skills | Later, with the role of a person in its vocation (see "What was weighed") |
-| The weights of the needs | Later: a pure function of the facets, the values and the race. Calculated when something reads it, never stored |
+| The weights of the needs | Later: a pure function of the facets, the values and the race. Calculated when something reads it, never stored. Built on 2026-12-17, with the satisfaction at the start of play: [needs.md](needs.md) |
 | Need satisfaction, stress, mood, opinions, fame, health, actual and perceived wealth | Played data, phase 2 |
 | Creation points, the reason to be adventuring, the pick of a portrait | The playthrough, phase 2 |
 | Checks, dialogue, quests, prices, production and consumption | Gameplay, phase 2 |

@@ -15,7 +15,9 @@ public sealed record Topic(string Id, string Name, string Question)
     public static readonly Topic TheRoads = new("theRoads", "The roads from here", "Where do the roads go from here?");
     public static readonly Topic TheKingdomsAround = new("theKingdomsAround", "The kingdoms around", "What lies beyond this kingdom?");
 
-    public static readonly IReadOnlyList<Topic> All = [ThisPlace, TheKingdom, TheRoads, TheKingdomsAround];
+    public static readonly Topic HowYouFare = new("howYouFare", "How you fare", "How are you faring?");
+
+    public static readonly IReadOnlyList<Topic> All = [ThisPlace, TheKingdom, TheRoads, TheKingdomsAround, HowYouFare];
 
     public static Topic? FromId(string? id) => All.FirstOrDefault(t => t.Id == id);
 }
@@ -44,7 +46,7 @@ public static class Talks
     /// <summary>Whether a person can tell anything of a topic: by its age, its vocation and its skills.</summary>
     public static bool CanTell(Person person, Topic topic) =>
         person.HumanAge >= Rules.TalksFromAge
-        && (topic == Topic.ThisPlace
+        && (topic == Topic.ThisPlace || topic == Topic.HowYouFare
             || (person.HumanAge >= Rules.KnowsTheKingdomFromAge && (topic != Topic.TheKingdomsAround || Rules.KnowsTheKingdomsAround(person))));
 
     /// <summary>
@@ -177,6 +179,13 @@ public static class Talks
                         Arrival.HearOf(known, world, b.Id, hour);
                     });
                 });
+        }
+        else if (topic == Topic.HowYouFare)
+        {
+            var home = kingdom.Households[person.Household.Slot];
+            foreach (var line in Troubles.Of(world, kingdom, settlement, home, person))
+                things.Add(() => new Telling([line], (_, _) => { }));
+            if (things.Count == 0) things.Add(() => new Telling(["I have nothing to complain of."], (_, _) => { }));
         }
         return things;
     }
