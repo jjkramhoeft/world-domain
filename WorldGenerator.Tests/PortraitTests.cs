@@ -99,6 +99,77 @@ public class PortraitTests(SettledWorld settled)
     }
 
     [Fact]
+    public void AFacetSaysItsPartOfTheFaceByHowFarItIsFromTheMiddle()
+    {
+        // The twelve phrases are twelve, and the three facets are those of the mouth, the eyes and the brow.
+        Assert.Equal([Facet.Compassion, Facet.Honesty, Facet.Greed], Expression.Facets);
+        Assert.Equal(12, Expression.Facets.SelectMany(Expression.PhrasesOf).Append(Expression.Neutral).Distinct().Count() - 1);
+        Assert.Throws<ArgumentException>(() => Expression.PhrasesOf(Facet.Temper));
+
+        foreach (var facet in Expression.Facets)
+        {
+            var phrases = Expression.PhrasesOf(facet);
+            for (var value = Facet.Lowest; value <= Facet.Highest; value++)
+            {
+                var expected = value <= 20 ? phrases[0] : value <= 35 ? phrases[1] : value < 65 ? null : value < 80 ? phrases[2] : phrases[3];
+                Assert.Equal(expected, Expression.Phrase(facet, value, 40));
+                // Before it is grown a person has the mild phrase at most.
+                var mild = value <= 35 ? phrases[1] : value < 65 ? null : phrases[2];
+                Assert.Equal(mild, Expression.Phrase(facet, value, 17));
+            }
+        }
+
+        var race = Race.Midlanders;
+        Assert.Equal(Expression.Neutral, Expression.Of(race, 40, 50, 36, 64));
+        Assert.Equal("a soft, gentle smile", Expression.Of(race, 40, 65, 50, 50));
+        Assert.Equal("a soft, gentle smile and a sly sidelong look from narrowed eyes", Expression.Of(race, 40, 70, 10, 50));
+        Assert.Equal("a contemptuous sneer, the upper lip curled on one side, an open, frank look, the clear eyes meeting the viewer and a smooth, untroubled brow", Expression.Of(race, 40, 0, 70, 30));
+        Assert.Equal("a guarded look, the eyes a little narrowed and low, drawn brows and a tight jaw, a hard, covetous face", Expression.Of(race, 18, 50, 30, 100));
+
+        // No small child, and no race whose face is still.
+        Assert.Null(Expression.Of(race, 4, 90, 90, 90));
+        Assert.NotNull(Expression.Of(race, 5, 90, 90, 90));
+        Assert.Equal([Race.Hoarkin, Race.Stillfaces], Race.All.Where(r => !r.ShowsExpression));
+        Assert.Null(Expression.Of(Race.Stillfaces, 40, 90, 90, 90));
+        Assert.Null(Expression.Of(Race.Hoarkin, 40, 10, 10, 10));
+    }
+
+    [Fact]
+    public void APortraitSaysTheExpressionOfItsPersonAndAFullBodyPictureDoesNot()
+    {
+        var words = Expression.Facets.SelectMany(Expression.PhrasesOf).Append(Expression.Neutral).ToList();
+        int with = 0, neutral = 0, without = 0;
+        foreach (var person in Persons())
+        {
+            var stats = person.Stats!;
+            var expression = Expression.Of(person.Race, person.HumanAge, stats.Of(Facet.Compassion), stats.Of(Facet.Honesty), stats.Of(Facet.Greed));
+            var prompt = PicturePrompt.Portrait(person, Foundation);
+            if (expression is null)
+            {
+                Assert.True(person.HumanAge < 5 || !person.Race.ShowsExpression);
+                Assert.All(words, w => Assert.DoesNotContain(w, prompt));
+                without++;
+            }
+            else
+            {
+                Assert.Contains($" {(person.Sex == Sex.Male ? "He" : "She")} has {expression}.", prompt);
+                // Only the phrases of this person, each once.
+                Assert.All(words, w => Assert.Equal(expression.Contains(w) ? 1 : 0, prompt.Split(w).Length - 1));
+                if (expression == Expression.Neutral) neutral++;
+                else with++;
+            }
+            var whole = PicturePrompt.FullBody(person, Foundation);
+            Assert.All(words, w => Assert.DoesNotContain(w, whole));
+        }
+        Assert.True(with > 100 && neutral > 50 && without > 10, $"{with} with a phrase, {neutral} neutral, {without} without");
+
+        // A sitter that does not say its facets has no expression: the player.
+        var sitter = Sitter.Of(Persons().First(p => p.HumanAge >= 18 && p.Race.ShowsExpression)) with { Compassion = 90, Honesty = 90, Greed = 90 };
+        Assert.Contains(Expression.PhrasesOf(Facet.Compassion)[3], PicturePrompt.Portrait(sitter, Foundation));
+        Assert.All(words, w => Assert.DoesNotContain(w, PicturePrompt.Portrait(sitter with { Greed = null }, Foundation)));
+    }
+
+    [Fact]
     public void AFullBodyPictureHoldsTheRaceTheWholeOutfitAndEveryAccessory()
     {
         foreach (var person in Persons())
@@ -284,5 +355,77 @@ public class PortraitTests(SettledWorld settled)
         {
             Directory.Delete(folder, true);
         }
+    }
+}
+
+/// <summary>
+/// The measurements of docs/plans/portrait-expression.md, "To measure". They run only with
+/// EXPRESSION_MEASURE=1, and write what they find, to the file EXPRESSION_MEASURE_OUT names where it is set:
+/// <c>dotnet test WorldGenerator.Tests -c Release --filter ExpressionMeasures --logger "console;verbosity=detailed"</c>.
+/// </summary>
+public sealed class ExpressionMeasures(Xunit.Abstractions.ITestOutputHelper output)
+{
+    [Fact]
+    public void The_expressions_of_the_persons_of_25_kingdoms()
+    {
+        if (Environment.GetEnvironmentVariable("EXPRESSION_MEASURE") != "1") return;
+
+        var o = new System.Text.StringBuilder();
+        void W(string line = "") => o.AppendLine(line);
+        static string Pct(double part, double whole) => whole > 0 ? $"{100 * part / whole:0.0} %" : "-";
+
+        var world = World.Create(Seed.DefaultText);
+        var phrases = Expression.Facets.SelectMany(Expression.PhrasesOf).ToList();
+        int all = 0, none = 0, neutral = 0;
+        var said = new int[4];
+        var byPhrase = phrases.ToDictionary(p => p, _ => 0);
+        // Per race: the persons with a sentence, the neutral ones, and those with each phrase.
+        var races = Race.All.ToDictionary(r => r, _ => (Count: new int[2], Phrases: phrases.ToDictionary(p => p, _ => 0)));
+        for (var i = -2; i <= 2; i++)
+            for (var j = -2; j <= 2; j++)
+            {
+                var id = new KingdomId(i, j);
+                foreach (var person in world.Advance(id, KingdomStage.Peopled).Persons)
+                {
+                    all++;
+                    var stats = person.Stats!;
+                    var mine = Expression.Facets.Select(f => Expression.Phrase(f, stats.Of(f), person.HumanAge)).OfType<string>().ToList();
+                    if (Expression.Of(Sitter.Of(person)) is not { } expression)
+                    {
+                        none++;
+                        continue;
+                    }
+                    var race = races[person.Race];
+                    race.Count[0]++;
+                    said[mine.Count]++;
+                    if (expression == Expression.Neutral)
+                    {
+                        neutral++;
+                        race.Count[1]++;
+                    }
+                    foreach (var phrase in mine)
+                    {
+                        byPhrase[phrase]++;
+                        race.Phrases[phrase]++;
+                    }
+                }
+                world.Evict(id);
+            }
+
+        var with = all - none;
+        W($"{all} persons, {none} without a sentence ({Pct(none, all)}): under {Expression.FirstAge}, or of a race with a still face.");
+        W($"Of the {with} with a sentence: neutral {Pct(neutral, with)}, one phrase {Pct(said[1], with)}, two {Pct(said[2], with)}, three {Pct(said[3], with)}.");
+        W();
+        foreach (var facet in Expression.Facets)
+            foreach (var phrase in Expression.PhrasesOf(facet))
+                W($"  {facet.Name,-11} {Pct(byPhrase[phrase], with),7}  {phrase}");
+        W();
+        W("Per race, of its persons with a sentence: neutral, then the four phrases of each facet (far below, below, above, far above).");
+        foreach (var (race, r) in races.Where(r => r.Value.Count[0] > 0).OrderByDescending(r => r.Value.Count[0]))
+            W($"  {race.Name,-14} n {r.Count[0],6}  neutral {Pct(r.Count[1], r.Count[0]),7}  "
+                + string.Join("  ", Expression.Facets.Select(f => $"{f.Name}: " + string.Join(" / ", Expression.PhrasesOf(f).Select(p => Pct(r.Phrases[p], r.Count[0]))))));
+
+        output.WriteLine(o.ToString());
+        if (Environment.GetEnvironmentVariable("EXPRESSION_MEASURE_OUT") is { Length: > 0 } file) File.WriteAllText(file, o.ToString());
     }
 }

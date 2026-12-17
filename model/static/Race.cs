@@ -933,6 +933,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.FrostPale],
         eyeColors: [EyeColor.RimmedPaleGrey],
         hairColors: [HairColor.SnowWhite, HairColor.AshGrey],
+        showsExpression: false,
         heightCm: 162, build: 27, grownAge: 20, lifespan: 100,
         abilities: new Dictionary<Ability, int> { [Ability.Endurance] = 2, [Ability.Agility] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Temper] = -15, [Facet.Discipline] = 10 },
@@ -1806,6 +1807,7 @@ public sealed class Race : StaticType<Race>
         skinColors: [SkinColor.TawnyGrey],
         eyeColors: [EyeColor.EarthBrown, EyeColor.Jet],
         hairColors: [HairColor.BrindledBrownGrey],
+        showsExpression: false,
         heightCm: 170, build: 25, lifespan: 75,
         abilities: new Dictionary<Ability, int> { [Ability.Insight] = 3, [Ability.Attunement] = 1, [Ability.Presence] = -1 },
         facets: new Dictionary<Facet, int> { [Facet.Honesty] = 20, [Facet.Temper] = -10 },
@@ -2241,6 +2243,13 @@ public sealed class Race : StaticType<Race>
     /// </summary>
     public string FullBodyPrompt { get; }
 
+    /// <summary>
+    /// Whether the face of a person of the race shows what the person is like: a smile, a look,
+    /// a brow. False for a race whose <see cref="PortraitPrompt"/> says that its face is still:
+    /// a portrait of it says no expression (society §2 and §9).
+    /// </summary>
+    public bool ShowsExpression { get; }
+
     // The relations name races by id and are resolved on first use: a race can name one that is
     // declared after it, whose field is still null while this one is constructed.
     private readonly Lazy<IReadOnlyList<Race>> appreciated;
@@ -2287,8 +2296,10 @@ public sealed class Race : StaticType<Race>
         IDictionary<Ability, int>? abilities = null,
         IDictionary<Facet, int>? facets = null,
         IDictionary<Conviction, int>? convictions = null,
-        IDictionary<Skill, int>? skills = null) : base(id, name)
+        IDictionary<Skill, int>? skills = null,
+        bool showsExpression = true) : base(id, name)
     {
+        ShowsExpression = showsExpression;
         SkillBoosts = Vocation.SkillBoostsOf(id, skills, LeastSkillBoost, human ? MostHumanSkillBoost : MostSkillBoost);
         if (habitat.Values.Any(w => w is < 0 or > 3))
             throw new ArgumentException($"Race '{id}' has a habitat weight outside 0 to 3.", nameof(habitat));

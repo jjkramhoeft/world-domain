@@ -13,6 +13,8 @@ using WorldGenerator;
 // Options: --seed <world seed>  --host <address>  --out <folder>  --workflow <id>  --picture-seed <number>
 //          --style <id>  --background <id>  the image style and the image background of the foundation
 //          --again makes the picture even when it is stored
+//          --facets <compassion>,<honesty>,<greed>  on prompt and portrait: the person with another face, to try the
+//          words of an expression. The portrait is kept under a name of its own and is not the portrait of the person
 
 var words = new List<string>();
 var options = new Dictionary<string, string>();
@@ -63,8 +65,30 @@ switch (words[0])
     case "prompt":
     {
         if (Person() is not { } person) return 1;
-        Console.WriteLine($"{person.Name} ({person.Id})\n\nPortrait:\n{PicturePrompt.Portrait(person, world!.Foundation)}\n\nFull body:\n{PicturePrompt.FullBody(person, world.Foundation)}");
+        if (!Facets(person, out var sitter)) return 1;
+        Console.WriteLine($"{person.Name} ({person.Id})\n\nPortrait:\n{PicturePrompt.Portrait(sitter, world!.Foundation)}\n\nFull body:\n{PicturePrompt.FullBody(sitter, world.Foundation)}");
         return 0;
+    }
+    case "portrait" when options.ContainsKey("facets"):
+    {
+        // The person with another face, to try the words of an expression: kept under a name of its own and made with
+        // the same seed whatever the three numbers are, so that two of them differ by their text alone.
+        if (Person() is not { } person) return 1;
+        if (!Facets(person, out var sitter)) return 1;
+        var store = new PictureStore(comfy, options.GetValueOrDefault("out") ?? PictureStore.DefaultFolder());
+        var name = $"try-{person.Id.Kingdom.Coord.I}-{person.Id.Kingdom.Coord.J}-{person.Id.Household.Slot}-{person.Id.Slot}-{sitter.Compassion}-{sitter.Honesty}-{sitter.Greed}"
+            .Replace("--", "-m");
+        var started = DateTime.UtcNow;
+        try
+        {
+            var picture = (await store.PortraitOfAsync(world!.Foundation, name, $"{person.Name}, with the facets {options["facets"]}", sitter))!;
+            Console.WriteLine($"{person.Name}: {Path.GetFullPath(picture.File)} ({(picture.Made ? $"made, {picture.Why}, {(DateTime.UtcNow - started).TotalSeconds:0} s" : "stored")})");
+            return 0;
+        }
+        catch (PictureUnavailableException e)
+        {
+            return Fail($"{e.Message} Give the address of ComfyUI with --host or in {ComfyClient.AddressVariable}.");
+        }
     }
     case "portrait":
     case "fullbody":
@@ -110,6 +134,21 @@ Person? Person()
     if (at[2] < 0 || slot < 0 || person is null)
         Fail($"{kingdom.Name} has {kingdom.Households.Count} households, and no person {slot} in a household {at[2]}.");
     return person;
+}
+
+// The sitter of a person, with the three facets of --facets in place of its own: Compassion, Honesty and Greed.
+bool Facets(Person person, out Sitter sitter)
+{
+    sitter = Sitter.Of(person);
+    if (!options.TryGetValue("facets", out var given)) return true;
+    var parts = given.Split(',');
+    if (parts.Length != 3 || parts.Any(p => !int.TryParse(p, out var v) || v < Facet.Lowest || v > Facet.Highest))
+    {
+        Fail($"--facets takes three numbers from {Facet.Lowest} to {Facet.Highest}: Compassion, Honesty and Greed, as in --facets 80,50,20.");
+        return false;
+    }
+    sitter = sitter with { Compassion = int.Parse(parts[0]), Honesty = int.Parse(parts[1]), Greed = int.Parse(parts[2]) };
+    return true;
 }
 
 // The kingdom the words name, with its coat of arms. The coat is a fact of the Planned stage.
@@ -176,6 +215,7 @@ int Usage()
         Portraits prompt   <kingdom i> <kingdom j>
         Options: --seed <world seed>  --host <ComfyUI address>  --out <folder>  --workflow <id>  --picture-seed <number>  --again
                  --style <image style id>  --background <image background id>
+                 --facets <compassion>,<honesty>,<greed>  the person with another face (prompt and portrait)
         """);
     return 2;
 }

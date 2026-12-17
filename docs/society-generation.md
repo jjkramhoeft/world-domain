@@ -216,7 +216,9 @@ expected to change late in phase 2, and a race is added or changed by editing th
   proportions, the limbs and the marks of the body. Both hold only what can be seen, no
   clothes, and no color or hairstyle that differs from person to person: the looks of the
   person say those (section 9). A portrait is drawn from the first and a full-body picture
-  from both. No rule reads them. They are in `model/static/Race.cs` only, written from the
+  from both. A race also says whether its face shows an expression (`ShowsExpression`): all
+  do but the Hoarkin and the Stillfaces, whose text for the portrait says that the face is
+  still, and a portrait of them says no expression (section 9, "The expression"). No rule reads them. They are in `model/static/Race.cs` only, written from the
   description.
 
 | Parameter | Default |
@@ -2935,13 +2937,52 @@ ears of a Catfolk. The text for the full-body picture adds the build and the mar
 body. The components say what differs from person to person. A portrait holds the human
 age, the sex and the name of the race of the person, the description of its life stage
 (section 10), the text of the race for the portrait, its skin, eye and hair colors and its
-hairstyle. It holds the outfit only up to "Below:", and of the accessories only those worn
+hairstyle, and then the expression of its face. It holds the outfit only up to "Below:", and of the accessories only those worn
 at the neck, on the ears, on the dress, on the head or in the hair. A full-body picture is
 made from the portrait. It holds the human age, the sex and the race again, with the height
 and the weight of the person, both texts of the race, the whole outfit and every accessory,
-and it closes with its frame once more. It does not repeat the life stage, the colors or
-the hairstyle: the portrait shows them. The description of the race is written for a
-reader and is in no prompt.
+and it closes with its frame once more. It does not repeat the life stage, the colors, the
+hairstyle or the expression: the portrait shows them. The description of the race is
+written for a reader and is in no prompt.
+
+**The expression.** A portrait says the expression of the face from three facets of the
+person (section 10). Each moves one part of the face, so the three never say two things of
+the same part, and any mix of them is one sentence. This is no generation rule: it is in
+`Portraits` (`Expression`), it draws nothing, and the table is also its list of phrases:
+change them together.
+
+| Facet | Part | 20 and lower | 21 to 35 | 65 to 79 | 80 and higher |
+|---|---|---|---|---|---|
+| Compassion | The mouth | a contemptuous sneer, the upper lip curled on one side | a hard, unsmiling mouth | a soft, gentle smile | a warm, kind smile that creases the cheeks |
+| Honesty | The eyes | a sly sidelong look from narrowed eyes | a guarded look, the eyes a little narrowed | an open, frank look, the clear eyes meeting the viewer | wide, open eyes that look straight at the viewer |
+| Greed | The brow | high, relaxed brows and an open, easy, good-humoured face | a smooth, untroubled brow | one eyebrow raised in an appraising look | low, drawn brows and a tight jaw, a hard, covetous face |
+
+A facet from 36 to 64 says nothing. The sentence is "He has" or "She has" and the phrases
+of the mouth, the eyes and the brow, in that order, such as "She has a soft, gentle smile
+and a sly sidelong look from narrowed eyes." With no phrase it is "He has a calm, neutral
+expression." It stands after the hairstyle.
+
+- Nobody under 5 in human years has the sentence.
+- From 5 to 17 a facet at 20 or lower or at 80 or higher has its mild phrase.
+- A person of a race whose face shows no expression (section 2) has no sentence.
+- The facet is read as it is, not beside the lean of its race: a candid people looks candid.
+- A picture of somebody whose facets are not given, such as the player, has no sentence.
+
+Measured on 2026-12-17 on the 25 kingdoms around (0, 0) of the default seed, 46,683
+persons: 10.3 % have no sentence. Of the others 25.6 % are neutral, 44.2 % have one phrase,
+25.3 % two and 4.8 % three. A mild phrase is held by 13 to 20 % and a strong one by 1.4 to
+3.9 %. Among the human races the shares are even. A race that leans a facet shows it: 65 %
+of the Widegaze, 53 % of the Brinefolk and 52 % of the Dwarves have the frank look or the
+wide eyes, 53 % of the Hearthbloods smile, 41 % of the Dwarves have the raised eyebrow or
+the covetous face, and 41 % of the Noonfolk and 39 % of the Orcs the smooth or the open brow.
+The words were tried on 2026-12-17 on 43 portraits of five persons (a Northman, a Midlander
+woman, an Orc, a Catfolk and a Dwarf), each person with one picture seed, and seven of the
+twelve phrases were written again after the first pictures. The model draws the sentence
+where it stands, on every one of the five. The mouth leads: beside a smile the eyes and the
+brow are hardly seen, and the sneer, the sly look and the covetous face all come out as a
+scowl, so a picture tells a kind person from a hard one well and a cruel one from a
+grasping one poorly. The mild phrases of Honesty and of low Greed are close to the neutral
+face.
 
 **The style and the background.** How the pictures of a world are made is on its foundation:
 one image style and one image background, each a value of a list of the reference data. No

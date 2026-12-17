@@ -8,7 +8,8 @@ namespace Portraits;
 /// the sex of the person, the description of its life stage, the text its race has for the
 /// picture (<see cref="Race.PortraitPrompt"/>, and <see cref="Race.FullBodyPrompt"/> beside it
 /// for the whole figure) and the description of each component of its looks, word for word, so
-/// that every picture of the person repeats them. The description of the race is for a reader
+/// that every picture of the person repeats them. A portrait also says the expression of the
+/// face, from three facets of the person (<see cref="Expression"/>). The description of the race is for a reader
 /// and is in no picture. The text knows no image model and no workflow: an <see cref="ImageWorkflow"/> says where
 /// it goes.
 /// </summary>
@@ -97,7 +98,7 @@ public static class PicturePrompt
             FullBodyClose]);
     }
 
-    /// <summary>What a portrait says of the person itself: who it is, its life stage, its race, its colors and its hair.</summary>
+    /// <summary>What a portrait says of the person itself: who it is, its life stage, its race, its colors, its hair and its expression.</summary>
     private static IEnumerable<string?> Person(Sitter sitter)
     {
         var he = Pronoun(sitter);
@@ -108,6 +109,7 @@ public static class PicturePrompt
         if (sitter.Eyes is { } eyes) yield return $"{he} has {eyes.Description}.";
         if (sitter.Hair is { } hair) yield return $"{he} has {hair.Description}.";
         yield return sitter.Hairstyle?.Description;
+        if (Expression.Of(sitter) is { } expression) yield return $"{he} has {expression}.";
     }
 
     private static string? Wears(Sitter sitter, string? outfit) =>

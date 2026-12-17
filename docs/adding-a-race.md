@@ -33,6 +33,7 @@ A race is twenty-one things, the arguments of its value:
 | `lore` | Where the race comes from and what it tells about itself. |
 | `portrait` | What a head-and-shoulders picture shows of every person of the race: the head, the face, the ears, the neck and the marks that tell the race apart. It is written for the image model: only what can be seen, no clothes, and no color or hairstyle that differs from person to person, since the looks of the person say those. |
 | `fullBody` | What a full-body picture shows beyond `portrait`: the build, the proportions, the limbs and the marks of the body. A full-body picture is drawn from both. |
+| `showsExpression` | False for a race whose `portrait` says that its face is still, such as the Stillfaces: a portrait of it then says no expression from the facets of the person (society-generation.md section 9, "The expression"). Left out, it is true. |
 | `human` | Optional. `true` for a human people. A kingdom whose ruling faction it leads is then named from the word lists of the human races (society-generation.md section 4.10). Any other race does not set it. |
 | `nameStyle` | Optional. Which name model the names of the race come from: `NameStyle.Common` (British), `NameStyle.Exotic` (elven) or `NameStyle.Dark` (dark elven). Not set, the race has `Common`. |
 | `heightModifier` | Optional. How the height of the land changes the frequency. Not set, the height does not matter to the race. |
