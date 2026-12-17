@@ -386,7 +386,7 @@ namespace MapDemo
             return grown.Count == 0 ? null : new
             {
                 Stress = Math.Round(WorldGenerator.People.NeedRules.StressOf(grown)),
-                MostPressing = grown.GroupBy(x => x.Needs.MostPressing!).OrderByDescending(g => g.Count()).ThenBy(g => g.Key.Index)
+                MostPressing = grown.Where(x => x.Needs.MostPressing is not null).GroupBy(x => x.Needs.MostPressing!).OrderByDescending(g => g.Count()).ThenBy(g => g.Key.Index)
                     .Select(g => new { g.Key.Name, g.Key.Description, Persons = g.Count() }),
             };
         }

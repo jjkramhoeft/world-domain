@@ -28,7 +28,7 @@ public sealed class PersonNeeds
         {
             weight += WeightOf(need);
             urgency += UrgencyOf(need);
-            if (WeightOf(need) > 0 && (MostPressing is null || UrgencyOf(need) > UrgencyOf(MostPressing))) MostPressing = need;
+            if (UrgencyOf(need) > 0 && (MostPressing is null || UrgencyOf(need) > UrgencyOf(MostPressing))) MostPressing = need;
         }
         Stress = weight > 0 ? Highest * urgency / weight : 0;
     }
@@ -45,7 +45,7 @@ public sealed class PersonNeeds
     /// <summary>The weight times what is missing of the satisfaction, 0 to 100.</summary>
     public double UrgencyOf(Need need) => WeightOf(need) * (Highest - SatisfactionOf(need)) / (double)Highest;
 
-    /// <summary>The need of the highest urgency, the first of the list where two are equal. Null for a person without any.</summary>
+    /// <summary>The need of the highest urgency, the first of the list where two are equal. Null for a person without any, and for one with every need met.</summary>
     public Need? MostPressing { get; }
 
     /// <summary>The share of the needs of the person that is not met, by their weights: 0 nothing is wanting, 100 everything.</summary>

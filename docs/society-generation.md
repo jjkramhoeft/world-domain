@@ -20,7 +20,7 @@ and weight, the beliefs (section 11): the beliefs of the world, and the belief o
 faction, a household and a person, with the temples and the shrines, and the skills
 (section 12): the skills, the skill groups and the grades, what a vocation and a race unlock
 and boost, and the grade and the skills of every person, and the needs (section 13): the
-weight and the satisfaction of the eight needs of every person, and its stress.
+weight and the satisfaction of the eleven needs of every person, and its stress.
 The rest of sections 8 and 9 holds what is decided and what is still open.
 
 Where this document says "the reference data", it means the lists of `model/static`, each
@@ -78,7 +78,7 @@ and the travel network are its inputs.
 | Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the seven lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colors of its father or its mother |
 | Stats | Peopled; the abilities, the facets, the convictions and the life stages none: lists in the reference data | Specified and implemented (section 10): the abilities, the facets, the convictions, the height and the weight of every person |
 | Skills | Peopled; the skills, the skill groups and the grades none: lists in the reference data | Specified and implemented (section 12): the grade of every person with a vocation, and the skills its vocation and its race give it, each with a rank. No rule reads a skill |
-| Needs | none: calculated from the Peopled stage when asked for, and stored by nothing | Specified and implemented (section 13): the weight and the satisfaction of the eight needs of a person at the start of play, and its stress. No rule of the generation reads them |
+| Needs | none: calculated from the Peopled stage when asked for, and stored by nothing | Specified and implemented (section 13): the weight and the satisfaction of the eleven needs of a person at the start of play, and its stress. No rule of the generation reads them |
 | Beliefs | none for the beliefs; Planned, Housed and Peopled for who holds one | Specified and implemented (section 11): the beliefs of the world, the beliefs of a kingdom with their shares, the belief of a faction of the type Belief, of a household and of a person, the holy places and the temples and shrines of the cities and towns. The coat of arms reads the belief of a ruling faction of the type Belief (section 4.11), and no other rule reads a belief yet |
 
 ### 1.1 What holds for every step
@@ -4630,22 +4630,30 @@ changes of a need is played data, and not built yet.
 
 ### 13.1 The list
 
-`Need`, 8 values. The rule names each of them, and a new one goes last.
+`Need`, 11 values. The rule names each of them, and a new one goes last.
 
 | Need | What it is | From human age |
 |---|---|---|
 | Food | Enough to eat, every day | 0 |
 | Drink | Clean water | 0 |
-| Rest | Sleep and a sound roof | 0 |
+| Rest | Sleep and time away from work | 0 |
 | Safety | No harm from others | 0 |
 | Income | To earn what the household lives by | the working age, 14 |
 | Belonging | Family, friends and company | 0 |
 | Purpose | Work, learning or worship that means something | the working age, 14 |
 | Love | A partner | 18 |
+| Shelter | A sound, warm roof | 0 |
+| Health | A body that is well | 0 |
+| Status | The regard of others | 18 |
 
 Love is for the grown: a person under 18 in human years never has it, whatever its race, its
 stats or the Parameter Set say. Play keeps to it too: no person tells of it, and where play
-later holds courtship, everybody in it is 18 or older in human years, the player too.
+later holds courtship, everybody in it is 18 or older in human years, the player too. A child
+has the standing of its household, so Status is from 18 as well.
+
+Nobody is ill at the start of play: the needs hold no draw, so Health is the age, the body,
+the work and the household of a person and the healers of its place. An illness or a wound is
+played data.
 
 ### 13.2 The rule
 
@@ -4665,29 +4673,57 @@ Safety     50 − 0.5·F(Boldness)
 Income     40 + 0.5·F(Greed) + 0.5·V(Wealth)
 Belonging  50 + 0.5·F(Sociability) + 0.5·V(Family)
 Purpose    40 + 0.25·F(Discipline) + 0.25·F(Curiosity) + 0.5·max(0, V(Faith), V(Knowledge))
-Love       40, or 20 from the age of 60, − 0.5·F(Decency)
+Love       L(age) + 0.25·F(Sociability) − 0.25·F(Decency) + 0.25·max(0, V(Family))
+Shelter    45 + 30·cold,   cold = ramp(10 − temperature of the hamlet, 0, 15)
+Health     35 + 30·ramp(age, 40, 70)
+Status     35 + 0.5·V(Power) + 0.25·F(Boldness)
 ```
+
+`L(age)` is the weight of Love by the human age: 30 at 18, rising straight to 45 at 25, 45 to
+the age of 35, then falling straight to 20 at 60, and 20 from there. It has no step.
+
+The cold is 0 from 10 °C and full at −5 °C. The temperature of a hamlet is one number for
+the year.
 
 **The satisfaction at the start of play**, rounded and kept to 0 to 100:
 
 | Need | Base | Then |
 |---|---|---|
 | Food | 25, 45, 70, 85, 95 by wealth | + 40 · (food supply of the hamlet − 0.5), the supply of section 3.1 |
-| Drink | 50 | + 45 · water, 0 to 1: the most of the river flow of the Prospect ÷ 2, 1 with a lake, and ramp(aridity index, 0.5, 1.5) |
+| Drink | 55 | + 45 · water, 0 to 1: the most of the river flow of the Prospect ÷ 2, 1 with a lake, and ramp(aridity index, 0.5, 1.5) |
 | Rest | 25, 50, 70, 85, 90 by wealth | − 10 for a servant |
-| Safety | 62, 66, 70 in a village, a town, a city | + 4 per guard or soldier in a hundred persons, at most 20; − 5 per thief or bandit in a hundred, at most 30; − 10 where the kingdom holds an opposition; + 5 · (v − 2) |
+| Safety | 62, 66, 70 in a village, a town, a city | + 4 per guard or soldier in a hundred persons, at most 20; − 5 per thief or bandit in a hundred, at most 30, and nothing for a thief or a bandit; where the kingdom holds an opposition − 10 for a household of the ruling faction or of the opposition and − 4 for every other; + 5 · (v − 2) |
 | Income | 10, 35, 60, 80, 90 by wealth | − 15 for a person of 18 or older without a vocation |
-| Belonging | 40, and 45 for a servant | for a person of the family: + 20 with a husband or a wife, or under 18 with a father or a mother, in the household; + 8 for each other person of the family, at most four. For everybody + 5 in a household of a faction |
-| Purpose | 35, 50, 65 for an apprentice, a journeyman, a master; 20 without a vocation | + 10 for a person that holds a belief |
+| Belonging | 40, and 45 for a servant | for a person of the family: + 20 with a husband or a wife in the household; under 18 + 20 with a father or a mother in the household; from 18 without a husband or a wife, a father or a mother in the household still gives 20 at 18, falling straight to 10 at 25, and 10 from there; + 8 for each other person of the family, at most four. For everybody + 5 in a household of a faction, and + 10 · community |
+| Purpose | 35, 50, 65 for an apprentice, a journeyman, a master; without a vocation 35 under 18 and 20 from 18 | + 10 for a person that holds a belief; + 10 for the head of a household with a family of two or more; under 18 + 8 for a father and + 8 for a mother in the household with a vocation |
 | Love | 25 | 80 with a husband or a wife |
+| Shelter | 20, 45, 70, 85, 95 by wealth | − 10 for a servant |
+| Health | 60 | + 3 · (Endurance fully grown − 7), at least −15 and at most 15; − 30 · ramp(age, 45, 75); + 4 · (v − 2); + 8 per healer in a hundred persons, at most 10; − 8 for a Miner, a Quarryman, a Smelter, a Tanner, a Charcoal burner or a Soldier |
+| Status | 20 | + 10 · v; + 10 for the head of a household; − 10 for a servant; + 5 for a journeyman and + 10 for a master; + 5 in a household of a faction, and 10 more in one of the ruling faction; + 15 for a Noble, + 8 for an Official, a Priest, a Mage or a Scholar, − 15 for a Beggar, a Thief or a Bandit |
 
 The husband, the wife or the parent is also one of the four others of the family.
+
+**A hundred persons.** The guards, the outlaws and the healers of a settlement are counted
+in a hundred of its persons. A settlement of fewer than 50 persons counts as one of 50, so
+one bandit among 20 persons is 2 in a hundred and not 5.
+
+**The community** of a settlement, 0 to 1, is how far its size is the best to belong to:
+large enough for company and small enough to be known in. It is 1 from 25 to 50 persons and
+falls straight on the logarithm of the persons to 0 at half of 25 and at twice 50:
+
+```
+community = 1 − max(0, log2(25 / persons), log2(persons / 50)), kept to 0 to 1
+```
+
+Health reads the Endurance of the person fully grown and not at its age: the age has a term
+of its own.
 
 **What follows**, over the needs the person has:
 
 ```
 urgency(n)          = weight(n) · (100 − satisfaction(n)) / 100
-most pressing need  = the need of the highest urgency; the first in the list where two are equal
+most pressing need  = the need of the highest urgency above 0; the first in the list where
+                      two are equal; none for a person with every need met
 a need is pressing  when its urgency is 40 or more
 stress              = 100 · Σ urgency / Σ weight
 ```
@@ -4696,51 +4732,85 @@ The stress of a household or a settlement is the mean of its persons of 18 and o
 
 **The reason.** A satisfaction is a sum of terms, each with a cause (`NeedCause`) and the
 most it could give (`NeedRules.TermsOf`). The term that falls the shortest of its most is the
-reason a need is not met.
+reason a need is not met. The cold is no term: it raises the weight of Shelter, and a person
+names it beside a reason where the cold of its place is half or more (`Rules.ColdToldFrom`).
 
 The numbers above are parameters (`NeedParameters`) with the same defaults. Fixed in code are
-the age of 18, the middle of the food supply (0.5) and the points of the water (the river
-flow ÷ 2, and the aridity index from 0.5 to 1.5).
+the age of 18, the middle of the food supply (0.5), the points of the water (the river flow
+÷ 2, and the aridity index from 0.5 to 1.5) and the three lists of vocations: those that wear
+a person down, those others look up to and those others look down on (`NeedRules.WearsDown`,
+`IsLearned`, `IsOutcast`).
 
 ### 13.3 What reads a need
 
 No rule of the generation. The map demo shows the needs and the stress on the page of a
 person, and the stress and the most pressing needs of a settlement. In play, a person asked
-how it fares tells its pressing needs with their reasons (readme, "Topic").
+how it fares tells its pressing needs with their reasons (readme, "Topic"): never Love, and a
+child below the working age only Food, Rest, Belonging and Shelter, without a reason.
 
 ### 13.4 Measured
 
-On 2026-12-17 on the 5 × 5 kingdoms around (0, 0) of the default seed: 46,523 persons,
-35,127 of them 18 or older. The table is of the grown persons.
+On 2026-12-17, after the revision of [plans/needs-revision.md](plans/needs-revision.md), on
+the 5 × 5 kingdoms around (0, 0) of the default seed: 46,523 persons, 35,127 of them 18 or
+older. The table is of the grown persons.
 
 | Need | Weight, mean (10 % to 90 %) | Satisfaction, mean (10 % to 90 %) | Most pressing for | Pressing for |
 |---|---|---|---|---|
-| Food | 72 (66 to 78) | 75 (45 to 100) | 18 % | 9.2 % |
-| Drink | 61 (54 to 70) | 93 (95 to 95) | 1 % | 0 % |
-| Rest | 48 (41 to 55) | 65 (50 to 85) | 3 % | 2.2 % |
-| Safety | 50 (40 to 61) | 58 (37 to 78) | 18 % | 2.9 % |
-| Income | 40 (23 to 58) | 55 (35 to 80) | 11 % | 4.4 % |
-| Belonging | 54 (37 to 72) | 68 (45 to 92) | 11 % | 2.2 % |
-| Purpose | 50 (38 to 62) | 59 (50 to 75) | 17 % | 0.3 % |
-| Love | 37 (23 to 49) | 51 (25 to 80) | 21 % | 1.7 % |
+| Food | 72 (66 to 78) | 75 (45 to 100) | 16.6 % | 9.2 % |
+| Drink | 61 (54 to 70) | 98 (100 to 100) | 0.3 % | 0 % |
+| Rest | 48 (41 to 55) | 65 (50 to 85) | 1.8 % | 2.2 % |
+| Safety | 50 (40 to 61) | 63 (46 to 81) | 10.5 % | 1.1 % |
+| Income | 40 (23 to 58) | 55 (35 to 80) | 10.0 % | 4.4 % |
+| Belonging | 54 (37 to 72) | 75 (49 to 93) | 5.8 % | 1.2 % |
+| Purpose | 50 (38 to 62) | 62 (50 to 75) | 10.4 % | 0.2 % |
+| Love | 38 (23 to 52) | 51 (25 to 80) | 23.8 % | 4.3 % |
+| Shelter | 48 (45 to 58) | 63 (45 to 85) | 1.1 % | 1.7 % |
+| Health | 42 (35 to 57) | 63 (47 to 78) | 12.3 % | 2.5 % |
+| Status | 36 (21 to 51) | 48 (35 to 65) | 7.3 % | 1.4 % |
 
 | Wealth | Stress, mean | Most pressing, the first three | With a pressing need other than Love |
 |---|---|---|---|
-| Destitute | 49 | Food 47 %, Income 28 %, Rest 20 % | 87 % |
-| Poor | 40 | Food 40 %, Income 23 %, Safety 12 % | 26 % |
-| Common | 30 | Safety 26 %, Love 24 %, Purpose 21 % | 4 % |
-| Comfortable | 24 | Purpose 32 %, Love 30 %, Belonging 20 % | 4 % |
-| Rich | 23 | Love 39 %, Belonging 28 %, Purpose 24 % | 5 % |
+| Destitute | 51 | Food 40 %, Income 26 %, Rest 15 % | 90 % |
+| Poor | 41 | Food 36 %, Income 20 %, Love 13 % | 27 % |
+| Common | 30 | Love 26 %, Safety 16 %, Health 15 % | 4 % |
+| Comfortable | 23 | Love 35 %, Purpose 21 %, Health 15 % | 3 % |
+| Rich | 21 | Love 47 %, Purpose 19 %, Belonging 16 % | 5 % |
 
-The stress of the grown persons has a mean of 33, 21 at the tenth and 45 at the ninetieth
-percentile: 35 in a village, 32 in a town and 30 in a city. Almost nobody (0.01 %) is above
-70, so a world starts calm. The mean stress of the 558 settlements with 20 or more grown
-persons runs from 23 to 53. One grown person in six (16.5 %) has a pressing need other than
-Love: in half of the villages 3 or fewer, of the towns 6 and of the cities 18, and in 48 of
-the 558 nobody. The rule takes less than 0.1 s for all of them.
+The stress of the grown persons has a mean of 33, 21 at the tenth and 46 at the ninetieth
+percentile: 35 in a village, 32 in a town and 31 in a city. Nobody is above 70, so a world
+starts calm. The mean stress of the 558 settlements with 20 or more grown persons runs from
+24 to 49. One grown person in six (16.9 %) has a pressing need other than Love: in half of
+the villages 3 or fewer, of the towns 7 and of the cities 20, and in 39 of the 558 nobody.
+The rule takes less than 0.1 s for all of them.
 
-Drink is met nearly everywhere, since a Prospect stands where there is water
-(map-generation.md section 15): it is a need of the road.
+| Human age | Weight of Love, mean | Without a husband or a wife | Love pressing | Health, mean | Health pressing |
+|---|---|---|---|---|---|
+| 18 to 24 | 40 | 64 % | 2.8 % | 68 | 0 % |
+| 25 to 35 | 48 | 55 % | 11.7 % | 68 | 0 % |
+| 36 to 59 | 36 | 45 % | 1.7 % | 64 | 0 % |
+| 60 and older | 23 | 56 % | 0 % | 46 | 17.6 % |
+
+What the numbers show:
+
+- **Drink is met everywhere**, since a Prospect stands where there is water (map-generation.md
+  section 15): it is a need of the road.
+- **Rest and Shelter seldom lead** (1.8 % and 1.1 %). Both follow the wealth of the household,
+  as Food does, and Food weighs more: where the house is poor, the hunger is told first.
+  Shelter leads where the land is cold, and 7 % of the persons live where the cold is half or
+  more. They are pressing for as many as Safety and Belonging are.
+- **Health is a need of the old**: it presses for nobody under 60.
+- **Everybody has a most pressing need.** None of the 46,523 persons has every need met, so
+  the case of no most pressing need does not occur at the start of play.
+- **A person of 14 to 17 always has a vocation** in these kingdoms (2,367 of 2,367), so the
+  Purpose of one who is learning is never read. A third of them (789) have no father or
+  mother at work in the household, 679 have one and 899 both.
+- **The settlements are small**: half of the villages hold 22 persons or fewer, of the towns
+  55 and of the cities 155. The community is 0.76 in the mean for a person of a village, 0.50
+  for one of a town and 0.03 for one of a city, and the fewest persons a place is counted as
+  is 50 for that reason.
+- **Who tells of what.** Of the 42,248 persons from 5 years, 15.9 % have something to tell, in
+  37 different lines. Food 3,649, Income 1,634, Rest 1,114, Health 872, Shelter 712, Status
+  481, Belonging 432, Safety 393 and Purpose 125.
 
 ### 13.5 Open
 
@@ -4749,7 +4819,10 @@ Drink is met nearly everywhere, since a Prospect stands where there is water
 - **A vocation that meets its own need**: a farmer, a baker, a fisher and a hunter eat first.
 - **Safety in the land**: the monsters, a border and the tension of the kingdom.
 - **The economy of a settlement**, which would give Food and Income their real cause.
-- **What play changes** of a need, the needs of the player, and what stress does.
+- **What play changes** of a need, the needs of the player, and what stress does. Illness and
+  wounds are part of it.
+- **Rest and Shelter beside Food**: three needs that follow the wealth of the household.
+- **Crowding and the season**: a large family in a poor house, and a winter.
 - The numbers are first values.
 
 ---

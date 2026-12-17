@@ -221,7 +221,7 @@ The start of play is the moment the derived data describes: the age of a person 
   nothing of the kingdom, the roads or the kingdoms around. Of the kingdoms around tells only who deals with far
   places: a merchant, a carter, a sailor, a scholar, an official or a noble, or anybody with a rank in Geography,
   Navigation or Caravaneering. Asked how it fares, a person tells its pressing needs, the most urgent first, each with
-  the reason for it, and a child only that it is hungry, tired or alone. Love is never told. Asking is an action where the playthrough changes, and it costs no time.
+  the reason for it, and a child only that it is hungry, tired, alone or cold at home. Love is never told. Asking is an action where the playthrough changes, and it costs no time.
 * **Memory**: what a playthrough holds of a person the player has met: the hour they met first and last, where, and
   how far the person has told of each topic.
 * **Action**: one thing the player does that changes the playthrough. The playthrough counts its actions.
@@ -687,14 +687,16 @@ household's.
 
 #### Need and stress
 
-What a person cannot well do without: Food, Drink, Rest, Safety, Income, Belonging, Purpose and Love. Each need has two
-numbers from 0 to 100: its **weight**, how much it matters to the person, and its **satisfaction**, how well it is met.
-The weight follows from the stats of the person, and the satisfaction at the start of play from its household, its
-family, its work, its settlement and its land. A person has the needs of its age: Income and Purpose from the age it
-works at, and Love only from 18, in human years.
+What a person cannot well do without: Food, Drink, Rest, Safety, Income, Belonging, Purpose, Love, Shelter, Health and
+Status. Each need has two numbers from 0 to 100: its **weight**, how much it matters to the person, and its
+**satisfaction**, how well it is met. The weight follows from the stats and the age of the person and from its land,
+and the satisfaction at the start of play from its household, its family, its work, its settlement and its land. A
+person has the needs of its age: Income and Purpose from the age it works at, and Love and Status only from 18, in
+human years. Nobody is ill at the start of play: Health is the age, the body and the work of a person.
 
 The **urgency** of a need is its weight times what is missing of it. The need of the highest urgency is the **most
-pressing need** of the person, and its **stress**, 0 to 100, is how much of all its needs is not met. The stress of a
+pressing need** of the person, and a person with every need met has none. Its **stress**, 0 to 100, is how much of all
+its needs is not met. The stress of a
 household or a settlement is the mean of its grown persons. Nothing of it is stored and no draw is in it: it is
 calculated from the rest when it is asked for. What play changes of a need is played data, and not built yet.
 

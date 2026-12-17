@@ -7,10 +7,18 @@ namespace WorldGenerator.People;
 /// <param name="FoodSupply">The food supply of its hamlet, 0 to 1 (section 3.1).</param>
 /// <param name="Water">How much water the place has, 0 to 1: a river, a lake or a wet land.</param>
 /// <param name="TemperatureC">The temperature of its hamlet.</param>
+/// <param name="Persons">How many persons live in it.</param>
 /// <param name="Guards">The guards and the soldiers in a hundred of its persons.</param>
 /// <param name="Outlaws">The thieves and the bandits in a hundred of its persons.</param>
-/// <param name="Opposition">The kingdom holds an opposition.</param>
-public sealed record NeedPlace(SettlementKind Kind, double FoodSupply, double Water, double TemperatureC, double Guards, double Outlaws, bool Opposition);
+/// <param name="Healers">The healers in a hundred of its persons.</param>
+/// <param name="Ruling">The ruling faction of the kingdom.</param>
+/// <param name="Opposing">The opposition of the kingdom. Null where it holds none.</param>
+public sealed record NeedPlace(SettlementKind Kind, double FoodSupply, double Water, double TemperatureC, long Persons,
+    double Guards, double Outlaws, double Healers, FactionId? Ruling, FactionId? Opposing)
+{
+    /// <summary>The kingdom holds an opposition.</summary>
+    public bool Opposition => Opposing is not null;
+}
 
 /// <summary>What the satisfaction of a need is made of, and so why a need is not met.</summary>
 public enum NeedCause
@@ -45,6 +53,20 @@ public enum NeedCause
     Faction,
     /// <summary>The belief of the person.</summary>
     Belief,
+    /// <summary>Whether the person heads its household.</summary>
+    Head,
+    /// <summary>The size of the settlement: enough persons for company, few enough to be known.</summary>
+    Community,
+    /// <summary>The body of the person: its Endurance fully grown.</summary>
+    Body,
+    /// <summary>The age of the person.</summary>
+    Age,
+    /// <summary>The healers of the settlement.</summary>
+    Healers,
+    /// <summary>A vocation that wears a person down.</summary>
+    Hazard,
+    /// <summary>What others think of the vocation of the person.</summary>
+    Calling,
 }
 
 /// <summary>One part of the satisfaction of a need: what it gives, and the most it could give.</summary>
@@ -77,16 +99,18 @@ public sealed class NeedRules
         var climate = hamlet.Climate!;
         var water = Math.Max(Math.Clamp(facts.River / 2, 0, 1), facts.LakeAreaM2 > 0 ? 1 : Ramp(climate.Aridity, 0.5, 1.5));
 
-        int persons = 0, guards = 0, outlaws = 0;
+        int persons = 0, guards = 0, outlaws = 0, healers = 0;
         foreach (var person in kingdom.Households.Where(h => h.Settlement == settlement.Id).SelectMany(h => h.Persons))
         {
             persons++;
             if (person.Vocation.In(Vocation.Guard, Vocation.Soldier)) guards++;
             if (person.Vocation.In(Vocation.Thief, Vocation.Bandit)) outlaws++;
+            if (person.Vocation == Vocation.Healer) healers++;
         }
-        double InAHundred(int count) => persons > 0 ? 100.0 * count / persons : 0;
-        return new NeedPlace(settlement.Kind, PopulationRules.FoodSupply(hamlet.Resources), water, climate.TemperatureC,
-            InAHundred(guards), InAHundred(outlaws), kingdom.Opposition is not null);
+        // A place of fewer persons than a small place counts as one of that size: one bandit is not a tenth of a hamlet.
+        double InAHundred(int count) => 100.0 * count / Math.Max(persons, _needs.SmallPlacePersons);
+        return new NeedPlace(settlement.Kind, PopulationRules.FoodSupply(hamlet.Resources), water, climate.TemperatureC, persons,
+            InAHundred(guards), InAHundred(outlaws), InAHundred(healers), kingdom.Ruling?.Id, kingdom.Opposition?.Id);
     }
 
     /// <summary>The needs of a person of a household in a place.</summary>
@@ -112,8 +136,39 @@ public sealed class NeedRules
     public static double StressOf(IEnumerable<(Person Person, PersonNeeds Needs)> persons) =>
         persons.Where(p => p.Person.HumanAge >= Need.GrownAge).Select(p => p.Needs.Stress).DefaultIfEmpty(0).Average();
 
-    /// <summary>Whether a person of a human age has a need: one of work from the working age, Love from 18.</summary>
+    /// <summary>Whether a person of a human age has a need: one of work from the working age, Love and Status from 18.</summary>
     public bool HasAt(Need need, int humanAge) => humanAge >= need.FirstAge && (!need.OfWork || humanAge >= _people.WorkingAge);
+
+    /// <summary>How cold a place is, 0 to 1: what raises the weight of Shelter.</summary>
+    public double ColdOf(NeedPlace place) => Ramp(_needs.CoolC - place.TemperatureC, 0, _needs.CoolC - _needs.ColdC);
+
+    /// <summary>How far the size of a settlement is the best for Belonging, 0 to 1: full between a small and a large community, and falling on the logarithm of its persons on both sides.</summary>
+    public double CommunityOf(long persons)
+    {
+        if (persons <= 0) return 0;
+        var spread = Math.Log(Math.Max(_needs.CommunitySpread, 1 + 1e-9));
+        var below = Math.Log(_needs.SmallCommunity / persons) / spread;
+        var above = Math.Log(persons / _needs.LargeCommunity) / spread;
+        return Math.Clamp(1 - Math.Max(0, Math.Max(below, above)), 0, 1);
+    }
+
+    /// <summary>The vocations that wear a person down: they take from its Health.</summary>
+    public static bool WearsDown(Vocation? vocation) =>
+        vocation.In(Vocation.Miner, Vocation.Quarryman, Vocation.Smelter, Vocation.Tanner, Vocation.CharcoalBurner, Vocation.Soldier);
+
+    /// <summary>The vocations of learning and office, which others look up to.</summary>
+    public static bool IsLearned(Vocation? vocation) => vocation.In(Vocation.Official, Vocation.Priest, Vocation.Mage, Vocation.Scholar);
+
+    /// <summary>The vocations others look down on.</summary>
+    public static bool IsOutcast(Vocation? vocation) => vocation.In(Vocation.Beggar, Vocation.Thief, Vocation.Bandit);
+
+    /// <summary>The father and the mother of a person who live in its household and have a vocation.</summary>
+    public static int WorkingParents(Household household, Person person)
+    {
+        int Working(PersonId? parent) => parent is { } id && id.Household == household.Id && id.Slot < household.Persons.Count
+            && household.Persons[id.Slot].Vocation is not null ? 1 : 0;
+        return Working(person.Father) + Working(person.Mother);
+    }
 
     /// <summary>The weight of a need for a person, 0 to 100: 0 where it is too young for it.</summary>
     public int WeightOf(NeedPlace place, Person person, Need need)
@@ -133,10 +188,20 @@ public sealed class NeedRules
             : need == Need.Belonging ? _needs.BelongingWeight + _needs.FacetWeight * F(Facet.Sociability) + _needs.ConvictionWeight * V(Conviction.Family)
             : need == Need.Purpose ? _needs.PurposeWeight + _needs.PurposeFacetWeight * (F(Facet.Discipline) + F(Facet.Curiosity))
                 + _needs.ConvictionWeight * Math.Max(0, Math.Max(V(Conviction.Faith), V(Conviction.Knowledge)))
-            : need == Need.Love ? (person.HumanAge < _needs.OldLoveAge ? _needs.LoveWeight : _needs.OldLoveWeight) - _needs.FacetWeight * F(Facet.Decency)
+            : need == Need.Love ? LoveByAge(person.HumanAge)
+                + _needs.LoveFacetWeight * (F(Facet.Sociability) - F(Facet.Decency) + Math.Max(0, V(Conviction.Family)))
+            : need == Need.Shelter ? _needs.ShelterWeight + _needs.ColdWeight * ColdOf(place)
+            : need == Need.Health ? _needs.HealthWeight + _needs.OldHealthWeight * Ramp(person.HumanAge, _needs.HealthWeightFromAge, _needs.HealthWeightToAge)
+            : need == Need.Status ? _needs.StatusWeight + _needs.ConvictionWeight * V(Conviction.Power) + _needs.StatusBoldnessWeight * F(Facet.Boldness)
             : throw new ArgumentOutOfRangeException(nameof(need), need, "The rule does not know this need.");
         return Rounded(weight);
     }
+
+    /// <summary>The weight of Love by the human age alone: it rises from 18 to its most, holds it, and falls to old age, without a step.</summary>
+    public double LoveByAge(int humanAge) =>
+        humanAge <= _needs.LovePeakToAge
+            ? _needs.YoungLoveWeight + (_needs.LoveWeight - _needs.YoungLoveWeight) * Ramp(humanAge, Need.GrownAge, _needs.LovePeakFromAge)
+            : _needs.LoveWeight + (_needs.OldLoveWeight - _needs.LoveWeight) * Ramp(humanAge, _needs.LovePeakToAge, _needs.OldLoveAge);
 
     /// <summary>
     /// What the satisfaction of a need is made of: the satisfaction is their sum, kept to 0 to
@@ -159,8 +224,11 @@ public sealed class NeedRules
             [
                 new(NeedCause.Settlement, _needs.Safety[place.Kind], SettlementKind.All.Max(k => _needs.Safety[k])),
                 new(NeedCause.Guards, Math.Min(_needs.MostGuardSafety, _needs.GuardSafety * place.Guards), _needs.MostGuardSafety),
-                new(NeedCause.Outlaws, -Math.Min(_needs.MostOutlawSafety, _needs.OutlawSafety * place.Outlaws), 0),
-                new(NeedCause.Opposition, place.Opposition ? -_needs.OppositionSafety : 0, 0),
+                // An outlaw does not fear the outlaws.
+                new(NeedCause.Outlaws, person.Vocation.In(Vocation.Thief, Vocation.Bandit) ? 0 : -Math.Min(_needs.MostOutlawSafety, _needs.OutlawSafety * place.Outlaws), 0),
+                // The strife is between the two sides: a household of neither has less to fear from it.
+                new(NeedCause.Opposition, !place.Opposition ? 0
+                    : household.Faction is { } side && (side == place.Ruling || side == place.Opposing) ? -_needs.OppositionSafety : -_needs.BystanderSafety, 0),
                 new(NeedCause.Wealth, _needs.WealthSafety * (wealth.Value - WealthLevel.Common.Value), _needs.WealthSafety * (WealthLevel.Rich.Value - WealthLevel.Common.Value)),
             ];
         if (need == Need.Income)
@@ -170,26 +238,70 @@ public sealed class NeedRules
             var close = _needs.CloseBelonging;
             var most = _needs.KinBelonging * _needs.MostKin;
             var faction = new NeedTerm(NeedCause.Faction, household.Faction is null ? 0 : _needs.FactionBelonging, _needs.FactionBelonging);
-            if (servant) return [new(NeedCause.Service, _needs.ServantBelonging, _needs.AloneBelonging + close + most), faction];
+            var community = new NeedTerm(NeedCause.Community, _needs.CommunityBelonging * CommunityOf(place.Persons), _needs.CommunityBelonging);
+            if (servant) return [new(NeedCause.Service, _needs.ServantBelonging, _needs.AloneBelonging + close + most), faction, community];
+            var parent = person.Father is not null || person.Mother is not null;
+            // A grown person without a husband or a wife keeps something of a parent in the house: it falls from 18 and does not end.
+            var ofParent = !parent ? 0 : close + (_needs.GrownChildBelonging - close) * Ramp(person.HumanAge, Need.GrownAge, _needs.GrownChildAge);
             return
             [
                 new(NeedCause.Base, _needs.AloneBelonging, _needs.AloneBelonging),
                 grown
-                    ? new(NeedCause.Partner, person.Spouse is null ? 0 : close, close)
-                    : new(NeedCause.Parents, person.Father is null && person.Mother is null ? 0 : close, close),
+                    ? new(NeedCause.Partner, person.Spouse is null ? ofParent : close, close)
+                    : new(NeedCause.Parents, parent ? close : 0, close),
                 new(NeedCause.Family, _needs.KinBelonging * Math.Clamp(household.Family - 1, 0, _needs.MostKin), most),
                 faction,
+                community,
             ];
         }
         if (need == Need.Purpose)
-            return
-            [
-                new(NeedCause.Work, person.Vocation is null ? _needs.IdlePurpose : _needs.WorkPurpose + _needs.GradePurpose * (person.Grade?.Index ?? 0),
-                    _needs.WorkPurpose + _needs.GradePurpose * Grade.Master.Index),
+        {
+            // One under 18 without a vocation is learning; a grown person without one is idle.
+            var work = person.Vocation is not null ? _needs.WorkPurpose + _needs.GradePurpose * (person.Grade?.Index ?? 0)
+                : grown ? _needs.IdlePurpose : _needs.LearningPurpose;
+            var terms = new List<NeedTerm>
+            {
+                new(NeedCause.Work, work, _needs.WorkPurpose + _needs.GradePurpose * Grade.Master.Index),
                 new(NeedCause.Belief, person.Belief is null ? 0 : _needs.BeliefPurpose, _needs.BeliefPurpose),
-            ];
+                new(NeedCause.Head, person.Role == HouseholdRole.Head && household.Family >= 2 ? _needs.HeadPurpose : 0, _needs.HeadPurpose),
+            };
+            if (!grown) terms.Add(new(NeedCause.Parents, _needs.ParentPurpose * WorkingParents(household, person), 2 * _needs.ParentPurpose));
+            return terms;
+        }
         if (need == Need.Love)
             return [new(NeedCause.Partner, person.Spouse is null ? _needs.SingleLove : _needs.MarriedLove, _needs.MarriedLove)];
+        if (need == Need.Shelter)
+            return [ByWealth(_needs.Shelter), new(NeedCause.Service, servant ? -_needs.ServantShelter : 0, 0)];
+        if (need == Need.Health)
+        {
+            // The Endurance fully grown: the age has its own term, and the ability at its age would count it twice.
+            var body = person.Stats is { } stats ? _needs.BodyHealth * (stats.Grown(Ability.Endurance) - _people.AbilityAverage) : 0;
+            return
+            [
+                new(NeedCause.Base, _needs.Health, _needs.Health),
+                new(NeedCause.Body, Math.Clamp(body, -_needs.MostBodyHealth, _needs.MostBodyHealth), _needs.MostBodyHealth),
+                new(NeedCause.Age, -_needs.AgeHealth * Ramp(person.HumanAge, _needs.AgeHealthFrom, _needs.AgeHealthTo), 0),
+                new(NeedCause.Wealth, _needs.WealthHealth * (wealth.Value - WealthLevel.Common.Value), _needs.WealthHealth * (WealthLevel.Rich.Value - WealthLevel.Common.Value)),
+                new(NeedCause.Healers, Math.Min(_needs.MostHealerHealth, _needs.HealerHealth * place.Healers), _needs.MostHealerHealth),
+                new(NeedCause.Hazard, WearsDown(person.Vocation) ? -_needs.HazardHealth : 0, 0),
+            ];
+        }
+        if (need == Need.Status)
+        {
+            var calling = person.Vocation == Vocation.Noble ? _needs.NobleStatus
+                : IsLearned(person.Vocation) ? _needs.LearnedStatus : IsOutcast(person.Vocation) ? -_needs.OutcastStatus : 0;
+            var standing = household.Faction is not { } side ? 0 : _needs.FactionStatus + (side == place.Ruling ? _needs.RulingStatus : 0);
+            return
+            [
+                new(NeedCause.Base, _needs.Status, _needs.Status),
+                new(NeedCause.Wealth, _needs.WealthStatus * wealth.Value, _needs.WealthStatus * WealthLevel.Rich.Value),
+                new(NeedCause.Head, person.Role == HouseholdRole.Head ? _needs.HeadStatus : 0, _needs.HeadStatus),
+                new(NeedCause.Service, servant ? -_needs.ServantStatus : 0, 0),
+                new(NeedCause.Work, _needs.GradeStatus * (person.Grade?.Index ?? 0), _needs.GradeStatus * Grade.Master.Index),
+                new(NeedCause.Faction, standing, _needs.FactionStatus + _needs.RulingStatus),
+                new(NeedCause.Calling, calling, Math.Max(_needs.NobleStatus, _needs.LearnedStatus)),
+            ];
+        }
         throw new ArgumentOutOfRangeException(nameof(need), need, "The rule does not know this need.");
 
         NeedTerm ByWealth(PerWealthLevel<double> levels) => new(NeedCause.Wealth, levels[wealth], levels[WealthLevel.Rich]);

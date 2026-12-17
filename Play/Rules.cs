@@ -36,7 +36,10 @@ public static class Rules
     public const int KnowsTheKingdomFromAge = 12;
 
     /// <summary>The needs a person below the working age speaks of: a child does not talk of what troubles the grown.</summary>
-    public static bool ChildTellsOf(model.Need need) => model.StaticTypeExtensions.In(need, model.Need.Food, model.Need.Rest, model.Need.Belonging);
+    public static bool ChildTellsOf(model.Need need) => model.StaticTypeExtensions.In(need, model.Need.Food, model.Need.Rest, model.Need.Belonging, model.Need.Shelter);
+
+    /// <summary>How cold a place is, 0 to 1 (<c>NeedRules.ColdOf</c>), from which a person names the cold beside its want of Shelter. A first value.</summary>
+    public const double ColdToldFrom = 0.5;
 
     /// <summary>
     /// What a cause takes from a need before a person names it as a second reason, in points of

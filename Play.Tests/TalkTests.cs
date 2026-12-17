@@ -228,13 +228,28 @@ public sealed class TalkTests(StepWorld shared) : IClassFixture<StepWorld>
                         Assert.All(told, n => Assert.True(Rules.ChildTellsOf(n)));
                         Assert.All(lines, l => Assert.DoesNotContain(":", l));
                     }
-                    else Assert.All(lines, l => Assert.Matches("^(My|I) .+: .+\\.$", l));
+                    else Assert.All(lines, l => Assert.Matches("^(My|I|Nobody) .+: .+\\.$", l));
                     // The reason is true of the household: one that says it is poor is poor.
                     foreach (var wealth in WealthLevel.All.Where(w => w != home.Wealth))
                         Assert.All(lines, l => Assert.DoesNotContain($" is {wealth.Name.ToLowerInvariant()}", l));
                     if (place.FoodSupply >= 0.5) Assert.All(lines, l => Assert.DoesNotContain("the land here feeds few", l));
                     if (place.Outlaws == 0 || person.Vocation.In(Vocation.Thief, Vocation.Bandit)) Assert.All(lines, l => Assert.DoesNotContain("outlaws", l));
                     if (person.Spouse is not null) Assert.All(lines, l => Assert.DoesNotMatch("I have no (husband|wife)", l));
+                    // The reasons of the needs that were added are true of the person, its household and its place too.
+                    var all = string.Join(" ", lines);
+                    if (place.Healers > 0) Assert.DoesNotContain("there is no healer here", all);
+                    if (person.HumanAge < 45) Assert.DoesNotContain("I am old", all);
+                    if (person.Stats!.Grown(Ability.Endurance) >= 7) Assert.DoesNotContain("I was never strong", all);
+                    if (!WorldGenerator.People.NeedRules.WearsDown(person.Vocation)) Assert.DoesNotContain("my work wears me down", all);
+                    if (!WorldGenerator.People.NeedRules.IsOutcast(person.Vocation)) Assert.DoesNotContain("my trade is looked down on", all);
+                    if (person.Role != HouseholdRole.Servant) Assert.DoesNotMatch("I serve|I sleep where", all);
+                    if (place.Persons >= 18) Assert.DoesNotContain("few live here", all);
+                    if (place.Persons <= 70) Assert.DoesNotContain("the place is too large to know everybody", all);
+                    if (place.TemperatureC > 2.5) Assert.DoesNotContain("the winters here are cold", all);
+                    if (home.Faction is not null) Assert.DoesNotContain("my house stands with no faction", all);
+                    if (home.Faction is null || home.Faction == place.Ruling) Assert.DoesNotContain("my faction does not rule", all);
+                    if (person.Father is null || home.Persons[person.Father.Value.Slot].Vocation is not null) Assert.DoesNotMatch("my father (and my mother )?ha(s|ve) no work", all);
+                    if (person.Grade == Grade.Master || person.Vocation is null) Assert.DoesNotContain("I am no master of my work", all);
                     if (home.Wealth == WealthLevel.Destitute && person.HumanAge >= working && lines.Count > 0) destitute++;
                 }
         }
