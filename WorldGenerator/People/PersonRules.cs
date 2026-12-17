@@ -5,12 +5,6 @@ using WorldGenerator.Names;
 
 namespace WorldGenerator.People;
 
-/// <summary>What the persons of a household read of its settlement.</summary>
-/// <param name="Tier">The tier of the place: Countryside for a village, Town, City or Capital.</param>
-/// <param name="OnWater">The place is on water: a harbour, a river mouth or a navigable river.</param>
-/// <param name="Abilities">What a wonder in the county of the place adds to the abilities of its persons, fully grown; null without one.</param>
-public readonly record struct HouseholdPlace(SettlementTier Tier, bool OnWater, IReadOnlyDictionary<Ability, int>? Abilities = null);
-
 /// <summary>
 /// The persons of the households of a kingdom (society-generation.md section 7): for every
 /// household its head, the family around the head and the servants, each with a name, a sex, an
@@ -50,20 +44,12 @@ public sealed class PersonRules
     /// <summary>A given name that a person of the household already has is drawn again, this many times at most.</summary>
     public const int GivenNameAttempts = 5;
 
-    /// <summary>
-    /// The vocation of the head of a household of a faction that gathers no vocations, by the
-    /// type of the faction: those who lead such a faction. Used when the vocation is on.
-    /// </summary>
-    private static readonly PerFactionType<Vocation> LeaderVocations =
-        new(Family: Vocation.Noble, Race: Vocation.Noble, Vocation: Vocation.Merchant, Belief: Vocation.Priest,
-            Magic: Vocation.Mage, Place: Vocation.Official);
-
     private readonly PeopleParameters _parameters;
     private readonly double _femaleShare;
     private readonly LooksRules _looks;
     private readonly StatsRules _stats;
     private readonly SkillRules _skills;
-    private readonly Vocation[] _vocations;
+    private readonly VocationRules _vocations;
     private readonly uint _seed;
 
     /// <param name="looks">The rules of the looks: they draw the looks of every person (section 9.7).</param>
@@ -77,31 +63,18 @@ public sealed class PersonRules
         _femaleShare = parameters.Housing.FemaleShare;
         _looks = looks;
         _stats = stats;
-        _vocations = [.. Vocation.All];
+        _vocations = new VocationRules(parameters);
         _seed = seed;
     }
 
     /// <summary>The lowest and the highest standing a wealth level fits.</summary>
-    public static (int Min, int Max) StandingOf(WealthLevel wealth) =>
-        wealth == WealthLevel.Destitute ? (1, 1)
-        : wealth == WealthLevel.Poor ? (2, 2)
-        : wealth == WealthLevel.Common ? (3, 3)
-        : wealth == WealthLevel.Comfortable ? (4, 4)
-        : (5, 6);
+    public static (int Min, int Max) StandingOf(WealthLevel wealth) => VocationRules.StandingOf(wealth);
 
     /// <summary>Whether the standing of a vocation fits a wealth level.</summary>
-    public static bool Fits(Vocation vocation, WealthLevel wealth)
-    {
-        var (min, max) = StandingOf(wealth);
-        return vocation.Standing.Min <= max && vocation.Standing.Max >= min;
-    }
+    public static bool Fits(Vocation vocation, WealthLevel wealth) => VocationRules.Fits(vocation, wealth);
 
     /// <summary>The tier of a settlement. A village is of the countryside.</summary>
-    public static SettlementTier TierOf(Settlement settlement) =>
-        settlement.Capital ? SettlementTier.Capital
-        : settlement.Kind == SettlementKind.City ? SettlementTier.City
-        : settlement.Kind == SettlementKind.Town ? SettlementTier.Town
-        : SettlementTier.Countryside;
+    public static SettlementTier TierOf(Settlement settlement) => VocationRules.TierOf(settlement);
 
     /// <summary>The persons of the households of a kingdom.</summary>
     /// <param name="households">The households of the kingdom, by slot. The draws of each are seeded from its identity: its kingdom and its slot.</param>
@@ -144,13 +117,15 @@ public sealed class PersonRules
     {
         var kingdom = household.Id.Kingdom.Coord;
         var rng = new Sfc32(HouseholdRules.Key(_seed, HouseholdPurpose, kingdom, household.Slot, 0));
-        var (uHeadVocation, uSpouse, uGap, uSpouseSame, uSpouseVocation) =
+        // The first number drew the vocation of the head in the Housed stage (section 6): it is
+        // taken here too, so that the numbers of the others stay where they were.
+        var (_, uSpouse, uGap, uSpouseSame, uSpouseVocation) =
             (rng.Next(), rng.Next(), rng.Next(), rng.Next(), rng.Next());
 
         var drafts = new List<Draft>();
         var head = new Draft(HouseholdRole.Head, household.HeadSex, household.HeadHumanAge, household.Race)
         {
-            Vocation = HeadVocation(household, faction, place, uHeadVocation),
+            Vocation = household.HeadVocation,
         };
         drafts.Add(head);
         var family = Math.Max(1, household.Family);
@@ -311,24 +286,6 @@ public sealed class PersonRules
     private Sex SexOf(double u) => HouseholdRules.SexOf(u, _femaleShare);
 
     /// <summary>
-    /// The vocation of the head of a household. The head of a household of a faction holds a
-    /// vocation of the faction that its sex and age allow: one it gathers, or else the one of
-    /// those who lead a faction of its type. Any other head holds a vocation whose standing fits
-    /// the wealth of the household.
-    /// </summary>
-    private Vocation? HeadVocation(Household household, Faction? faction, HouseholdPlace place, double u)
-    {
-        var (sex, age) = (household.HeadSex, household.HeadHumanAge);
-        if (faction != null)
-        {
-            var own = faction.Vocations.Where(v => v.Allows(sex, age)).ToList();
-            if (own.Count == 0) own.Add(LeaderVocations[faction.Type]);
-            return Draw(own, v => Math.Max(0, v.SharePercent), u) ?? own[0];
-        }
-        return FittingVocation(household.Wealth, place, sex, age, u);
-    }
-
-    /// <summary>
     /// The vocation of a person of the family other than the head: none below the working age,
     /// which holds on the drawn age; the vocation of the head by chance where the sex and the
     /// human age of the person allow it; otherwise one that fits the wealth of the household.
@@ -337,58 +294,6 @@ public sealed class PersonRules
     {
         if (person.Age < _parameters.WorkingAge) return null;
         if (head.Vocation != null && head.Vocation.Allows(person.Sex, humanAge) && uSame < _parameters.SameVocationChance) return head.Vocation;
-        return FittingVocation(wealth, place, person.Sex, humanAge, uVocation);
-    }
-
-    /// <summary>
-    /// A vocation found in the place whose standing fits the wealth level and that the sex and
-    /// the human age of the person allow, by its share. Where none fits, the nearest lower level
-    /// that has one, then the nearest higher; null when the place has no vocation at all.
-    /// </summary>
-    public Vocation? FittingVocation(WealthLevel wealth, HouseholdPlace place, Sex sex, int age, double u)
-    {
-        var levels = WealthLevel.All;
-        var order = levels.Where(l => l.Value <= wealth.Value).OrderByDescending(l => l.Value).Concat(levels.Where(l => l.Value > wealth.Value));
-        foreach (var level in order)
-        {
-            var found = Draw(_vocations.Where(v => Fits(v, level) && v.Allows(sex, age)).ToList(), v => WeightIn(v, place), u);
-            if (found != null) return found;
-        }
-        return null;
-    }
-
-    /// <summary>
-    /// The weight of a vocation in a place: its share, less for the work of the land and the
-    /// water inside a city or a town, and in full in a village; none below its lowest tier, and
-    /// none away from water for a vocation on water.
-    /// </summary>
-    public double WeightIn(Vocation vocation, HouseholdPlace place)
-    {
-        if (vocation.LowestTier.Index > place.Tier.Index) return 0;
-        if (vocation.OnWater && !place.OnWater) return 0;
-        var share = double.IsFinite(vocation.SharePercent) ? Math.Max(0, vocation.SharePercent) : 0;
-        var factor = vocation.Sector == VocationSector.LandAndWater && place.Tier != SettlementTier.Countryside
-            ? Math.Max(0, _parameters.LandWorkFactor) : 1;
-        return share * factor;
-    }
-
-    /// <summary>One of the candidates by weight; null when none has a weight.</summary>
-    private static Vocation? Draw(IReadOnlyList<Vocation> candidates, Func<Vocation, double> weight, double u)
-    {
-        var total = 0.0;
-        foreach (var c in candidates) total += weight(c);
-        if (!(total > 0)) return null;
-        var target = u * total;
-        var sum = 0.0;
-        Vocation? last = null;
-        foreach (var c in candidates)
-        {
-            var w = weight(c);
-            if (!(w > 0)) continue;
-            sum += w;
-            last = c;
-            if (target < sum) return c;
-        }
-        return last;
+        return _vocations.Fitting(wealth, place, person.Sex, humanAge, uVocation);
     }
 }

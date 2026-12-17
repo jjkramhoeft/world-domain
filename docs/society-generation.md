@@ -71,9 +71,9 @@ and the travel network are its inputs.
 | The name of a kingdom | Planned | Specified and implemented (section 4.10): from the kingdom-name generator |
 | The coat of arms of a kingdom | Planned | Specified and implemented (section 4.11): from the colors of the ruling faction, the kinds and the figures its lead race holds dear, the kinds of its land, its belief, its vocations, its form and the wonder; the water at its seat, the height of its land and the walls of its form lean the band |
 | Cities, towns and villages | Settled; their races and their names Planned | Specified and implemented: the races of a city, a town or a village (section 5.1), which Prospects get one and how many persons live in each (section 5.2), and the name of each (section 5.3). A third of the persons live in the cities, a third in the towns and the rest in the villages |
-| Households | Housed | Specified and implemented (section 6): the households of the factions, then the others of the cities, the towns and the villages. Every person of a kingdom lives in one |
+| Households | Housed | Specified and implemented (section 6): the households of the factions, then the others of the cities, the towns and the villages. Every person of a kingdom lives in one. The wealth of a household of no faction follows the kind of its place, the Prosperity of its Prospect, the wealth of its kingdom and how the land around the place fits the vocation of its head |
 | Persons | Peopled | Specified and implemented (section 7): the persons of every household, with name, sex, age, family relations, vocation, looks, stats, grade and skills |
-| Vocations | Peopled | The list is in the reference data. Every person gets a vocation by the rule of section 7, in a village with the work of the land at its full share. The rules of a place are decided in part and not specified (section 8) |
+| Vocations | Peopled | The list is in the reference data. Every person gets a vocation by the rule of section 7, in a village with the work of the land at its full share, and with the weight of a vocation leaned by how the land and the trade of the place fit it. A vocation names its resources (section 8). The other rules of a place are decided in part and not specified |
 | Tools | none: a list in the reference data | Specified (section 8.1): the tools of each vocation and their emblem weights. The coat of arms of a kingdom draws a tool as its figure (section 4.11) |
 | Looks | Peopled; the portrait components none: lists in the reference data | Specified and implemented (section 9): the seven lists of portrait components, and the looks of every person of a household (section 9.7). A child has the skin, eye and hair colors of its father or its mother |
 | Stats | Peopled; the abilities, the facets, the convictions and the life stages none: lists in the reference data | Specified and implemented (section 10): the abilities, the facets, the convictions, the height and the weight of every person |
@@ -1871,8 +1871,9 @@ Open:
 ## 6. Households
 
 Stage: Housed, the stage after Settled. The rule needs the kingdom itself only: its
-factions (section 4), the surname of its ruling house (section 4.10) and its cities,
-towns and villages with their persons per race (section 5.2). Nothing is read from another kingdom. It
+factions (section 4), the surname of its ruling house (section 4.10), its cities,
+towns and villages with their persons per race (section 5.2), the Prospect of each of them
+with the land around it, and the index wealth of the kingdom (section 4.3). Nothing is read from another kingdom. It
 was adopted on 2026-11-21 as planned in
 [plans/households-and-persons.md](plans/households-and-persons.md), which holds what was
 measured and what was weighed.
@@ -1895,6 +1896,10 @@ households.
 | Wealth weights in a town | 1, 3, 4, 2, 0.3 |
 | Wealth weights in a city | 1.5, 3, 3.5, 2.5, 0.8 |
 | Wealth weights of a household of a faction | 0, 0, 1, 3, 2 |
+| Prosperity lean | 0.5 |
+| Prosperity lean range: the Prosperity factors of a Prospect between which the lean runs | 0.25 to 0.75 |
+| Kingdom lean | 0.2 |
+| Wealth up chance, wealth down chance | 0.5, 0.25 |
 | Servants by wealth | 0, 0, 0, 0 to 1, 1 to 3 |
 | Head age | 20 to 65 |
 | Male head chance | 0.75 |
@@ -1963,7 +1968,14 @@ wealth = Rich                                    the first household of the ruli
          by the wealth weights of a faction      any other
 family = 1 + min(size − 1, left(place, race))    # size by the family size weights; the head is taken already
 servants, head sex, head age and surname: below
+head vocation = a vocation of the faction         # section 7, "The vocation"
 ```
+
+The vocation of the head of every household is drawn here, in the Housed stage, and is in
+the Stub of the household: the wealth of a household of no faction reads it. It is drawn
+with the first number of the stream of the persons of the household, `key(0x4e01,
+household slot, 0)` (section 7), which drew it when the persons were made. Nothing moves
+the wealth of a household of a faction: not the land, the Prospect or the kingdom.
 
 **A house.** A household of a faction of the type Family after the first is a branch of
 the house:
@@ -1986,25 +1998,58 @@ the first household, which is its head human age.
   a sibling of the head of the first household.
 
 **Steps 2 to 4: the other households.** City by city, then town by town, then village by village, by rank
-(section 5.2). Each household takes six numbers from the stream of its place: race,
-wealth, family, servants, sex, age.
+(section 5.2). Each household takes seven numbers from the stream of its place: race,
+wealth, family, servants, sex, age, shift.
 
 ```
+P    = ramp(the Prosperity factor of the Prospect of s, 0.25, 0.75)     # the prosperity lean range
+K    = the index wealth of the kingdom                                  # section 4.3, 0 to 1; a half without persons
+lean = prosperity lean · (2·P − 1) + kingdom lean · (2·K − 1)
+
+weight(level) = the wealth weight of a city, of a town or of a village · 2^(lean · (v − 2))
+                # the capital is a city; v is the value of the level, 0 Destitute to 4 Rich
+
 while a person is left in s:
     race   = by the weights left(s, r)
     family = min(size, left(s, race))            # size by the family size weights
-    wealth = by the wealth weights of a city, of a town or of a village      # the capital is a city
+    first  = by weight(level)                    # the first wealth
+    head vocation = fitting(first)               # section 7, "The vocation", for the sex and the age of the head
+    fit    = the fit of the land of s for the head vocation       # section 7; none for a vocation without a fit
+    wealth = first + 1    if the shift number < wealth up chance · max(0, 2·fit − 1)
+             first − 1    if the shift number ≥ 1 − wealth down chance · max(0, 1 − 2·fit)
+             first        otherwise, without a fit, without a vocation, and where the level does not exist
 ```
 
-Where the wonder of the kingdom raises wealth (map-generation.md section 20.5) and the
-settlement stands in the hamlet of the wonder or in a neighbouring hamlet, the weights of
-Comfortable and Rich are multiplied by the wealth factor (1.5) for these households. The
-households of the factions keep their own weights.
+- **The lean.** The weight of Common never moves. Each level above it is multiplied by
+  2^lean for every level it is above, and each level below it divided the same way. The
+  Prosperity of the Prospect moves the lean by up to 0.5 and the kingdom by up to 0.2. A
+  town at a lean of −0.7 has Destitute 20.5 %, Poor 37.9 %, Common 31.1 %, Comfortable
+  9.6 % and Rich 0.9 %; at 0 it has 9.7, 29.1, 38.8, 19.4 and 2.9 %; at 0.7 it has 3.7,
+  18.0, 38.9, 31.6 and 7.7 %.
+- **The first wealth and the vocation of the head.** The head draws its vocation from the
+  first wealth, as every person does from the wealth of its household. The land around the
+  place then moves the wealth one level: up where it fits the vocation of the head better
+  than a half, down where it fits it worse. A fit of 1 raises with the wealth up chance, a
+  fit of 0 lowers with the wealth down chance. So the standing of the vocation of a head is
+  that of its first wealth, and can be one off the wealth of its household: a farmer in a
+  Comfortable household, a smith in a Common one.
+- **The fortune.** A household whose wealth was moved keeps why: up or down, and the main
+  resource of the vocation of its head that the place is best off in, or the trade for a
+  vocation that follows trade. No rule reads it.
+- Where the wonder of the kingdom raises wealth (map-generation.md section 20.5) and the
+  settlement stands in the hamlet of the wonder or in a neighbouring hamlet, the weights of
+  Comfortable and Rich are multiplied by the wealth factor (1.5) as well.
+- With a prosperity lean and a kingdom lean of 0 and both chances at 0, the wealth is drawn
+  by the weights of the kind of place alone, as it was until 2026-12-17.
+
+The rule was adopted on 2026-12-17, as planned in
+[plans/wealth-and-vocation.md](plans/wealth-and-vocation.md), which holds the rulings and
+what the measurement changed.
 
 **What every household draws the same way.**
 
 ```
-servants = even in the range of its wealth, and no more than the place has left
+servants = even in the range of its wealth as it ends, and no more than the place has left
            each servant is of the race with the most persons left in the place, the first in the list of equals
            a household of a faction of the type Race takes servants of its own race only
 head sex = a man with the male head chance        in a family of two or more
@@ -2033,11 +2078,46 @@ surname  = from the surname model of the name style of the race of the family (s
 | Faction | The identity of its faction. None for a household of no faction |
 | Race | The race of the family |
 | Wealth | Destitute, Poor, Common, Comfortable or Rich |
+| Head vocation | The vocation of the head. None where no vocation has a weight in the place |
+| Fortune | For a household of no faction whose wealth the land moved: up or down, and the resource that did it, or the trade. None otherwise |
 | Surname | The surname of the family. A house shares it |
 | Head sex, head age, head human age | The sex and the two ages of the head (section 7, "The two ages"). They are in the Stub so that the kin of a house is consistent before the persons are made |
 | Family | How many persons the family holds, the head included |
 | Servants | How many servants it holds, per race |
 | Kin | For a branch of a house: the identity of the first household, and Child or Sibling |
+
+**Measured with the land** on 2026-12-17 on the 196 kingdoms of the next measurement:
+361,134 persons in 110,252 households, 1,132 of them of a faction, in 7,466 settlements.
+"Before" is the same kingdoms with the leans and the chances at 0.
+
+| Fact | Value |
+|---|---|
+| The Prosperity factor of the Prospect of a settlement: 10th, 50th, 90th percentile | 0.27, 0.53, 0.77, the same for a city, a town and a village |
+| The index wealth of a kingdom: 10th, 50th, 90th percentile | 0.01, 0.38, 0.80 |
+| The lean of a settlement: 10th, 50th, 90th percentile | −0.55, 0.05, 0.55. Its mean is 0.03 |
+| The heads of no faction whose vocation has a fit | 53.9 % of those with a vocation |
+| Households of no faction moved up, moved down | 7.0 %, 1.7 % of those whose head has a vocation |
+| What moved the most households, up and down | Grain 3,479 and 713, Fibre 1,082 and 133, the trade 966 and 220, Timber 508 and 93, Livestock 389 and 158, Iron ore 352 and 186, Stone 220 and 89 |
+| Wealth in a village, before | Destitute 2.2 %, Poor 32.3 %, Common 53.7 %, Comfortable 10.8 %, Rich 1.0 % |
+| Wealth in a village | Destitute 2.3 %, Poor 33.4 %, Common 46.4 %, Comfortable 15.8 %, Rich 2.1 % |
+| Wealth in a town, before | Destitute 9.4 %, Poor 29.2 %, Common 38.8 %, Comfortable 19.7 %, Rich 3.0 % |
+| Wealth in a town | Destitute 9.8 %, Poor 28.8 %, Common 32.8 %, Comfortable 23.2 %, Rich 5.5 % |
+| Wealth in a city, before | Destitute 13.3 %, Poor 26.6 %, Common 31.1 %, Comfortable 21.9 %, Rich 7.2 % |
+| Wealth in a city | Destitute 13.2 %, Poor 25.6 %, Common 24.5 %, Comfortable 25.2 %, Rich 11.5 % |
+| Wealth of all households of no faction, before | Destitute 7.8 %, Poor 29.6 %, Common 42.1 %, Comfortable 17.0 %, Rich 3.5 % |
+| Wealth of all households of no faction | Destitute 8.0 %, Poor 29.6 %, Common 35.5 %, Comfortable 21.0 %, Rich 6.0 % |
+| On the poorest tenth of the settlements by Prosperity | Destitute 15.7 %, Poor 39.5 %, Common 30.6 %, Comfortable 12.3 %, Rich 2.1 % |
+| On the richest tenth | Destitute 3.9 %, Poor 21.2 %, Common 35.8 %, Comfortable 28.5 %, Rich 10.6 % |
+| Servants, before and now | 17,470 and 24,362 |
+
+The rule makes the households richer on the whole: Common falls from 42 % to 36 %, and
+Comfortable and Rich rise from 20.5 % to 27 %. Two things do it. A household is moved up
+four times as often as down, since the chance up is twice the chance down and a head is
+more often drawn into a vocation where the land fits it. And a lean multiplies a weight, so the
+settlements with a high lean add more Rich households than those with a low lean take
+away. The servants follow the wealth and are 39 % more. The user ruled on 2026-12-17 that
+the shares stay there. The numbers of the tables below
+were measured before the rule.
 
 **Measured with the villages** on 196 kingdoms: the 7 × 7 kingdoms around (0, 0) of the
 seeds `cellgen`, `atlas`, `ember` and `tide`, default Parameter Set, on 2026-12-06. Their
@@ -2103,9 +2183,10 @@ Open:
   hamlets it works. The households of the land were open until 2026-12-06: they are the
   households of the villages now (section 5.2).
 - The person who is alone of its race in a place: whether it joins another household.
-- What the wealth of a household reads. It reads the kind of its place and its faction
-  only: not the Prosperity field, the wealth of the kingdom (section 4.3) or the resources
-  of its hamlet.
+- What more the wealth of a household reads. A resource is not shared out among the
+  households that live off it: ten smiths on one seam are each as well off as one. The
+  index wealth of a kingdom has a median of 0.38, so the kingdom leans down more often
+  than up.
 - Kin between the households of no faction, and marriages between houses.
 - Slaves (section 8), lodgers and apprentices in a household.
 - Who but its leaders belongs to a faction (section 4.8).
@@ -2140,6 +2221,11 @@ authored (section 1.2).
 | Land work factor | 0.1 |
 | Same vocation chance | 0.6 |
 | Servant vocation | `Servant` |
+| Resource fit range: the amount of a place over the mean of the settlements of its kingdom | 0 to 2 |
+| Trade fit range: the Trade factors of a Prospect | 0.5 to 1 |
+| Other resource share | 0.25 |
+| The factor on a vocation of Land and water where the land fits it not at all, and fully | 0.25, 3 |
+| The same for a vocation of another sector | 0.5, 2 |
 
 The parameters are `People` in the Parameter Set, and the female share of `Housing`
 (section 6) gives every sex that is drawn. The rule has fixed numbers too:
@@ -2223,10 +2309,23 @@ sex by the female share = a woman if the number < female share (0.56), a man oth
 
 ```
 tier(place)      = Capital for the capital, City for another city, Town for a town, Countryside for a village
+land(place)      = the hamlet of the place and its neighbouring land hamlets of the kingdom
+a(r, place)      = the mean amount of the resource r over land(place), in the final form
+g(r, place)      = ramp(a(r, place) / the mean of a(r) over the settlements of the kingdom, 0, 2)
+                   0 where the settlements of the kingdom have none of r
+main(v, place)   = the highest g of the main resources of v
+                   ramp(the Trade factor of the Prospect of the place, 0.5, 1)     for a vocation that follows trade
+fit(v, place)    = main(v, place)                                   where v names no other resource
+                   0.75 · main(v, place) + 0.25 · the highest g of its other resources     where it does
+                   none                                             where v has no main resource and does not follow trade
+lean(v, place)   = 0.25 + (3 − 0.25) · fit(v, place)                for a vocation of the sector Land and water
+                   0.5 + (2 − 0.5) · fit(v, place)                  for a vocation of another sector
+                   1                                                for a vocation without a fit
+
 weight(v, place) = 0                                   if the lowest tier of v is above tier(place),
                                                        or v is on water and the place is not
-                   share(v) · land work factor         if v is of the sector Land and water and the place is not a village
-                   share(v)                            otherwise
+                   share(v) · land work factor · lean(v, place)     if v is of the sector Land and water and the place is not a village
+                   share(v) · lean(v, place)           otherwise
 fits(v, wealth)  = the standing of v meets the standing of the wealth:
                    Destitute 1, Poor 2, Common 3, Comfortable 4, Rich 5 to 6
 allows(v, person) = the sex of v is none or that of the person, and the human age of the
@@ -2235,18 +2334,30 @@ fitting(wealth)  = by weight(v, place) among the vocations that fit the wealth a
                    where none has a weight: the nearest lower wealth that has one, then the nearest higher
                    none when no vocation has a weight in the place
 
-the head of a household of a faction:
+the head of a household of a faction:                # drawn in the Housed stage (section 6)
     one of the vocations the faction gathers (section 4.7) that allow the head, by share
                                                                          the first of them where none has a share
     the vocation of those who lead a faction of its type, where it gathers none that allows the head:
         Family noble · Race noble · Vocation merchant · Belief priest · Magic mage · Place official
-any other head:                  fitting(wealth of the household)
+any other head:                  fitting(the first wealth of the household)       # drawn in the Housed stage (section 6)
 another person of the family:    none below the working age
                                  the vocation of the head     with the same vocation chance, if it allows the person
                                  fitting(wealth of the household)     otherwise
 a servant:                       the servant vocation, if it is on
 ```
 
+- **The land of a place.** A place is well or badly off in a resource beside the other
+  settlements of its kingdom: with their mean it has a half, with twice their mean or more
+  it has 1. The resources and the trade a vocation is fitted by are the table of section 8.
+  A place whose land fits a vocation holds more of it: a village without ore has a quarter
+  of the miners, and a town on the best iron of its kingdom has more than half again as many
+  smiths as a town with the mean. Since 2026-12-17.
+- **The head.** The vocation of the head of a household is drawn in the Housed stage and is
+  in the Stub of the household (section 6). The number of the head in the stream of the
+  persons is taken there, and taken again here unread, so that the numbers of the others
+  stay where they were. The wealth of a household of no faction can be one level off the
+  first wealth its head was drawn with, and the other persons of the family draw by the
+  wealth as it ended.
 - A place is on water when its Prospect has a harbour, a river mouth of 8 hamlets or more,
   or a river of 8 hamlets or more: the same test as for a seat on water (section 4.7).
 - The tier and the water do not bind the head of a household of a faction: the mages of a
@@ -2339,6 +2450,25 @@ heads of a family of two or more have a wife in the household (74.8 % before). W
 parents of the head. Every courtesan, about 150, is a woman of 18 or more. The tables
 below are older: their share of men is of the even draw.
 
+**Measured with the land** on 2026-12-17 on the 196 kingdoms of section 6, 361,134
+persons: the most held vocations, of the persons with one.
+
+| Where | The most held vocations |
+|---|---|
+| All | Servant 18.7 %, Farmer 15.1 %, Labourer 14.3 %, Weaver 4.8 %, Beggar 4.8 %, Priest 4.7 %, Herder 3.7 %, Brewer 3.5 %, Carpenter 2.1 %, Healer 1.7 %, Official 1.6 %, Bandit 1.6 % |
+| In a village | Farmer 30 %, Labourer 17 %, Servant 17 %, Herder 8 %, Priest 4 %, Gardener 3 %, Brewer 3 %, Weaver 3 % |
+| In a town | Servant 18 %, Labourer 14 %, Farmer 9 %, Weaver 7 %, Beggar 6 %, Priest 5 %, Brewer 4 %, Soldier 3 % |
+| In a city | Servant 21 %, Labourer 12 %, Beggar 8 %, Farmer 7 %, Priest 6 %, Weaver 5 %, Brewer 4 %, Official 2 % |
+
+Every default vocation is held by somebody. Among the heads of no faction, the vocations
+that lost the most to the land are the Miner (375 to 320), the Salter (130 to 49), the
+Tanner (558 to 389), the Shopkeeper (2,141 to 1,666), the Carter (1,760 to 1,337) and the
+Sailor (1,316 to 1,083); those that gained the most are the Hunter (563 to 760), the
+Tailor (1,071 to 1,379) and the Gardener (1,581 to 1,911). 16.0 % of the grown persons
+read, against the 13.1 % of section 12.6, measured on 100 kingdoms before the rule: more
+households are Comfortable or richer (section 12.4). The
+tables below were measured before the rule.
+
 **Measured with the villages** on 196 kingdoms (the same as in section 6), 361,482 persons:
 
 | Fact | Value |
@@ -2376,9 +2506,10 @@ Every default vocation is held by somebody.
 Open:
 
 - Which persons are important enough to be authored first.
-- The vocations of a village by its land. Its persons draw their vocations as those of a
-  town do, with the work of the land at its full share: a third are farmers, and a village
-  in a desert holds as many as one in grain land (section 8).
+- The vocations of a village by its land. The land leans the weights since 2026-12-17, by
+  how a place stands beside the other settlements of its kingdom: a village in a desert
+  kingdom holds as many farmers as one in a grain kingdom, and nothing is counted against
+  what the land can feed (section 8).
 - The role of a person in its vocation and in a faction, and the list of roles (section 8).
   The grade of section 12 (apprentice, journeyman, master by the years in the vocation) is
   a first cut of the role in the vocation.
@@ -2399,17 +2530,19 @@ Open:
 
 ## 8. Vocations
 
-Stage: Peopled (section 7): every person of a city, a town or a village gets a vocation.
-Not specified as a rule of a place.
+Stage: Peopled (section 7): every person of a city, a town or a village gets a vocation,
+and the head of a household in the Housed stage (section 6). Not specified as a rule of a
+place, but for the resources of a vocation, which lean its weight in a place.
 
 A vocation is the work a person does: farmer, smith, priest, guard and so on.
 
 The rules below were decided on 2026-11-15. The list of vocations is in the reference data
 (see "In the reference data" below). Since 2026-11-21 a person of a city
 or a town gets a vocation from the list, by the rule of section 7: the wealth of its
-household and the standing of the vocation decide. No other rule below is specified in
-detail or implemented: no place has a mix of vocations, and no person has a variant or a
-by-work.
+household and the standing of the vocation decide. Since 2026-12-17 a vocation names its
+resources, and the land and the trade of a place lean its weight there ("The resources of
+a vocation" below). No other rule below is specified in detail or implemented: no place
+has a mix of vocations worked out as a whole, and no person has a variant or a by-work.
 
 **Vocation and role are two facts.** The vocation is the work, one of the list, with a
 variant (a herder who is a shepherd). The role is the position of the person: in the
@@ -2441,6 +2574,59 @@ one (the kinds of lesser faction, those who lead a faction and the servants). Th
 | Supernatural | Mage, Alchemist, Seer |
 | Margins | Labourer, Beggar, Thief, Bandit |
 
+**The resources of a vocation.** A vocation names its main resources, which the work
+takes or is made of, and its other resources, which it needs beside them or works less
+often. The five vocations of Trade and transport follow trade: the Trade factor of the
+Prospect of a place stands where a main resource would. The fit of the land of a place for
+a vocation (section 7) leans the weight of the vocation there and moves the wealth of a
+household whose head holds it (section 6). The table was made on 2026-12-17 from the
+descriptions of the vocations and the resources, in line with the seat resources of the
+guilds (section 4.7), and has no source behind it. It is `MainResources`, `OtherResources`
+and `ByTrade` of `Vocation`: change them together.
+
+| Vocation | Main | Other |
+|---|---|---|
+| Farmer | Grain | Produce, Fibre |
+| Gardener | Produce, Orchard | Herbs, Spices, Stimulants & sugar |
+| Herder | Livestock | Horses & pack animals |
+| Fisher | Fish | Salt |
+| Hunter | Wild food & game, Furs & ivory | |
+| Forester | Timber | Fuel |
+| Miner | Iron ore, Copper ore, Tin, Silver & lead, Gold, Gems & pearls | |
+| Quarryman | Stone | Clay, Crystal |
+| Salter | Salt | Fuel |
+| Miller | Grain | |
+| Baker | Grain | Fuel |
+| Brewer | Grain | Orchard, Herbs, Stimulants & sugar |
+| Butcher | Livestock | Wild food & game, Salt |
+| Charcoal burner | Timber, Fuel | |
+| Smelter | Iron ore, Copper ore, Tin, Silver & lead, Gold | Fuel |
+| Tanner | Livestock | Reagents |
+| Weaver | Fibre | Livestock, Dyes |
+| Smith | Iron ore | Fuel, Copper ore, Tin |
+| Carpenter | Timber | |
+| Shipwright | Timber | Fibre |
+| Mason | Stone | Clay |
+| Potter | Clay | Fuel |
+| Glassmaker | Crystal | Fuel, Reagents |
+| Leatherworker | Livestock | Furs & ivory |
+| Tailor | Fibre | Dyes, Furs & ivory |
+| Jeweller | Gold, Silver & lead, Gems & pearls | |
+| Artist | | Stone, Dyes |
+| Artificer | Arcane materials | Iron ore, Copper ore, Crystal |
+| Merchant, Shopkeeper, Sailor, Innkeeper | the trade | |
+| Carter | the trade | Horses & pack animals |
+| Healer | Herbs | Reagents, Spices |
+| Mage | Arcane materials | Crystal |
+| Alchemist | Reagents | Herbs, Arcane materials, Spices |
+| Seer | | Herbs, Arcane materials |
+
+35 vocations have a fit: 30 by a main resource and five by the trade. The Artist and the
+Seer name other resources only, and have none. The other 14 name nothing: Servant,
+Entertainer, Courtesan, Noble, Official, Soldier, Guard, Priest, Scribe, Scholar, Labourer,
+Beggar, Thief and Bandit. Dyes, Spices, Stimulants & sugar and Horses & pack animals are
+no vocation's main resource.
+
 A smaller trade is a variant of one of them: the monk of Priest, the armourer of Smith,
 the guide of Hunter, the dyer of Weaver, the boatman of Sailor and the banker of Merchant.
 
@@ -2455,6 +2641,7 @@ the guide of Hunter, the dyer of Weaver, the boatman of Sailor and the banker of
 | `SharePercent` | The starting share of the labour force of a whole kingdom, in per cent |
 | `Standing` | The social standing, as a range `Min` to `Max` on a scale of six: 1 outcast, 2 poor, 3 common, 4 middling, 5 wealthy, 6 ruling. The wealth of a household picks among the vocations whose standing fits it (section 7) |
 | `OnWater` | The vocation is only found in a place on water: the shipwright and the sailor. By default no |
+| `MainResources`, `OtherResources`, `ByTrade` | The resources of the vocation, and whether it follows trade ("The resources of a vocation" above). By default none and no |
 | `ForSex`, `FromAge` | The only sex that holds the vocation, and the lowest human age at which a person holds it (section 7). By default none and 0: the courtesan is a woman, from 18 |
 | `Variants` | The smaller trades the vocation covers. Each has a `Name`, a `Description` and a `Lore` |
 | `MainAbility`, `SecondaryAbility` | The two abilities the work trains: those of the sector, unless the vocation names its own (section 10) |
@@ -2478,8 +2665,8 @@ those of [research/vocations.md](research/vocations.md) section 3: the index tab
 "Covers" line of each vocation. The scale of the standing is that of its section 2.4, and
 13 of the 51 vocations have a range: a healer stands from 3 to 5, a courtesan from 1 to 5.
 The shares sum to 100. They are starting values and are not tuned against generated
-kingdoms. A vocation does not yet hold its inputs and outputs, its by-works or its share
-by sex: only the courtesan names a sex, and holds no man.
+kingdoms. A vocation does not yet hold its outputs, its by-works or its share
+by sex, and of its inputs only the resources of the map: only the courtesan names a sex, and holds no man.
 
 **Products are names only.** A vocation lists what it consumes and what it produces by id.
 The ids are the resources of the map and the products made from them: iron, cloth, flour,
@@ -2494,7 +2681,8 @@ map-generation.md section 15.7). Until then the rule was that a rural person bel
 hamlet and that there are no villages. The vocations of a village are to be worked out
 from the resources of the hamlets around it and its persons, and those of a city or a
 town per city or town. Until that rule exists, a person draws its vocation by itself
-(section 7), and nothing reads the resources of the place.
+(section 7), with the weight of a vocation leaned by the resources of the place since
+2026-12-17.
 
 **The tiers are relative.** A vocation has a lowest tier in which it is found:
 countryside, town, city or capital. The tier of a place follows from what the place is,

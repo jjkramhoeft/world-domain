@@ -89,6 +89,14 @@ public sealed class PlanWork
     public required IReadOnlySet<long> WealthHamlets { get; init; }
 
     /// <summary>
+    /// For each Prospect, in the order of <see cref="Prospects"/>: the mean amount of each
+    /// resource over its hamlet and the neighbouring land hamlets of the kingdom, in the final
+    /// form, by the index of the resource. The land a settlement on it lives off
+    /// (society-generation.md section 7).
+    /// </summary>
+    public required double[][] ProspectLand { get; init; }
+
+    /// <summary>
     /// Elevated → Planned: gives the kingdom its wonder, its Prospects, its potential
     /// population, its factions and its name.
     /// </summary>
@@ -448,6 +456,17 @@ internal static class PlanBuilder
             Wonder = wonder,
             CountyOfHamlet = land.ToDictionary(x => x.Root.Key, x => x.Shape.County),
             WealthHamlets = wealthHamlets,
+            // The land hamlets of the Elevated stage are the land hamlets here, in the same order.
+            ProspectLand = places.Select(place =>
+            {
+                var mean = new double[Resource.All.Count];
+                foreach (var k in place.Around)
+                {
+                    var amounts = elevation.Hamlets[k].Resources.Amounts;
+                    for (var r = 0; r < mean.Length; r++) mean[r] += amounts[r].Amount / place.Around.Length;
+                }
+                return mean;
+            }).ToArray(),
         };
     }
 

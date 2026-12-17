@@ -75,6 +75,7 @@ public sealed class World
         SettlementNameRules = new SettlementNameRules(foundation.Seed.Value);
         SettlementRules = new SettlementRules(foundation.Parameters, PopulationRules);
         HouseholdRules = new HouseholdRules(foundation.Parameters, foundation.Seed.Value);
+        VocationRules = new VocationRules(foundation.Parameters);
         LooksRules = new LooksRules(foundation.Seed.Value);
         StatsRules = new StatsRules(foundation.Parameters, foundation.Seed.Value);
         SkillRules = new SkillRules(foundation.Parameters, foundation.Seed.Value);
@@ -110,6 +111,7 @@ public sealed class World
     public SettlementNameRules SettlementNameRules { get; }
     public SettlementRules SettlementRules { get; }
     public HouseholdRules HouseholdRules { get; }
+    public VocationRules VocationRules { get; }
     public PersonRules PersonRules { get; }
     public LooksRules LooksRules { get; }
     public StatsRules StatsRules { get; }

@@ -32,6 +32,20 @@ public class Household
     /// <summary>How well off the household is.</summary>
     public required WealthLevel Wealth { get; init; }
 
+    /// <summary>
+    /// The vocation of the head of the household (society-generation.md section 6 and 7): it is
+    /// drawn with the household, because the wealth of the household reads it. Null where no
+    /// vocation has a weight in the place.
+    /// </summary>
+    public Vocation? HeadVocation { get; init; }
+
+    /// <summary>
+    /// What moved the wealth of the household one level from the wealth it was first drawn with:
+    /// the land around its place, by the vocation of its head (society-generation.md section 6).
+    /// Null for a household whose wealth was not moved. No rule reads it.
+    /// </summary>
+    public HouseholdFortune? Fortune { get; init; }
+
     /// <summary>The surname of the family. The households of one faction of the type Family are one house and share it.</summary>
     public required string Surname { get; init; }
 

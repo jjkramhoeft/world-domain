@@ -9,8 +9,11 @@ namespace WorldGenerator.Households;
 /// The households of a kingdom (society-generation.md section 6): the households of the
 /// factions first, then the other households of the cities, then those of the towns, then
 /// those of the villages. The households of a settlement hold exactly its persons, race by
-/// race. A pure function of the kingdom's own factions and settlements; nothing is read from
-/// another kingdom.
+/// race. The wealth of a household of no faction is drawn by the weights of the kind of its
+/// place, leaned by the Prosperity factor of its Prospect and the index wealth of its kingdom;
+/// the vocation of its head is drawn from that wealth, and the land around the place then moves
+/// the wealth a level up or down by how it fits that vocation. A pure function of the kingdom's
+/// own factions, settlements and land; nothing is read from another kingdom.
 /// </summary>
 public sealed class HouseholdRules
 {
@@ -31,12 +34,14 @@ public sealed class HouseholdRules
     public const double BranchChildChance = 0.5;
 
     private readonly HousingParameters _parameters;
+    private readonly VocationRules _vocations;
     private readonly uint _seed;
 
     /// <param name="seed">The seed of the foundation: it gives the draws.</param>
     public HouseholdRules(ParameterSet parameters, uint seed = 0)
     {
         _parameters = parameters.Housing;
+        _vocations = new VocationRules(parameters);
         _seed = seed;
     }
 
@@ -61,9 +66,12 @@ public sealed class HouseholdRules
     /// <param name="rulingHouse">The surname of the ruling house; null when the ruling faction is not of the type Family.</param>
     /// <param name="richer">The hamlets where a wonder raises the wealth of the households of no faction, by the key of the root cell; null without one.</param>
     /// <param name="wealthFactor">The factor on the weights of Comfortable and Rich there.</param>
+    /// <param name="places">What the households read of each settlement: its tier, its water and its land. Null, or a settlement it does not hold: a place of the tier of the settlement, away from water, whose land is not known.</param>
+    /// <param name="kingdomWealth">The index wealth of the kingdom, 0 to 1 (section 4.3). A half leans nothing.</param>
     public List<Household> Build(
         GridCoord kingdom, IReadOnlyList<Faction> factions, IReadOnlyList<Settlement> settlements, string? rulingHouse,
-        IReadOnlySet<long>? richer = null, double wealthFactor = 1)
+        IReadOnlySet<long>? richer = null, double wealthFactor = 1,
+        IReadOnlyDictionary<SettlementId, HouseholdPlace>? places = null, double kingdomWealth = 0.5)
     {
         // The persons of each settlement that are not yet in a household, per race of its list.
         var left = settlements.Select(s => s.Races.Select(r => Math.Max(0, r.Persons)).ToArray()).ToArray();
@@ -119,6 +127,8 @@ public sealed class HouseholdRules
 
                 var slot = households.Count;
                 var headAge = AgeRules.AgeOf(_seed, kingdom, slot, 0, race, age);
+                var humanAge = race.HumanAgeOf(headAge);
+                var vocation = _vocations.OfFactionHead(faction, sex, humanAge, HeadVocationNumber(kingdom, slot));
                 var surname = house && first != null ? first.Surname
                     : house && faction.Role == FactionRole.Ruling && rulingHouse != null ? rulingHouse
                     : Surname(kingdom, slot, race, surnames);
@@ -131,10 +141,11 @@ public sealed class HouseholdRules
                     Faction = faction.Id,
                     Race = race,
                     Wealth = wealth,
+                    HeadVocation = vocation,
                     Surname = surname,
                     HeadSex = sex,
                     HeadAge = headAge,
-                    HeadHumanAge = race.HumanAgeOf(headAge),
+                    HeadHumanAge = humanAge,
                     Family = 1 + more,
                     Servants = servants,
                     Kin = kin,
@@ -158,23 +169,33 @@ public sealed class HouseholdRules
                 var factor = Math.Max(0, wealthFactor);
                 levels = levels with { Comfortable = levels.Comfortable * factor, Rich = levels.Rich * factor };
             }
+            var place = places != null && places.TryGetValue(settlement.Id, out var known)
+                ? known : new HouseholdPlace(VocationRules.TierOf(settlement), false);
+            // The Prosperity of the Prospect and the wealth of the kingdom lean the weights.
+            levels = Leaned(levels, LeanOf(place.Land?.Prosperity, kingdomWealth));
             var rng = new Sfc32(Hashing.Hash4(_seed, SettlementPurpose, hamlet.I, hamlet.J));
             while (left[s].Sum() > 0)
             {
-                var (uRace, uWealth, uFamily, uServants, uSex, uAge) =
-                    (rng.Next(), rng.Next(), rng.Next(), rng.Next(), rng.Next(), rng.Next());
+                var (uRace, uWealth, uFamily, uServants, uSex, uAge, uShift) =
+                    (rng.Next(), rng.Next(), rng.Next(), rng.Next(), rng.Next(), rng.Next(), rng.Next());
 
                 var r = RaceOf(left[s], uRace);
                 var race = settlement.Races[r].Race;
                 var family = (int)Math.Min(FamilySize(uFamily), left[s][r]);
                 left[s][r] -= family;
-                var wealth = WealthOf(levels, uWealth);
-                var servants = Servants(settlement, left[s], wealth, uServants, -1);
                 var sex = HeadSex(family, uSex);
                 var age = Hashing.Between(minAge, maxAge, uAge);
 
                 var slot = households.Count;
                 var headAge = AgeRules.AgeOf(_seed, kingdom, slot, 0, race, age);
+                var humanAge = race.HumanAgeOf(headAge);
+
+                // A first wealth, the vocation of the head from it, and the wealth as the land
+                // around the place leaves it.
+                var first = WealthOf(levels, uWealth);
+                var vocation = _vocations.Fitting(first, place, sex, humanAge, HeadVocationNumber(kingdom, slot));
+                var (wealth, fortune) = Shifted(first, vocation, place.Land, uShift);
+                var servants = Servants(settlement, left[s], wealth, uServants, -1);
                 var surname = Surname(kingdom, slot, race, surnames);
                 surnames.Add(surname);
                 households.Add(new Household
@@ -183,10 +204,12 @@ public sealed class HouseholdRules
                     Settlement = settlement.Id,
                     Race = race,
                     Wealth = wealth,
+                    HeadVocation = vocation,
+                    Fortune = fortune,
                     Surname = surname,
                     HeadSex = sex,
                     HeadAge = headAge,
-                    HeadHumanAge = race.HumanAgeOf(headAge),
+                    HeadHumanAge = humanAge,
                     Family = family,
                     Servants = servants,
                 });
@@ -194,6 +217,59 @@ public sealed class HouseholdRules
         }
 
         return households;
+    }
+
+    /// <summary>
+    /// The number that draws the vocation of the head of a household: the first number of the
+    /// stream of its persons (section 7), which drew it when the persons were made.
+    /// </summary>
+    public double HeadVocationNumber(GridCoord kingdom, int slot) =>
+        new Sfc32(Key(_seed, PersonRules.HouseholdPurpose, kingdom, slot, 0)).Next();
+
+    /// <summary>
+    /// How far the wealth weights of the households of no faction of a place lean: up on a
+    /// Prospect of high Prosperity and in a rich kingdom, down on a poor one.
+    /// </summary>
+    /// <param name="prosperity">The Prosperity factor of the Prospect of the place; null where it is not known.</param>
+    /// <param name="kingdomWealth">The index wealth of the kingdom, 0 to 1.</param>
+    public double LeanOf(double? prosperity, double kingdomWealth)
+    {
+        var lean = 0.0;
+        if (prosperity is { } p && double.IsFinite(p))
+            lean += Math.Max(0, _parameters.ProsperityLean) * (2 * VocationRules.Ramp(p, _parameters.ProsperityLeanRange) - 1);
+        if (double.IsFinite(kingdomWealth))
+            lean += Math.Max(0, _parameters.KingdomLean) * (2 * Math.Clamp(kingdomWealth, 0, 1) - 1);
+        return lean;
+    }
+
+    /// <summary>
+    /// Wealth weights leaned: the weight of Common stays, each level above it is multiplied by
+    /// 2^lean for every level it is above, and each level below it divided the same way.
+    /// </summary>
+    public static PerWealthLevel<double> Leaned(PerWealthLevel<double> weights, double lean)
+    {
+        if (lean == 0) return weights;
+        double At(WealthLevel level) => weights[level] * Math.Pow(2, lean * (level.Value - WealthLevel.Common.Value));
+        return new(At(WealthLevel.Destitute), At(WealthLevel.Poor), At(WealthLevel.Common), At(WealthLevel.Comfortable), At(WealthLevel.Rich));
+    }
+
+    /// <summary>
+    /// The wealth of a household of no faction after the land around its place: one level above
+    /// the first wealth by a chance that rises with the fit of the land for the vocation of its
+    /// head above a half, one level below by a chance that rises as the fit falls under a half.
+    /// Never above Rich or below Destitute, and not moved for a head without a vocation, for a
+    /// vocation without a fit and where the land is not known.
+    /// </summary>
+    public (WealthLevel Wealth, HouseholdFortune? Fortune) Shifted(WealthLevel first, Vocation? vocation, PlaceLand? land, double u)
+    {
+        if (vocation == null || land?.FitOf(vocation) is not { } fit) return (first, null);
+        var up = Math.Clamp(_parameters.WealthUpChance, 0, 1) * Math.Max(0, 2 * fit - 1);
+        var down = Math.Clamp(_parameters.WealthDownChance, 0, 1) * Math.Max(0, 1 - 2 * fit);
+        var step = u < up ? 1 : u >= 1 - down ? -1 : 0;
+        var levels = WealthLevel.All;
+        var to = levels.FirstOrDefault(l => l.Value == first.Value + step);
+        if (step == 0 || to == null) return (first, null);
+        return (to, new HouseholdFortune(step > 0, VocationRules.BestMain(vocation, land.ResourceFits)));
     }
 
     /// <summary>

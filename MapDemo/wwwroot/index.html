@@ -1019,7 +1019,7 @@ function renderInspect(d) {
     html += `<h3>Households <small>${d.Households.Shown.length < d.Households.Count ? `first ${d.Households.Shown.length} of ` : ''}${n(d.Households.Count)}</small></h3>` +
       d.Households.Shown.map(o => fold('household',
         `<b>${esc(o.Surname)}</b> ${raceIcon(o.Race)}` +
-        `${chip(G('Persons', 'wealth'), `${o.Wealth.Name}, wealth ${o.Wealth.Value} of 4\n${o.Wealth.Description}`, o.Wealth.Name.toLowerCase())}${o.Faction ? esc(o.Faction) : ''} ` +
+        `${chip(G('Persons', 'wealth'), `${o.Wealth.Name}, wealth ${o.Wealth.Value} of 4\n${o.Wealth.Description}${o.Wealth.Fortune ? '\n' + o.Wealth.Fortune : ''}`, o.Wealth.Name.toLowerCase())}${o.Faction ? esc(o.Faction) : ''} ` +
         `${o.Belief ? beliefChip(o.Belief, 'The belief of the household: ' + o.Belief.Name) : ''} ` +
         `<small>${chip(G('Persons', 'person'), count(o.Persons.length, 'person', 'persons'), o.Persons.length)}</small>`,
         () => o.Persons.map(q => renderPerson(q, o)).join(''))).join('');

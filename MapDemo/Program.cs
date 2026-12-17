@@ -612,7 +612,7 @@ namespace MapDemo
                         home.Slot,
                         home.Surname,
                         Race = home.Race.Name,
-                        Wealth = new { home.Wealth.Name, home.Wealth.Description },
+                        Wealth = new { home.Wealth.Name, home.Wealth.Description, Fortune = Fortunes.Of(home) },
                         Faction = faction is null ? null : faction.Kind is { } kind ? WorldGenerator.Factions.FactionRules.KindName(kind) : faction.Form.Name,
                         Belief = BeliefRef(home.Belief),
                         Persons = home.Persons.Select(q => new { q.Slot, q.Name, q.Age, Role = q.Role.Name }),
@@ -897,7 +897,7 @@ namespace MapDemo
                                 h.Slot,
                                 h.Surname,
                                 Race = new { h.Race.Id, h.Race.Name },
-                                Wealth = new { h.Wealth.Name, h.Wealth.Value, h.Wealth.Description },
+                                Wealth = new { h.Wealth.Name, h.Wealth.Value, h.Wealth.Description, Fortune = Fortunes.Of(h) },
                                 Belief = BeliefRef(h.Belief),
                                 Faction = h.Faction is { } fid && kingdom.Factions.FirstOrDefault(f => f.Id == fid) is { } faction
                                     ? faction.Kind is { } kind ? WorldGenerator.Factions.FactionRules.KindName(kind) : faction.Form.Name

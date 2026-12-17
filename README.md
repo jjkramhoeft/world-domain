@@ -626,6 +626,11 @@ Comfortable or Rich), a surname, and sometimes a faction. The households of a se
 by race. The households of the factions come first: a faction gets two by default, at its seat where it can, and the
 first household of the ruling faction is Rich.
 
+The wealth of a household of no faction is drawn by the kind of its settlement, leaned by the Prosperity factor of its
+Prospect and a little by the wealth of its kingdom. The vocation of its head is drawn with it, and the land around the
+settlement then moves the wealth one level up or down by how it fits that vocation: a farmer on the best grain land of
+its kingdom, a smith without iron. A household that was moved keeps why, as its fortune.
+
 The households of a faction of the type Family are one house: they share a surname, and the head of a later one is a
 child or a sibling of the head of the first. `Household.Persons` holds the persons of the household from the Peopled
 stage on.
@@ -645,7 +650,8 @@ has looks, stats and skills, and a person with a vocation has a [grade](#grade) 
 
 The work a person does: the 51 values of `Vocation`, in nine sectors. A vocation has a lowest settlement tier it is
 found in, a share, and a standing that says which wealth it fits. The head of a household of a faction holds a vocation
-of its faction. A vocation trains two abilities, a main and a secondary one, can lean a conviction, and unlocks and
+of its faction. A vocation names the resources it works, or follows trade: a settlement holds more of a vocation its
+land fits, beside the other settlements of its kingdom. A vocation trains two abilities, a main and a secondary one, can lean a conviction, and unlocks and
 boosts [skills](#skill-and-skill-group). A tool lists the vocations that work with it; no person is given tools yet.
 
 #### Looks

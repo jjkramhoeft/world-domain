@@ -176,7 +176,7 @@
             ${row('Name', esc(h.Surname))}
             ${row('Role', described(p.Role.Name, p.Role.Description))}
             ${row('Home', p.Settlement ? `${esc(p.Settlement.Name)} <small>${esc(p.Settlement.Capital ? 'the capital' : p.Settlement.Kind.toLowerCase())} of ${esc(p.Kingdom.Name)}</small>` : esc(p.Kingdom.Name))}
-            ${row('Wealth', described(h.Wealth.Name, h.Wealth.Description))}
+            ${row('Wealth', described(h.Wealth.Name, h.Wealth.Fortune ? `${h.Wealth.Description} ${h.Wealth.Fortune}.` : h.Wealth.Description))}
             ${row('Faction', h.Faction ? esc(h.Faction) : '')}
             ${row('Belief', h.Belief ? `<span class="swatch" style="background:${esc(h.Belief.Color)}"></span> ${esc(h.Belief.Name)}` : 'none')}
             ${row('Persons', `<ul>${h.Persons.map(q => q.Slot === p.Slot

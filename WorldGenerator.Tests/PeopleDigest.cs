@@ -25,7 +25,7 @@ public static class PeopleDigest
 
         Line(o, $"== {world.Foundation.Seed.Text} kingdom {id.Coord.I},{id.Coord.J} households {kingdom.Households.Count} persons {kingdom.Persons.Count()}");
         foreach (var h in kingdom.Households)
-            Line(o, $"HOU {h.Slot} in {h.Settlement.Slot} faction {(h.Faction is { } f ? f.Slot.ToString() : "-")} {h.Race.Id} {h.Wealth.Id} {h.Surname} {h.HeadSex.Id} {h.HeadAge} {h.HeadHumanAge}"
+            Line(o, $"HOU {h.Slot} in {h.Settlement.Slot} faction {(h.Faction is { } f ? f.Slot.ToString() : "-")} {h.Race.Id} {h.Wealth.Id} {h.HeadVocation?.Id ?? "-"} {(h.Fortune is { } t ? $"{(t.Up ? "up" : "down")}:{t.Resource?.Id ?? "trade"}" : "-")} {h.Surname} {h.HeadSex.Id} {h.HeadAge} {h.HeadHumanAge}"
                 + $" family {h.Family} servants {string.Join(",", h.Servants.Select(r => $"{r.Race.Id}:{r.Persons}"))}"
                 + $" kin {(h.Kin is { } k ? $"{k.Household.Slot}:{k.Relation.Id}" : "-")}");
         foreach (var p in kingdom.Persons)

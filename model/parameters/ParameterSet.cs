@@ -584,6 +584,25 @@ public sealed record HousingParameters
     [Description("The relative weight of each wealth level for a household of a faction. The first household of the ruling faction is always Rich (society §6).")]
     public PerWealthLevel<double> FactionWealth { get; init; } = new(0, 0, 1, 3, 2);
 
+    [Description("How far the Prosperity factor of the Prospect of a settlement leans the wealth weights of its households of no faction: the lean runs from minus this at the low end of the prosperity lean range to plus this at the high end. A lean of 1 doubles the weight of each level for every level above Common and halves it for every level below. 0 turns it off (society §6).")]
+    [Range(0, double.PositiveInfinity)]
+    public double ProsperityLean { get; init; } = 0.5;
+
+    [Description("The Prosperity factors of a Prospect between which the prosperity lean runs from its lowest to its highest (society §6).")]
+    public IndexRange ProsperityLeanRange { get; init; } = new(0.25, 0.75);
+
+    [Description("How far the index wealth of the kingdom leans the wealth weights of its households of no faction, as the prosperity lean does: from minus this in the poorest kingdom to plus this in the richest. 0 turns it off (society §6, §4.3).")]
+    [Range(0, double.PositiveInfinity)]
+    public double KingdomLean { get; init; } = 0.2;
+
+    [Description("The chance that a household of no faction is one wealth level richer than it was first drawn, where the land around its place fits the vocation of its head fully: the chance is this × max(0, 2 × fit − 1). 0 turns it off (society §6).")]
+    [Range(0, 1)]
+    public double WealthUpChance { get; init; } = 0.5;
+
+    [Description("The chance that a household of no faction is one wealth level poorer than it was first drawn, where the land around its place does not fit the vocation of its head at all: the chance is this × max(0, 1 − 2 × fit). 0 turns it off (society §6).")]
+    [Range(0, 1)]
+    public double WealthDownChance { get; init; } = 0.25;
+
     [Description("How many servants a household of each wealth level wants. It gets fewer where its settlement has too few persons left (society §6).")]
     public PerWealthLevel<IntRange> Servants { get; init; } = new(new(0, 0), new(0, 0), new(0, 0), new(0, 1), new(1, 3));
 
@@ -620,6 +639,32 @@ public sealed record PeopleParameters
 
     [Description("The id of the vocation of a servant of a household. A servant has no vocation when no vocation has that id (society §7).")]
     public string ServantVocation { get; init; } = "servant";
+
+    [Description("How well off a place is in a resource, from not at all to fully: read from its amount over the mean amount of the settlements of its kingdom, between these two. The amount of a place is the mean of the hamlet of the place and its neighbouring land hamlets of the kingdom, in the final form. With 0 and 2 a place with the mean of its kingdom is half way (society §7).")]
+    public IndexRange ResourceFitRange { get; init; } = new(0, 2);
+
+    [Description("The Trade factors of a Prospect between which a place fits a vocation that follows trade from not at all to fully (society §7).")]
+    public IndexRange TradeFitRange { get; init; } = new(0.5, 1);
+
+    [Description("The share of the fit of a vocation that its other resources give, where it names any, 0 to 1: its main resources or the trade give the rest (society §7).")]
+    [Range(0, 1)]
+    public double OtherResourceShare { get; init; } = 0.25;
+
+    [Description("The factor on the weight of a vocation of the sector Land and water in a place whose land does not fit it at all. 1 with the most turns the lean of the vocations by the land off for the sector (society §7).")]
+    [Range(0, double.PositiveInfinity)]
+    public double LandWorkLeastFit { get; init; } = 0.25;
+
+    [Description("The factor on the weight of a vocation of the sector Land and water in a place whose land fits it fully (society §7).")]
+    [Range(0, double.PositiveInfinity)]
+    public double LandWorkMostFit { get; init; } = 3;
+
+    [Description("The factor on the weight of a vocation of another sector in a place whose land or trade does not fit it at all. A vocation without a fit is not moved (society §7).")]
+    [Range(0, double.PositiveInfinity)]
+    public double OtherWorkLeastFit { get; init; } = 0.5;
+
+    [Description("The factor on the weight of a vocation of another sector in a place whose land or trade fits it fully (society §7).")]
+    [Range(0, double.PositiveInfinity)]
+    public double OtherWorkMostFit { get; init; } = 2;
 
     [Description("The ability of a grown person before its race, its sex, its vocation and its own draw move it: what the average grown person of a human race has (society §10).")]
     [Range(1, 20)]

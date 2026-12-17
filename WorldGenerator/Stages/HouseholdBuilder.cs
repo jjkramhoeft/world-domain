@@ -7,7 +7,8 @@ namespace WorldGenerator.Stages;
 /// <summary>
 /// The households of a Settled kingdom (society-generation.md section 6): the Housed stage. It
 /// reads the kingdom's own Planned and Settled data only: its factions, the surname of its
-/// ruling house and its cities, towns and villages.
+/// ruling house, its cities, towns and villages, the land around each of them and the index
+/// wealth of the kingdom.
 /// </summary>
 public static class HouseholdBuilder
 {
@@ -15,7 +16,8 @@ public static class HouseholdBuilder
     public static List<Household> Build(World world, PlanWork plan, IReadOnlyList<Settlement> settlements) =>
         world.HouseholdRules.Build(
             plan.Kingdom, plan.Factions.Factions, settlements, plan.Naming?.RulingHouse,
-            plan.WealthHamlets.Count > 0 ? plan.WealthHamlets : null, world.Parameters.Planning.Wonders.WealthFactor);
+            plan.WealthHamlets.Count > 0 ? plan.WealthHamlets : null, world.Parameters.Planning.Wonders.WealthFactor,
+            PeopleBuilder.PlacesOf(world, plan, settlements), plan.Factions.Reading?.Wealth ?? 0.5);
 }
 
 /// <summary>
@@ -29,14 +31,26 @@ public static class PeopleBuilder
     /// <returns>The persons of each household, in the order of the households.</returns>
     public static IReadOnlyList<IReadOnlyList<Person>> Build(
         World world, PlanWork plan, IReadOnlyList<Settlement> settlements, IReadOnlyList<Household> households) =>
-        world.PersonRules.Build(households, plan.Factions.Factions, PlacesOf(plan, settlements));
+        world.PersonRules.Build(households, plan.Factions.Factions, PlacesOf(world, plan, settlements));
 
-    /// <summary>What the persons read of each settlement of the kingdom.</summary>
-    public static IReadOnlyDictionary<SettlementId, HouseholdPlace> PlacesOf(PlanWork plan, IReadOnlyList<Settlement> settlements) =>
-        settlements.ToDictionary(
+    /// <summary>What the households and the persons read of each settlement of the kingdom.</summary>
+    public static IReadOnlyDictionary<SettlementId, HouseholdPlace> PlacesOf(World world, PlanWork plan, IReadOnlyList<Settlement> settlements)
+    {
+        // What the places of the kingdom have of each resource on average: a place is well or
+        // badly off in a resource beside them.
+        var kingdom = new double[Resource.All.Count];
+        foreach (var s in settlements)
+            for (var r = 0; r < kingdom.Length; r++) kingdom[r] += plan.ProspectLand[s.Slot][r] / settlements.Count;
+        return settlements.ToDictionary(
             s => s.Id,
-            s => new HouseholdPlace(
-                PersonRules.TierOf(s), FactionRules.OnWater(plan.Prospects[s.Slot]), WonderAbilitiesAt(plan, s.Hamlet)));
+            s =>
+            {
+                var prospect = plan.Prospects[s.Slot];
+                return new HouseholdPlace(
+                    VocationRules.TierOf(s), FactionRules.OnWater(prospect), WonderAbilitiesAt(plan, s.Hamlet),
+                    world.VocationRules.LandOf(plan.ProspectLand[s.Slot], kingdom, prospect.Factors.Trade, prospect.Factors.Prosperity));
+            });
+    }
 
     /// <summary>
     /// What the wonder of the kingdom adds to the abilities of the persons living in a hamlet
