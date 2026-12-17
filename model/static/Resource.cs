@@ -94,7 +94,7 @@ public sealed class Resource : StaticType<Resource>
             new("sesame", "An upright plant of hot dry fields with pale bell flowers and seed capsules that burst open when ripe. The tiny seeds give a fine oil.", "The pods open at a touch, and so a door in a tale opens at its name. The oil does not go rancid on a long road."),
             new("groundnut", "A low plant of warm sandy soil whose flowers bend down and push into the ground. The nuts ripen there, in pale wrinkled pods.", "It hides its fruit in the earth. The Sunlanders grind it into a stew, and travellers ask for it by name."),
             new("soybean", "A bushy, hairy bean plant of warm temperate fields, with short pods of round yellow beans, pressed for oil and made into curd and sauce.", "The Canal folk make of it a milk, a curd and a black sauce, and call it the meat of the fields."),
-        ]);
+        ]) { TradeValue = 0.1 };
 
     public static readonly Resource Livestock = new(
         "livestock", "Livestock", ResourceGroup.Food, "LvS",
@@ -240,7 +240,7 @@ public sealed class Resource : StaticType<Resource>
         [
             new("rock crystal", "Clear, six-sided spears of quartz, like ice that does not melt, found in clefts of high rock. Cut for lenses, vessels and jewels.", "Held to be ice frozen so hard that it cannot melt. A ball of it is the seer's glass, and a king's sceptre is tipped with it."),
             new("glass sand", "Fine, white sand, free of iron, from beaches, dunes and river bars. Melted with ash or soda into glass.", "Glass was found, the story goes, by sailors who propped their cooking pot on blocks of soda on a beach. The Brinefolk tell it of themselves."),
-        ]);
+        ]) { TradeValue = 0.4 };
 
     public static readonly Resource Fibre = new(
         "fibre", "Fibre", ResourceGroup.Materials, "Fbr",
@@ -261,7 +261,7 @@ public sealed class Resource : StaticType<Resource>
             new("kapok", "A giant tropical tree with a spiny trunk and great buttresses. Its pods are stuffed with a silky floss, for pillows and padding.", "The tree joins the earth to the sky, in the forest peoples' telling. The Boughwalkers build in its crown."),
             new("New Zealand flax", "A plant of wet ground on far southern coasts, with stiff, sword-shaped leaves as tall as a person, scraped for a strong fibre.", "The cloaks woven of it show a wearer's rank by their border. The plant is cut so that the child leaf and its parents are left."),
             new("nettle and lime-bast", "The poor land's fibres: thread from the stems of stinging nettles and cord from the inner bark of the lime tree.", "Shirts of nettle are worn where flax fails. A sister in the tale weaves seven of them in silence to free her brothers."),
-        ]);
+        ]) { TradeValue = 0.1 };
 
     public static readonly Resource Fuel = new(
         "fuel", "Fuel", ResourceGroup.Fuel, "Ful",
@@ -290,7 +290,7 @@ public sealed class Resource : StaticType<Resource>
             new("natron and soda", "A white and grey crust at the edge of desert lakes: a bitter salt for glass, soap, bleaching and the embalming of the dead.", "The Brinefolk embalm with it and blow glass with it. The priests of the old temples washed their mouths with it before they spoke to the god."),
             new("rock salt", "Beds of grey, pink and white salt deep in the ground, cut out in blocks in glittering galleries.", "The miners carve chapels and saints from the salt. A lost wedding ring was found in the first block cut, in the founding tale."),
             new("brine springs", "Springs and wells of salt water inland, whose brine is boiled dry in pans over wood fires. A salt town grows round each.", "The Canal folk drill for brine with bamboo, a thousand paces down, and pay the empire's army out of the salt tax."),
-        ]);
+        ]) { TradeValue = 0.7 };
 
     public static readonly Resource IronOre = new(
         "ironOre", "Iron ore", ResourceGroup.Metals, "IrO",
@@ -303,7 +303,7 @@ public sealed class Resource : StaticType<Resource>
             new("banded iron formation", "Ancient rock in thin stripes of red, black and steel grey: a rich ore that lies in whole ridges.", "Whole mountains of it. The Dwarves say the stripes are the years of the world before anyone counted them."),
             new("magnetite skarn iron", "Heavy, black ore in mountain rock that pulls at iron. The richest ore, mined from veins and pockets.", "A sliver of it, floated, points north. Sailors tell of a mountain of it in the far sea that pulls the nails out of ships."),
             new("black sands", "Heavy, black, glittering sand in streaks on beaches below dark cliffs, gathered and washed for the iron in it.", "The eastern swordsmiths make their best steel from it, washing a hillside into the river for a single blade."),
-        ]);
+        ]) { TradeValue = 0.5 };
 
     public static readonly Resource CopperOre = new(
         "copperOre", "Copper ore", ResourceGroup.Metals, "CpO",
@@ -316,7 +316,7 @@ public sealed class Resource : StaticType<Resource>
             new("red-bed copper", "Green and blue stains and nodules in beds of red sandstone and shale. A thin ore that spreads wide.", "The works of the Midlander shale lands made a banking family rich enough to buy an emperor."),
             new("massive-sulfide copper", "Heavy, brassy-yellow bodies of ore in dark green rock, under a cap of rusty red and yellow earth.", "An island of the middle sea gave the metal its name. The red caps of the hills there were mined before the Old Realms."),
             new("native copper", "Pure red metal found as lumps and sheets in dark lava rock, green on the outside. It can be hammered without smelting.", "The lake peoples hammered it cold before anyone had a furnace. A lump too big to move was left with offerings on it."),
-        ]);
+        ]) { TradeValue = 0.6 };
 
     public static readonly Resource Tin = new(
         "tin", "Tin", ResourceGroup.Metals, "Tin",
@@ -326,7 +326,7 @@ public sealed class Resource : StaticType<Resource>
         [
             new("tin lode", "Veins of heavy, dark brown, shining tin stone in granite, followed underground with pick and fire.", "The mines run out under the sea, and the tinners hear the boulders roll above their heads. They have a parliament and a court of their own."),
             new("stream tin", "Heavy black pebbles and sand of tin stone in the gravel of valley floors below granite hills, washed out with running water.", "The tin islands at the world's edge, which the Old Realms sought and the traders kept off the maps."),
-        ]);
+        ]) { TradeValue = 0.9 };
 
     public static readonly Resource SilverAndLead = new(
         "silverAndLead", "Silver & lead", ResourceGroup.Metals, "SiL",
@@ -338,7 +338,7 @@ public sealed class Resource : StaticType<Resource>
             new("lead-zinc in carbonates", "Heavy, lead-grey, shining cubes of ore in pockets and veins of limestone hills. Smelted for lead, with a little silver in it.", "The lead of roofs, pipes and coffins. The Old Realms piped their water in it and went mad, the Gnomes maintain."),
             new("calamine", "An earthy, yellow-brown and white ore in limestone, which is heated with copper to make golden brass.", "It turns copper to gold, or near enough for a candlestick. The brass founders long thought it only a dye for the metal."),
             new("lead-zinc skarns and veins", "Veins of grey lead ore and dark, resinous zinc ore in volcanic mountains, with white quartz and a little silver.", "The miners cursed the false ore that would not smelt, and named it for the goblins of the mine."),
-        ]);
+        ]) { TradeValue = 0.9 };
 
     public static readonly Resource Gold = new(
         "gold", "Gold", ResourceGroup.Metals, "Gld",
@@ -350,7 +350,7 @@ public sealed class Resource : StaticType<Resource>
             new("epithermal and hot-spring gold-silver", "Rich, banded veins of quartz with gold and silver, in volcanic mountains near hot springs and steaming ground.", "Found where the ground steams. The miners say the fire under the mountain cooks the gold, and hurry."),
             new("placer gold", "Flakes, grains and now and then a nugget of gold in the sand and gravel of rivers, washed out with a pan or a fleece.", "The fleece laid in a stream to catch the dust is the golden fleece of the tale. A Sunlander king's stool is covered in it."),
             new("beach gold", "Fine gold dust in the dark sand of a beach near a river mouth, sorted by the waves and washed out by hand.", "A storm lays it bare and the next one buries it. A whole town can spring up on a beach and be gone in two winters."),
-        ]);
+        ]) { TradeValue = 1 };
 
     public static readonly Resource GemsAndPearls = new(
         "gemsAndPearls", "Gems & pearls", ResourceGroup.Luxuries, "GmP",
@@ -373,7 +373,7 @@ public sealed class Resource : StaticType<Resource>
             new("amber", "Golden, clear, warm, light lumps of ancient resin, washed up on cold shores, sometimes with an insect inside.", "The tears of sisters who wept for a brother and became trees. The Amberbloods say it is the blood of their oldest dead, and buy back what they can."),
             new("jet", "A black, light stone of fossil wood from sea cliffs, that polishes to a deep shine. For beads and mourning jewels.", "The stone of mourning. Burnt, it drives off snakes, and it is the one black thing a widow may wear."),
             new("freshwater pearl mussel", "Dark, long-lived mussels in the gravel of cold, clean rivers. One in a thousand holds a small pearl.", "The pearl fishers open a thousand shells for one pearl. The best of a river goes to the crown by old right."),
-        ]);
+        ]) { TradeValue = 0.8 };
 
     public static readonly Resource Spices = new(
         "spices", "Spices", ResourceGroup.Luxuries, "Spc",
@@ -395,7 +395,7 @@ public sealed class Resource : StaticType<Resource>
             new("gum arabic", "A thorny acacia of dry savanna. Its bark oozes amber balls of clear gum, for ink, paint, sweets and medicine.", "Every scribe's ink and every illuminator's color is bound with it. The caravans bring it north in goatskins."),
             new("sandalwood", "A small tree of dry tropical forest that grows on the roots of others. Its yellow heartwood keeps a sweet scent for decades.", "The Rainkeepers burn their dead on it if they can afford to, and mark the forehead with its paste. Every tree belongs to the king."),
             new("rubber latex", "A tall tree of the rain forest that bleeds a white milk when cut. The milk is smoked into dark, springy, waterproof balls.", "The forest peoples make a ball of it for a game that is played for the players' lives. Nobody else has found a use for it."),
-        ]);
+        ]) { TradeValue = 0.7 };
 
     public static readonly Resource StimulantsAndSugar = new(
         "stimulantsAndSugar", "Stimulants & sugar", ResourceGroup.Luxuries, "StS",
@@ -413,7 +413,7 @@ public sealed class Resource : StaticType<Resource>
             new("coca", "A shrub of warm mountain valleys with small, thin, bright green leaves, chewed with lime against hunger, cold and thin air.", "The runners of the mountain roads measure distance in the mouthfuls chewed. The leaf is read by diviners."),
             new("tobacco", "A tall plant with huge, sticky leaves and pink trumpet flowers. The leaves are hung to cure brown and are smoked, chewed or snuffed.", "Halflings grow the best leaf and settle disputes over a pipe. Elsewhere the smoke carries prayers upward."),
             new("honey and beeswax", "The stores of the bee, from straw skeps, log hives and wild nests: golden honey in the comb, and yellow wax for candles and seals.", "The bees must be told of a death in the house. The temple takes the wax and the hall takes the mead."),
-        ]);
+        ]) { TradeValue = 0.4 };
 
     public static readonly Resource FursAndIvory = new(
         "fursAndIvory", "Furs & ivory", ResourceGroup.Luxuries, "FrI",
@@ -436,7 +436,7 @@ public sealed class Resource : StaticType<Resource>
             new("big cats", "Lions, leopards and tigers: tawny, spotted and striped pelts, with teeth and claws, worn by kings and warriors.", "Only a chief may sit on a leopard skin. The Catfolk will not trade in the pelts, and do not explain."),
             new("exotic feathers", "The bright plumage of tropical birds: scarlet, blue, green and gold, traded in bundles for crowns, cloaks and fans.", "The forest peoples pay their tribute in feathers, and a cloak of them takes ten thousand birds. The birds are plucked and let go."),
             new("musk deer", "A small, hornless deer of cold mountain forest with long fangs. The male carries a pod of musk, the costliest of all scents.", "The Stillfaces, who speak by scent, pay more for musk than any court. A grain of it scents a room for forty years."),
-        ]);
+        ]) { TradeValue = 0.35 };
 
     public static readonly Resource Dyes = new(
         "dyes", "Dyes", ResourceGroup.Luxuries, "Dye",
@@ -457,7 +457,7 @@ public sealed class Resource : StaticType<Resource>
             new("lichen dyes", "Grey and orange crusts scraped from rock and bark in cold wet lands, and steeped for weeks to give purple, red and brown.", "The island weavers scrape the rocks and steep the crust in stale urine. The cloth keeps the smell for life, and they miss it abroad."),
             new("murex", "Spiny sea snails gathered from rocky shores. Each gives one drop of a dye that turns purple in the sun: the color of rulers.", "The purple of rulers, worth its weight in silver. A dye town can be smelt across the bay, and its shell heaps are hills."),
             new("kermes", "Small red-brown scale insects, like berries, on the twigs of a low evergreen oak of dry hills. Dried, they give the scarlet of fine cloth.", "The scarlet of a cardinal and a judge. It was long taken for a berry, and it gave its name to crimson."),
-        ]);
+        ]) { TradeValue = 0.3 };
 
     public static readonly Resource HorsesAndPackAnimals = new(
         "horsesAndPackAnimals", "Horses & pack animals", ResourceGroup.Animals, "HrP",
@@ -473,7 +473,7 @@ public sealed class Resource : StaticType<Resource>
             new("llama and alpaca-like camelids", "Woolly, long-necked, humpless beasts of high mountains, in many colors. They carry small loads in long trains and give fine wool.", "It lies down under an unfair load and spits at the one who loaded it. The mountain roads were built to its step, with stairs."),
             new("elephants", "Tamed elephants, grey and huge, with a driver on the neck. They haul timber, carry a tower of fighters and bear kings in procession.", "The Rainkeepers give a driver to one elephant for life. A white one is too holy to work, and its keep can ruin the courtier it is given to."),
             new("horses", "Riding, war and draught horses, from shaggy steppe ponies to tall chargers. The wealth of every lord and rider.", "The Grass riders are in the saddle before they walk, and a man on foot is no man. The Midlander knight is named for his horse."),
-        ]);
+        ]) { TradeValue = 0.2 };
 
     public static readonly Resource Reagents = new(
         "reagents", "Reagents", ResourceGroup.Materials, "Rgt",
@@ -488,7 +488,7 @@ public sealed class Resource : StaticType<Resource>
             new("saltpetre", "White needle crystals scraped from the crust of dry lake beds in the desert. It makes flame burn fierce, and cures meat.", "The Canal folk call it the snow of their land and make fire flowers of it. Mages and artificers quarrel over who may buy it."),
             new("borax", "A soft, white crystal from the shores of dry desert lakes. It helps gold and silver flow in the goldsmith's fire, and glazes pots.", "It comes down from the high lakes on the backs of sheep, a small bag on each. Goldsmiths will not work without it."),
             new("cave saltpetre", "White, fluffy crusts on the walls and floors of dry limestone caves where bats roost, scraped off and boiled clean.", "The ruler's saltpetre men may dig in any cellar, stable or dovecote, and no one may refuse them."),
-        ]);
+        ]) { TradeValue = 0.5 };
 
     public static readonly Resource Herbs = new(
         "herbs", "Herbs", ResourceGroup.Materials, "Hrb",
@@ -547,10 +547,17 @@ public sealed class Resource : StaticType<Resource>
             new("dreamleaf", Flora.Dreamleaf.Description, Flora.Dreamleaf.Lore),
             new("ghostlight peat", "Black peat from bogs where pale lights dance at night. A brick of it burns with a cold, blue, smokeless flame that gives light and no heat, and draws no beast.", "The lights over the bog are the lanterns of the drowned. A mage pays for the peat by the basket, and the peat cutters cross themselves and take the money."),
             new("stormglass", "Twisted tubes and beads of grey-green glass, made where lightning strikes the open plain. A faint light flickers inside them, and brightens before a storm.", "The Widegaze see the grey birds gather a day before the storm and know where the glass will be. Herders bury a bead of it under the threshold of the winter fold."),
-        ]);
+        ]) { TradeValue = 0.9 };
 
     /// <summary>The group the resource is traded and counted in.</summary>
     public ResourceGroup Group { get; }
+
+    /// <summary>
+    /// What the resource is worth in trade, 0 to 1: gold 1, salt 0.7, iron ore 0.5 and 0 for the
+    /// common ones (map-generation.md §14.5). The wealth summary of a hamlet weighs a resource by
+    /// it, and it says how far the resource follows the Prosperity field (§14.1).
+    /// </summary>
+    public double TradeValue { get; private init; }
 
     /// <summary>
     /// Three letters, a capital at the start of each word of the name, different for every

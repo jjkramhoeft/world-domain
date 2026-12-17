@@ -15,8 +15,8 @@ public static class ResourceRules
     /// <summary>The resources of an ocean hamlet (Appendix D.3).</summary>
     public static HamletResources Ocean(in OceanResourceInput input)
     {
-        var boost = Boost(input.Prosperity);
-        var ledger = new ResourceLedger(input.Seed, input.Hamlet, boost, power: 0); // no arcane materials at sea
+        var ledger = new ResourceLedger(input.Seed, input.Hamlet, input.Prosperity, power: 0, input.Parameters); // no arcane materials at sea
+        var boost = ledger.BoostOf(Resource.FursAndIvory);
         var t0 = input.SeaLevelTemperatureC;
 
         if (input.OnShelf)
@@ -39,33 +39,57 @@ public static class ResourceRules
         return ledger.Build();
     }
 
-    /// <summary>The prosperity boost (14.1): (2 · prosperity)², ¼ in poor land, 1 in the middle, 4 at the top.</summary>
+    /// <summary>The prosperity boost of the valuables of 14.1: (2 · prosperity)², ¼ in poor land, 1 in the middle, 4 at the top.</summary>
     public static double Boost(double prosperity)
     {
         var b = 2 * prosperity;
         return b * b;
     }
 
-    /// <summary>The trade value of a resource in the wealth summary (14.5).</summary>
-    public static double TradeValue(Resource resource) =>
-        resource == Resource.Gold ? 1
-        : resource == Resource.Tin ? 0.9
-        : resource == Resource.SilverAndLead ? 0.9
-        : resource == Resource.ArcaneMaterials ? 0.9
-        : resource == Resource.GemsAndPearls ? 0.8
-        : resource == Resource.Salt ? 0.7
-        : resource == Resource.Spices ? 0.7
-        : resource == Resource.CopperOre ? 0.6
-        : resource == Resource.IronOre ? 0.5
-        : resource == Resource.Reagents ? 0.5
-        : resource == Resource.Crystal ? 0.4
-        : resource == Resource.StimulantsAndSugar ? 0.4
-        : resource == Resource.FursAndIvory ? 0.35
-        : resource == Resource.Dyes ? 0.3
-        : resource == Resource.HorsesAndPackAnimals ? 0.2
-        : resource == Resource.Orchard ? 0.1
-        : resource == Resource.Fibre ? 0.1
-        : 0;
+    /// <summary>
+    /// Whether a resource keeps the boost (2 · prosperity)² whatever its trade value (14.1): the
+    /// five whose deposits took it before every resource had a boost, and the two luxury crops.
+    /// </summary>
+    public static bool KeepsFullBoost(Resource resource) =>
+        resource.In(Resource.SilverAndLead, Resource.Gold, Resource.GemsAndPearls,
+            Resource.FursAndIvory, Resource.Dyes, Resource.Spices, Resource.StimulantsAndSugar);
+
+    /// <summary>
+    /// The prosperity boost of a resource (14.1): (2 · prosperity) to the power 2 for a resource
+    /// that keeps the full boost, to the power base + span · its trade value for the others, and
+    /// 1 for the arcane materials, which follow the Supernatural field alone.
+    /// </summary>
+    public static double Boost(Resource resource, double prosperity, ResourceParameters parameters)
+    {
+        if (resource == Resource.ArcaneMaterials) return 1;
+        if (KeepsFullBoost(resource)) return Boost(prosperity);
+        return Pow(2 * prosperity, parameters.PresenceBase + parameters.PresenceSpan * resource.TradeValue);
+    }
+
+    /// <summary>
+    /// How strongly the Prosperity bends the amount of a resource (14.1): the food strength for
+    /// the group Food, 0 for the arcane materials, base + span · its trade value for the others.
+    /// </summary>
+    public static double Strength(Resource resource, ResourceParameters parameters) =>
+        resource == Resource.ArcaneMaterials ? 0
+        : resource.Group == ResourceGroup.Food ? parameters.FoodStrength
+        : parameters.AmountBase + parameters.AmountSpan * resource.TradeValue;
+
+    /// <summary>
+    /// The bend of an amount by the Prosperity (14.1): a · y / (1 + (y − 1) · a) with the yield
+    /// y = 2^(strength · (2 · prosperity − 1)). 0 stays 0 and 1 stays 1, and a strength of 0
+    /// or a Prosperity of a half leaves the amount as it is.
+    /// </summary>
+    public static double Bend(double amount, double strength, double prosperity)
+    {
+        if (strength == 0 || amount <= 0) return amount;
+        var y = DetMath.Exp(strength * (2 * prosperity - 1) * Ln2);
+        return amount * y / (1 + (y - 1) * amount);
+    }
+
+    private const double Ln2 = 0.6931471805599453;
+
+    private static double Pow(double x, double y) => y == 0 ? 1 : x > 0 ? DetMath.Exp(y * DetMath.Ln(x)) : 0;
 
     /// <summary>The supernatural power (14.1): 0 up to a Supernatural of 60, a half at 75 and 1 from 90.</summary>
     public static double Power(double supernatural) => Math.Clamp((supernatural - 60) / 30, 0, 1);
@@ -79,11 +103,14 @@ public static class ResourceRules
 /// The amounts of one hamlet while the rules run: <c>put</c>, <c>pick</c> and the deposit roll
 /// of sections 14.1 and 14.4, and the two summaries of 14.5.
 /// </summary>
-internal sealed class ResourceLedger(uint seed, GridCoord hamlet, double boost, double power)
+internal sealed class ResourceLedger(uint seed, GridCoord hamlet, double prosperity, double power, ResourceParameters parameters)
 {
     private readonly ResourceAmount[] _amounts = new ResourceAmount[Resource.All.Count];
 
     public double this[Resource resource] => _amounts[resource.Index].Amount;
+
+    /// <summary>The prosperity boost of a resource in this hamlet (14.1).</summary>
+    public double BoostOf(Resource resource) => ResourceRules.Boost(resource, prosperity, parameters);
 
     /// <summary>
     /// put (14.1): the amount is clamped to [0, 1] and replaces the current amount and variant
@@ -105,13 +132,13 @@ internal sealed class ResourceLedger(uint seed, GridCoord hamlet, double boost, 
 
     /// <summary>
     /// A deposit kind (14.4): present when the hamlet's hash of the kind is below the chance
-    /// (× boost for the valuables, × power for the arcane materials), with richness
+    /// (× the boost of the resource, × power for the arcane materials), with richness
     /// rich · (0.35 + 0.65 · hash).
     /// </summary>
     public void Deposit(int kind, Resource resource, string variant, double chance, double rich = 1)
     {
         if (chance <= 0) return;
-        if (IsBoosted(resource)) chance *= boost;
+        chance *= BoostOf(resource);
         if (resource == Resource.ArcaneMaterials) chance *= power;
         if (chance <= 0) return;
         if (!(Hashing.Unit(seed, 0x5e400u + (uint)kind, hamlet.I, hamlet.J) < chance)) return;
@@ -119,14 +146,19 @@ internal sealed class ResourceLedger(uint seed, GridCoord hamlet, double boost, 
         Put(resource, richness, variant, ResourceOrigin.Deposit);
     }
 
-    /// <summary>D.2: the chance is multiplied by the prosperity boost for silver &amp; lead, gold, gems, furs and dyes.</summary>
-    private static bool IsBoosted(Resource resource) =>
-        resource.In(Resource.SilverAndLead, Resource.Gold, Resource.GemsAndPearls,
-            Resource.FursAndIvory, Resource.Dyes);
-
-    /// <summary>The amounts with the two summaries of 14.5.</summary>
+    /// <summary>
+    /// The amounts, each bent by the Prosperity (14.1), with the two summaries of 14.5. The bend
+    /// runs last, so no rule has read a bent amount.
+    /// </summary>
     public HamletResources Build()
     {
+        for (var r = 0; r < _amounts.Length; r++)
+        {
+            var strength = ResourceRules.Strength(Resource.All[r], parameters);
+            if (strength != 0 && _amounts[r].Amount > 0)
+                _amounts[r] = _amounts[r] with { Amount = ResourceRules.Bend(_amounts[r].Amount, strength, prosperity) };
+        }
+
         var food = Math.Clamp(
             0.75 * Math.Max(this[Resource.Grain], 0.8 * this[Resource.Produce])
             + 0.2 * this[Resource.Livestock]
@@ -137,7 +169,7 @@ internal sealed class ResourceLedger(uint seed, GridCoord hamlet, double boost, 
         var wealth = 0.0;
         for (var r = 0; r < _amounts.Length; r++)
             if (_amounts[r].IsListed)
-                wealth += ResourceRules.TradeValue(Resource.All[r]) * _amounts[r].Amount;
+                wealth += Resource.All[r].TradeValue * _amounts[r].Amount;
 
         return new HamletResources(_amounts, food, wealth);
     }
@@ -172,7 +204,7 @@ internal sealed class LandRules
     private readonly bool _lake, _harbour, _coastal, _riverPoor;
 
     // Derived values (14.1).
-    private readonly double _prosperity, _boost, _tg, _season, _irr;
+    private readonly double _prosperity, _tg, _season, _irr;
     private readonly bool _tropicalHighland, _floodplain;
 
     public LandRules(in LandResourceInput input)
@@ -183,8 +215,7 @@ internal sealed class LandRules
         _seed = input.Seed;
         _county = input.County;
         _prosperity = input.Prosperity;
-        _boost = ResourceRules.Boost(input.Prosperity);
-        _out = new ResourceLedger(input.Seed, input.Hamlet, _boost, ResourceRules.Power(input.Supernatural));
+        _out = new ResourceLedger(input.Seed, input.Hamlet, input.Prosperity, ResourceRules.Power(input.Supernatural), input.Parameters);
 
         var biome = input.Biome;
         _biome = biome.Biome;
@@ -317,7 +348,7 @@ internal sealed class LandRules
         if (crop.IsGated)
         {
             // Appendix B: boost = 1 for silk, which is a fibre; the prosperity boost for spices, stimulants and dyes.
-            var boost = crop.Resource == Resource.Fibre ? 1 : _boost;
+            var boost = crop.Resource == Resource.Fibre ? 1 : _out.BoostOf(crop.Resource);
             if (!CountyGate(0x5e100u + (uint)crop.Number, crop.Gate * boost)) return 0;
         }
 
@@ -699,9 +730,10 @@ internal sealed class LandRules
         var r = Resource.FursAndIvory;
 
         // The county gate is read as covering every potential of this rule, the coast seals included; musk deer is a deposit and rolls on its own.
+        var boost = _out.BoostOf(r);
         var gate = _belt == ThermalBelt.Tropical
-            ? CountyGate(0x5e303, 0.3 * _boost)
-            : CountyGate(0x5e304, 0.5 * _boost);
+            ? CountyGate(0x5e303, 0.3 * boost)
+            : CountyGate(0x5e304, 0.5 * boost);
 
         if (gate)
         {

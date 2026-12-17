@@ -36,7 +36,30 @@ public abstract class StaticType<T> where T : StaticType<T>
     }
 
     /// <summary>All values, in declaration order.</summary>
-    public static IReadOnlyList<T> All => all;
+    public static IReadOnlyList<T> All
+    {
+        get
+        {
+            if (!complete) Complete();
+            return all;
+        }
+    }
+
+    // Whether every value of T is registered. The static constructor above can end while T's own
+    // is still running: when T is touched first, its first value runs the constructor above from
+    // inside T's, which cannot wait for itself. A second thread that read All then saw a part of
+    // the list. So All waits for T's static constructor until the list is whole: another thread
+    // blocks here until T is done, and the thread that is making T gets the part it has made.
+    private static volatile bool complete;
+
+    private static void Complete()
+    {
+        RuntimeHelpers.RunClassConstructor(typeof(T).TypeHandle);
+        var declared = typeof(T)
+            .GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly)
+            .Count(f => f.FieldType == typeof(T));
+        if (all.Count >= declared) complete = true;
+    }
 
     public static T FromId(string id) =>
         byId.TryGetValue(id, out var value)

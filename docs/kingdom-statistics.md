@@ -4,6 +4,8 @@ Measured 2026-12-12 at generator version 1 with the default Parameter Set. What 
 
 **Measured again after the races were rebalanced**, on the same day: a kingdom holds 7 races with 3 minorities where it held 6 with 2, Canal folk, Midlanders, Saltroad folk and Orcs are less common, and Elves, Dwarves and Catfolk more (society-generation.md section 3 and Appendix A). Everything from "Races and population" on was measured again on the same 200 kingdoms, with a tool that gave the numbers of the first measurement on the generator as it was. Geography, biomes, resources and wonders do not depend on the races and stand as first measured; that every wonder's favoured race lives in its kingdom was checked again.
 
+**Every world changed on 2026-12-17, after these statistics**: the Prosperity field became flat and came to move every resource and the food of the land (plans/prosperity-and-resources.md, which holds what was measured then). Nothing below was measured again for it, the vocations neither.
+
 **The vocations were measured again on 2026-12-17**, twice: after the resources of a place came to lean the vocation of a person, and then after the shares of five vocations were changed (fewer priests, brewers and servants, more courtesans and innkeepers). The part "Vocations" and observation 8 hold the second measurement. Nothing else was measured again, so the households and their wealth are still those of before both changes.
 
 ## Method

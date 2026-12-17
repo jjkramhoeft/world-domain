@@ -126,9 +126,10 @@ public class WealthTests(SettledWorld shared)
         var housing = ParameterSet.Default.Housing;
 
         Assert.Equal(0, rules.LeanOf(null, 0.5));
-        Assert.Equal(0, rules.LeanOf(0.5, 0.5), 12);
-        Assert.Equal(housing.ProsperityLean + housing.KingdomLean, rules.LeanOf(0.75, 1), 12);
-        Assert.Equal(-housing.ProsperityLean - housing.KingdomLean, rules.LeanOf(0.1, 0), 12);
+        var range = housing.ProsperityLeanRange;
+        Assert.Equal(0, rules.LeanOf((range.Low + range.High) / 2, 0.5), 12);
+        Assert.Equal(housing.ProsperityLean + housing.KingdomLean, rules.LeanOf(range.High, 1), 12);
+        Assert.Equal(-housing.ProsperityLean - housing.KingdomLean, rules.LeanOf(range.Low, 0), 12);
         Assert.Equal(housing.KingdomLean, rules.LeanOf(null, 1), 12);
 
         var town = housing.TownWealth;

@@ -573,15 +573,17 @@ climate fields have their own warp noises, so their belts do not line up. A warp
 gives the plain fBm.
 
 Uses: initial temperature and precipitation feed the biomes; precipitation also thins the rivers
-of dry flat counties (next section); prosperity feeds resources, Prospect scores and the
-potential population ([society-generation.md](society-generation.md) section 3); the
-supernatural field feeds the arcane materials of the resources (14.1).
+of dry flat counties (next section); prosperity feeds the resources (whether a resource is
+there and how much of it, 14.1), the Prospect scores, the sites of some wonders (20.2), the
+potential population, the beliefs and the wealth of the households
+([society-generation.md](society-generation.md) sections 3, 11 and 6); the supernatural
+field feeds the arcane materials of the resources (14.1).
 
 ### 9.1 Distribution
 
 Without a distribution the values of a field follow the bell shape of the noise: half
 the map lies in the middle quarter of the range, and only the strongest highs and lows
-reach `min` and `max`. Prosperity is like that.
+reach `min` and `max`. Prosperity was like that until 2026-12-17.
 
 A **distribution** is a list of points `(share, value)`. Each point says what share of the
 map lies below a value. `min` is the point at share 0 and `max` the point at share 1.
@@ -637,6 +639,20 @@ highest band holds 0.75 %: the tail of the noise is a little thinner than a norm
 | Share of the map | 40 % | 70 % | 90 % | 99 % |
 
 Its features are 10 km across, so the shares hold within a single kingdom.
+
+The prosperity field has a flat distribution since 2026-12-17, so that rich and poor land
+are as common as middling land: with the bell shape a tenth of the land hamlets lay below a
+rescaled prosperity of 0.25 and a tenth above 0.75, and now 28 % and 25 % do. The points lie
+on the bounds of the bands the field is drawn in (17), a fifth of the map in each. Measured
+on the land hamlets of 196 kingdoms the bands hold 22.5 %, 19.2 %, 18.3 %, 19.4 % and
+20.5 %.
+
+| Prosperity | below 20 | below 40 | below 60 | below 80 |
+|---|---|---|---|---|
+| Share of the map | 20 % | 40 % | 60 % | 80 % |
+
+Its features are 200 km across, wider than a kingdom, so the shares hold over many kingdoms
+and not within one: a kingdom is rich or poor land as a whole.
 
 ---
 
@@ -1390,6 +1406,15 @@ Every hamlet gets an amount in [0, 1] for each of 27 raw
 resources, plus a named variant ("grain: rye", "timber: teak"). A resource is listed for
 a hamlet when its amount is at least 0.25. The layer is a pure function of the hamlet.
 
+| Parameter | Default |
+|---|---|
+| Presence base, presence span | 0.5, 1.5 |
+| Food strength | 0.5 |
+| Amount base, amount span | 0.25, 0.5 |
+
+The parameters are `Detail.Resources` in the Parameter Set. They say how far the Prosperity
+field moves the resources (14.1). The other numbers of this section are in the rules.
+
 The 27 resources: grain, produce, orchard, livestock, fish, wild food & game (food);
 timber, stone, clay, crystal, fibre, reagents, herbs (materials); fuel; salt; iron ore,
 copper ore, tin, silver & lead, gold (metals); gems & pearls, spices, stimulants & sugar,
@@ -1397,7 +1422,7 @@ furs & ivory, dyes, arcane materials (luxuries); horses & pack animals. Each has
 three-letter abbreviation (Appendix G.3).
 
 **The texts.** Every resource is a value of `Resource` (`model/static/Resource.cs`) with a
-`Name`, a `Description`, a `Lore` and its `Variants`. A variant has a `Name`, a
+`Name`, a `Description`, a `Lore`, its `Variants` and its `TradeValue` (14.5). A variant has a `Name`, a
 `Description` and a `Lore`, and its name is the one the rules below give it. No rule reads
 the texts, and which resource and which variant a hamlet gets is decided by the rules
 alone. The texts are what a picture of a resource is drawn from, so that an invented one
@@ -1451,10 +1476,8 @@ index (Appendix D), so the rules of the first 24 keep their hashes.
     river node, the share lying in hills or mountains counties on gold-bearing bedrock (fold
     belt, volcanic arc, shield) and on granite respectively. This is what the river
     carries down as placer deposits. (On equal flows the first node, by index, is used.)
-- **Prosperity** at the site, rescaled to 0–1 between the field's min and max, and its
-  boost `(2 · prosperity)²` (¼ in poor land, 1 in the middle, 4 at the top). The boost
-  multiplies the chances of the valuable resources only: silver & lead, gold, gems,
-  spices, stimulants, furs, dyes.
+- **Prosperity** at the site, rescaled to 0–1 between the field's min and max. It moves
+  whether a resource is there (the boost) and how much of it (the bend), both below.
 - **Supernatural** at the site, 0–100 (section 9), and its power
   `power = clamp((supernatural − 60) / 30, 0, 1)`. The power is 0 on the nine tenths of
   the map below 60, a half at 75 and 1 from 90. It multiplies the chances of the arcane
@@ -1464,6 +1487,71 @@ index (Appendix D), so the rules of the first 24 keep their hashes.
 Whenever a rule sets an amount, the amount is first clamped to [0, 1] and replaces the
 resource's current amount (and variant) only if it is strictly larger, so on a tie the
 earlier rule wins.
+
+**The boost.** Every resource has a prosperity boost, by its trade value (14.5):
+
+```
+boost(r) = (2 · prosperity) ^ exponent(r)        # 1 in the middle of the field, 0 at its lowest
+exponent(r) = 2                                             for the seven that keep the full boost
+              presence base + presence span · tradeValue(r) for the others
+              0, so no boost                                for the arcane materials
+```
+
+The seven that keep the full boost are silver & lead, gold, gems & pearls, furs & ivory,
+dyes, spices and stimulants & sugar: they had it before every resource had one, and the user
+ruled on 2026-12-17 that they keep it. Their boost is ¼ at a prosperity of a quarter and 4
+at the top. With the defaults the exponent of tin is 1.85, of salt 1.55, of copper ore 1.4,
+of iron ore and reagents 1.25, of crystal 1.1 and of a resource without a trade value
+(stone, clay, fuel) 0.5: a boost of 0.28 to 3.6 for tin and of 0.71 to 1.4 for stone,
+between a prosperity of a quarter and the top. The boost multiplies the chance of every
+deposit of the resource (14.4), the county gate of the luxury crops (14.2) and the gates of
+the furs (14.3). It does not widen the county gates of the salt and of its reagents.
+
+**The bend.** When the rules of a hamlet have run, every amount is bent by the prosperity:
+
+```
+yield(s)    = 2 ^ (s · (2 · prosperity − 1))     # 1 in the middle of the field
+bend(a, y)  = a · y / (1 + (y − 1) · a)          # 0 stays 0 and 1 stays 1
+amount(r)   = bend(amount(r), yield(strength(r)))
+
+strength(r) = food strength                              for the six resources of the group Food
+              0                                          for the arcane materials
+              amount base + amount span · tradeValue(r)  for the others
+```
+
+With the defaults a food amount of a half is 0.41 at the lowest prosperity and 0.59 at the
+highest, timber at a half 0.46 and 0.54, and gold at a half 0.37 and 0.63. The bend runs
+last, so no rule reads a bent amount: fuel reads the timber and the livestock of the tables.
+Every kind of one resource is bent alike, so the variant that won still wins. An ocean
+hamlet is bent the same way. The exponents use the deterministic exp and ln of Appendix A.
+
+The arcane materials follow the supernatural field alone: no boost and no bend.
+
+Measured on 2026-12-17 on the 33,848 land hamlets of 196 kingdoms (7 × 7 around (0, 0) of
+`cellgen`, `atlas`, `ember` and `tide`), by fifths of the hamlets from the poorest to the
+richest, with the world of before in brackets (the bell shape, the boost of the seven, no
+bend):
+
+| | Poorest fifth | Middle fifth | Richest fifth |
+|---|---|---|---|
+| Resources listed in a hamlet | 6.6 (7.8) | 8.1 (8.3) | 9.2 (8.6) |
+| `food` | 0.36 (0.39) | 0.40 (0.40) | 0.43 (0.40) |
+| `wealth` | 0.12 (0.20) | 0.29 (0.30) | 0.52 (0.39) |
+| Stone listed | 9 % (22 %) | 21 % (21 %) | 25 % (20 %) |
+| Iron ore listed | 0.5 % (4.0 %) | 4.1 % (4.1 %) | 8.1 % (3.8 %) |
+| Salt listed | 0.1 % (0.8 %) | 1.5 % (1.7 %) | 2.8 % (1.3 %) |
+| Gold listed | 0.0 % (0.2 %) | 0.8 % (0.8 %) | 2.6 % (1.9 %) |
+| Furs & ivory listed | 0.6 % (4.5 %) | 17 % (18 %) | 41 % (35 %) |
+| Grain, mean amount | 0.26 (0.29) | 0.31 (0.31) | 0.33 (0.31) |
+| Livestock, mean amount | 0.39 (0.44) | 0.43 (0.43) | 0.48 (0.43) |
+
+Over all hamlets a resource is listed about as often as before: gold in 1.1 % (0.9 %), iron
+ore in 4.2 % (4.1 %), furs in 19.5 % (18.9 %), grain in 42.8 % (43.0 %). Livestock and
+horses are listed less often (66 % against 72 %, 60 % against 66 %): many of their amounts
+lie just above 0.25, and the bend takes more of them below it in poor land than it lifts
+above it in rich land. The poorest fifth of the land has next to no ore, salt or luxuries.
+`ProsperityMeasures` in `WorldGenerator.Tests` writes the measurement, with
+`PROSPERITY_MEASURE` set to `today`, `flat`, `rule` or `default`.
 
 Derived values:
 
@@ -1504,8 +1592,8 @@ score(crop):
 
 The resource's amount is the best score of its table and the variant is that crop's name.
 Luxury crops (all spices, stimulants and dyes, and silk) are *gated*: each grows only in a
-hashed 5–30 % of the counties, more where prosperity is high, which makes them regional
-specialities worth trading.
+hashed 5–30 % of the counties, more where prosperity is high (`boost` is the boost of the
+resource of the crop, 14.1), which makes them regional specialities worth trading.
 
 ### 14.3 Other potentials
 
@@ -1534,7 +1622,7 @@ Appendix C.
 Deposits are rare point resources. Each kind has a fixed purpose number; for a hamlet:
 
 ```
-present  = toUnit(hash4(seed, 0x5e400 + kind, hamlet i, hamlet j)) < chance (× boost for valuables, × power for arcane materials)
+present  = toUnit(hash4(seed, 0x5e400 + kind, hamlet i, hamlet j)) < chance · boost(resource) (× power for arcane materials)
 richness = rich · (0.35 + 0.65 · toUnit(hash4(seed, 0x5e800 + kind, hamlet i, hamlet j)))
 ```
 
@@ -1587,6 +1675,9 @@ tradeValue: gold 1, tin 0.9, silver 0.9, arcane materials 0.9, gems 0.8, salt 0.
             horses 0.2, orchard 0.1, fibre 0.1, others 0
 ```
 
+Both are calculated from the amounts as the bend of 14.1 left them. The trade value is
+`TradeValue` of `Resource`: it also says how far a resource follows the prosperity (14.1).
+
 ---
 
 ## 15. Prospects for cities, towns and villages
@@ -1609,6 +1700,14 @@ persons of the kingdom live, biome by biome (15.7).
 | Persons per Prospect for a village | 75 |
 | Persons of a biome from which it gets a Prospect for a village | 20 |
 | Village spacing | 10 km |
+
+The scores and the score sums were measured again on 2026-12-17, when the Prosperity field
+became flat and came to move every resource (9.1, 14.1), and stay as they are. On 196
+kingdoms the score of a Prospect for a city or a town on show has its 25th and 75th
+percentile at 62.3 and 75.5 (62.6 and 74.7 before), the sum of the scores of a kingdom its
+10th, 50th and 90th at 893, 1,202 and 1,476 (937, 1,195 and 1,440), and the median kingdom
+still shows 13 of its 20. Of the Prospects on show for a city 15 % are Poor and 40 % Rich,
+for a town 26 % and 23 %, for a village 47 % and 17 %.
 
 The Prospects for cities and towns use the estimated biomes and resources for all their
 inputs, so they never depend on the height map. The Prospects for villages read the
@@ -2773,8 +2872,10 @@ healer, the brewer and the alchemist.
 ### D.2 Deposits
 
 `#` is the kind number of the hash purpose (14.4). The chance is multiplied by the
-prosperity boost for silver & lead, gold, gems, furs and dyes, and by the supernatural
-power for arcane materials (14.1). "Rich" is the richness factor (1 when blank).
+prosperity boost of the resource (14.1): the full boost for silver & lead, gold, gems, furs
+and dyes, a boost by the trade value for the others, and none for the arcane materials,
+whose chance is multiplied by the supernatural power. "Rich" is the richness factor (1 when
+blank). The amount a deposit gives is bent by the prosperity like every amount (14.1).
 
 | # | Resource | Variant | Condition | Chance | Rich |
 |---|---|---|---|---|---|
@@ -2867,7 +2968,7 @@ larger amount wins, as for every resource.
 **Arcane materials** (kinds 60 to 73). The chance in the table is the chance at full
 power: `present = hash < chance · power` (14.1). Prosperity in the condition of elderwood
 is the rescaled prosperity of 14.1: elderwood stands in forest that people have left
-alone. The prosperity boost does not apply to arcane materials.
+alone. Neither the prosperity boost nor the bend applies to arcane materials.
 
 ### D.3 Ocean hamlets
 
@@ -2882,7 +2983,9 @@ neighbour. With `T₀` at its site:
   pelagics); furs 0.3 "whales" if `T₀ < 6` and the hamlet passes the fur gate.
 
 The fur gate of an ocean hamlet is `toUnit(hash4(seed, 0x5e305, hamlet i, hamlet j)) < 0.5 · boost`.
-Kinds 50 and 51 use `chance · boost` and richness `0.35 + 0.65 · hash` as in 14.4.
+Kinds 50 and 51 use `chance · boost` and richness `0.35 + 0.65 · hash` as in 14.4. The
+amounts of an ocean hamlet are bent by the prosperity at its site as those of a land hamlet
+are (14.1): its fish, its seaweed, its furs and its pearls.
 
 ---
 

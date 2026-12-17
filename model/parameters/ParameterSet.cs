@@ -23,7 +23,7 @@ public sealed record ParameterSet
     [Description("Outlined stage: ocean links, ocean expansion and county mergers (§5.2, §5.3, §6.1).")]
     public OutlineParameters Outline { get; init; } = new();
 
-    [Description("Detailed stage: hamlet mergers, rivers and lakes (§6.3, §10, §11).")]
+    [Description("Detailed stage: hamlet mergers, rivers and lakes, and how the Prosperity moves the resources (§6.3, §10, §11, §14.1).")]
     public DetailParameters Detail { get; init; } = new();
 
     [Description("Elevated stage: the height map and the biomes (§12, §13).")]
@@ -161,6 +161,33 @@ public sealed record DetailParameters
 
     [Description("Lakes: placed per kingdom on the rivers (§11).")]
     public LakeParameters Lakes { get; init; } = new();
+
+    [Description("Resources: how far the Prosperity field moves whether a resource is in a hamlet and how much of it (§14.1).")]
+    public ResourceParameters Resources { get; init; } = new();
+}
+
+/// <summary>How far the Prosperity field moves the resources of a hamlet (section 14.1).</summary>
+public sealed record ResourceParameters
+{
+    [Description("The exponent of the prosperity boost of a resource with a trade value of 0. The boost, (2 · prosperity) to the power of the exponent, multiplies the chance of every deposit of the resource. The resources that keep the full boost (silver & lead, gold, gems & pearls, furs & ivory, dyes, spices, stimulants & sugar) have an exponent of 2 whatever this says, and the arcane materials have no boost. 0 with a span of 0 gives no other resource a boost (§14.1).")]
+    [Range(0, 4)]
+    public double PresenceBase { get; init; } = 0.5;
+
+    [Description("What the trade value of a resource adds to the exponent of its prosperity boost: the exponent is the presence base plus this times the trade value, which runs from 0 to 1 (§14.1, §14.5).")]
+    [Range(0, 4)]
+    public double PresenceSpan { get; init; } = 1.5;
+
+    [Description("How strongly the Prosperity bends the amount of a food resource (grain, produce, orchard, livestock, fish, wild food & game): the yield is 2 to the power of this at the highest Prosperity and its inverse at the lowest, and an amount a becomes a · yield / (1 + (yield − 1) · a), so 0 stays 0 and 1 stays 1. 0 turns it off (§14.1).")]
+    [Range(0, 3)]
+    public double FoodStrength { get; init; } = 0.5;
+
+    [Description("How strongly the Prosperity bends the amount of a resource outside the food group with a trade value of 0, as the food strength does for food. The arcane materials are never bent. 0 with a span of 0 turns it off (§14.1).")]
+    [Range(0, 3)]
+    public double AmountBase { get; init; } = 0.25;
+
+    [Description("What the trade value of a resource adds to the strength its amount is bent with: the strength is the amount base plus this times the trade value (§14.1, §14.5).")]
+    [Range(0, 3)]
+    public double AmountSpan { get; init; } = 0.5;
 }
 
 /// <summary>The weight of one pull of an attractor at distance d, relative to the influence radius.</summary>
@@ -589,7 +616,7 @@ public sealed record HousingParameters
     public double ProsperityLean { get; init; } = 0.5;
 
     [Description("The Prosperity factors of a Prospect between which the prosperity lean runs from its lowest to its highest (society §6).")]
-    public IndexRange ProsperityLeanRange { get; init; } = new(0.25, 0.75);
+    public IndexRange ProsperityLeanRange { get; init; } = new(0.14, 0.93);
 
     [Description("How far the index wealth of the kingdom leans the wealth weights of its households of no faction, as the prosperity lean does: from minus this in the poorest kingdom to plus this in the richest. 0 turns it off (society §6, §4.3).")]
     [Range(0, double.PositiveInfinity)]
@@ -1405,7 +1432,7 @@ public sealed record FactionIndexRanges
     public IndexRange Harbours { get; init; } = new(0, 4);
 
     [Description("Half of the index wealth: the mean Prosperity factor of the Prospects of the kingdom (society §4.3).")]
-    public IndexRange Prosperity { get; init; } = new(0.33, 0.69);
+    public IndexRange Prosperity { get; init; } = new(0.20, 0.80);
 
     [Description("Half of the index wealth: the number of Rich Prospects on show (society §4.3).")]
     public IndexRange RichProspects { get; init; } = new(0, 9);
@@ -1414,16 +1441,16 @@ public sealed record FactionIndexRanges
     public IndexRange ProspectsOnShow { get; init; } = new(6, 19);
 
     [Description("Ore: the shares of the land with a listed amount of iron ore, copper ore, tin, silver and lead, gold, gems and pearls and salt, added (society §4.3).")]
-    public IndexRange Ore { get; init; } = new(0.03, 0.18);
+    public IndexRange Ore { get; init; } = new(0.02, 0.21);
 
     [Description("Precious: the shares of the land with a listed amount of silver and lead, gold and gems and pearls, added (society §4.3).")]
-    public IndexRange Precious { get; init; } = new(0, 0.06);
+    public IndexRange Precious { get; init; } = new(0, 0.08);
 
     [Description("Arcane: the mean over the land of how far the Supernatural field lies above 60, from 0 at 60 to 1 at 100 (society §4.3).")]
     public IndexRange Supernatural { get; init; } = new(0.014, 0.032);
 
     [Description("People: the persons of the kingdom (society §4.3).")]
-    public IndexRange Persons { get; init; } = new(800, 3000);
+    public IndexRange Persons { get; init; } = new(800, 3300);
 
     [Description("Small: the persons of the kingdom, read the other way round: the index is 1 at Low and below and 0 at High and above (society §4.3).")]
     public IndexRange SmallKingdom { get; init; } = new(300, 1300);
@@ -1435,7 +1462,7 @@ public sealed record FactionIndexRanges
     public IndexRange PoorProspects { get; init; } = new(0, 0.5);
 
     [Description("Uneven: the highest Prosperity factor of a Prospect on show minus the lowest (society §4.3).")]
-    public IndexRange UnevenProsperity { get; init; } = new(0.1, 0.5);
+    public IndexRange UnevenProsperity { get; init; } = new(0.35, 0.89);
 }
 
 public sealed record ProspectWeights
@@ -1471,8 +1498,11 @@ public sealed record FieldsParameters
         Distribution = [new(0.055, -10), new(0.09, -3), new(0.21, 3), new(0.59, 18)],
     };
 
-    [Description("Prosperity index, on a linear scale. Feeds the resources (it boosts the valuable ones), the Prospect scores and the potential population (§9, society §3.1).")]
-    public FieldParameters Prosperity { get; init; } = new(200, 3, 2, 0.5, 1, 100);
+    [Description("Prosperity index, on a linear scale. Its Distribution is flat: a fifth of the map lies in each of the five bands the field is drawn in, so rich and poor land are as common as middling land. Feeds the resources (whether a resource is there and how much of it, the food too), the Prospect scores, the potential population, the beliefs and the wealth of the households (§9, §14.1, society §3.1, §6).")]
+    public FieldParameters Prosperity { get; init; } = new(200, 3, 2, 0.5, 1, 100)
+    {
+        Distribution = [new(0.2, 20), new(0.4, 40), new(0.6, 60), new(0.8, 80)],
+    };
 
     [Description("Supernatural index, on a linear scale. Its Distribution keeps the supernatural rare: most of the map is low and 1 % lies above 80. It feeds the arcane materials of the resources, which lie only where it is above 60 (§14.1).")]
     public FieldParameters Supernatural { get; init; } = new(10, 3, 2, 0.5, 0, 100)

@@ -202,12 +202,14 @@ internal static class DetailBuilder
         var seed = world.Foundation.Seed.Value;
         if (hamlet.Shape.Ocean)
             return ResourceRules.Ocean(new OceanResourceInput(
-                seed, hamlet.Root, hamlet.Shape.Coastal, hamlet.SeaLevelTemperatureC, hamlet.Prosperity));
+                seed, hamlet.Root, hamlet.Shape.Coastal, hamlet.SeaLevelTemperatureC, hamlet.Prosperity,
+                world.Parameters.Detail.Resources));
         // The rock of a Volcano is volcanic, whatever the bedrock of its county (section 14.1).
         var bedrock = biome!.Biome == Biome.Volcano ? Bedrock.Volcanic : hamlet.Bedrock;
         return ResourceRules.Land(new LandResourceInput(
             seed, hamlet.Root, hamlet.Shape.County, biome, hamlet.CountyElevation, bedrock,
-            hamlet.Shape.Coastal, hamlet.RiverPoor, hamlet.Water, hamlet.Prosperity, hamlet.Supernatural));
+            hamlet.Shape.Coastal, hamlet.RiverPoor, hamlet.Water, hamlet.Prosperity, hamlet.Supernatural,
+            world.Parameters.Detail.Resources));
     }
 
     /// <summary>The water site of every land hamlet (section 14.1).</summary>

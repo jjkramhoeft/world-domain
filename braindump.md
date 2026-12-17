@@ -10,7 +10,8 @@ number of houses, farms, mines, workshop, wheels, sawmills, windmills
 
 ## picture person
 
-smile can be driven by alignment
+smile (or a more broad facial expression) can be driven by 
+Facets  Compassion (cruel to kind), Honesty (deceitful to candid) and Greed (generous to grasping) 
 
 ## TalkPreompt Speaker
 

@@ -30,7 +30,7 @@ namespace WorldGenerator;
 public sealed class World
 {
     /// <summary>The version of the generation algorithms in this library.</summary>
-    public static readonly GeneratorVersion GeneratorVersion = new(1);
+    public static readonly GeneratorVersion GeneratorVersion = new(2);
 
     /// <summary>
     /// The entries the caches of the cell map may hold before <see cref="Trim"/> clears them:

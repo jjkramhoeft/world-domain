@@ -753,7 +753,7 @@ Every hamlet gets an amount from 0 to 1 for each of the **27 raw resources**, wi
 | Tin and copper | From different bedrock types, so no county has both | Rule 3 |
 | Salt | Solar pans on dry warm low coasts, salt flats, rock salt in some clastic basins; about half the kingdoms have none | Rule 1 |
 | Luxuries | Regional: a hashed gate per crop and county; spices only in the tropical belt | Rule 4 |
-| Prosperity | The deposit chances of gold, silver and gems and the share of counties with a luxury are × (2 × prosperity)² | **Not from the notes.** The notes proposed deriving prosperity from resources; the generator does the reverse and lets the prosperity field decide where the valuable things are |
+| Prosperity | The deposit chances of gold, silver and gems and the share of counties with a luxury are × (2 × prosperity)². Since 2026-12-17 every resource has a boost by its trade value, every amount is bent by the field, the food the most, and the field is flat (plans/prosperity-and-resources.md) | **Not from the notes.** The notes proposed deriving prosperity from resources; the generator does the reverse and lets the prosperity field decide where the valuable things are |
 
 | Topic | Status |
 |---|---|

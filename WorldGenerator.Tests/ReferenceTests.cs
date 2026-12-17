@@ -5,16 +5,16 @@ using WorldGenerator.Rendering;
 namespace WorldGenerator.Tests;
 
 /// <summary>
-/// The reference of the generator: the hashes below are what it gave on 2026-12-12, for the
+/// The reference of the generator: the hashes below are what it gave on 2026-12-17, for the
 /// default seed and the default Parameter Set. A test that fails here means the map of every
 /// world has changed. When that is meant, it is a new generator version: write the new hashes in.
 /// </summary>
 public class ReferenceTests
 {
     [Theory]
-    [InlineData(0, 0, "05D9EB1020BFDB1BA4A2423BA2E21E1A193C8701A3B9BB3BC85FC44EC39B5992")]
-    [InlineData(1, 0, "6234FB21F9D0F04183AB6A025197787BFB2B0A07BB2778699463704BD80E0243")]
-    [InlineData(-2, 3, "7D846A767F6FA1A0C4918FE4B8E4B5E7F53F7F26CF95CE983937CAB815D695E1")]
+    [InlineData(0, 0, "2EBF61C3B26AEFF9DAEAEB48C2DF8F301F03CE74E6F613B4779EE56902DC799F")]
+    [InlineData(1, 0, "F3D59B1DA50072EA2F383A1F2024B1AA81C661FED3B7865257217EFEFA8F82DC")]
+    [InlineData(-2, 3, "00AF4F82A59090D4B4B423BA3E02FD09973F835E97808309D48E5C0843BFEAE2")]
     public void A_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
         var world = World.Create(Seed.DefaultText);
@@ -23,12 +23,12 @@ public class ReferenceTests
     }
 
     [Theory]
-    [InlineData(0, 0, "58F342ABB8658AC8EEA22F5A4EF5FC76185B752645379E2A28B2E5FCCACABEEF")]
-    [InlineData(1, 0, "3D94701F5D4792E0534596C05D50863717BFD8029A1FE2BD4F76BFF8849AD273")]
-    [InlineData(-2, 3, "B1ADF860ED2C9E14AA13614C37114A196BF7A55FA77BEEEACA60D8B1DE889975")]
-    [InlineData(2, 2, "E7002C01EDC56E3CC6F6F1115B894078373A9AE8CB55D10630C6A00C753F52E5")]
-    [InlineData(-1, -1, "176C8F43B7BBBE3D400FF6944AF2937CA0236AB832DE5B55D1DF9E3EC90EE07E")]
-    [InlineData(4, -3, "97EC62AA0D49891D99C9C2EC17C2DC0C31857A4701200BC236224A32F4348ABE")]
+    [InlineData(0, 0, "8A8755DA78CA672C99ACBDD0EAFB76119F24735374D7B38FC517E8A5A2B824C0")]
+    [InlineData(1, 0, "CA61851D9C6B40BD61BD7FC221B9E1A4CB32C1D5CB6B12B024AA5980A0727B93")]
+    [InlineData(-2, 3, "2A76FEBB0FECA760D72071B02DDDBC0C166AB71FB3D5DB8DCFD005DDAF5638C6")]
+    [InlineData(2, 2, "46D032481B4197E74E47F73D020C2B38CE09A5975129F39CE806440C8E709BCE")]
+    [InlineData(-1, -1, "DE11CAD14FA658994FDBB848400DD252474C7064AAB93FE1C3608361D3952724")]
+    [InlineData(4, -3, "DE2842DCE4F740779474378C90A73E9C8884A41F96D47FED948F09722F574BF5")]
     // (−2, 3), (2, 2) and (4, −3) hold a wonder; the one of (2, 2) favours a race.
     public void A_planned_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
@@ -38,8 +38,8 @@ public class ReferenceTests
     }
 
     [Theory]
-    [InlineData(MapMode.Map, "97C2094DBF29BC97D4317F960F87E5AD1EB863670088A8249FFC4AAC3E8AA8DE")]
-    [InlineData(MapMode.Biomes, "2FBFF07664BD0AFE9814CFB8D48E93BA5BB40A024B56ACA84E1CEE7E73A4702B")]
+    [InlineData(MapMode.Map, "EB036EE87FAE3046D84397957CB43B92A22A9DE5BE9F46588AEA432EAB07330E")]
+    [InlineData(MapMode.Biomes, "D2D77B5B5E160D9C699F719AAA8EDA9EEC4B9FADFBC3BF73921BD07D33FB3ED3")]
     public void The_prospects_are_drawn_as_the_reference_holds(MapMode mode, string hash)
     {
         var world = World.Create(Seed.DefaultText);

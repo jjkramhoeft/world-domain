@@ -315,6 +315,12 @@ capacity = area · personsPerKm2 · supply · factor
   size, in km² (64 km² per hamlet cell at the defaults). Lakes are not taken out.
 - `effect` is the Prosperity effect, clamped to 0–1. With the default 0.5 the factor runs
   from 0.5 in the poorest land to 1.5 in the richest. 0 turns the effect off.
+- Since 2026-12-17 the Prosperity also bends the food and the fish themselves
+  (map-generation.md section 14.1), so rich land holds more persons twice over: by its
+  supply and by the factor. The user ruled that the factor stays, to be looked at again.
+  Measured on 196 kingdoms, the persons of a kingdom have their 10th, 50th and 90th
+  percentile at 784, 1,677 and 3,288, where they had 836, 1,723 and 3,079 before the field
+  became flat and bent the food.
 - Ocean hamlets have no capacity.
 
 ### 3.2 Plain shares of the races
@@ -650,20 +656,28 @@ harbour, or with a river mouth of 8 or more.
 | rough | ramp of the share in Hills counties + 1.5 · the share in Mountains counties | 0 | 0.45 |
 | trade | 0.5 · ramp of the best Trade factor of a Prospect on show | 0.5 | 1 |
 | | + 0.5 · ramp of the number of harbours | 0 | 4 |
-| wealth | 0.5 · ramp of the mean Prosperity factor of all Prospects of the kingdom | 0.33 | 0.69 |
+| wealth | 0.5 · ramp of the mean Prosperity factor of all Prospects of the kingdom | 0.20 | 0.80 |
 | | + 0.5 · ramp of the number of Rich Prospects on show | 0 | 9 |
 | urban | ramp of the number of Prospects on show | 6 | 19 |
-| ore | ramp of listed(Iron ore) + listed(Copper ore) + listed(Tin) + listed(Silver & lead) + listed(Gold) + listed(Gems & pearls) + listed(Salt) | 0.03 | 0.18 |
-| precious | ramp of listed(Silver & lead) + listed(Gold) + listed(Gems & pearls) | 0 | 0.06 |
+| ore | ramp of listed(Iron ore) + listed(Copper ore) + listed(Tin) + listed(Silver & lead) + listed(Gold) + listed(Gems & pearls) + listed(Salt) | 0.02 | 0.21 |
+| precious | ramp of listed(Silver & lead) + listed(Gold) + listed(Gems & pearls) | 0 | 0.08 |
 | arcane | ramp of the area-weighted mean of clamp((Supernatural − 60) / 40, 0, 1) over the land hamlets, with the Supernatural field at the site of each hamlet | 0.014 | 0.032 |
-| people | ramp of persons | 800 | 3,000 |
+| people | ramp of persons | 800 | 3,300 |
 | small | 1 − ramp of persons | 300 | 1,300 |
 | mixed | 1 − ramp of the largest share(r) | 0.24 | 0.32 |
 | poor | ramp of the Poor Prospects on show / the Prospects on show; 0 without one on show | 0 | 0.5 |
-| uneven | ramp of the highest − the lowest Prosperity factor of the Prospects on show; 0 with fewer than two | 0.1 | 0.5 |
+| uneven | ramp of the highest − the lowest Prosperity factor of the Prospects on show; 0 with fewer than two | 0.35 | 0.89 |
 
 - The lows and highs are parameters. They are about the 10th and the 90th percentile of
-  generated kingdoms, so a change to the map parameters can call for new ones. The range of
+  generated kingdoms, so a change to the map parameters can call for new ones. Five were
+  set again on 2026-12-17, when the Prosperity field became flat and came to move every
+  resource (map-generation.md sections 9.1 and 14.1): the Prosperity of `wealth` (it was
+  0.33 to 0.69), `ore` (0.03 to 0.18), `precious` (0 to 0.06), `people` (800 to 3,000) and
+  `uneven` (0.1 to 0.5). Measured on 196 kingdoms, the 10th and the 90th percentile are
+  0.20 and 0.80 for the mean Prosperity of the Prospects, 0.016 and 0.21 for the ore, 0 and
+  0.079 for the precious finds, 784 and 3,288 persons, and 0.35 and 0.89 for the highest
+  less the lowest Prosperity. The means of grain (0.17 and 0.43), livestock (0.33 and 0.53)
+  and horses (0.22 and 0.40) stayed within their ranges. The range of
   `arcane` is the 25th percentile and about the 95th: the Supernatural field is fine
   grained, so every kingdom has some, and only the upper half counts.
 - `city` is 1 when a Prospect for a city is on show, else 0.4. The fits of section 4.7 use
@@ -1897,7 +1911,7 @@ households.
 | Wealth weights in a city | 1.5, 3, 3.5, 2.5, 0.8 |
 | Wealth weights of a household of a faction | 0, 0, 1, 3, 2 |
 | Prosperity lean | 0.5 |
-| Prosperity lean range: the Prosperity factors of a Prospect between which the lean runs | 0.25 to 0.75 |
+| Prosperity lean range: the Prosperity factors of a Prospect between which the lean runs | 0.14 to 0.93 |
 | Kingdom lean | 0.2 |
 | Wealth up chance, wealth down chance | 0.5, 0.25 |
 | Servants by wealth | 0, 0, 0, 0 to 1, 1 to 3 |
@@ -2002,7 +2016,7 @@ the first household, which is its head human age.
 wealth, family, servants, sex, age, shift.
 
 ```
-P    = ramp(the Prosperity factor of the Prospect of s, 0.25, 0.75)     # the prosperity lean range
+P    = ramp(the Prosperity factor of the Prospect of s, 0.14, 0.93)     # the prosperity lean range
 K    = the index wealth of the kingdom                                  # section 4.3, 0 to 1; a half without persons
 lean = prosperity lean · (2·P − 1) + kingdom lean · (2·K − 1)
 
@@ -2085,6 +2099,18 @@ surname  = from the surname model of the name style of the race of the family (s
 | Family | How many persons the family holds, the head included |
 | Servants | How many servants it holds, per race |
 | Kin | For a branch of a house: the identity of the first household, and Child or Sibling |
+
+**The flat Prosperity field.** Later on 2026-12-17 the Prosperity field became flat and came
+to move every resource and the food of the land (map-generation.md sections 9.1 and 14.1,
+[plans/prosperity-and-resources.md](plans/prosperity-and-resources.md)). The Prosperity
+factor of the Prospect of a settlement then has its 10th, 50th and 90th percentile at 0.14,
+0.61 and 0.93, where it had 0.27, 0.53 and 0.77, and the prosperity lean range was set to
+0.14 to 0.93, the 10th and the 90th percentile as before. Measured on the same 196 kingdoms,
+the households of no faction are Destitute 7.6 %, Poor 28.8 %, Common 35.7 %, Comfortable
+21.2 % and Rich 6.7 %, with 26,198 servants: a little richer again than the 8.0, 29.6,
+35.5, 21.0 and 6.0 % of the table below, because the median settlement now stands on a
+Prospect above the middle of the range. The tables below were measured before the field
+became flat.
 
 **Measured with the land** on 2026-12-17 on the 196 kingdoms of the next measurement:
 361,134 persons in 110,252 households, 1,132 of them of a faction, in 7,466 settlements.

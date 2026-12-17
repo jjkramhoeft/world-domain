@@ -228,13 +228,13 @@ public class BeliefTests(SettledWorld shared)
     [Fact]
     public void The_beliefs_of_the_default_seed_are_what_the_reference_holds()
     {
-        Assert.Equal("1C49EA82F8C0B3FC2811594B025D619A6FD554C30501B8A844A59FCBB07478F9", BeliefDigest.Hash(BeliefDigest.Squares(World.Create(Seed.DefaultText), 2)));
+        Assert.Equal("6DC25FCE1B75C5B255C8A2AD917E743B927D92F0D51230ADA92B67F71D455CBA", BeliefDigest.Hash(BeliefDigest.Squares(World.Create(Seed.DefaultText), 2)));
     }
 
     [Theory]
-    [InlineData(0, 0, "C7C843DB6C186BDD722D87E6C6B10C7BFB4C6A35CF190100987A0667326586F3")]
-    [InlineData(1, 0, "A55BAF4B2B00EB236AE776C6EFBD82A136CAB8EE0865F9D2F27FEA700BDFA4E6")]
-    [InlineData(-2, 3, "DD1A1B63D0B04F370C7EE6885C3DD301F8E9F8294573312AD78B71ED0C253AF5")]
+    [InlineData(0, 0, "1841B2503CB298FB462B3AD326C6A7479B4C74B6C9014A1E00D37CE435F37B2C")]
+    [InlineData(1, 0, "E7A341A6C1BAC5A2566D10B87CA36EBAFFC0A8D89E15F7F570F4E733ADF8F047")]
+    [InlineData(-2, 3, "38D020217185A17E7F1CE383A04C34E81B93848211C359A5CE037A62CDB253F2")]
     public void The_beliefs_of_a_peopled_kingdom_are_what_the_reference_holds(int i, int j, string hash)
     {
         Assert.Equal(hash, BeliefDigest.Hash(SharedWorld, new KingdomId(i, j)));

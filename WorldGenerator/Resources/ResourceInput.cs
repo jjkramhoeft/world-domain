@@ -35,6 +35,7 @@ public readonly record struct WaterSite(
 /// <param name="Water">The water site.</param>
 /// <param name="Prosperity">The Prosperity field at the hamlet's site, rescaled to 0–1.</param>
 /// <param name="Supernatural">The Supernatural field at the hamlet's site, 0–100.</param>
+/// <param name="Parameters">How far the Prosperity moves the resources.</param>
 public readonly record struct LandResourceInput(
     uint Seed,
     GridCoord Hamlet,
@@ -46,7 +47,8 @@ public readonly record struct LandResourceInput(
     bool RiverPoor,
     WaterSite Water,
     double Prosperity,
-    double Supernatural);
+    double Supernatural,
+    ResourceParameters Parameters);
 
 /// <summary>Everything the resource rules read for one ocean hamlet (Appendix D.3).</summary>
 /// <param name="Seed">The foundation seed.</param>
@@ -54,9 +56,11 @@ public readonly record struct LandResourceInput(
 /// <param name="OnShelf">One of the hamlet's cells has a land hamlet as neighbour.</param>
 /// <param name="SeaLevelTemperatureC">The Initial Temperature field at the hamlet's site.</param>
 /// <param name="Prosperity">The Prosperity field at the hamlet's site, rescaled to 0–1.</param>
+/// <param name="Parameters">How far the Prosperity moves the resources.</param>
 public readonly record struct OceanResourceInput(
     uint Seed,
     GridCoord Hamlet,
     bool OnShelf,
     double SeaLevelTemperatureC,
-    double Prosperity);
+    double Prosperity,
+    ResourceParameters Parameters);

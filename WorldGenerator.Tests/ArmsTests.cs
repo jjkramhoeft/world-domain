@@ -247,5 +247,5 @@ public class ArmsTests
         Assert.True(Reference == hash, $"The coats hash to {hash}");
     }
 
-    private const string Reference = "43C9DCAB7E5A44FB2D7940158026CDD0ADF82DF6CA5244C2FCB275771C6276A4";
+    private const string Reference = "8D9AC9D95A77BF35365EC1FD2A84485226148D1F20D521C5D8589483CE10E1C1";
 }
