@@ -225,7 +225,7 @@ public sealed class Vocation : StaticType<Vocation>
 
     public static readonly Vocation Brewer = new(
         "brewer", "Brewer", VocationSector.Processing, SettlementTier.Countryside,
-        sharePercent: 1.2, standing: new(3, 4), resources: [Resource.Grain], otherResources: [Resource.Orchard, Resource.Herbs, Resource.StimulantsAndSugar],
+        sharePercent: 0.6, standing: new(3, 4), resources: [Resource.Grain], otherResources: [Resource.Orchard, Resource.Herbs, Resource.StimulantsAndSugar],
         skills: new Dictionary<Skill, int> { [Skill.Herbalism] = 1, [Skill.Haggling] = 2, [Skill.Carousing] = 3, [Skill.Reckoning] = 1 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 10 },
         description: "Makes drink: malts and brews ale and beer, presses and ferments wine and cider, makes mead.",
@@ -629,7 +629,7 @@ public sealed class Vocation : StaticType<Vocation>
 
     public static readonly Vocation Innkeeper = new(
         "innkeeper", "Innkeeper", VocationSector.TradeAndTransport, SettlementTier.Town,
-        sharePercent: 0.8, standing: new(4, 4), byTrade: true,
+        sharePercent: 1.6, standing: new(4, 4), byTrade: true,
         skills: new Dictionary<Skill, int> { [Skill.Brawling] = 1, [Skill.Watchfulness] = 1, [Skill.Streetwise] = 2, [Skill.ReadingPeople] = 3, [Skill.Haggling] = 2, [Skill.Carousing] = 3, [Skill.Gambling] = 1, [Skill.Reckoning] = 2 },
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 10 },
         description: "Keeps a house where strangers eat, drink, sleep, wash and stable their animals.",
@@ -667,7 +667,7 @@ public sealed class Vocation : StaticType<Vocation>
 
     public static readonly Vocation Servant = new(
         "servant", "Servant", VocationSector.Service, SettlementTier.Countryside,
-        sharePercent: 7.9, standing: new(2, 2),
+        sharePercent: 4, standing: new(2, 2),
         skills: new Dictionary<Skill, int> { [Skill.Sneaking] = 1, [Skill.Watchfulness] = 2, [Skill.ReadingPeople] = 2, [Skill.Etiquette] = 2, [Skill.Mending] = 1 },
         mainAbility: Ability.Endurance, secondaryAbility: Ability.Insight,
         convictions: new Dictionary<Conviction, int> { [Conviction.Freedom] = -10 },
@@ -716,7 +716,7 @@ public sealed class Vocation : StaticType<Vocation>
 
     public static readonly Vocation Courtesan = new(
         "courtesan", "Courtesan", VocationSector.Service, SettlementTier.Town,
-        sharePercent: 0.1, standing: new(1, 5), forSex: Sex.Female, fromAge: 18,
+        sharePercent: 0.4, standing: new(1, 5), forSex: Sex.Female, fromAge: 18,
         skills: new Dictionary<Skill, int> { [Skill.LipReading] = 1, [Skill.Deception] = 2, [Skill.ReadingPeople] = 3, [Skill.Etiquette] = 2, [Skill.Seduction] = 4, [Skill.Carousing] = 1, [Skill.Performance] = 2 },
         mainAbility: Ability.Beauty, secondaryAbility: Ability.Presence,
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 15 },
@@ -834,7 +834,7 @@ public sealed class Vocation : StaticType<Vocation>
 
     public static readonly Vocation Priest = new(
         "priest", "Priest", VocationSector.FaithAndLearning, SettlementTier.Countryside,
-        sharePercent: 2.5, standing: new(4, 5),
+        sharePercent: 0.6, standing: new(4, 5),
         skills: new Dictionary<Skill, int> { [Skill.ReadingPeople] = 2, [Skill.Oratory] = 3, [Skill.ReadingAndWriting] = 2, [Skill.History] = 1, [Skill.Religion] = 4, [Skill.FirstAid] = 1, [Skill.Rites] = 4 },
         mainAbility: Ability.Presence, secondaryAbility: Ability.Insight,
         convictions: new Dictionary<Conviction, int> { [Conviction.Faith] = 15, [Conviction.Tradition] = 10 },

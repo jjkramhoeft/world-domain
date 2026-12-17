@@ -4,6 +4,8 @@ Measured 2026-12-12 at generator version 1 with the default Parameter Set. What 
 
 **Measured again after the races were rebalanced**, on the same day: a kingdom holds 7 races with 3 minorities where it held 6 with 2, Canal folk, Midlanders, Saltroad folk and Orcs are less common, and Elves, Dwarves and Catfolk more (society-generation.md section 3 and Appendix A). Everything from "Races and population" on was measured again on the same 200 kingdoms, with a tool that gave the numbers of the first measurement on the generator as it was. Geography, biomes, resources and wonders do not depend on the races and stand as first measured; that every wonder's favoured race lives in its kingdom was checked again.
 
+**The vocations were measured again on 2026-12-17**, twice: after the resources of a place came to lean the vocation of a person, and then after the shares of five vocations were changed (fewer priests, brewers and servants, more courtesans and innkeepers). The part "Vocations" and observation 8 hold the second measurement. Nothing else was measured again, so the households and their wealth are still those of before both changes.
+
 ## Method
 
 200 kingdoms were taken to the Peopled stage: 50 from each of the seeds `cellgen` (the default), `atlas`, `ember` and `tidewater`.
@@ -170,7 +172,7 @@ Every kingdom holds exactly 7 races: 4 main races and 3 minorities. The average 
 
 | Measure (mean per kingdom) | cellgen | atlas | ember | tidewater | All |
 | --- | --- | --- | --- | --- | --- |
-| Persons | 1,780 | 1,765 | 1,833 | 1,751 | 1,782 |
+| Persons | 119,860 | 117,772 | 118,822 | 356,454 |
 | Share of the largest race | 23 % | 24 % | 24 % | 24 % | 24 % |
 
 The potential population of the Planned stage, the persons of the settlements and the persons generated at the Peopled stage are the same number in every one of the 200 kingdoms.
@@ -280,7 +282,7 @@ The average kingdom has 37 settlements: 3.0 cities, 9.3 towns and 24.7 villages.
 | Measure (mean per kingdom) | cellgen | atlas | ember | tidewater | All | p10 – p90 | Min – max |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Prospects | 44.7 | 44.0 | 44.7 | 43.5 | 44.2 | 31 – 60 | 2 – 80 |
-| Settlements | 37.4 | 36.3 | 37.5 | 36.5 | 36.9 | 18 – 58 | 2 – 80 |
+| Settlements | 4,935 | 1,853 | 601 | 7,389 |
 | Cities | 3.00 | 2.92 | 3.12 | 2.98 | 3.01 | 2 – 4 | 1 – 5 |
 | Towns | 9.58 | 9.08 | 9.14 | 9.26 | 9.27 | 4 – 14 | 0 – 17 |
 | Villages | 24.8 | 24.3 | 25.3 | 24.3 | 24.7 | 11 – 40 | 1 – 60 |
@@ -375,23 +377,157 @@ Cities spread wealth widest: they hold 8 times the share of Rich households of a
 
 ### Vocations
 
-287,002 persons (80.5 %) have a vocation; the other 69,452 are all children. All 51 vocations appear.
+Measured again on 2026-12-17 on the same 200 kingdoms, after the resources of a place came to lean the vocation of a person and the wealth of a household (society-generation.md sections 6 to 8) and after the shares of five vocations were changed on that day (section 8, "In the reference data"). The other parts of this note are as measured on 2026-12-12.
 
-| Sector | Persons | Share of vocations |
-| --- | --- | --- |
-| Land and water | 65,254 | 22.7 % |
-| Margins | 65,109 | 22.7 % |
-| Service | 56,870 | 19.8 % |
-| Processing | 34,768 | 12.1 % |
-| Craft | 18,327 | 6.4 % |
-| Trade and transport | 15,181 | 5.3 % |
-| Governance and war | 14,512 | 5.1 % |
-| Faith and learning | 14,502 | 5.1 % |
-| Supernatural | 2,479 | 0.9 % |
+| Vocation | Share before | Share now | Persons before | Persons now | Now over before |
+| --- | --- | --- | --- | --- | --- |
+| Priest | 2.5 | 0.6 | 13,272 | 4,249 | 0.32 |
+| Courtesan | 0.1 | 0.4 | 539 | 2,321 | 4.31 |
+| Innkeeper | 0.8 | 1.6 | 1,945 | 4,067 | 2.09 |
+| Brewer | 1.2 | 0.6 | 9,773 | 5,279 | 0.54 |
+| Servant | 7.9 | 4 | 53,506 | 42,508 | 0.79 |
 
-- **Most common:** Servant 16.8 %, Labourer 15.4 %, Farmer 15.2 %, Weaver 5.4 %, Beggar 4.8 %, Priest 4.4 %, Herder 3.4 %, Brewer 3.3 %, Soldier 2.0 %, Shopkeeper 1.8 %.
-- **Rarest:** Artificer 5, Mage 29, Glassmaker 102, Artist 119, Alchemist 126, Jeweller 195, Scholar 198 persons in all 200 kingdoms.
-- **Servant as a vocation:** 48,334 persons follow the vocation Servant, almost 3 times the 17,171 who hold the role of servant in a household.
+The persons before are those of the first measurement of the day. The priests are not a third by their share alone: some head a household of a faction, where the share weighs only against the other vocations the faction gathers, so the share went to a quarter. The servants fall by less than their share: the 23,644 who serve in a household hold the vocation by their role.
+
+287,886 persons (80.8 %) have a vocation; the other 68,568 are all under 18 in human years. All 51 vocations appear. A city here includes the 200 capitals.
+
+| | Villages | Towns | Cities | All |
+| --- | --- | --- | --- | --- |
+| Settlements | 4,935 | 1,853 | 601 | 7,389 |
+| Persons | 119,860 | 117,772 | 118,822 | 356,454 |
+| With a vocation | 97,500 | 94,785 | 95,601 | 287,886 |
+| With a vocation, per settlement | 19.8 | 51.2 | 159.1 | 39.0 |
+
+Every share below is of the persons with a vocation in settlements of that kind.
+
+| Sector | Villages | Share | Towns | Share | Cities | Share | All | Share |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Land and water | 45,546 | 46.7 % | 12,430 | 13.1 % | 9,263 | 9.7 % | 67,239 | 23.4 % |
+| Processing | 7,208 | 7.4 % | 13,585 | 14.3 % | 11,442 | 12.0 % | 32,235 | 11.2 % |
+| Craft | 4,363 | 4.5 % | 8,566 | 9.0 % | 9,173 | 9.6 % | 22,102 | 7.7 % |
+| Trade and transport | 1 | 0.0 % | 7,516 | 7.9 % | 8,010 | 8.4 % | 15,527 | 5.4 % |
+| Service | 13,200 | 13.5 % | 17,863 | 18.8 % | 21,383 | 22.4 % | 52,446 | 18.2 % |
+| Governance and war | 2,009 | 2.1 % | 6,311 | 6.7 % | 7,550 | 7.9 % | 15,870 | 5.5 % |
+| Faith and learning | 1,197 | 1.2 % | 2,043 | 2.2 % | 3,221 | 3.4 % | 6,461 | 2.2 % |
+| Supernatural | 828 | 0.8 % | 764 | 0.8 % | 778 | 0.8 % | 2,370 | 0.8 % |
+| Margins | 23,148 | 23.7 % | 25,707 | 27.1 % | 24,781 | 25.9 % | 73,636 | 25.6 % |
+
+| Vocation | Villages | Share | Towns | Share | Cities | Share | All | Share |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Farmer | 29,105 | 29.9 % | 8,467 | 8.9 % | 6,292 | 6.6 % | 43,864 | 15.2 % |
+| Gardener | 2,787 | 2.9 % | 785 | 0.8 % | 641 | 0.7 % | 4,213 | 1.5 % |
+| Herder | 7,586 | 7.8 % | 1,736 | 1.8 % | 1,326 | 1.4 % | 10,648 | 3.7 % |
+| Fisher | 1,603 | 1.6 % | 437 | 0.5 % | 292 | 0.3 % | 2,332 | 0.8 % |
+| Hunter | 1,067 | 1.1 % | 301 | 0.3 % | 212 | 0.2 % | 1,580 | 0.5 % |
+| Forester | 1,346 | 1.4 % | 361 | 0.4 % | 231 | 0.2 % | 1,938 | 0.7 % |
+| Miner | 529 | 0.5 % | 147 | 0.2 % | 93 | 0.1 % | 769 | 0.3 % |
+| Quarryman | 1,448 | 1.5 % | 149 | 0.2 % | 111 | 0.1 % | 1,708 | 0.6 % |
+| Salter | 75 | 0.1 % | 47 | 0.0 % | 65 | 0.1 % | 187 | 0.1 % |
+| Miller | 1,959 | 2.0 % | 1,443 | 1.5 % | 1,656 | 1.7 % | 5,058 | 1.8 % |
+| Baker | 0 | 0.0 % | 897 | 0.9 % | 974 | 1.0 % | 1,871 | 0.6 % |
+| Brewer | 1,636 | 1.7 % | 1,927 | 2.0 % | 1,716 | 1.8 % | 5,279 | 1.8 % |
+| Butcher | 0 | 0.0 % | 703 | 0.7 % | 693 | 0.7 % | 1,396 | 0.5 % |
+| Charcoal burner | 667 | 0.7 % | 635 | 0.7 % | 537 | 0.6 % | 1,839 | 0.6 % |
+| Smelter | 478 | 0.5 % | 497 | 0.5 % | 496 | 0.5 % | 1,471 | 0.5 % |
+| Tanner | 0 | 0.0 % | 640 | 0.7 % | 421 | 0.4 % | 1,061 | 0.4 % |
+| Weaver | 2,468 | 2.5 % | 6,843 | 7.2 % | 4,949 | 5.2 % | 14,260 | 5.0 % |
+| Smith | 1,425 | 1.5 % | 1,019 | 1.1 % | 983 | 1.0 % | 3,427 | 1.2 % |
+| Carpenter | 2,938 | 3.0 % | 2,081 | 2.2 % | 2,060 | 2.2 % | 7,079 | 2.5 % |
+| Shipwright | 0 | 0.0 % | 165 | 0.2 % | 315 | 0.3 % | 480 | 0.2 % |
+| Mason | 0 | 0.0 % | 1,305 | 1.4 % | 1,136 | 1.2 % | 2,441 | 0.8 % |
+| Potter | 0 | 0.0 % | 702 | 0.7 % | 512 | 0.5 % | 1,214 | 0.4 % |
+| Glassmaker | 0 | 0.0 % | 0 | 0.0 % | 98 | 0.1 % | 98 | 0.0 % |
+| Leatherworker | 0 | 0.0 % | 1,522 | 1.6 % | 1,739 | 1.8 % | 3,261 | 1.1 % |
+| Tailor | 0 | 0.0 % | 1,747 | 1.8 % | 1,974 | 2.1 % | 3,721 | 1.3 % |
+| Jeweller | 0 | 0.0 % | 25 | 0.0 % | 236 | 0.2 % | 261 | 0.1 % |
+| Artist | 0 | 0.0 % | 0 | 0.0 % | 102 | 0.1 % | 102 | 0.0 % |
+| Artificer | 0 | 0.0 % | 0 | 0.0 % | 18 | 0.0 % | 18 | 0.0 % |
+| Merchant | 0 | 0.0 % | 0 | 0.0 % | 1,196 | 1.3 % | 1,196 | 0.4 % |
+| Shopkeeper | 0 | 0.0 % | 2,335 | 2.5 % | 1,848 | 1.9 % | 4,183 | 1.5 % |
+| Carter | 0 | 0.0 % | 1,932 | 2.0 % | 1,469 | 1.5 % | 3,401 | 1.2 % |
+| Sailor | 1 | 0.0 % | 1,377 | 1.5 % | 1,302 | 1.4 % | 2,680 | 0.9 % |
+| Innkeeper | 0 | 0.0 % | 1,872 | 2.0 % | 2,195 | 2.3 % | 4,067 | 1.4 % |
+| Healer | 1,534 | 1.6 % | 2,090 | 2.2 % | 2,340 | 2.4 % | 5,964 | 2.1 % |
+| Servant | 11,666 | 12.0 % | 13,750 | 14.5 % | 17,092 | 17.9 % | 42,508 | 14.8 % |
+| Entertainer | 0 | 0.0 % | 924 | 1.0 % | 729 | 0.8 % | 1,653 | 0.6 % |
+| Courtesan | 0 | 0.0 % | 1,099 | 1.2 % | 1,222 | 1.3 % | 2,321 | 0.8 % |
+| Noble | 443 | 0.5 % | 1,190 | 1.3 % | 2,425 | 2.5 % | 4,058 | 1.4 % |
+| Official | 1,566 | 1.6 % | 1,684 | 1.8 % | 2,485 | 2.6 % | 5,735 | 2.0 % |
+| Soldier | 0 | 0.0 % | 2,578 | 2.7 % | 2,058 | 2.2 % | 4,636 | 1.6 % |
+| Guard | 0 | 0.0 % | 859 | 0.9 % | 582 | 0.6 % | 1,441 | 0.5 % |
+| Priest | 1,197 | 1.2 % | 1,238 | 1.3 % | 1,814 | 1.9 % | 4,249 | 1.5 % |
+| Scribe | 0 | 0.0 % | 805 | 0.8 % | 1,114 | 1.2 % | 1,919 | 0.7 % |
+| Scholar | 0 | 0.0 % | 0 | 0.0 % | 293 | 0.3 % | 293 | 0.1 % |
+| Mage | 0 | 0.0 % | 1 | 0.0 % | 31 | 0.0 % | 32 | 0.0 % |
+| Alchemist | 0 | 0.0 % | 4 | 0.0 % | 107 | 0.1 % | 111 | 0.0 % |
+| Seer | 828 | 0.8 % | 759 | 0.8 % | 640 | 0.7 % | 2,227 | 0.8 % |
+| Labourer | 20,852 | 21.4 % | 17,401 | 18.4 % | 14,462 | 15.1 % | 52,715 | 18.3 % |
+| Beggar | 0 | 0.0 % | 6,152 | 6.5 % | 7,493 | 7.8 % | 13,645 | 4.7 % |
+| Thief | 0 | 0.0 % | 1,200 | 1.3 % | 1,557 | 1.6 % | 2,757 | 1.0 % |
+| Bandit | 2,296 | 2.4 % | 954 | 1.0 % | 1,269 | 1.3 % | 4,519 | 1.6 % |
+
+The average number of persons of each vocation in one settlement, over all settlements of the kind, those without the vocation too:
+
+| Vocation | A village | A town | A city |
+| --- | --- | --- | --- |
+| Farmer | 5.90 | 4.57 | 10.47 |
+| Gardener | 0.56 | 0.42 | 1.07 |
+| Herder | 1.54 | 0.94 | 2.21 |
+| Fisher | 0.32 | 0.24 | 0.49 |
+| Hunter | 0.22 | 0.16 | 0.35 |
+| Forester | 0.27 | 0.19 | 0.38 |
+| Miner | 0.11 | 0.08 | 0.15 |
+| Quarryman | 0.29 | 0.08 | 0.18 |
+| Salter | 0.02 | 0.03 | 0.11 |
+| Miller | 0.40 | 0.78 | 2.76 |
+| Baker | 0 | 0.48 | 1.62 |
+| Brewer | 0.33 | 1.04 | 2.86 |
+| Butcher | 0 | 0.38 | 1.15 |
+| Charcoal burner | 0.14 | 0.34 | 0.89 |
+| Smelter | 0.10 | 0.27 | 0.83 |
+| Tanner | 0 | 0.35 | 0.70 |
+| Weaver | 0.50 | 3.69 | 8.23 |
+| Smith | 0.29 | 0.55 | 1.64 |
+| Carpenter | 0.60 | 1.12 | 3.43 |
+| Shipwright | 0 | 0.09 | 0.52 |
+| Mason | 0 | 0.70 | 1.89 |
+| Potter | 0 | 0.38 | 0.85 |
+| Glassmaker | 0 | 0 | 0.16 |
+| Leatherworker | 0 | 0.82 | 2.89 |
+| Tailor | 0 | 0.94 | 3.28 |
+| Jeweller | 0 | 0.01 | 0.39 |
+| Artist | 0 | 0 | 0.17 |
+| Artificer | 0 | 0 | 0.03 |
+| Merchant | 0 | 0 | 1.99 |
+| Shopkeeper | 0 | 1.26 | 3.07 |
+| Carter | 0 | 1.04 | 2.44 |
+| Sailor | < 0.01 | 0.74 | 2.17 |
+| Innkeeper | 0 | 1.01 | 3.65 |
+| Healer | 0.31 | 1.13 | 3.89 |
+| Servant | 2.36 | 7.42 | 28.44 |
+| Entertainer | 0 | 0.50 | 1.21 |
+| Courtesan | 0 | 0.59 | 2.03 |
+| Noble | 0.09 | 0.64 | 4.03 |
+| Official | 0.32 | 0.91 | 4.13 |
+| Soldier | 0 | 1.39 | 3.42 |
+| Guard | 0 | 0.46 | 0.97 |
+| Priest | 0.24 | 0.67 | 3.02 |
+| Scribe | 0 | 0.43 | 1.85 |
+| Scholar | 0 | 0 | 0.49 |
+| Mage | 0 | < 0.01 | 0.05 |
+| Alchemist | 0 | < 0.01 | 0.18 |
+| Seer | 0.17 | 0.41 | 1.06 |
+| Labourer | 4.23 | 9.39 | 24.06 |
+| Beggar | 0 | 3.32 | 12.47 |
+| Thief | 0 | 0.65 | 2.59 |
+| Bandit | 0.47 | 0.51 | 2.11 |
+| **All vocations** | **19.76** | **51.15** | **159.07** |
+
+- **Most common:** Labourer 18.3 %, Farmer 15.2 %, Servant 14.8 %, Weaver 5.0 %, Beggar 4.7 %, Herder 3.7 %, Carpenter 2.5 %, Healer 2.1 %, Official 2.0 %, Brewer 1.8 %.
+- **Rarest:** Artificer 18, Mage 32, Glassmaker 98, Artist 102, Alchemist 111, Salter 187, Jeweller 261 persons in all 200 kingdoms.
+- **By kind of settlement:** farmers, labourers and servants are 63.2 % of a village. A vocation is not drawn below its lowest tier, which gives the zeros; the few persons below it head a household of a faction, whose vocation the tier does not bind.
+- **Servant as a vocation:** 42,508 persons follow the vocation Servant, 1.8 times the 23,644 who hold the role of servant in a household. It was 53,506 and 2.3 times before the share of the servant was halved.
+- **Where the others went:** the labourers took what the servants lost (14.8 % to 18.3 %), since a Poor household holds little else. What the priests lost went to the other vocations of a Comfortable or a Rich household: nobles, officials, healers, carpenters, millers and merchants are each a fifth to a third more.
 
 ### Looks
 
@@ -510,4 +646,4 @@ The four seeds give the same world in aggregate: kingdom size, settlements, hous
 5. **Wonder races always land.** All 25 wonders that favour a race found that race in their kingdom, though the 16 rarer races live in only 10 % to 16 % of kingdoms each. That is by the rule: the favoured race takes the last minority place of its kingdom (`PopulationRules`, map-generation.md section 20.5), so a wonder brings its race with it.
 6. **Kingdom names from the real world.** The kingdom-name generator gives names such as British Kingdom, Turkic Kingdom, North Babylonia, North Siam and Neo-Avar Nation, built on real peoples and states.
 7. **Very small kingdoms exist.** Tidewater K(3, 0) has 32 persons in 2 settlements, with a capital of 11; atlas K(-4, -1) has 155. Both have about 20 land hamlets.
-8. **Two kinds of servant.** 48,334 persons follow the vocation Servant, but only 17,171 hold the household role of servant.
+8. **Two kinds of servant.** 42,508 persons follow the vocation Servant, but only 23,644 hold the household role of servant (measured again on 2026-12-17, after the share of the servant was halved).

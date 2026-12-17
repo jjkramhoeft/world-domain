@@ -2450,6 +2450,40 @@ heads of a family of two or more have a wife in the household (74.8 % before). W
 parents of the head. Every courtesan, about 150, is a woman of 18 or more. The tables
 below are older: their share of men is of the even draw.
 
+**Measured after the shares were changed** on 2026-12-17, on the 200 kingdoms of
+[kingdom-statistics.md](kingdom-statistics.md) (50 from each of four seeds), 356,454
+persons, of whom 287,886 have a vocation. The user asked for a third of the priests, half
+of the brewers, four times the courtesans, twice the innkeepers and fewer servants, and
+the shares of section 8 were set to give that:
+
+| Vocation | Share before, now | Persons before, now | Now over before |
+|---|---|---|---|
+| Priest | 2.5, 0.6 | 13,272, 4,249 | 0.32 |
+| Brewer | 1.2, 0.6 | 9,773, 5,279 | 0.54 |
+| Courtesan | 0.1, 0.4 | 539, 2,321 | 4.31 |
+| Innkeeper | 0.8, 1.6 | 1,945, 4,067 | 2.09 |
+| Servant | 7.9, 4 | 53,506, 42,508 | 0.79 |
+
+| Where | The most held vocations |
+|---|---|
+| All | Labourer 18.3 %, Farmer 15.2 %, Servant 14.8 %, Weaver 5.0 %, Beggar 4.7 %, Herder 3.7 %, Carpenter 2.5 %, Healer 2.1 %, Official 2.0 %, Brewer 1.8 %, Miller 1.8 %, Soldier 1.6 % |
+| In a village | Farmer 30 %, Labourer 21 %, Servant 12 %, Herder 8 %, Carpenter 3 %, Gardener 3 %, Weaver 3 %, Bandit 2 % |
+| In a town | Labourer 18 %, Servant 15 %, Farmer 9 %, Weaver 7 %, Beggar 7 %, Soldier 3 %, Shopkeeper 2 %, Healer 2 % |
+| In a city | Servant 18 %, Labourer 15 %, Beggar 8 %, Farmer 7 %, Weaver 5 %, Official 3 %, Noble 3 %, Healer 2 % |
+
+- The share of the priest is a quarter of what it was, not a third: some priests head a
+  household of a faction, where the share weighs only against the other vocations the
+  faction gathers, and a third of the share left 0.42 of the priests.
+- The share of the servant is half of what it was, and the servants are a fifth fewer:
+  the 23,644 who serve in a household hold the vocation by their role, whatever its share.
+  The user ruled on 2026-12-17 that a fifth fewer is enough.
+- The labourers took what the servants lost (14.8 % to 18.3 %), since a Poor household
+  holds little else. What the priests lost went to the other vocations of a Comfortable or
+  a Rich household: nobles, officials, healers, carpenters, millers and merchants are each
+  a fifth to a third more.
+- Every default vocation is held by somebody. The tables below were measured before the
+  change.
+
 **Measured with the land** on 2026-12-17 on the 196 kingdoms of section 6, 361,134
 persons: the most held vocations, of the persons with one.
 
@@ -2662,10 +2696,15 @@ the variant, and names a race of [races-basis.md](races-basis.md) where one is k
 the work.
 The defaults of `LowestTier`, `SharePercent`, `Standing`, `OnWater` and `Variants` are
 those of [research/vocations.md](research/vocations.md) section 3: the index table and the
-"Covers" line of each vocation. The scale of the standing is that of its section 2.4, and
+"Covers" line of each vocation, but for the five shares named below. The scale of the standing is that of its section 2.4, and
 13 of the 51 vocations have a range: a healer stands from 3 to 5, a courtesan from 1 to 5.
-The shares sum to 100. They are starting values and are not tuned against generated
-kingdoms. A vocation does not yet hold its outputs, its by-works or its share
+The shares of five vocations were changed on 2026-12-17, by a ruling of the user on how
+often they are met in the generated kingdoms: the Priest from 2.5 to 0.6, the Brewer from
+1.2 to 0.6, the Servant from 7.9 to 4, the Courtesan from 0.1 to 0.4 and the Innkeeper
+from 0.8 to 1.6 (section 7, "Measured after the shares were changed"). The shares summed
+to 100 before that and sum to 94.7 now: a share is a weight beside the other vocations
+that fit a wealth and a place, so the sum decides nothing. The other shares are starting
+values and are not tuned against generated kingdoms. A vocation does not yet hold its outputs, its by-works or its share
 by sex, and of its inputs only the resources of the map: only the courtesan names a sex, and holds no man.
 
 **Products are names only.** A vocation lists what it consumes and what it produces by id.
