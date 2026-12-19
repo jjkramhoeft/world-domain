@@ -18,11 +18,11 @@ LLMs to bring a huge world to life on demand, on a base map that is pleasing, be
 - **Single player**, one playthrough on one world.
 - **The player is somebody of the world**: a person of a race, with a reason to set out and a household to come from.
 - **The loop of a place**: arrive, look at the place and who is there, act, choose where to go next, travel.
-- **The world goes on without the player.** Every person has a home, a trade, a belief, needs and troubles of their
+- **The world exists without the player.** Every person has a home, a trade, a belief, needs and troubles of their
   own, and will tell of them.
 - **Progress is knowledge, wealth and standing** more than strength. The map fills in as it is explored, and each
   playthrough unlocks something for the next.
-- **The economy is fixed.** Even a rich player cannot change the wealth of the world.
+- **The world economy is fixed.** Even a rich player cannot change the wealth of the world.
 
 ### What the player does
 
@@ -36,6 +36,21 @@ LLMs to bring a huge world to life on demand, on a base map that is pleasing, be
 | Fight | Fame and some skills, but never the heart of the game |
 | Quests | Long goals, given by people from what they need and want |
 | Building | A house, a farm or a workshop of the player's own |
+| Companions | More intimacy with other characters and a possibility to have a larger footprint on the game|
+
+### Persons
+
+An NPC is a person of the world who is not the player. The rules make every one of them as they are at the start of
+play, and the playthrough keeps what play changes of them.
+
+- **A dialog history.** The game keeps what the player and an NPC have said to each other, and every talk reads it, so
+  that a conversation is coherent: an NPC remembers what it has told and what it was asked, and the next talk builds
+  on the last.
+- **They stay where they are, at first.** At first an NPC does not move by itself. It moves only
+  through the player: it can follow the player, and it can be told to stay at a place.
+- **Needs as they are now.** The game keeps track of the actual needs of an NPC: the needs the rules give it at the
+  start of play, and what its dealings with the player have changed of them.
+- **Evolving Reaction.** What an NPC thinks of the player is calculated and stored, and recalculated when the player interacts.
 
 ## Goals
 
@@ -64,20 +79,12 @@ LLMs to bring a huge world to life on demand, on a base map that is pleasing, be
 - **Try before deciding.** New gameplay is tried in prototypes before it shapes the model, and a cut that isn't good
   enough is thrown away.
 
-## Phases
-
-| Phase | Goal |
-| --- | --- |
-| 1. World generation | Settle the algorithms and parameters, judged by look and feel |
-| 2. Gameplay | The game client and the mechanics of travel, exploration and progression, saved as a playthrough |
-| 3. First release | A playable game, tested by automated play and statistics of the world |
-
 ## Not goals
 
 - Multiplayer.
 - A simulation of history: the world describes the start of play.
-- A model that decides what is true, or free typing to a person.
-- A hosted model or a chat server of its own.
+- A hosted model or a chat server of its own. the game will use a local ComfyUI for generative AI.
 - Fight as the centre of the game.
 - Uniform places: rarity is what makes exploring worthwhile.
 - The real world by name: no real religions, gods or plain humans.
+- An ending: there is no plan for the game to have a final goal or ending.

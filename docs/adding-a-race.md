@@ -15,8 +15,8 @@ The rules behind both are in [society-generation.md](society-generation.md) sect
 [readme](../README.md).
 
 A change to the list changes the derived data of every foundation, so the reference hashes
-of the tests are set again (step 3). After phase 1 it is a new generator version (readme,
-"Reference data").
+of the tests are set again (step 3). Once the project is out of active development it is a
+new generator version (readme, "Reference data").
 
 ## 1. Decide what the race is
 

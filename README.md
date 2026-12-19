@@ -19,9 +19,10 @@ Contents: [Overview](#overview) · [Status](#status) · [Projects](#projects) ·
 
 A single-player game in a generated fantasy world that is too large to explore to its end and full of individual
 people: an unbounded world from a seed, pictured and voiced by generative models, with a game of travel, talk and
-trade in it. The goals, the principles and the phases are in [project-goal.md](project-goal.md).
+trade in it. The goals and the principles are in [project-goal.md](project-goal.md).
 
-The project is in phase 1.
+The project is in active development: it is OK to change the game world and the rules, and to break a
+playthrough.
 
 ## Status
 
@@ -36,7 +37,7 @@ Not generated yet: the names of the factions, the counties and the hamlets, the 
 anything but a kingdom, a way to the travel network for the villages no road passes, the tools and the emblems of a
 person, and a name of its own for a [wonder](#wonder).
 
-Nothing of phase 2 is in the domain model. The start demo is a first prototype of it: the creation of the player and
+Nothing of play is in the domain model. The start demo is a first prototype of it: the creation of the player and
 the start of play (see [The start demo](#the-start-demo)). The first types of play are in the project `Play`: the
 player, the check of a skill, what the player knows, and the seed and the clock of a playthrough (see
 [Playthrough](#playthrough)). A playthrough is made and saved: "Begin" in the start demo writes its first save. The
@@ -102,9 +103,10 @@ with some clouds), White, Black and Neutral, and a foundation that names none is
 in its style and against its background. No generation rule reads the two: another style makes the same world, with
 other pictures.
 
-A foundation never changes: another Parameter Set makes another foundation, with derived data of its own. During
-phase 1 the parameters are changed in the code, and the world is then generated anew. After phase 1 they are settled:
-there can be different sets for different game modes or difficulty levels, but they do not change during gameplay.
+A foundation never changes: another Parameter Set makes another foundation, with derived data of its own. While the
+project is in active development the parameters are changed in the code, and the world is then generated anew. After
+that they are settled: there can be different sets for different game modes or difficulty levels, but they do not
+change during gameplay.
 
 The game is modelled as single-player per foundation. The world of a foundation is unbounded: kingdoms are not fixed
 up front, they come into existence lazily as play moves outward.
@@ -131,7 +133,8 @@ list.
 Most values have a description and a lore: the texts a picture is to be drawn from. No generation rule reads them.
 
 The reference data belongs to the generator like the algorithms do: derived data depends on it,
-so after phase 1 a change to a list that changes derived data is a new generator version.
+so once the project is out of active development a change to a list that changes derived data is a new generator
+version.
 
 Every race, biome, resource, ability and facet has an icon: an SVG file in the project `Icons`, in the folder of its list and named by
 the id of the value, such as `Icons/Biomes/tundra.svg`. An icon is 32 by 32, is shown at 20 pixels or more, and has no color of its own: it is drawn in
@@ -153,7 +156,7 @@ All data of a world belongs to one of three classes, each named by where it come
 * **Played data** comes from play: what the player does, and what changes in the world as time passes. Where the
   player is, what it owns, a death, a move, a price, the progress of a quest. It belongs to a playthrough, it is
   stored as the source of truth, and it cannot be recomputed. The first of it is the playthrough as it stands at the
-  start of play, with its save (see [Playthrough](#playthrough)). The rest comes with phase 2.
+  start of play, with its save (see [Playthrough](#playthrough)). The rest comes as play is built.
 
 Derived data describes the world at the start of play, and it never changes.
 Played data is laid over it: it points at derived data by identity and says what is different now.
@@ -733,7 +736,7 @@ description of what a picture shows of a person of that stage, for the portrait.
 | [docs/wonders-adjusted-to-world-domain.md](docs/wonders-adjusted-to-world-domain.md) | The wonders one by one: the concept as it was decided, and the catalogue of the 140 types, each with a description, a lore, a placement, variants and an influence on the game play. `WonderType` holds them; the rules are map-generation.md section 20 |
 | [docs/research/](docs/research/) | 13 dated research notes with their sources: five on the map and eight on the society |
 | [docs/archive/](docs/archive/) | Notes taken out of use, kept as written: five early map notes, four on comics craft (one with its pictures), a candidate list of human races that was not adopted, a note on quest systems, the catalogue of invented wonders the wonder list is built from, and an early stub of principles for society and character generation |
-| [project-goal.md](project-goal.md) | The goal of the project: the game, the goals, the principles, the phases and what is not a goal. The only document that states them |
+| [project-goal.md](project-goal.md) | The goal of the project: the game, the goals, the principles and what is not a goal. The only document that states them |
 | [braindump.md](braindump.md) | Notes in progress. Nothing in it is decided |
 | [model/parameters/ParameterSet.cs](model/parameters/ParameterSet.cs) | The Parameter Set, grouped by kingdom generation stage: the default, the description and the range of every parameter |
 

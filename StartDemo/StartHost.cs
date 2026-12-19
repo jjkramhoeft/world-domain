@@ -73,7 +73,7 @@ public sealed record HomeFound(
 
 /// <summary>
 /// Holds the one world and the one player of the demo. The world is not thread-safe, so every use
-/// is serialised. The player is kept in memory only: a store of the playthrough is phase 2.
+/// is serialised. The player is kept in memory only, until "Begin" writes the first save of its playthrough.
 /// </summary>
 public sealed class StartHost
 {

@@ -138,7 +138,7 @@ are needed to generate factions, households and persons.
 
 The races are a list in the reference data: `Race.All` in `model/static/Race.cs`. The
 reference data is defined in code and no file loads it (readme, "Reference data"). The list is
-expected to change late in phase 2, and a race is added or changed by editing the list
+expected to change as the game is built, and a race is added or changed by editing the list
 (see [adding-a-race.md](adding-a-race.md)). Each race has:
 
 - An **id** and a **name**. The race is a value of `Race`, and generated data
@@ -528,7 +528,7 @@ A faction is a group of people in one kingdom: a political grouping. Every kingd
 persons has one **ruling faction**. Some have an **opposition**, and some have **lesser
 factions**: guilds mostly. The rule was adopted on 2026-11-19 as proposed in
 [plans/kingdom-factions.md](plans/kingdom-factions.md), which holds the test behind it and
-what was weighed. Its fits, weights and tables are starting values for phase 1.
+what was weighed. Its fits, weights and tables are starting values.
 
 | Parameter | Default |
 |---|---|
@@ -4814,7 +4814,7 @@ playthrough.
 ### 12.5 What reads a skill
 
 Nothing in the generator. The first readers are the demos, then the game. A proposal for
-the check of phase 2, so that a rank means something before the game exists:
+the check of play, so that a rank means something before the game exists:
 
 ```
 score      = the ability of the skill, at the age of the person, + 2 · rank
@@ -4908,7 +4908,7 @@ master who owns the workshop belongs.
 - **Languages.** A list of tongues, and a rank per tongue.
 - **The magic system.** The seven skills of the group Supernatural are placeholders.
 - **The race of a servant.** A servant holds the skills of its own race.
-- **A rank that rises in play**, and a teacher: played data, phase 2.
+- **A rank that rises in play**, and a teacher: played data.
 - The numbers, the boosts and the list are first values.
 
 ## 13. Needs
