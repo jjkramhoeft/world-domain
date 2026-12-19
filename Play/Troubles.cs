@@ -11,19 +11,25 @@ namespace Play;
 /// </summary>
 public static class Troubles
 {
-    /// <summary>The pressing needs a person tells of, the most urgent first.</summary>
-    public static IReadOnlyList<Need> NeedsToldBy(World world, PersonNeeds needs, Person person)
+    /// <summary>The pressing needs a person tells of, the most urgent first: all of them in full, and fewer at a lower detail.</summary>
+    public static IReadOnlyList<Need> NeedsToldBy(World world, PersonNeeds needs, Person person, Detail detail = Detail.Full)
     {
         var child = person.HumanAge < world.Parameters.People.WorkingAge;
-        return needs.From(world.Parameters.People.Needs.PressingUrgency).Where(n => n != Need.Love && (!child || Rules.ChildTellsOf(n))).ToList();
+        return needs.From(world.Parameters.People.Needs.PressingUrgency).Where(n => n != Need.Love && (!child || Rules.ChildTellsOf(n)))
+            .Take(Rules.NeedsAt(detail)).ToList();
     }
 
-    /// <summary>One line for every need the person tells of. None where nothing presses.</summary>
-    public static IReadOnlyList<string> Of(World world, Kingdom kingdom, Settlement settlement, Household household, Person person)
+    /// <summary>
+    /// One line for every need the person tells of. None where nothing presses. The detail
+    /// (docs/plans/talk-rework.md, "Detail") cuts how many needs are told and how many reasons
+    /// each has: none where the person is brief.
+    /// </summary>
+    public static IReadOnlyList<string> Of(World world, Kingdom kingdom, Settlement settlement, Household household, Person person, Detail detail = Detail.Full)
     {
         var rules = world.NeedRules;
         var place = rules.PlaceOf(kingdom, settlement);
-        var told = NeedsToldBy(world, rules.NeedsOf(place, household, person), person);
+        var told = NeedsToldBy(world, rules.NeedsOf(place, household, person), person, detail);
+        var most = Rules.ReasonsAt(detail);
         // A child says it simply, and gives no reason.
         if (person.HumanAge < world.Parameters.People.WorkingAge) return told.Select(ChildLine).ToList();
         return told.Select(need =>
@@ -31,10 +37,10 @@ public static class Troubles
             // Only a cause the person has words for is a reason: the first that takes the most, and a second that takes much.
             var reasons = rules.TermsOf(place, household, person, need).Where(t => t.Loss > 0 && IsReason(need, t))
                 .Select(t => (Term: t, Words: Reason(need, t, place, household, person, world))).Where(r => r.Words is not null)
-                .OrderByDescending(r => r.Term.Loss).Where((r, n) => n == 0 || r.Term.Loss > Rules.SecondReasonFrom).Take(2)
+                .OrderByDescending(r => r.Term.Loss).Where((r, n) => n == 0 || r.Term.Loss > Rules.SecondReasonFrom).Take(most)
                 .Select(r => r.Words!).Distinct().ToList();
             // The cold raises the need and takes nothing from the house, so it is no term: it is told beside one where the land is cold.
-            if (need == Need.Shelter && rules.ColdOf(place) >= Rules.ColdToldFrom && reasons.Count < 2) reasons.Add("the winters here are cold");
+            if (need == Need.Shelter && rules.ColdOf(place) >= Rules.ColdToldFrom && reasons.Count < most) reasons.Add("the winters here are cold");
             return Line(need) + (reasons.Count > 0 ? ": " + string.Join(", and ", reasons) : "") + ".";
         }).ToList();
     }

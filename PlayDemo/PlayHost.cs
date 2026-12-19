@@ -180,8 +180,8 @@ public sealed class PlayHost(PlaythroughStore store)
                         Met = Met(playthrough.Knowledge.Persons, p.Id),
                     }),
                 },
-                // What the player can ask the person about, how far the person has told of each, and what was said before.
-                Topics = Topic.All.Select(t => new { t.Id, t.Name, t.Question, Asked = playthrough.Memories.Of(id)?.Asked(t) ?? false }),
+                // What the player can ask the person about now, what the person thinks of the player, and what was said before.
+                Talk = TalkView(playthrough, world, person),
                 Said = store.SaidBy(playthrough.Name, id).Select(said => SaidView(said)),
                 Known = KnownView(playthrough.Knowledge),
                 Clock = new { playthrough.Hour, Day = Clock.DayOf(playthrough.Hour), HourOfDay = Clock.HourOfDay(playthrough.Hour), playthrough.Actions },
@@ -192,6 +192,29 @@ public sealed class PlayHost(PlaythroughStore store)
     /// <summary>Whether the player has met a person: one it has only heard of is not met.</summary>
     private static bool Met(IReadOnlyDictionary<PersonId, Learned> known, PersonId id) =>
         known.TryGetValue(id, out var learned) && learned.Familiarity == Familiarity.Seen;
+
+    /// <summary>
+    /// The talk with a person as it stands (docs/plans/talk-rework.md): whether it talks at all,
+    /// what it thinks of the player as the word of its level, never the number, the topics it
+    /// offers, open or closed with the reason, and on how many days they have met.
+    /// </summary>
+    private static object TalkView(Playthrough playthrough, World world, Person person)
+    {
+        var memory = playthrough.Memories.Of(person.Id);
+        var kingdom = world.Advance(person.Id.Kingdom, KingdomStage.Peopled);
+        var regard = Regards.Of(playthrough, kingdom, kingdom.Households[person.Household.Slot], person).Level;
+        return new
+        {
+            CanTalk = person.HumanAge >= Rules.TalksFromAge,
+            Regard = new { Id = regard.ToString(), Words = Regard.Words(regard) },
+            Introduced = memory?.Introduced is not null,
+            Visits = memory?.Visits ?? 0,
+            Topics = Talks.Offered(playthrough, world, person).Select(o => new
+            {
+                o.Topic.Id, o.Topic.Name, o.Topic.Question, o.Open, State = o.State.ToString(), Asked = memory?.Asked(o.Topic) ?? false,
+            }).ToList(),
+        };
+    }
 
     private static object SaidView(Said said) => new
     {
@@ -208,7 +231,7 @@ public sealed class PlayHost(PlaythroughStore store)
     /// the person, where a voice is given and ComfyUI is there: the host has let go of the world
     /// by then, so the game does not wait on the model. What was said is kept beside the save
     /// where the asking was an action: the words of the person, or the facts where there are none.
-    /// Null before a save is loaded.
+    /// A topic that is not open is refused: nothing is kept of that. Null before a save is loaded.
     /// </summary>
     /// <param name="voice">Who words the facts. Null for the plain lines.</param>
     /// <exception cref="ArgumentException">There is no such topic.</exception>
@@ -232,12 +255,21 @@ public sealed class PlayHost(PlaythroughStore store)
             // The words follow from the playthrough and the action, so the same asking gives the same words.
             var (seed, action) = (playthrough.Seed, playthrough.Actions);
             seedOf = attempt => Draws.SeedOf(seed, Draws.LinePurpose, action, attempt);
-            more = playthrough.Memories.Of(id)!.ToldOf(topic) > 1;
+            var memory = playthrough.Memories.Of(id)!;
+            more = memory.ToldOf(topic) > 1;
             if (voice is not null && told is { Result: TalkResult.Told, Acted: true })
             {
                 var place = Place.Of(world, playthrough.Position);
                 var home = place.Kingdom.Households[household];
-                speaker = Voices.Speaker.Of(home.Persons[slot], home, place.Settlement!, place.Kingdom);
+                var person = home.Persons[slot];
+                // How it speaks: by what it thinks of the player, whom it names once it has said who it is itself, and in as many words as it tells in.
+                speaker = Voices.Speaker.Of(person, home, place.Settlement!, place.Kingdom) with
+                {
+                    Regard = Regards.Of(playthrough, place.Kingdom, home, person).Level,
+                    Asker = topic == Topic.Introduction ? null : playthrough.Creation.Player.GivenName,
+                    MetBefore = memory.Visits > 1,
+                    Detail = Talks.DetailOf(person, topic),
+                };
             }
         }
 
@@ -252,10 +284,13 @@ public sealed class PlayHost(PlaythroughStore store)
 
         lock (_gate)
         {
-            if (told.Acted) store.Keep(playthrough, said);
+            if (told.Acted && told.Result != TalkResult.Refused) store.Keep(playthrough, said);
+            // What the person offers now: the introduction opens the other topics, and it may think better of the player than before.
+            var talk = _world is { } held && ReferenceEquals(_playthrough, playthrough)
+                ? TalkView(playthrough, held, Place.Of(held, playthrough.Position).Kingdom.Households[household].Persons[slot]) : null;
             return Frozen(new
             {
-                Said = SaidView(said), told.More, told.Acted,
+                Said = SaidView(said), told.More, told.Acted, Talk = talk,
                 // Why the answer is in plain lines though a voice was asked for.
                 NoVoice = why,
                 Known = KnownView(playthrough.Knowledge),

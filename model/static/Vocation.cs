@@ -716,7 +716,7 @@ public sealed class Vocation : StaticType<Vocation>
 
     public static readonly Vocation Courtesan = new(
         "courtesan", "Courtesan", VocationSector.Service, SettlementTier.Town,
-        sharePercent: 0.4, standing: new(1, 5), forSex: Sex.Female, fromAge: 18,
+        sharePercent: 0.4, standing: new(1, 5), forSex: Sex.Female, fromAge: 18, toAge: LifeStage.MiddleAged.LastAge, pastAge: Servant,
         skills: new Dictionary<Skill, int> { [Skill.LipReading] = 1, [Skill.Deception] = 2, [Skill.ReadingPeople] = 3, [Skill.Etiquette] = 2, [Skill.Seduction] = 4, [Skill.Carousing] = 1, [Skill.Performance] = 2 },
         mainAbility: Ability.Beauty, secondaryAbility: Ability.Presence,
         convictions: new Dictionary<Conviction, int> { [Conviction.Pleasures] = 15 },
@@ -1126,8 +1126,32 @@ public sealed class Vocation : StaticType<Vocation>
     /// </summary>
     public int FromAge { get; }
 
-    /// <summary>Whether a person of this sex and human age can hold the vocation.</summary>
-    public bool Allows(Sex sex, int humanAge) => (ForSex == null || ForSex == sex) && humanAge >= FromAge;
+    /// <summary>
+    /// The highest human age at which a person holds the vocation; null when the vocation sets
+    /// none (society §7). The courtesan is 59, the last age of Middle-aged: she can be middle-aged, not older.
+    /// </summary>
+    public int? ToAge { get; }
+
+    /// <summary>
+    /// The vocation a person holds who is drawn this one past its <see cref="ToAge"/>; null where
+    /// the vocation sets no highest age (society §7). A courtesan past 59 is a servant.
+    /// </summary>
+    public Vocation? PastAge { get; }
+
+    /// <summary>
+    /// Whether a draw of a vocation offers this one to a person of this sex and human age: its sex
+    /// and its lowest age, not its highest. What the person then holds is <see cref="HeldAt"/>.
+    /// </summary>
+    public bool IsDrawnFor(Sex sex, int humanAge) => (ForSex == null || ForSex == sex) && humanAge >= FromAge;
+
+    /// <summary>Whether a person of this sex and human age can hold the vocation: its sex and both its ages.</summary>
+    public bool Allows(Sex sex, int humanAge) => IsDrawnFor(sex, humanAge) && (ToAge == null || humanAge <= ToAge);
+
+    /// <summary>
+    /// What a person of this human age holds who is drawn this vocation: the vocation itself, or
+    /// its <see cref="PastAge"/> past its highest age.
+    /// </summary>
+    public Vocation HeldAt(int humanAge) => ToAge is { } to && humanAge > to ? PastAge! : this;
 
     /// <summary>The tools that list this vocation, in the order of <see cref="Tool.All"/>.</summary>
     public IEnumerable<Tool> Tools => Tool.All.Where(t => t.Vocations.Contains(this));
@@ -1170,6 +1194,7 @@ public sealed class Vocation : StaticType<Vocation>
         VocationVariant[] variants, bool onWater = false,
         Ability? mainAbility = null, Ability? secondaryAbility = null,
         IDictionary<Conviction, int>? convictions = null, Sex? forSex = null, int fromAge = 0,
+        int? toAge = null, Vocation? pastAge = null,
         IDictionary<Skill, int>? skills = null,
         Resource[]? resources = null, Resource[]? otherResources = null, bool byTrade = false) : base(id, name)
     {
@@ -1183,8 +1208,16 @@ public sealed class Vocation : StaticType<Vocation>
         SkillBoosts = SkillBoostsOf(id, skills, 0, MostSkillBoost);
         if (fromAge < 0)
             throw new ArgumentException($"Vocation '{id}' has a lowest age below 0.", nameof(fromAge));
+        if (toAge < fromAge)
+            throw new ArgumentException($"Vocation '{id}' has a highest age below its lowest.", nameof(toAge));
+        if ((toAge == null) != (pastAge == null))
+            throw new ArgumentException($"Vocation '{id}' names a highest age without the vocation held past it, or that vocation without the age.", nameof(pastAge));
+        if (pastAge != null && (pastAge.ForSex != null || pastAge.FromAge > fromAge || pastAge.ToAge != null))
+            throw new ArgumentException($"Vocation '{id}' is followed past its highest age by '{pastAge.Id}', which not everybody it is drawn for can hold.", nameof(pastAge));
         ForSex = forSex;
         FromAge = fromAge;
+        ToAge = toAge;
+        PastAge = pastAge;
         if (standing.Min is < 1 or > 6 || standing.Max < standing.Min || standing.Max > 6)
             throw new ArgumentException($"Vocation '{id}' has a standing outside 1 to 6.", nameof(standing));
         if (variants.DistinctBy(v => v.Name).Count() != variants.Length)

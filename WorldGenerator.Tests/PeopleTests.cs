@@ -15,10 +15,10 @@ public class PeopleTests(SettledWorld shared)
     /// <summary>The hashes are reference hashes: see <see cref="ReferenceTests"/>.</summary>
     [Theory]
     [InlineData(0, 0, "D66023F90FD60A2771F7ECF42C31D1D04B20DC9D389F063A57F7ACCD3DB96284")]
-    [InlineData(1, 0, "5A0AAC0B27A61EF4E70D8A457674CD44A271888DB8CCB3CF190946BAC7236A0E")]
-    [InlineData(-2, 3, "062AB6D9117FDA4AFEDD34BBC9A5F8DE2DE22A62C725D7ED8DF0A60669BF5CC6")]
+    [InlineData(1, 0, "2A888221B437F91DDD9548819622484F10F2C0C5A7C10E187441DD8E3576C082")]
+    [InlineData(-2, 3, "53EA17918A1F2B81DDD6348FA77F051B6D7A13CAB429A316BA8CDE8B12CB6827")]
     // The wonder of (−1, 0) favours a race and moves an ability; the one of (0, 1) raises wealth.
-    [InlineData(-1, 0, "B422E3CD4D00239F4A0A9D3D2790CE5E5D5845FD84416C816FCFC4E03362A842")]
+    [InlineData(-1, 0, "21B9FC515AAA31678BF2AE37F8952D560D7969BDEE05A9BC12F78B3E2E6170EC")]
     [InlineData(0, 1, "98C7E5A6E52617C1F783D9C113AF2FD6519ECB7076A05F28B794E8C419155BAC")]
     public void A_peopled_kingdom_is_what_the_reference_holds(int i, int j, string hash)
     {
@@ -286,7 +286,7 @@ public class PeopleTests(SettledWorld shared)
                 if (vocation == Vocation.Courtesan)
                 {
                     Assert.Same(Sex.Female, person.Sex);
-                    Assert.True(person.HumanAge >= 18);
+                    Assert.InRange(person.HumanAge, 18, 59);
                 }
             }));
     }

@@ -107,6 +107,35 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
         Assert.EndsWith("- A road leads to Dimmdal, to the north-east.\n- Its capital is Haverminster.", more);
     }
 
+    /// <summary>docs/plans/talk-rework.md, "The words": who asks, what the speaker thinks of it, and how much it tells.</summary>
+    [Fact]
+    public void The_text_says_who_asks_what_the_speaker_thinks_of_it_and_how_much_it_tells()
+    {
+        var (person, home, settlement, kingdom) = Somebody(p => p.HumanAge >= 30);
+        var stranger = Speaker.Of(person, home, settlement, kingdom);
+        var text = TalkPrompt.System(stranger);
+        Assert.Contains("A stranger asks you something, and you tell the stranger the facts you are given", text);
+        Assert.Contains("one to three short sentences.", text);
+        Assert.DoesNotContain("it shows in how you speak", text);
+        Assert.DoesNotContain("earlier day", text);
+
+        var known = TalkPrompt.System(stranger with { Asker = "Ada", Regard = RegardLevel.Wary, MetBefore = true, Detail = Detail.Brief });
+        Assert.Contains("Ada, a traveller, asks you something, and you tell Ada the facts you are given", known);
+        Assert.Contains("one short sentence.", known);
+        Assert.Contains("You have talked with Ada on an earlier day.", known);
+        Assert.Contains("You are wary of Ada, and it shows in how you speak.", known);
+        Assert.All(Enum.GetValues<RegardLevel>().Where(l => l != RegardLevel.Neutral),
+            l => Assert.Contains("it shows in how you speak", TalkPrompt.System(stranger with { Regard = l })));
+        Assert.DoesNotContain("it shows in how you speak", TalkPrompt.System(stranger with { Regard = RegardLevel.Neutral }));
+        Assert.StartsWith("Ada asks: Who?\n", TalkPrompt.Prompt("Who?", ["A fact."], asker: "Ada"));
+        Assert.StartsWith("Ada wants to hear more", TalkPrompt.Prompt("Who?", ["A fact."], more: true, asker: "Ada"));
+
+        // A line may name the one who asks where the speaker knows the name, and not otherwise.
+        string[] facts = ["I sell bread."];
+        Assert.Null(Voice.Keeps(facts, "Well, Ada, I sell bread.", ["Ada"]));
+        Assert.NotNull(Voice.Keeps(facts, "Well, Ada, I sell bread.", []));
+    }
+
     private static readonly string[] Known = ["Wen Barburgess", "Barburgess", "Torvtorg", "Qajar Territory", "Northmen"];
 
     [Theory]

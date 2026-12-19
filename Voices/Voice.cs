@@ -59,8 +59,9 @@ public sealed partial class Voice(ComfyClient comfy, TextWorkflow? workflow = nu
             Why = $"ComfyUI does not answer at {Comfy.Address}.";
             return null;
         }
-        var (system, prompt) = (TalkPrompt.System(speaker), TalkPrompt.Prompt(question, facts, more));
-        IReadOnlyList<string> known = [speaker.Name, speaker.Surname, speaker.Settlement, speaker.Kingdom, speaker.Race.Name];
+        var (system, prompt) = (TalkPrompt.System(speaker), TalkPrompt.Prompt(question, facts, more, speaker.Asker));
+        // The names the speaker may say beside those of the facts: its own, and that of the one who asks where it knows it.
+        IReadOnlyList<string> known = [speaker.Name, speaker.Surname, speaker.Settlement, speaker.Kingdom, speaker.Race.Name, .. speaker.Asker is { } asker ? new[] { asker } : []];
         try
         {
             var recited = string.Join(" ", facts);

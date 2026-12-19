@@ -288,12 +288,13 @@ public sealed class PersonRules
     /// <summary>
     /// The vocation of a person of the family other than the head: none below the working age,
     /// which holds on the drawn age; the vocation of the head by chance where the sex and the
-    /// human age of the person allow it; otherwise one that fits the wealth of the household.
+    /// human age of the person allow it, or the one held past its highest age; otherwise one that
+    /// fits the wealth of the household.
     /// </summary>
     private Vocation? OtherVocation(Draft person, int humanAge, Draft head, WealthLevel wealth, HouseholdPlace place, double uSame, double uVocation)
     {
         if (person.Age < _parameters.WorkingAge) return null;
-        if (head.Vocation != null && head.Vocation.Allows(person.Sex, humanAge) && uSame < _parameters.SameVocationChance) return head.Vocation;
+        if (head.Vocation != null && head.Vocation.IsDrawnFor(person.Sex, humanAge) && uSame < _parameters.SameVocationChance) return head.Vocation.HeldAt(humanAge);
         return _vocations.Fitting(wealth, place, person.Sex, humanAge, uVocation);
     }
 }

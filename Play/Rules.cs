@@ -47,8 +47,75 @@ public static class Rules
     /// </summary>
     public const double SecondReasonFrom = 10;
 
-    /// <summary>How many households of standing a person tells of, the richest first. A first value.</summary>
+    /// <summary>The most households of standing a person tells of, the richest first: what a person tells in full. A first value.</summary>
     public const int HouseholdsOfStandingTold = 5;
+
+    // ───────── The detail of an answer (docs/plans/talk-rework.md, "Detail"). First values. ─────────
+
+    /// <summary>The human age under which a person always answers briefly.</summary>
+    public const int SpeaksBrieflyUnderAge = 13;
+
+    /// <summary>The human age under which a person answers plainly at the most.</summary>
+    public const int SpeaksInFullFromAge = 18;
+
+    /// <summary>The Wits, at its age, at or under which a person tells less: the 10th percentile of kingdom-statistics.md.</summary>
+    public const int DullWits = 5;
+
+    /// <summary>The Wits, at its age, at or over which a person tells more: the 90th percentile.</summary>
+    public const int SharpWits = 10;
+
+    /// <summary>Whether a topic is of the field of a vocation: who holds it tells more of the topic. A first list.</summary>
+    public static bool KnowsWell(model.Vocation? vocation, Topic topic) =>
+        topic == Topic.ThisPlace ? model.StaticTypeExtensions.In(vocation, model.Vocation.Innkeeper, model.Vocation.Official, model.Vocation.Priest, model.Vocation.Guard)
+        : topic == Topic.TheKingdom ? model.StaticTypeExtensions.In(vocation, model.Vocation.Official, model.Vocation.Noble, model.Vocation.Scholar)
+        : topic == Topic.TheRoads ? model.StaticTypeExtensions.In(vocation, model.Vocation.Carter, model.Vocation.Merchant, model.Vocation.Sailor, model.Vocation.Innkeeper)
+        : topic == Topic.TheKingdomsAround && model.StaticTypeExtensions.In(vocation, model.Vocation.Merchant, model.Vocation.Sailor, model.Vocation.Scholar);
+
+    /// <summary>How many households of standing a person tells of at a detail.</summary>
+    public static int HouseholdsOfStandingAt(Detail detail) => detail == Detail.Brief ? 1 : detail == Detail.Plain ? 3 : HouseholdsOfStandingTold;
+
+    /// <summary>How many routes from its settlement, and how many kingdoms around, a person tells of at a detail.</summary>
+    public static int RoutesAt(Detail detail) => detail == Detail.Brief ? 2 : detail == Detail.Plain ? 4 : int.MaxValue;
+
+    /// <summary>How many of its pressing needs a person tells of at a detail.</summary>
+    public static int NeedsAt(Detail detail) => detail == Detail.Brief ? 1 : detail == Detail.Plain ? 2 : int.MaxValue;
+
+    /// <summary>How many reasons a person gives for a need at a detail.</summary>
+    public static int ReasonsAt(Detail detail) => detail == Detail.Brief ? 0 : detail == Detail.Plain ? 1 : 2;
+
+    /// <summary>How many of its tools a person names at a detail.</summary>
+    public static int ToolsAt(Detail detail) => detail == Detail.Brief ? 1 : detail == Detail.Plain ? 3 : 6;
+
+    // ───────── What a person thinks of the player (docs/plans/talk-rework.md, "Regard"). First values. ─────────
+
+    /// <summary>The lowest regard of each level above Hostile.</summary>
+    public const int WaryFrom = -30, NeutralFrom = -5, FriendlyFrom = 12, TrustingFrom = 50;
+
+    /// <summary>What the first view gains from a player of the race of the person, of its household and of its settlement, of its vocation, and with a child.</summary>
+    public const int SameRaceRegard = 10, SameHouseholdRegard = 40, SameSettlementRegard = 10, SameVocationRegard = 8, ChildRegard = 10;
+
+    /// <summary>What the Sociability and the Compassion of a person move its first view by, at the end of the facet.</summary>
+    public const int SociabilityRegard = 15, CompassionRegard = 10;
+
+    /// <summary>The Presence that moves no first view, what a point of it moves, and the most it moves.</summary>
+    public const int MiddlingPresence = 7, PresenceRegardAPoint = 2, MostPresenceRegard = 12;
+
+    /// <summary>What a level of wealth of the player under and over that of the household moves the first view by, and the most.</summary>
+    public const int PoorerRegardALevel = 4, RicherRegardALevel = 2, MostWealthRegard = 10;
+
+    /// <summary>What play gains: by the introduction, by asking of the work of the person, and by each later day the player comes back, up to a limit.</summary>
+    public const int IntroductionGain = 5, VocationGain = 5, ReturnGain = 5, MostReturnGain = 15;
+
+    /// <summary>
+    /// The regard from which a person talks of a topic. It names itself to anybody, tells of its
+    /// place unless it is hostile, and of what troubles it only to somebody it likes: a child
+    /// under the working age is not that careful.
+    /// </summary>
+    public static RegardLevel RegardFor(Topic topic, bool child) =>
+        topic == Topic.Introduction ? RegardLevel.Hostile
+        : topic == Topic.ThisPlace ? RegardLevel.Wary
+        : topic == Topic.Needs && !child ? RegardLevel.Friendly
+        : RegardLevel.Neutral;
 
     /// <summary>
     /// Whether a person knows of the kingdoms around its own: by a vocation that deals with

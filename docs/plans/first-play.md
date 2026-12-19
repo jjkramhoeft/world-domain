@@ -367,6 +367,10 @@ It shows the icons and the glyphs of `Icons` beside their words, as the other de
 
 ## Second: talk
 
+The talk was reworked on 2026-12-19: [talk-rework.md](talk-rework.md) has the topics, what a
+person offers, the regard and the detail as they are now. What follows is the design of the
+first cut.
+
 Talk is planned in two halves, so that its rules do not wait for the machine.
 
 ### What a person tells is a rule

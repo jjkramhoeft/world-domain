@@ -143,20 +143,22 @@ public sealed class VocationRules
     /// <summary>
     /// The vocation of the head of a household of a faction: one the faction gathers that the sex
     /// and the human age of the head allow, by share, or else the one of those who lead a faction
-    /// of its type. The tier and the water of the place do not bind it.
+    /// of its type. The tier and the water of the place do not bind it. A vocation drawn past its
+    /// highest age is the one held past it (<see cref="Vocation.HeldAt"/>).
     /// </summary>
     public Vocation OfFactionHead(Faction faction, Sex sex, int humanAge, double u)
     {
-        var own = faction.Vocations.Where(v => v.Allows(sex, humanAge)).ToList();
+        var own = faction.Vocations.Where(v => v.IsDrawnFor(sex, humanAge)).ToList();
         if (own.Count == 0) own.Add(LeaderVocations[faction.Type]);
-        return Draw(own, v => Math.Max(0, v.SharePercent), u) ?? own[0];
+        return (Draw(own, v => Math.Max(0, v.SharePercent), u) ?? own[0]).HeldAt(humanAge);
     }
 
     /// <summary>
     /// A vocation found in the place whose standing fits the wealth level and that the sex and
     /// the human age of the person allow, by its weight in the place. Where none fits, the
     /// nearest lower level that has one, then the nearest higher; null when the place has no
-    /// vocation at all.
+    /// vocation at all. A vocation drawn past its highest age is the one held past it
+    /// (<see cref="Vocation.HeldAt"/>), whatever its standing: the draw is the same.
     /// </summary>
     public Vocation? Fitting(WealthLevel wealth, HouseholdPlace place, Sex sex, int humanAge, double u)
     {
@@ -164,8 +166,8 @@ public sealed class VocationRules
         var order = levels.Where(l => l.Value <= wealth.Value).OrderByDescending(l => l.Value).Concat(levels.Where(l => l.Value > wealth.Value));
         foreach (var level in order)
         {
-            var found = Draw(_vocations.Where(v => Fits(v, level) && v.Allows(sex, humanAge)).ToList(), v => WeightIn(v, place), u);
-            if (found != null) return found;
+            var found = Draw(_vocations.Where(v => Fits(v, level) && v.IsDrawnFor(sex, humanAge)).ToList(), v => WeightIn(v, place), u);
+            if (found != null) return found.HeldAt(humanAge);
         }
         return null;
     }

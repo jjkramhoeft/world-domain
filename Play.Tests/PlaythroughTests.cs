@@ -34,7 +34,8 @@ public sealed class PlaythroughTests
     private static Playthrough FullPlaythrough()
     {
         var memories = new Memories();
-        memories.Put(new PersonId(Home, 17, 2), new Memory(30, 44, new HamletId(40, -12), new Dictionary<string, int> { [Topic.ThisPlace.Id] = 2, [Topic.TheKingdomsAround.Id] = 0 }));
+        memories.Put(new PersonId(Home, 17, 2), new Memory(30, 44, new HamletId(40, -12), new Dictionary<string, int> { [Topic.ThisPlace.Id] = 2, [Topic.TheKingdomsAround.Id] = 0 },
+            introduced: 31, visits: 2, lastDay: 2));
         var known = new Knowledge();
         known.Learn(Home, Familiarity.Seen, 0);
         known.Learn(new KingdomId(3, -1), Familiarity.HeardOf, 12);

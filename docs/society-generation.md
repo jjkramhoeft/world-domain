@@ -2358,18 +2358,22 @@ fits(v, wealth)  = the standing of v meets the standing of the wealth:
                    Destitute 1, Poor 2, Common 3, Comfortable 4, Rich 5 to 6
 allows(v, person) = the sex of v is none or that of the person, and the human age of the
                     person is at least the lowest age of v      # only the courtesan has either: a woman, 18
-fitting(wealth)  = by weight(v, place) among the vocations that fit the wealth and allow the person
+held(v, person)  = the vocation held past the highest age of v  where v has one and the human age
+                                                                of the person is above it
+                   v                                            otherwise
+                                                       # only the courtesan has one: past 59, a servant
+fitting(wealth)  = held(by weight(v, place) among the vocations that fit the wealth and allow the person)
                    where none has a weight: the nearest lower wealth that has one, then the nearest higher
                    none when no vocation has a weight in the place
 
 the head of a household of a faction:                # drawn in the Housed stage (section 6)
-    one of the vocations the faction gathers (section 4.7) that allow the head, by share
+    held(one of the vocations the faction gathers (section 4.7) that allow the head, by share)
                                                                          the first of them where none has a share
     the vocation of those who lead a faction of its type, where it gathers none that allows the head:
         Family noble · Race noble · Vocation merchant · Belief priest · Magic mage · Place official
 any other head:                  fitting(the first wealth of the household)       # drawn in the Housed stage (section 6)
 another person of the family:    none below the working age
-                                 the vocation of the head     with the same vocation chance, if it allows the person
+                                 held(the vocation of the head)     with the same vocation chance, if it allows the person
                                  fitting(wealth of the household)     otherwise
 a servant:                       the servant vocation, if it is on
 ```
@@ -2394,6 +2398,20 @@ a servant:                       the servant vocation, if it is on
 - The courtesan is a woman of 18 or more, since 2026-12-14. The persons of the family
   take the same numbers whatever the vocation of the head, so the rule changes no other
   draw.
+- A courtesan is 59 or younger, since 2026-12-19: she can be middle-aged, not older, and 59
+  is the last age of the life stage Middle-aged (section 10). The
+  highest age does not narrow the draw: a woman past 59 who is drawn the courtesan is a
+  servant, whatever the standing of the servant and the wealth of the household, so no other
+  vocation is drawn more often and no other draw changes. The same vocation chance passes
+  on the vocation the head holds: where a head drawn the courtesan past 59 is a servant, the
+  persons of her family who take her vocation are servants, men too; and a woman past 59
+  who takes the vocation of a courtesan head is a servant. On the 50 kingdoms of the 5 × 5
+  around (0, 0) of the seeds `cellgen` and `atlas`, 93,656 persons, 92 of 623 courtesans
+  were past 59 (66 in their sixties, 26 older). With the highest age there are 517
+  courtesans, none past 59, and 118 more servants (11,466): the 106 courtesans that are
+  gone, the women past 59 and the daughters who took their vocation, and 12 persons, men
+  among them, who take the vocation of such a head now that it is the servant. The share
+  of the courtesan (section 8) was not raised to make up for them.
 - The work of the land has a small weight inside a city or a town: the farmers, the herders
   and the fishers mostly live in the villages, where their share counts in full.
 - A village is of the tier Countryside, so it holds the vocations of that tier only: no
@@ -2431,7 +2449,7 @@ human age = the human age of the age
   years, and by up to three for a Swiftborn child, who has seven years for the eighteen of
   a human. The limits of this section hold on the drawn age, so such a person can hold a
   vocation at a human age of 12, and be a parent at a human age 13 above that of its child.
-  The lowest age of a vocation alone holds on the human age: a courtesan is 18 in both.
+  The lowest and the highest age of a vocation hold on the human age: a courtesan is 18 to 59 in both.
 - A parent is older than its child in both ages: the line only rises.
 - The looks (section 9), the stats (section 10), the belief (section 11.6) and the
   pictures of a person read its human age. Its age is what a player is shown.
@@ -2577,7 +2595,7 @@ Open:
   a first cut of the role in the vocation.
 - The variant of a vocation, the by-work, the share by sex, the factors of the races and
   the Supernatural Field (section 8). A woman holds a vocation like a man today, but for
-  the courtesan, who is a woman of 18 or more.
+  the courtesan, who is a woman of 18 to 59.
 - The oldest of a race. A person is up to 90 in human years, which is an Elf of 886 to 896
   against a lifespan of 500 to 600: as a human of 90 against "about 60 years". The
   Amberbloods live "about 110 years walking, then centuries standing", and nobody stands.
@@ -2705,6 +2723,7 @@ the guide of Hunter, the dyer of Weaver, the boatman of Sailor and the banker of
 | `OnWater` | The vocation is only found in a place on water: the shipwright and the sailor. By default no |
 | `MainResources`, `OtherResources`, `ByTrade` | The resources of the vocation, and whether it follows trade ("The resources of a vocation" above). By default none and no |
 | `ForSex`, `FromAge` | The only sex that holds the vocation, and the lowest human age at which a person holds it (section 7). By default none and 0: the courtesan is a woman, from 18 |
+| `ToAge`, `PastAge` | The highest human age at which a person holds the vocation, and the vocation held by somebody who is drawn it past that age (section 7). By default none: the courtesan is 59 at most, the last age of Middle-aged, and a servant past it |
 | `Variants` | The smaller trades the vocation covers. Each has a `Name`, a `Description` and a `Lore` |
 | `MainAbility`, `SecondaryAbility` | The two abilities the work trains: those of the sector, unless the vocation names its own (section 10) |
 | `ConvictionLeaning` | How the vocation leans the convictions of those who hold it, −15 to 15 for the convictions it names (section 10) |

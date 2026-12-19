@@ -499,15 +499,32 @@ function drawPerson() {
       <p>${glyph("HouseholdRoles", q.Role.Id)}${esc(q.Role.Name)} of the household ${esc(h.Surname)}: ${glyph("Persons", "wealth")}${esc(lower(h.Wealth.Name))}. <span class="note">${esc(h.Wealth.Description)}</span></p>
       <div class="kin">${h.Members.filter(x => x.Slot !== q.Slot).map(x =>
         `<button data-meet="${q.Household},${x.Slot}" title="${esc(x.RoleName)}${x.VocationName ? ", " + esc(lower(x.VocationName)) : ""}">${esc(x.Name)} <small>${x.Age}</small>${x.Met ? ` <span class="tag">met</span>` : ""}</button>`).join("")}</div>
-      <p class="note" style="margin-top:8px">${m.First ? "You have met now." : `You met on day ${m.MetDay}.`}</p>
+      <p class="note" style="margin-top:8px">${m.First ? "You have met now." : `You met on day ${m.MetDay}${m.Talk.Visits > 1 ? `, and on ${m.Talk.Visits} days in all` : ""}.`}</p>
     </div>
     <div class="talk">
       <h3 style="margin-top:0">Ask ${esc(q.Name.split(" ")[0])}</h3>
-      <div class="topics">${m.Topics.map(t => `<button data-ask="${t.Id}" title="${esc(t.Name)}">${esc(t.Question)}</button>`).join("")}</div>
+      ${topicsOf(m.Talk, esc(q.Name.split(" ")[0]))}
       <label title="For the tester: the facts of the rule as they are, without the text model"><input type="checkbox" id="plain" ${plainLines ? "checked" : ""}> Plain lines: the facts as the rule gives them</label>
       ${people.noVoice ? `<p class="note">The answer is in plain lines: ${esc(people.noVoice)}</p>` : ""}
       <div class="said" id="said">${m.Said.map(x => saidRow(x, q)).join("") || `<p class="note">Nothing has been said yet. A talk costs no time.</p>`}</div>
     </div></div>`;
+}
+
+// What the player can ask a person about now: an open topic is a button, a closed one a button that waits, with the reason under them.
+// A person too young to talk offers nothing. What it thinks of the player shows as a word, never as a number.
+function topicsOf(talk, name) {
+  if (!talk.CanTalk) return `<p class="note">${name} is too young to talk.</p>`;
+  const closed = state => talk.Topics.some(t => t.State === state);
+  const why = t => t.Open ? t.Name : t.State === "NotIntroduced" ? `${t.Name}: ask ${name} who it is first` : `${t.Name}: ${name} does not think well enough of you yet`;
+  const notes = [
+    `${name} is ${esc(talk.Regard.Words)}.`,
+    closed("NotIntroduced") ? "The other topics open once you know who it is." : "",
+    closed("Regard") ? `${name} does not talk of everything with you yet: ask of its work, or come back another day.` : "",
+    talk.Topics.some(t => t.Id === "business") ? "Nothing can be bought yet: it tells what it has to offer." : "",
+  ].filter(Boolean).join(" ");
+  return `<div class="topics">${talk.Topics.map(t =>
+    `<button data-ask="${t.Id}" ${t.Open ? "" : "disabled"} title="${esc(why(t))}">${esc(t.Question)}</button>`).join("")}</div>
+    <p class="note">${notes}</p>`;
 }
 
 // One answer of a talk: the question as the player asked it, and what the person told, as plain lines.
@@ -516,7 +533,7 @@ function saidRow(x, q) {
   // Where the text model worded the answer, the facts it was given are under it: they are what the player has learned.
   const facts = x.Facts ? `<details><summary>The facts</summary>${x.Facts.map(line => `<p>${esc(line)}</p>`).join("")}</details>` : "";
   const answer = x.Result === "Told" ? x.Lines.map(line => `<p>${esc(line)}</p>`).join("") + facts
-    : `<p class="none">${x.Result === "Unknown" ? `${name} knows nothing of that.` : `${name} has no more to tell of that.`}</p>`;
+    : `<p class="none">${x.Result === "Unknown" ? `${name} knows nothing of that.` : x.Result === "Refused" ? `${name} does not talk of that with you yet.` : `${name} has no more to tell of that.`}</p>`;
   return `<p class="q">Day ${x.Day}. You ask: ${esc(x.Question)}</p>${answer}`;
 }
 
@@ -533,6 +550,7 @@ async function ask(topic) {
   }
   if (!told || people.open !== open) return;
   open.Said.push(told.Said);
+  if (told.Talk) open.Talk = told.Talk;
   people.noVoice = told.NoVoice;
   [play.Known, play.Clock, play.Map.Version] = [told.Known, told.Clock, told.Version];
   renderFrame();

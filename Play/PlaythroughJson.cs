@@ -26,7 +26,9 @@ public static class PlaythroughJson
         List<Entry<KingdomId>>? Kingdoms, List<Entry<HamletId>>? Hamlets, List<Entry<SettlementId>>? Settlements, List<Entry<WonderKey>>? Wonders,
         List<Entry<RouteKey>>? Routes, List<Entry<FactionId>>? Factions, List<Entry<HouseholdId>>? Households, List<Entry<PersonId>>? Persons);
 
-    private sealed record Remembered(PersonId Person, int First, int Last, HamletId Where, Dictionary<string, int>? Told);
+    // The introduction and the visits are not in a save from before the talk was reworked (docs/plans/talk-rework.md, "Memory").
+    private sealed record Remembered(PersonId Person, int First, int Last, HamletId Where, Dictionary<string, int>? Told,
+        int? Introduced = null, int? Visits = null, int? LastDay = null);
 
     // The memories are not in a save from before they were kept: such a save loads without them.
     private sealed record Save(int Format, FoundationRef Foundation, uint Seed, int Actions, int Hour, Position Position, Creation Creation, Known Knowledge,
@@ -62,7 +64,8 @@ public static class PlaythroughJson
             playthrough.Position, playthrough.Creation,
             new Known(Entries(k.Kingdoms), Entries(k.Hamlets), Entries(k.Settlements), Entries(k.Wonders), Entries(k.Routes), Entries(k.Factions),
                 Entries(k.Households), Entries(k.Persons)),
-            [.. playthrough.Memories.All.Select(m => new Remembered(m.Key, m.Value.First, m.Value.Last, m.Value.Where, new(m.Value.Told)))]), Options);
+            [.. playthrough.Memories.All.Select(m => new Remembered(m.Key, m.Value.First, m.Value.Last, m.Value.Where, new(m.Value.Told),
+                m.Value.Introduced, m.Value.Visits, m.Value.LastDay))]), Options);
     }
 
     private static readonly JsonSerializerOptions LineOptions = new(Options) { WriteIndented = false };
@@ -121,7 +124,9 @@ public static class PlaythroughJson
         foreach (var e in save.Knowledge.Households ?? []) knowledge.Learn(e.Id, e.As, e.Hour);
         foreach (var e in save.Knowledge.Persons ?? []) knowledge.Learn(e.Id, e.As, e.Hour);
         var memories = new Memories();
-        foreach (var m in save.Memories ?? []) memories.Put(m.Person, new Memory(m.First, m.Last, m.Where, m.Told));
+        // A person that told of a topic before a person introduced itself has done so by then: at the first hour.
+        foreach (var m in save.Memories ?? [])
+            memories.Put(m.Person, new Memory(m.First, m.Last, m.Where, m.Told, m.Introduced ?? (m.Told is { Count: > 0 } ? m.First : null), m.Visits, m.LastDay));
         try
         {
             return new Playthrough(save.Foundation, save.Seed, save.Creation, save.Position, knowledge, save.Hour, save.Actions, memories);

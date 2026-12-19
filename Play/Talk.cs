@@ -4,8 +4,9 @@ using WorldGenerator;
 namespace Play;
 
 /// <summary>
-/// What the player asks a person about (docs/plans/first-play.md, "What a person tells is a rule").
-/// A list of play: the domain has no such concept yet. A new topic goes last.
+/// What the player asks a person about (docs/plans/first-play.md, "What a person tells is a rule",
+/// and docs/plans/talk-rework.md, "Topics"). A list of play: the domain has no such concept yet.
+/// A new topic goes last: <see cref="Shown"/> is the order a view shows them in.
 /// </summary>
 /// <param name="Question">The topic as the player asks it.</param>
 public sealed record Topic(string Id, string Name, string Question)
@@ -15,11 +16,52 @@ public sealed record Topic(string Id, string Name, string Question)
     public static readonly Topic TheRoads = new("theRoads", "The roads from here", "Where do the roads go from here?");
     public static readonly Topic TheKingdomsAround = new("theKingdomsAround", "The kingdoms around", "What lies beyond this kingdom?");
 
-    public static readonly Topic HowYouFare = new("howYouFare", "How you fare", "How are you faring?");
+    /// <summary>What troubles the person. It was "How you fare" before the talk was reworked, and keeps that id: saves and the lines beside them hold it.</summary>
+    public static readonly Topic Needs = new("howYouFare", "Needs", "How are you faring?");
 
-    public static readonly IReadOnlyList<Topic> All = [ThisPlace, TheKingdom, TheRoads, TheKingdomsAround, HowYouFare];
+    /// <summary>Who the person is. The other topics open with it.</summary>
+    public static readonly Topic Introduction = new("introduction", "Introduction", "Who are you?");
+
+    public static readonly Topic Vocation = new("vocation", "Vocation", "What is your work?");
+
+    /// <summary>What the person has to offer: only who makes or sells something offers it.</summary>
+    public static readonly Topic Business = new("business", "Business", "What do you have to offer?");
+
+    public static readonly IReadOnlyList<Topic> All = [ThisPlace, TheKingdom, TheRoads, TheKingdomsAround, Needs, Introduction, Vocation, Business];
+
+    /// <summary>The topics in the order a view shows them in: the introduction first.</summary>
+    public static readonly IReadOnlyList<Topic> Shown = [Introduction, ThisPlace, TheKingdom, TheRoads, TheKingdomsAround, Vocation, Business, Needs];
 
     public static Topic? FromId(string? id) => All.FirstOrDefault(t => t.Id == id);
+}
+
+/// <summary>
+/// How much a person tells in one answer (docs/plans/talk-rework.md, "Detail"): by its age, its
+/// Wits, and whether the topic is of the field of its vocation. Never by what it thinks of the
+/// player or by anything play changes, so the order of what a person tells is fixed.
+/// </summary>
+public enum Detail
+{
+    Brief = 1,
+    Plain,
+    Full,
+}
+
+/// <summary>Whether a person talks of a topic it offers, and why not where it does not.</summary>
+public enum OfferState
+{
+    /// <summary>The player can ask.</summary>
+    Open,
+    /// <summary>The person has not introduced itself yet: until then it offers the introduction only.</summary>
+    NotIntroduced,
+    /// <summary>The person does not think well enough of the player.</summary>
+    Regard,
+}
+
+/// <summary>A topic a person offers the player, open or closed.</summary>
+public sealed record Offer(Topic Topic, OfferState State)
+{
+    public bool Open => State == OfferState.Open;
 }
 
 /// <summary>What a person answered to a topic.</summary>
@@ -34,25 +76,83 @@ public sealed record Told(Topic Topic, TalkResult Result, IReadOnlyList<string> 
 /// may put them into the words of the person, and decides nothing. A talk costs no time.
 /// </summary>
 /// <remarks>
-/// A person tells one thing of a topic at a time, in a fixed order, until it has no more: its
-/// memory keeps how far it has come. What a telling reads of another kingdom takes that kingdom
-/// to Settled, so what the player learns does not depend on what the world held.
+/// A person offers the topics of its age and its vocation (<see cref="Offers"/>), and talks of
+/// one where it has introduced itself and thinks well enough of the player (<see cref="Offered"/>).
+/// It tells one thing of a topic at a time, in a fixed order, until it has no more: its memory
+/// keeps how far it has come. How much one thing holds, and how many things a topic has, follow
+/// the detail of the person (<see cref="DetailOf"/>): only what is told is learned. What a telling
+/// reads of another kingdom takes that kingdom to Settled, so what the player learns does not
+/// depend on what the world held.
 /// </remarks>
 public static class Talks
 {
     /// <summary>One thing a person has to tell: the facts as plain lines, and what they teach.</summary>
     private sealed record Telling(IReadOnlyList<string> Lines, Action<Knowledge, int> Teach);
 
-    /// <summary>Whether a person can tell anything of a topic: by its age, its vocation and its skills.</summary>
-    public static bool CanTell(Person person, Topic topic) =>
+    private static readonly Action<Knowledge, int> Nothing = (_, _) => { };
+
+    /// <summary>
+    /// Whether a person ever offers a topic: by its age and its vocation. Nobody under the age of
+    /// talking offers anything, a child nothing of the kingdom and beyond, only who has a
+    /// vocation tells of it, and only who makes or sells something does business.
+    /// </summary>
+    public static bool Offers(Person person, Topic topic) =>
         person.HumanAge >= Rules.TalksFromAge
-        && (topic == Topic.ThisPlace || topic == Topic.HowYouFare
-            || (person.HumanAge >= Rules.KnowsTheKingdomFromAge && (topic != Topic.TheKingdomsAround || Rules.KnowsTheKingdomsAround(person))));
+        && (topic == Topic.TheKingdom || topic == Topic.TheRoads || topic == Topic.TheKingdomsAround ? person.HumanAge >= Rules.KnowsTheKingdomFromAge
+            : topic == Topic.Vocation ? person.Vocation is not null
+            : topic != Topic.Business || Business.Does(person));
+
+    /// <summary>
+    /// Whether a person can tell anything of a topic it offers. Of the kingdoms around only who
+    /// deals with far places can: the others are asked and say that they know nothing.
+    /// </summary>
+    public static bool CanTell(Person person, Topic topic) =>
+        Offers(person, topic) && (topic != Topic.TheKingdomsAround || Rules.KnowsTheKingdomsAround(person));
+
+    /// <summary>
+    /// The topics a person offers the player now, in the order they are shown in, each open or
+    /// closed: only the introduction is open until the person has introduced itself, and a topic
+    /// is closed to somebody the person does not think well enough of (<see cref="Rules.RegardFor"/>).
+    /// None for a person too young to talk.
+    /// </summary>
+    public static IReadOnlyList<Offer> Offered(Playthrough playthrough, World world, Person person)
+    {
+        var kingdom = world.Advance(person.Id.Kingdom, KingdomStage.Peopled);
+        var level = Regards.Of(playthrough, kingdom, kingdom.Households[person.Household.Slot], person).Level;
+        var introduced = playthrough.Memories.Of(person.Id)?.Introduced is not null;
+        var child = person.HumanAge < world.Parameters.People.WorkingAge;
+        return [.. Topic.Shown.Where(t => Offers(person, t)).Select(t => new Offer(t,
+            t != Topic.Introduction && !introduced ? OfferState.NotIntroduced
+            : level < Rules.RegardFor(t, child) ? OfferState.Regard
+            : OfferState.Open))];
+    }
+
+    /// <summary>
+    /// How much a person tells of a topic in one answer. It starts plain; dull Wits take a level
+    /// and sharp Wits give one, and so does a topic of the field of its vocation. Of its work a
+    /// master tells more and an apprentice less. A child is always brief, and nobody under 18
+    /// tells in full.
+    /// </summary>
+    public static Detail DetailOf(Person person, Topic topic)
+    {
+        if (person.HumanAge < Rules.SpeaksBrieflyUnderAge) return Detail.Brief;
+        var level = (int)Detail.Plain;
+        if (person.Stats is { } stats)
+        {
+            var wits = stats.Of(Ability.Wits);
+            level += wits >= Rules.SharpWits ? 1 : wits <= Rules.DullWits ? -1 : 0;
+        }
+        if (Rules.KnowsWell(person.Vocation, topic)) level++;
+        if (topic == Topic.Vocation || topic == Topic.Business)
+            level += person.Grade == Grade.Master ? 1 : person.Grade == Grade.Apprentice ? -1 : 0;
+        return (Detail)Math.Clamp(level, (int)Detail.Brief, (int)(person.HumanAge < Rules.SpeaksInFullFromAge ? Detail.Plain : Detail.Full));
+    }
 
     /// <summary>
     /// The player asks a person of the place it is at about a topic. The person is met by it.
-    /// Where it has something more to tell, it tells the next thing: the knowledge gains it, and
-    /// the memory of the person moves on. It is an action where the playthrough changed.
+    /// Where the topic is not open, the person refuses and nothing else changes. Where it has
+    /// something more to tell, it tells the next thing: the knowledge gains it, and the memory of
+    /// the person moves on. It is an action where the playthrough changed.
     /// </summary>
     /// <exception cref="InvalidOperationException">The person does not live in the settlement the player is at.</exception>
     public static Told Ask(Playthrough playthrough, World world, PersonId id, Topic topic)
@@ -69,59 +169,93 @@ public static class Talks
             return new Told(topic, result, lines, more, changed || met);
         }
 
+        if (Offered(playthrough, world, person).FirstOrDefault(o => o.Topic == topic) is not { Open: true }) return Answer(TalkResult.Refused, [], false, false);
         if (!CanTell(person, topic)) return Answer(TalkResult.Unknown, [], false, memory.Tell(topic, 0));
 
-        var tellings = Tellings(world, place, person, topic);
+        var tellings = Tellings(world, place, person, topic, DetailOf(person, topic));
         var at = memory.ToldOf(topic);
         while (at < tellings.Count)
         {
             if (tellings[at++]() is not { } telling) continue;
             telling.Teach(playthrough.Knowledge, playthrough.Hour);
             memory.Tell(topic, at);
+            if (topic == Topic.Introduction) memory.Introduced ??= playthrough.Hour;
             return Answer(TalkResult.Told, telling.Lines, at < tellings.Count, true);
         }
         return Answer(TalkResult.NoMore, [], false, memory.Tell(topic, tellings.Count));
     }
 
     /// <summary>
-    /// What a person has to tell of a topic, in the order it tells it. A thing is made when it is
-    /// told, and may turn out to be nothing: a kingdom across the border without a capital.
+    /// What a person has to tell of a topic at a detail, in the order it tells it. A thing is made
+    /// when it is told, and may turn out to be nothing: a kingdom across the border without a capital.
     /// </summary>
-    private static IReadOnlyList<Func<Telling?>> Tellings(World world, Place place, Person person, Topic topic)
+    private static IReadOnlyList<Func<Telling?>> Tellings(World world, Place place, Person person, Topic topic, Detail detail)
     {
         var (kingdom, settlement, here) = (place.Kingdom, place.Settlement!, place.Hamlet.Site);
+        var home = kingdom.Households[person.Household.Slot];
         var things = new List<Func<Telling?>>();
         string To(WorldPoint there) => $"to the {Compass.Of(here, there)}";
         WorldPoint SiteOf(HamletId hamlet) => world.Cells.Hamlets.Site(hamlet.Coord);
         Settlement? At(Kingdom k, HamletId hamlet) => k.Settlements.FirstOrDefault(s => s.Hamlet == hamlet);
+        Faction? FactionOf(Household household) => household.Faction is { } of ? kingdom.Factions.FirstOrDefault(f => f.Id == of) : null;
 
-        if (topic == Topic.ThisPlace)
+        if (topic == Topic.Introduction)
+        {
+            things.Add(() =>
+            {
+                var lines = new List<string> { $"I am {person.Name}." };
+                var (head, faction) = (home.Persons[0], detail == Detail.Full ? FactionOf(home) : null);
+                var named = detail >= Detail.Plain && person.Role != HouseholdRole.Head && person.Role != HouseholdRole.Servant;
+                if (detail >= Detail.Plain)
+                {
+                    lines.Add(RoleOf(person, head, home));
+                    if (person.Vocation is { } work) lines.Add($"I am {Trade(person, work, true)}.");
+                }
+                if (faction is not null) lines.Add($"My household belongs to {Words(faction)}.");
+                return new Telling(lines, (known, hour) =>
+                {
+                    if (named) known.Learn(head.Id, Familiarity.HeardOf, hour);
+                    if (faction is not null) known.Learn(faction.Id, Familiarity.HeardOf, hour);
+                });
+            });
+        }
+        else if (topic == Topic.ThisPlace)
         {
             var homes = kingdom.Households.Count(h => h.Settlement == settlement.Id);
-            var lines = new List<string> { $"{settlement.Name} is {KindOf(settlement)} of {kingdom.Name}, with {settlement.Persons} persons in {homes} households." };
-            if (settlement.Temples.Count > 0) lines.Add($"It has {Listed(settlement.Temples.Select(t => t.Name))}.");
-            things.Add(() => new Telling(lines, (_, _) => { }));
-            // The households of standing: those of a faction and the rich ones, the richest first.
-            foreach (var home in kingdom.Households.Where(h => h.Settlement == settlement.Id && (h.Faction is not null || h.Wealth == WealthLevel.Rich))
-                         .OrderByDescending(h => h.Wealth.Value).ThenBy(h => h.Slot).Take(Rules.HouseholdsOfStandingTold))
+            var lines = new List<string>
             {
-                var head = home.Persons[0];
-                var faction = home.Faction is { } of ? kingdom.Factions.FirstOrDefault(f => f.Id == of) : null;
-                things.Add(() => new Telling(
-                    [
-                        $"One of the leading households here is the household {home.Surname}: it is {home.Wealth.Name.ToLowerInvariant()}{(faction is null ? "" : $", and belongs to {Words(faction)}")}.",
-                        $"Its head is {head.Name}{(head.Vocation is { } work ? $", {Article(work.Name)} {work.Name.ToLowerInvariant()}" : "")}.",
-                    ],
-                    (known, hour) =>
-                    {
-                        known.Learn(home.Id, Familiarity.HeardOf, hour);
-                        known.Learn(head.Id, Familiarity.HeardOf, hour);
-                    }));
+                detail == Detail.Brief ? $"This is {settlement.Name}."
+                : detail == Detail.Plain ? $"{settlement.Name} is {KindOf(settlement)} of {kingdom.Name}."
+                : $"{settlement.Name} is {KindOf(settlement)} of {kingdom.Name}, with {settlement.Persons} persons in {homes} households.",
+            };
+            if (detail >= Detail.Plain && settlement.Temples.Count > 0) lines.Add($"It has {Listed(settlement.Temples.Select(t => t.Name))}.");
+            things.Add(() => new Telling(lines, Nothing));
+            // The households of standing: those of a faction and the rich ones, the richest first.
+            foreach (var one in kingdom.Households.Where(h => h.Settlement == settlement.Id && (h.Faction is not null || h.Wealth == WealthLevel.Rich))
+                         .OrderByDescending(h => h.Wealth.Value).ThenBy(h => h.Slot).Take(Rules.HouseholdsOfStandingAt(detail)))
+            {
+                var head = one.Persons[0];
+                var faction = FactionOf(one);
+                if (detail == Detail.Brief)
+                    things.Add(() => new Telling([$"One of the leading households here is the household {one.Surname}."],
+                        (known, hour) => known.Learn(one.Id, Familiarity.HeardOf, hour)));
+                else
+                    things.Add(() => new Telling(
+                        [
+                            $"One of the leading households here is the household {one.Surname}: it is {one.Wealth.Name.ToLowerInvariant()}{(faction is null ? "" : $", and belongs to {Words(faction)}")}.",
+                            $"Its head is {head.Name}{(head.Vocation is { } work ? $", {Article(work.Name)} {work.Name.ToLowerInvariant()}" : "")}.",
+                        ],
+                        (known, hour) =>
+                        {
+                            known.Learn(one.Id, Familiarity.HeardOf, hour);
+                            known.Learn(head.Id, Familiarity.HeardOf, hour);
+                        }));
             }
         }
         else if (topic == Topic.TheKingdom)
         {
-            var ruling = kingdom.Ruling;
+            // Who rules is not told by somebody who is brief.
+            var ruling = detail == Detail.Brief ? null : kingdom.Ruling;
             things.Add(() => new Telling([ruling is null ? $"This is {kingdom.Name}." : $"This is {kingdom.Name}, ruled by {Words(ruling)}."],
                 (known, hour) =>
                 {
@@ -130,38 +264,42 @@ public static class Talks
             if (kingdom.Capital is { } capital)
                 things.Add(() => new Telling([capital.Id == settlement.Id ? $"{capital.Name} is its capital." : $"Its capital is {capital.Name}, {To(SiteOf(capital.Hamlet))}."],
                     (known, hour) => Arrival.HearOf(known, world, capital.Id, hour)));
-            if (kingdom.Wonder is { } wonder)
+            if (detail >= Detail.Plain && kingdom.Wonder is { } wonder)
                 things.Add(() => new Telling([$"It holds a wonder, {wonder.Type.Name}, {(wonder.Hamlet == place.Hamlet.Id ? "here" : To(SiteOf(wonder.Hamlet)))}."],
                     (known, hour) => Arrival.HearOf(known, world, new Position(kingdom.Id, wonder.Hamlet), hour)));
         }
         else if (topic == Topic.TheRoads)
         {
-            foreach (var route in Network.RoutesAt(world, kingdom.Id, settlement.Hamlet))
+            foreach (var route in Network.RoutesAt(world, kingdom.Id, settlement.Hamlet).Take(Rules.RoutesAt(detail)))
                 things.Add(() =>
                 {
                     var (otherKingdom, otherHamlet) = route.From == settlement.Hamlet ? (route.ToKingdom, route.To) : (route.FromKingdom, route.From);
                     var there = world.Advance(otherKingdom, KingdomStage.Settled);
                     if (At(there, otherHamlet) is not { } end) return null;
-                    return new Telling([$"{KindOf(route.Kind)} leads to {end.Name}{(there.Id == kingdom.Id ? "" : $" in {there.Name}")}, {To(SiteOf(end.Hamlet))}."],
+                    return new Telling(
+                        [detail == Detail.Brief ? $"{KindOf(route.Kind)} leads to {end.Name}."
+                            : $"{KindOf(route.Kind)} leads to {end.Name}{(there.Id == kingdom.Id ? "" : $" in {there.Name}")}, {To(SiteOf(end.Hamlet))}."],
                         (known, hour) =>
                         {
                             known.Learn(RouteKey.Of(route), Familiarity.HeardOf, hour);
                             Arrival.HearOf(known, world, end.Id, hour);
                         });
                 });
-            if (things.Count == 0) things.Add(() => new Telling(["No road, river route or sea lane starts here."], (_, _) => { }));
+            if (things.Count == 0) things.Add(() => new Telling(["No road, river route or sea lane starts here."], Nothing));
         }
         else if (topic == Topic.TheKingdomsAround)
         {
             // The kingdoms a route of this kingdom leads into first, in the order of its routes, then the others that border it.
             var linked = kingdom.Routes.SelectMany(r => new[] { r.FromKingdom, r.ToKingdom }).Where(k => k != kingdom.Id).Distinct().ToList();
-            foreach (var id in linked.Concat(KingdomStageRules.Bordering(kingdom.Id).Where(k => !linked.Contains(k)).OrderBy(k => k.Coord.Key)))
+            foreach (var id in linked.Concat(KingdomStageRules.Bordering(kingdom.Id).Where(k => !linked.Contains(k)).OrderBy(k => k.Coord.Key)).Take(Rules.RoutesAt(detail)))
                 things.Add(() =>
                 {
                     var there = world.Advance(id, KingdomStage.Settled);
                     if (there.Capital is not { } capital || there.Name is null) return null;
-                    var lines = new List<string> { $"{Capitalised(To(SiteOf(capital.Hamlet)))} lies {there.Name}.", $"Its capital is {capital.Name}." };
-                    var route = kingdom.Routes.Concat(there.Routes).FirstOrDefault(r =>
+                    var lines = new List<string> { $"{Capitalised(To(SiteOf(capital.Hamlet)))} lies {there.Name}." };
+                    if (detail >= Detail.Plain) lines.Add($"Its capital is {capital.Name}.");
+                    // The route across the border is told in full only.
+                    var route = detail < Detail.Full ? null : kingdom.Routes.Concat(there.Routes).FirstOrDefault(r =>
                         (r.FromKingdom == kingdom.Id && r.ToKingdom == there.Id) || (r.FromKingdom == there.Id && r.ToKingdom == kingdom.Id));
                     var ends = route is null ? null : new[] { At(world.Advance(route.FromKingdom, KingdomStage.Settled), route.From), At(world.Advance(route.ToKingdom, KingdomStage.Settled), route.To) };
                     if (ends is [{ } from, { } to])
@@ -172,7 +310,7 @@ public static class Talks
                     return new Telling(lines, (known, hour) =>
                     {
                         known.Learn(there.Id, Familiarity.HeardOf, hour);
-                        Arrival.HearOf(known, world, capital.Id, hour);
+                        if (detail >= Detail.Plain) Arrival.HearOf(known, world, capital.Id, hour);
                         if (ends is not [{ } a, { } b]) return;
                         known.Learn(RouteKey.Of(route!), Familiarity.HeardOf, hour);
                         Arrival.HearOf(known, world, a.Id, hour);
@@ -180,14 +318,62 @@ public static class Talks
                     });
                 });
         }
-        else if (topic == Topic.HowYouFare)
+        else if (topic == Topic.Vocation)
         {
-            var home = kingdom.Households[person.Household.Slot];
-            foreach (var line in Troubles.Of(world, kingdom, settlement, home, person))
-                things.Add(() => new Telling([line], (_, _) => { }));
-            if (things.Count == 0) things.Add(() => new Telling(["I have nothing to complain of."], (_, _) => { }));
+            var work = person.Vocation!;
+            var name = work.Name.ToLowerInvariant();
+            things.Add(() =>
+            {
+                var lines = new List<string> { $"I am {Trade(person, work, detail >= Detail.Plain)}." };
+                // What the vocation is, as the list of vocations says it: "A smith works hot metal with hammer and anvil".
+                if (detail == Detail.Full) lines.Add($"{Capitalised(Article(name))} {name} {char.ToLowerInvariant(work.Description[0])}{work.Description[1..]}");
+                return new Telling(lines, Nothing);
+            });
+            var tools = work.Tools.Take(Rules.ToolsAt(detail)).Select(t => $"the {t.Name.ToLowerInvariant()}").ToList();
+            if (tools.Count > 0) things.Add(() => new Telling([$"I work with {Listed(tools)}."], Nothing));
+            // The land: what made the household richer or poorer where the person holds the vocation of its head, or else what the work needs.
+            var land = person.Vocation == home.HeadVocation && home.Fortune is { } fortune
+                ? fortune.Resource is { } found
+                    ? fortune.Up ? $"There is plenty of {found.Name.ToLowerInvariant()} around here, which is good for my work."
+                        : $"There is little {found.Name.ToLowerInvariant()} around here, which is hard on my work."
+                    : fortune.Up ? "Trade is good here, which is good for my work." : "Trade is poor here, which is hard on my work."
+                : work.MainResources.Count > 0 ? $"My work needs {Listed(work.MainResources.Select(r => r.Name.ToLowerInvariant()))}."
+                : work.ByTrade ? "My work lives off the trade of the place."
+                : null;
+            if (detail >= Detail.Plain && land is not null) things.Add(() => new Telling([land], Nothing));
+        }
+        else if (topic == Topic.Business)
+        {
+            var goods = Business.GoodsOf(person.Vocation)!;
+            things.Add(() => new Telling(detail == Detail.Brief ? [$"I sell {goods}."] : [$"I sell {goods}.", "I would gladly do business with you."], Nothing));
+            if (detail == Detail.Full && Business.HasWorkshop(person)) things.Add(() => new Telling(["You could work in my workshop, for a fee."], Nothing));
+        }
+        else if (topic == Topic.Needs)
+        {
+            foreach (var line in Troubles.Of(world, kingdom, settlement, home, person, detail))
+                things.Add(() => new Telling([line], Nothing));
+            if (things.Count == 0) things.Add(() => new Telling(["I have nothing to complain of."], Nothing));
         }
         return things;
+    }
+
+    /// <summary>What a person is in its household, as it says it: by the head, whom it names, unless it is the head or serves there.</summary>
+    private static string RoleOf(Person person, Person head, Household home)
+    {
+        var he = person.Sex == Sex.Male;
+        return person.Role == HouseholdRole.Head ? "I am the head of my household."
+            : person.Role == HouseholdRole.Spouse ? $"I am the {(he ? "husband" : "wife")} of {head.Name}."
+            : person.Role == HouseholdRole.Child ? $"I am a {(he ? "son" : "daughter")} of {head.Name}."
+            : person.Role == HouseholdRole.Parent ? $"I am the {(he ? "father" : "mother")} of {head.Name}."
+            : person.Role == HouseholdRole.Sibling ? $"I am a {(he ? "brother" : "sister")} of {head.Name}."
+            : $"I serve in the household {home.Surname}.";
+    }
+
+    /// <summary>The vocation of a person with an article, and with its grade where that is told: "a journeyman smith".</summary>
+    private static string Trade(Person person, Vocation work, bool graded)
+    {
+        var name = graded && person.Grade is { } grade ? $"{grade.Name.ToLowerInvariant()} {work.Name.ToLowerInvariant()}" : work.Name.ToLowerInvariant();
+        return $"{Article(name)} {name}";
     }
 
     private static string KindOf(Settlement settlement) => settlement.Capital ? "the capital" : $"{Article(settlement.Kind.Name)} {settlement.Kind.Name.ToLowerInvariant()}";

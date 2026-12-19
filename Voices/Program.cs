@@ -11,7 +11,8 @@ using WorldGenerator;
 //   talk    <kingdom i> <j> <household> [slot] [topic] what the person tells of a topic, as facts and in its words
 //   measure [persons]                                  every topic asked of some persons of the capital of the kingdom (0, 0)
 // Options: --seed <world seed>  --host <address>  --workflow <id>  --tellings <number> for talk: how many times the topic is asked
-// The topics: thisPlace, theKingdom, theRoads, theKingdomsAround, howYouFare.
+// The topics: introduction, thisPlace, theKingdom, theRoads, theKingdomsAround, vocation, business, howYouFare (the needs).
+// The person has introduced itself and the stranger has come back often, so that every topic is open that the regard can open.
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -61,17 +62,18 @@ switch (words[0])
         if (Find() is not { } found) return 1;
         var topic = Topic.FromId(words.ElementAtOrDefault(5)) ?? Topic.ThisPlace;
         var tellings = options.TryGetValue("tellings", out var given) ? int.Parse(given, CultureInfo.InvariantCulture) : 1;
-        var playthrough = PlaythroughAt(found.Kingdom, found.Settlement);
-        Console.WriteLine($"{found.Person.Name}, {found.Person.Age}, {found.Person.Vocation?.Name.ToLowerInvariant() ?? "no vocation"}, in {found.Settlement.Name}\nThe stranger asks: {topic.Question}\n");
+        var playthrough = PlaythroughAt(found.Kingdom, found.Settlement, found.Person);
+        var speaker = found.Speaker with { Detail = Talks.DetailOf(found.Person, topic) };
+        Console.WriteLine($"{found.Person.Name}, {found.Person.Age}, {found.Person.Vocation?.Name.ToLowerInvariant() ?? "no vocation"}, in {found.Settlement.Name}, tells {speaker.Detail.ToString().ToLowerInvariant()}\nThe stranger asks: {topic.Question}\n");
         for (var n = 0; n < tellings; n++)
         {
             var told = Talks.Ask(playthrough, world, found.Person.Id, topic);
             if (told.Result != TalkResult.Told)
             {
-                Console.WriteLine(told.Result == TalkResult.Unknown ? "It knows nothing of that." : "It has no more to tell of that.");
+                Console.WriteLine(told.Result == TalkResult.Unknown ? "It knows nothing of that." : told.Result == TalkResult.Refused ? "It does not talk of that with the stranger." : "It has no more to tell of that.");
                 break;
             }
-            var worded = await voice.SayAsync(found.Speaker, topic.Question, told.Lines, t => Draws.SeedOf(playthrough.Seed, Draws.LinePurpose, playthrough.Actions, t), n > 0);
+            var worded = await voice.SayAsync(speaker, topic.Question, told.Lines, t => Draws.SeedOf(playthrough.Seed, Draws.LinePurpose, playthrough.Actions, t), n > 0);
             Console.WriteLine($"The facts: {string.Join(" ", told.Lines)}");
             Console.WriteLine(worded is null ? $"No line: {voice.Why}\n" : $"The line:  {worded.Line}\n           ({worded.Seconds:0.0} s, {(worded.Tries == 1 ? "the first try" : $"try {worded.Tries}")})\n");
         }
@@ -89,10 +91,12 @@ switch (words[0])
         foreach (var person in persons)
         {
             var home = kingdom.Households[person.Household.Slot];
-            var speaker = Speaker.Of(person, home, capital, kingdom);
-            var playthrough = PlaythroughAt(kingdom, capital);
-            Console.WriteLine($"── {person.Name}, {person.HumanAge}, {person.Vocation?.Name.ToLowerInvariant() ?? "no vocation"}: {string.Join(", ", speaker.Traits)}{(speaker.Holds is null ? "" : $"; holds: {speaker.Holds}")}");
-            foreach (var topic in Topic.All)
+            var who = Speaker.Of(person, home, capital, kingdom);
+            var playthrough = PlaythroughAt(kingdom, capital, person);
+            Console.WriteLine($"── {person.Name}, {person.HumanAge}, {person.Vocation?.Name.ToLowerInvariant() ?? "no vocation"}: {string.Join(", ", who.Traits)}{(who.Holds is null ? "" : $"; holds: {who.Holds}")}");
+            foreach (var topic in Topic.Shown)
+            {
+                var speaker = who with { Detail = Talks.DetailOf(person, topic) };
                 for (Told told; (told = Talks.Ask(playthrough, world, person.Id, topic)).Result == TalkResult.Told;)
                 {
                     var more = playthrough.Memories.Of(person.Id)!.ToldOf(topic) > 1;
@@ -111,6 +115,7 @@ switch (words[0])
                     if (worded.Line == string.Join(" ", told.Lines)) word++;
                     Console.WriteLine($"   line{(worded.Tries == 1 ? " " : "2")}: {worded.Line}");
                 }
+            }
         }
         seconds.Sort();
         Console.WriteLine($"\n{lines} answers of {persons.Count} persons: {first} lines at the first try, {second} at the second, {none} without a line. {word} lines are the facts word for word.");
@@ -122,12 +127,15 @@ switch (words[0])
 }
 
 // A playthrough that stands in a settlement, for the rule of the talk: who plays it does not matter to what a person tells.
-Playthrough PlaythroughAt(Kingdom kingdom, Settlement settlement)
+Playthrough PlaythroughAt(Kingdom kingdom, Settlement settlement, Person person)
 {
     var player = new Player(Race.All[0], Sex.Female, 30, 30, 170, 65, Reason.All[0], WealthLevel.Common, null, null, null, null, null, null, null, null, [], "Stranger", 0, 0);
     var sheet = new Sheet(null, null, null, new Dictionary<string, int>(), new Dictionary<string, int>(), new Dictionary<string, int>(), new Dictionary<string, int>());
     var creation = new Creation(player, sheet, new HouseholdId(kingdom.Id, 0), Relation.Child, "Nobody", null, new Story([], [], false, false));
-    return new Playthrough(FoundationRef.Of(world.Foundation), 1, creation, new Position(kingdom.Id, settlement.Hamlet), new Knowledge());
+    var playthrough = new Playthrough(FoundationRef.Of(world.Foundation), 1, creation, new Position(kingdom.Id, settlement.Hamlet), new Knowledge());
+    // The person knows the stranger well by now: it has said who it is, and the stranger has come back on many days.
+    playthrough.Memories.Put(person.Id, new Memory(0, 0, settlement.Hamlet, new Dictionary<string, int> { [Topic.Vocation.Id] = 0 }, introduced: 0, visits: 9, lastDay: 1));
+    return playthrough;
 }
 
 (Person Person, Speaker Speaker, Kingdom Kingdom, Settlement Settlement)? Find()

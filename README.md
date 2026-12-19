@@ -46,6 +46,9 @@ hamlet (see [The play demo](#the-play-demo)). A first cut of travel and of savin
 [docs/plans/first-play.md](docs/plans/first-play.md) plans the first parts of play: its eight steps are built, as a
 first cut. The player can ask a person about a topic, and what the person tells is a rule, in plain lines. A text
 model on ComfyUI puts those lines into the words of the person. Its words are weak yet: the plan says how.
+[docs/plans/talk-rework.md](docs/plans/talk-rework.md) reworked the talk on 2026-12-19: eight topics that a person
+offers by its age and its vocation and opens by what it thinks of the player, and answers whose detail follows the
+person.
 
 ## Projects
 
@@ -199,17 +202,36 @@ The start of play is the moment the derived data describes: the age of a person 
   by the seed text, the generator version, the image style and the image background, and a playthrough is not played
   on a world of another seed. The lines of the talks are kept beside the save, in a file of the same name, one answer
   a line: they are stored and never written again.
-* **Topic**: what the player asks a person of the settlement it is at about. There are five: this place, the kingdom,
-  the roads from here, the kingdoms around and how the person fares. A person tells one thing of a topic at a time, in a fixed order, until
-  it has no more. What it tells is a rule, and the facts are plain lines. The player hears of what is told: a
-  household of standing and its head, the ruling faction, the capital, the wonder, a route with the settlement at
-  its other end, a kingdom across the border with its capital. A person under 5 tells nothing, and one under 12
-  nothing of the kingdom, the roads or the kingdoms around. Of the kingdoms around tells only who deals with far
-  places: a merchant, a carter, a sailor, a scholar, an official or a noble, or anybody with a rank in Geography,
-  Navigation or Caravaneering. Asked how it fares, a person tells its pressing needs, the most urgent first, each with
-  the reason for it, and a child only that it is hungry, tired, alone or cold at home. Love is never told. Asking is an action where the playthrough changes, and it costs no time.
-* **Memory**: what a playthrough holds of a person the player has met: the hour they met first and last, where, and
-  how far the person has told of each topic.
+* **Topic**: what the player asks a person of the settlement it is at about. There are eight: the introduction, this
+  place, the kingdom, the roads from here, the kingdoms around, the vocation, business and the needs. A person tells
+  one thing of a topic at a time, in a fixed order, until it has no more. What it tells is a rule, and the facts are
+  plain lines. The player hears of what is told: a household of standing and its head, the ruling faction, the
+  capital, the wonder, a route with the settlement at its other end, a kingdom across the border with its capital.
+  Of the kingdoms around tells only who deals with far places: a merchant, a carter, a sailor, a scholar, an official
+  or a noble, or anybody with a rank in Geography, Navigation or Caravaneering; the others are asked and say that
+  they know nothing. Of its vocation a person tells what it is, its tools, and what the land around gives its work.
+  Asked of its needs, a person tells its pressing needs, the most urgent first, each with the reason for it, and a
+  child only that it is hungry, tired, alone or cold at home. Love is never told. Asking is an action where the
+  playthrough changes, and it costs no time.
+* **Offer**: a topic a person offers the player, open or closed. A person under 5 offers none, and one under 12
+  nothing of the kingdom, the roads or the kingdoms around. Only who has a vocation offers it, and only who makes or
+  sells something does business: the vocations of processing and of craft, the merchant, the shopkeeper and the
+  innkeeper, past the apprentice. Nothing is bought yet. Only the introduction is open until the person has
+  introduced itself, and a topic is closed to a player the person does not think well enough of: its needs it tells
+  only to somebody it is friendly to, and a child to anybody it is not wary of. A topic that is not open is refused.
+* **Regard**: what a person thinks of the player, a number from −100 to 100 that is read as one of five levels:
+  hostile, wary, neutral, friendly, trusting. It is the first view, a rule of the person and the player with no draw
+  (the same race, the same household or settlement where the story of the player lets that be known, the Sociability
+  and the Compassion of the person, the Presence of the player, its wealth against that of the household, a shared
+  vocation, a child), and what play has gained: the introduction, asking of its work, and every later day the player
+  comes back, up to a limit. A playthrough stores nothing of it: it follows from the memory. The player sees the
+  level as a word, never the number.
+* **Detail**: how much a person tells in one answer: brief, plain or full. It follows the person and the topic, never
+  the regard or play: dull Wits take a level and sharp Wits give one, a topic of the field of its vocation gives one,
+  of its work a master tells more and an apprentice less, a child under 13 is always brief and nobody under 18 tells
+  in full. It cuts the lines of an answer and how many things a topic has, and only what is told is learned.
+* **Memory**: what a playthrough holds of a person the player has met: the hour they met first and last, where, on
+  how many days, the hour the person introduced itself, and how far the person has told of each topic.
 * **Action**: one thing the player does that changes the playthrough. The playthrough counts its actions.
 * **Step**: the move of the player from the hamlet it is at to a neighbouring hamlet of land, and the first action.
   It costs whole hours: the km between the sites of the two hamlets, times the factor of the ground (1, 1.15, 1.8 and
@@ -876,8 +898,9 @@ is built: the loop of a place.
 * **Who is here**: every person of the settlement, those the player has met first, then those whose work is to meet
   people. The list is searched by name and filtered by household and by vocation. A click on a person meets it: the
   page shows what the player sees of it, its portrait, and its household, whose members can be met from there.
-  Under it the player asks the person about a topic, by one of five questions, and the page shows what was said, on
-  this visit and before. What a person tells of the land is on the map at once. Where ComfyUI is up, an answer is
+  Under it the player asks the person about a topic, by the questions of the topics the person offers, and the
+  page shows what was said, on this visit and before. A closed topic is a button that waits, with the reason under
+  the buttons, beside what the person thinks of the player as a word. What a person tells of the land is on the map at once. Where ComfyUI is up, an answer is
   in the words of the person, with the facts folded under it: a switch asks for the plain facts instead.
 * **The map of what you know**: the land in the colors of the atlas, under a veil. A hamlet the player has seen is in
   the color of its biome, one it has only heard of is washed out, and land it knows nothing of shows as a shape:
@@ -922,7 +945,8 @@ dotnet run --project Voices -c Release -- measure 6
 ```
 
 `prompt` prints the text a line of the person is written from, and needs no ComfyUI. `talk` asks the person about a
-topic (`thisPlace`, `theKingdom`, `theRoads`, `theKingdomsAround` or `howYouFare`) and prints the facts and the line. `measure`
+topic (`introduction`, `thisPlace`, `theKingdom`, `theRoads`, `theKingdomsAround`, `vocation`, `business` or `howYouFare`, the
+needs) and prints the facts and the line. The person has introduced itself by then and knows the stranger well. `measure`
 asks every topic of some persons of the capital of the kingdom (0, 0) and prints every line with its facts, and how
 many lines were taken at the first try, at the second, or not at all.
 

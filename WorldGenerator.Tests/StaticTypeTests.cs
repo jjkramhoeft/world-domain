@@ -110,15 +110,35 @@ public class StaticTypeTests
     }
 
     [Fact]
-    public void Only_the_courtesan_names_a_sex_or_a_lowest_age_and_it_is_a_woman_from_18()
+    public void Only_the_courtesan_names_a_sex_or_an_age_and_it_is_a_woman_from_18_to_59()
     {
-        Assert.Equal([Vocation.Courtesan], Vocation.All.Where(v => v.ForSex != null || v.FromAge > 0));
+        Assert.Equal([Vocation.Courtesan], Vocation.All.Where(v => v.ForSex != null || v.FromAge > 0 || v.ToAge != null || v.PastAge != null));
         Assert.Same(Sex.Female, Vocation.Courtesan.ForSex);
         Assert.Equal(18, Vocation.Courtesan.FromAge);
+        Assert.Equal(59, Vocation.Courtesan.ToAge);
+        Assert.Equal(LifeStage.MiddleAged.LastAge, Vocation.Courtesan.ToAge);
+        Assert.Same(Vocation.Servant, Vocation.Courtesan.PastAge);
         Assert.True(Vocation.Courtesan.Allows(Sex.Female, 18));
+        Assert.True(Vocation.Courtesan.Allows(Sex.Female, 59));
         Assert.False(Vocation.Courtesan.Allows(Sex.Female, 17));
+        Assert.False(Vocation.Courtesan.Allows(Sex.Female, 60));
         Assert.False(Vocation.Courtesan.Allows(Sex.Male, 30));
         Assert.True(Vocation.Farmer.Allows(Sex.Male, 14) && Vocation.Farmer.Allows(Sex.Female, 14));
+        Assert.True(Vocation.Farmer.Allows(Sex.Female, 90));
+    }
+
+    [Fact]
+    public void A_courtesan_drawn_past_59_is_a_servant()
+    {
+        // The draw offers the courtesan to a woman of 18 and up, whatever her age past that.
+        Assert.True(Vocation.Courtesan.IsDrawnFor(Sex.Female, 70));
+        Assert.False(Vocation.Courtesan.IsDrawnFor(Sex.Female, 17));
+        Assert.False(Vocation.Courtesan.IsDrawnFor(Sex.Male, 30));
+        Assert.Same(Vocation.Courtesan, Vocation.Courtesan.HeldAt(18));
+        Assert.Same(Vocation.Courtesan, Vocation.Courtesan.HeldAt(59));
+        Assert.Same(Vocation.Servant, Vocation.Courtesan.HeldAt(60));
+        Assert.Same(Vocation.Servant, Vocation.Courtesan.HeldAt(90));
+        Assert.All(Vocation.All.Where(v => v != Vocation.Courtesan), v => Assert.Same(v, v.HeldAt(90)));
     }
 
     [Fact]

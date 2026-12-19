@@ -507,6 +507,7 @@ public sealed class StartHost
             else if (v.LowestTier.Index > tier.Index) why[v] = $"Needs a {v.LowestTier.Name.ToLowerInvariant()}";
             else if (v.ForSex is { } only && only != player.Sex) why[v] = only == Sex.Female ? "Only for a woman" : "Only for a man";
             else if (player.HumanAge < v.FromAge) why[v] = $"Not before {v.FromAge}";
+            else if (player.HumanAge > v.ToAge) why[v] = $"Not after {v.ToAge}";
             else fits.Add(v);
         }
         var coord = household.Id.Kingdom.Coord;
