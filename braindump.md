@@ -2,21 +2,36 @@
 
 This document contains unstructured text for the next plans and improvements
 
-## picture place
+## Start Demo Changes
 
-should use more input for variaty and for story telling.
-use biome, elevation, flora, fauna, temperature, humidity, vocations, resources
-number of houses, farms, mines, workshop, wheels, sawmills, windmills
+After page 1, when the seed is chosen, the pre-generation of hamlet pictures for cities and towns should start.
 
-## TalkPreompt Speaker
+After page 3 'The Find' pre-generation of hamlet pictures around the start position can run
 
-use skills, and more
-define alignment (good-evil, lawfull-chaotic)
-define and implement needs for all people - set values at generation
-singles will flirt
-cafters can talk about sharing workshop for the player to craft
-define and calc stress level
-some level of settlement ecomony must be calculate to drive commen strress level and needs
+20 creation points at start (not 10)
 
-Kids dont talk about serious stuff
-they are low on the list
+more reasons to be adventuring (with wealth common):
+Spoiled brat, Early inheritance
+Come up with the story.
+
+move starting points to a nearby village if it is a city or town
+
+## Play Demo Changes
+
+Show full-body portraits in the character sheet
+
+also pre-generate full-body when doing the portraits
+
+character sheet: remove 'Another portrait' button
+
+Some vocations should have a more subtle presentation in 'Who are you?' response 
+- a Courtesan would call herself something more flattering
+- a Thief would call himself a 'traveler' or 'adventurer' instead of a thief and allude to his ability to obtain objects.
+- same goes for bandits and other vocations that are not socially accepted.
+This is especially true when the player is a new acquaintance. Perhaps when the person trusts and regards the player more highly the person can be more candid.
+
+'What is your work?' should not always state I am a journeyman.. but instead name a time period or that it is a new endeavour.
+
+The map / atlas should have a more subtle presentation of the world. 
+Hamlets the player has not been to should be without color
+but instead see only the area around them and the areas they have explored. The map should also show points of interest and locations of quests or events.
