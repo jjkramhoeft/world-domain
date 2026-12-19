@@ -8,7 +8,7 @@ plan recommended: everybody of a settlement is listed (point 7), a talk costs no
 (point 8), and the LLM runs through ComfyUI (point 10). The design below is written to the
 rulings. The readme has what was built, in its parts "Playthrough" and "Build and run".
 
-It is the first plan of phase 2 (readme, "Phases"), in the place of
+It is the first plan of phase 2 (project-goal.md, "Phases"), in the place of
 [playthrough-and-travel.md](playthrough-and-travel.md), which was built and withdrawn. It
 does not build from that plan. It keeps what that plan left in the project `Play`, and it
 reads its measurements.

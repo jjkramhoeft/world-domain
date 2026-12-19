@@ -30,7 +30,7 @@ The user ruled on its eleven points on 2026-12-14, and on four more that a revie
 Three rulings differ from what the plan recommended: the log of actions is the truth of a
 save (point 2), the player travels freely over the land, not only along the routes of the
 network (point 5), and the position stays a hamlet, not a cell of 2 km (point 12). The design below is written to
-the rulings. It is the first plan of phase 2 (readme, "Phases"): the first played data, and
+the rulings. It is the first plan of phase 2 (project-goal.md, "Phases"): the first played data, and
 the first thing the player does after the creation.
 
 ## What was asked
