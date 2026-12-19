@@ -96,6 +96,8 @@
   .person .who2 { display: flex; align-items: center; min-width: 0; }
   .person small { color: var(--muted); }
   .person .work { display: flex; align-items: center; color: var(--muted); font-size: 12.5px; min-width: 0; }
+  /* What a person the player has met thinks of it: the face of its level and the word. */
+  .person .regard { display: flex; align-items: center; font-size: 12.5px; white-space: nowrap; }
   .card2 { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
            padding: 12px 14px; max-width: 760px; margin: 0 0 10px; }
   .card2 .body { flex: 1 1 320px; min-width: 0; }
@@ -508,7 +510,8 @@ function drawPeopleList() {
     <ul class="people">${shown.map(p => `<li><button class="person" data-meet="${p.Household},${p.Slot}" aria-pressed="${people.open?.Person.Household === p.Household && people.open?.Person.Slot === p.Slot}">
         <span class="who2">${icon("Races", p.Race)}<span><b>${esc(p.Name)}</b> <small>${p.Age}</small></span></span>
         <span class="work">${p.Vocation ? `${glyph("Vocations", p.Vocation)}${esc(p.VocationName)}` : esc(lower(p.RoleName))}</span>
-        <span>${p.Met ? `<span class="tag">met</span>` : p.Heard ? `<span class="tag quiet">heard of</span>` : ""}</span>
+        <span>${p.Met ? (p.Regard ? `<span class="regard" title="${esc(p.Regard.Words)}">${glyph("Regards", p.Regard.Glyph)}${esc(lower(p.Regard.Name))}</span>` : `<span class="tag">met</span>`)
+          : p.Heard ? `<span class="tag quiet">heard of</span>` : ""}</span>
       </button></li>`).join("")}</ul>
     ${found.length > shown.length ? `<p><button data-all>Show all ${found.length}</button></p>` : ""}
     ${found.length ? "" : `<p class="note">Nobody here answers to that.</p>`}`;
@@ -527,7 +530,8 @@ async function meet(household, slot) {
   [people.open, people.face, people.body, people.noVoice] = [met, null, null, null];
   [play.Known, play.Clock] = [met.Known, met.Clock];
   const row = people.list.Persons.find(p => p.Household === household && p.Slot === slot);
-  if (row) row.Met = true;
+  // What the person thinks of the player now: a meeting on a later day may have changed it.
+  if (row) [row.Met, row.Regard] = [true, { Glyph: met.Talk.Regard.Glyph, Name: met.Talk.Regard.Id, Words: met.Talk.Regard.Words }];
   renderFrame();
   renderSide();
   drawFace();

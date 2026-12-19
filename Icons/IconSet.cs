@@ -100,7 +100,7 @@ public static class IconSet
     private static readonly string[] groupOrder =
     [
         "Map", "Elevations", "Kingdoms", "SettlementKinds", "Factions", "FactionRoles", "FactionTypes",
-        "OppositionGrounds", "Persons", "Sexes", "HouseholdRoles", "Convictions", "VocationSectors", "Vocations",
+        "OppositionGrounds", "Persons", "Regards", "Sexes", "HouseholdRoles", "Convictions", "VocationSectors", "Vocations",
     ];
 
     /// <summary>

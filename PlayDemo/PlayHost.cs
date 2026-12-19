@@ -154,6 +154,8 @@ public sealed class PlayHost(PlaythroughStore store)
                         Vocation = WorkOf(p, playthrough).Id, VocationName = WorkOf(p, playthrough).Name, Role = p.Role.Id, RoleName = p.Role.Name,
                         Met = Met(known, p.Id), Heard = known.ContainsKey(p.Id) && !Met(known, p.Id), Public = Rules.MeetsThePublic(p.Vocation),
                         Portrait = Met(known, p.Id) && File.Exists(pictures.FileOf(seed, p.Id, PictureKind.Portrait)),
+                        // What a person the player has met thinks of it: its level, which names its glyph, with its words. Nothing for one it has not met.
+                        Regard = Met(known, p.Id) ? RegardView(Regards.Of(playthrough, place.Kingdom, h, p).Level) : null,
                     }))
                     .OrderBy(p => p.Met ? 0 : p.Public ? 1 : 2).ThenBy(p => p.Household).ThenBy(p => p.Slot),
             });
@@ -214,6 +216,10 @@ public sealed class PlayHost(PlaythroughStore store)
         }
     }
 
+    /// <summary>A level of regard as a view shows it: the id of its glyph in the group "Regards", its name and its words.</summary>
+    private static object RegardView(RegardLevel level) =>
+        new { Glyph = level.ToString().ToLowerInvariant(), Name = level.ToString(), Words = Regard.Words(level) };
+
     /// <summary>Whether the player has met a person: one it has only heard of is not met.</summary>
     private static bool Met(IReadOnlyDictionary<PersonId, Learned> known, PersonId id) =>
         known.TryGetValue(id, out var learned) && learned.Familiarity == Familiarity.Seen;
@@ -234,7 +240,7 @@ public sealed class PlayHost(PlaythroughStore store)
             CanTalk = person.HumanAge >= Rules.TalksFromAge,
             Regard = new
             {
-                Id = regard.ToString(), Words = Regard.Words(regard), value.Value,
+                Id = regard.ToString(), Glyph = regard.ToString().ToLowerInvariant(), Words = Regard.Words(regard), value.Value,
                 Next = regard == RegardLevel.Trusting ? null : (int?)Regard.From(regard + 1),
             },
             Introduced = memory?.Introduced is not null,
