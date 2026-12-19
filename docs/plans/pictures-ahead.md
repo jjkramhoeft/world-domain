@@ -1,6 +1,6 @@
 # Pictures ahead of time
 
-Status: implemented on 2026-12-19 in the play demo. The numbers are first values. The points under "To measure" are open. The start demo has had an Ahead of its own since the same day, built on this one, which makes the pictures of places the play demo will want first: see [start-demo-changes.md](start-demo-changes.md). Since the same day a full-body picture follows every portrait made ahead, and the full-body picture of the player comes right after the place: see [sheet-pictures.md](sheet-pictures.md), which gives the list below with them.
+Status: implemented on 2026-12-19 in the play demo. The numbers are first values. The points under "To measure" are open. The start demo has had an Ahead of its own since the same day, built on this one, which makes the pictures of places the play demo will want first: see [start-demo-changes.md](start-demo-changes.md). Since the same day a full-body picture follows the portrait of the person the player has open (not those of the important persons, by the user's ruling), and the full-body picture of the player comes right after the place: see [sheet-pictures.md](sheet-pictures.md), which gives the list below with them.
 
 ## Why
 
@@ -29,7 +29,7 @@ One picture is in flight at most. Each time, the host is asked for the picture t
 4. The portraits of the important persons of the settlement the player is at, at most 8 (`PortraitsHere`).
 5. The portraits of the important persons of the 2 nearest settlements the player knows of (`SettlementsNear`), within 12 hamlets (`NearHamlets`), at most 4 each (`PortraitsNear`).
 
-That is at most about 25 pictures for a place. With the full-body pictures of [sheet-pictures.md](sheet-pictures.md) it is about twice that.
+That is at most about 25 pictures for a place. With the full-body pictures of [sheet-pictures.md](sheet-pictures.md) it is two more: that of the player and that of the open person.
 
 ### Who is important
 

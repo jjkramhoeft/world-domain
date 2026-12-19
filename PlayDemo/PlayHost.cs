@@ -395,8 +395,9 @@ public sealed class PlayHost(PlaythroughStore store)
     /// (docs/plans/pictures-ahead.md): the place the player is at, the full-body picture of the
     /// player where its portrait is stored, the portrait of the person it has open, the hamlets
     /// one step away, the important persons of the settlement it is at, and those of the
-    /// nearest settlements it knows of. Every portrait is followed by the full-body picture of
-    /// the same person (docs/plans/sheet-pictures.md). Null where nothing is wanted, and
+    /// nearest settlements it knows of. Only the portrait of the person the player has open is
+    /// followed by its full-body picture (docs/plans/sheet-pictures.md): that of an important
+    /// person waits until the player opens it. Null where nothing is wanted, and
     /// before a save is loaded. The list is not kept: it is made again for every picture, from
     /// where the player is then.
     /// </summary>
@@ -466,12 +467,10 @@ public sealed class PlayHost(PlaythroughStore store)
         foreach (var step in Steps.From(world, at).OrderBy(s => s.To.Kingdom == at.Kingdom ? 0 : 1).ThenBy(s => s.Road ? 0 : 1).ThenBy(s => s.Hours))
             yield return PlaceWish(step.To);
 
+        // Only the portrait of a person the player has not opened: its full-body picture waits until the player talks to it.
         if (here.Settlement is { } settlement)
             foreach (var person in Important(here.Kingdom, settlement).Take(PortraitsHere))
-            {
                 yield return PortraitWish(person);
-                yield return FullBodyWish(person);
-            }
 
         // The nearest settlements the player has seen or heard of. A settlement it knows nothing of is not read.
         var far = NearHamlets * world.Cells.HamletSize;
@@ -485,10 +484,7 @@ public sealed class PlayHost(PlaythroughStore store)
             .Take(SettlementsNear).Select(s => s.Settlement).ToList();
         foreach (var other in near)
             foreach (var person in Important(world.Advance(other.Id.Kingdom, KingdomStage.Peopled), other).Take(PortraitsNear))
-            {
                 yield return PortraitWish(person);
-                yield return FullBodyWish(person);
-            }
     }
 
     /// <summary>
