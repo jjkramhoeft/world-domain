@@ -511,13 +511,13 @@ function drawPerson() {
 }
 
 // What the player can ask a person about now: an open topic is a button, a closed one a button that waits, with the reason under them.
-// A person too young to talk offers nothing. What it thinks of the player shows as a word, never as a number.
+// A person too young to talk offers nothing. What it thinks of the player shows as a word, with its number and where the next level starts.
 function topicsOf(talk, name) {
   if (!talk.CanTalk) return `<p class="note">${name} is too young to talk.</p>`;
   const closed = state => talk.Topics.some(t => t.State === state);
   const why = t => t.Open ? t.Name : t.State === "NotIntroduced" ? `${t.Name}: ask ${name} who it is first` : `${t.Name}: ${name} does not think well enough of you yet`;
   const notes = [
-    `${name} is ${esc(talk.Regard.Words)}.`,
+    `${name} is ${esc(talk.Regard.Words)} (regard ${talk.Regard.Value}${talk.Regard.Next == null ? "" : `, the next level from ${talk.Regard.Next}`}).`,
     closed("NotIntroduced") ? "The other topics open once you know who it is." : "",
     closed("Regard") ? `${name} does not talk of everything with you yet: ask of its work, or come back another day.` : "",
     talk.Topics.some(t => t.Id === "business") ? "Nothing can be bought yet: it tells what it has to offer." : "",

@@ -195,18 +195,23 @@ public sealed class PlayHost(PlaythroughStore store)
 
     /// <summary>
     /// The talk with a person as it stands (docs/plans/talk-rework.md): whether it talks at all,
-    /// what it thinks of the player as the word of its level, never the number, the topics it
+    /// what it thinks of the player as the word of its level with the number and where the next level starts, the topics it
     /// offers, open or closed with the reason, and on how many days they have met.
     /// </summary>
     private static object TalkView(Playthrough playthrough, World world, Person person)
     {
         var memory = playthrough.Memories.Of(person.Id);
         var kingdom = world.Advance(person.Id.Kingdom, KingdomStage.Peopled);
-        var regard = Regards.Of(playthrough, kingdom, kingdom.Households[person.Household.Slot], person).Level;
+        var value = Regards.Of(playthrough, kingdom, kingdom.Households[person.Household.Slot], person);
+        var regard = value.Level;
         return new
         {
             CanTalk = person.HumanAge >= Rules.TalksFromAge,
-            Regard = new { Id = regard.ToString(), Words = Regard.Words(regard) },
+            Regard = new
+            {
+                Id = regard.ToString(), Words = Regard.Words(regard), value.Value,
+                Next = regard == RegardLevel.Trusting ? null : (int?)Regard.From(regard + 1),
+            },
             Introduced = memory?.Introduced is not null,
             Visits = memory?.Visits ?? 0,
             Topics = Talks.Offered(playthrough, world, person).Select(o => new

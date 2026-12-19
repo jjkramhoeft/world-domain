@@ -104,8 +104,9 @@ gained     = 5    the person has introduced itself
 - No draw: the facets of the persons are varied enough, and a rule without one can be read back.
 - A later day is counted when the player meets the person, not when it asks: `Memory.Visits`
   and `Memory.LastDay`, moved by `Memories.Meet`.
-- The player sees the level as a word on the card ("wary of you"): a face shows it. The number
-  does not show, as no stat of a person does.
+- The player sees the level as a word on the card ("wary of you"): a face shows it. On
+  2026-12-19 the user asked for the number too: the play demo shows it beside the word, with the
+  number the next level starts from.
 - The home of the player is kept from it unless its story tells it. So its kin think of it as
   kin only where it knows its surname, and its neighbours where it knows its hometown. That is
   not ruled on.
