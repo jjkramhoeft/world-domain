@@ -78,8 +78,9 @@ Built without a ruling, or measured with a result worth a look:
 - **What the player sees of a person** (step 6): everything that shows, and nothing of its
   abilities, its facets, its convictions and its skills.
 - **The topic "Somebody" is left out**, and a person under 5 tells nothing (step 7).
-- **The words of a person** (step 8): two answers of three come in words of the model, and
-  about one of those in ten says something the facts do not hold.
+- **The words of a person** (step 8): since 2026-12-19 a person chats ("A person chats" in
+  "As built"): nine answers of ten come in words of the model, with small talk that is true
+  of nothing in the world.
 - **The host evicts** past 400 kingdoms, down to 250 (step 4): a guess.
 - **The readme says the project is in phase 1.** "What changes in the readme" moves it to
   phase 2 when this is built. The line was left for the user.
@@ -936,6 +937,51 @@ the default seed, every topic asked to its end:
 - **Not measured**: the last text with ComfyUI up in the browser, since ComfyUI stopped
   answering during the fourth run ("Where it stands"). What was seen in the browser after
   that is the other case: five seconds, then the plain facts and the reason.
+
+**A person chats**, on 2026-12-19. The user found the words stiff, like a list of facts, and
+ruled on two points: a person may add colour and no new names (small talk about itself, its
+day, its work and what it thinks of what it tells, and no proper name, number, direction or
+kind of route of its own), and its last lines are fed back to the model, so that it stays with
+what it made up. What changed:
+
+- **The text for the model** (`TalkPrompt`): a chat and no report, two or three sentences (one
+  or two from somebody brief), a remark of its own beside the facts, and two examples that
+  each close with one. The prompt opens with the last three answers the person gave the
+  player in words of the model (`Speaker.Before`, from `<name>.talks`; nothing new is stored).
+- **The reading of a line** (`Voice.Keeps`): every name, number and naming word of the facts
+  is still in the line, and the line still has no name and no number of its own. Of its own
+  it may not add a direction, a kind of route or "capital" (`Voice.Barred`); a vocation, a
+  wealth, the kind of a settlement and "wonder" it may ("the baker", "in town", "I wonder").
+  The names of its earlier lines are names it may say. A line may be 500 characters long.
+- **A line that says again what the person said before** is not taken (`Voice.Repeats`: more
+  than five words in a row of an earlier line, the words of its facts not counted).
+- **Three tries**, at the temperature of the export (0.9). A later try is told what was wrong
+  with the line before, and after a line that repeated it is asked without the earlier lines.
+
+Measured with `measure 8`, every topic asked to its end of 8 persons of the capital, each
+line with the lines before it as in the game (133 answers):
+
+| The text for the model | In words of the model | What the lines did |
+|---|---|---|
+| The chat, earlier lines fed back, two tries, lines to 700 characters | 111 | Long (to 600 characters), and whole sentences of the lines before came back |
+| With the reading for repeats, two tries | 82 | 42 answers failed for a repeat |
+| Three tries, a repeat asked again without the earlier lines | 125 | 304 characters in the middle; 77 open with a fact as it is written |
+| The same, a line that holds a fact as written asked again | 110 | 34 still held one, and the tries after it ran long |
+| The same, with "in your own words" and "no poetry" in the manner | 110 | More repeats |
+
+- **The third row is what is built**: 74 lines at the first try, 51 at a later one, 8 answers
+  left as the facts (6 for a repeat). A line takes 0.5 to 3.6 s, 1.2 in the middle.
+- **The model says again what it is shown.** Shown its own lines and told not to say them
+  again, it copies them. The reading catches a copy, and the try without them gets a line.
+- **It still opens with the fact as written** in six lines of ten, and then chats. Asking
+  again for other words (`Voice.Recites`) lost more lines than it won: it is only counted.
+- **What it makes up** is small and loose: a ledger, a cart, cold tea, the mud of a road, and
+  now and then something that fits the person badly (a merchant on the way to its forge) or
+  that it cannot know (how a neighbour works). It is in the saved line and in the lines
+  fed back, and in nothing else: the knowledge follows the facts.
+- **In the browser**, on a copy of a save: two persons of a town asked five topics each,
+  eight answers of nine in words of the model, the facts folded under each, and the same
+  lines after a reload.
 
 ## What was weighed
 

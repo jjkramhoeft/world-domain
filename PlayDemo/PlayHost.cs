@@ -274,6 +274,8 @@ public sealed class PlayHost(PlaythroughStore store)
                     Asker = topic == Topic.Introduction ? null : playthrough.Creation.Player.GivenName,
                     MetBefore = memory.Visits > 1,
                     Detail = Talks.DetailOf(person, topic),
+                    // What it said to the player before, in its own words: it stays with what it made up there.
+                    Before = store.SaidBy(playthrough.Name, id).Where(s => s.By != Said.Facts).TakeLast(Voices.Speaker.MostBefore).SelectMany(s => s.Lines).ToList(),
                 };
             }
         }

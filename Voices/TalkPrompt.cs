@@ -35,6 +35,15 @@ public sealed record Speaker(
     /// <summary>How much the speaker tells in one answer: somebody brief says it in one sentence.</summary>
     public Detail Detail { get; init; } = Detail.Plain;
 
+    /// <summary>
+    /// What the speaker said to the one who asks before, the oldest first: the last few of its
+    /// lines. What it made up there, it stays with. Empty where it has said nothing yet.
+    /// </summary>
+    public IReadOnlyList<string> Before { get; init; } = [];
+
+    /// <summary>The most earlier lines a speaker is given.</summary>
+    public const int MostBefore = 3;
+
     /// <summary>A person of the world as a speaker.</summary>
     public static Speaker Of(Person person, Household household, Settlement settlement, Kingdom kingdom)
     {
@@ -63,14 +72,15 @@ public static class TalkPrompt
 {
     /// <summary>
     /// Who asks, and how long the answer is: a stranger, or the player by its name once the two
-    /// have said who they are; one sentence from somebody brief; and what the speaker thinks of
-    /// the one who asks, where it is not indifferent.
+    /// have said who they are; a chat and no report, short from somebody brief; and what the
+    /// speaker thinks of the one who asks, where it is not indifferent.
     /// </summary>
     public static string Asked(Speaker speaker)
     {
         var (a, the) = speaker.Asker is { } name ? ($"{name}, a traveller,", name) : ("A stranger", "the stranger");
-        var text = $"{a} asks you something, and you tell {the} the facts you are given, in your own way of talking: plain everyday speech, "
-            + (speaker.Detail == Detail.Brief ? "one short sentence." : "one to three short sentences.");
+        var text = $"{a} asks you something, and you chat with {the}: you tell the facts you are given in your own way of talking, plain everyday speech, "
+            + "and add a remark of your own. "
+            + (speaker.Detail == Detail.Brief ? "You say little: one or two short sentences." : "You say two or three sentences.");
         if (speaker.MetBefore) text += $" You have talked with {the} on an earlier day.";
         return text + (speaker.Regard == RegardLevel.Hostile ? $" You dislike {the}, and it shows in how you speak."
             : speaker.Regard == RegardLevel.Wary ? $" You are wary of {the}, and it shows in how you speak."
@@ -79,25 +89,35 @@ public static class TalkPrompt
             : "");
     }
 
-    /// <summary>How the speaker is to answer: with every fact and nothing beside them.</summary>
+    /// <summary>
+    /// How the speaker is to answer: with every fact, and with small talk of its own beside them
+    /// that names nothing and counts nothing (ruled by the user on 2026-12-19: colour, no new names).
+    /// </summary>
     public const string Manner =
-        "Every fact goes into what you say, with all it says, and nothing else about the world does. "
-        + "Add no name, place, number, person, thing or event of your own, change nothing a fact says, and do not say whether there is more to tell or nothing more. "
-        + "Keep every name and every number exactly as it is written. "
+        "Every fact goes into what you say, with all it says: change nothing a fact says, and keep every name and every number exactly as it is written. "
+        + "Beside the facts you make small talk of your own: about yourself, your day, your work, your family, the weather, or what you think of what you tell. "
+        + "What you make up is small and names nothing: no name of a person or a place, no number, no road, no direction and no event of your own. "
+        + "Do not contradict what you said before, and never say a thing twice: each remark is a new one. "
+        + "Do not say whether there is more to tell or nothing more. "
         + "Write only the words you speak: no stage directions, no asterisks, no brackets and no quotation marks.";
 
     /// <summary>
-    /// Two answers as a pattern: the facts, and how somebody says them without changing them.
-    /// A small model recites the facts without one. Their names are in no world: a line that
-    /// repeats one of them does not keep to its facts.
+    /// Two answers as a pattern: the facts, and how somebody says them without changing them,
+    /// with a remark of its own that names nothing. A small model recites the facts without one.
+    /// Their names are in no world: a line that repeats one of them does not keep to its facts.
     /// </summary>
     public const string Examples =
         "Two examples of how it is done. "
         + "Facts: A road leads to Ashcombe, to the west. A gruff smith says: There's a road west of here, runs to Ashcombe, if you must go. "
-        + "Facts: Marrowby is a village of Tessaly, with 60 persons in 14 households. A cheerful girl says: Oh, this is Marrowby! We're a village of Tessaly, 60 persons in 14 households.";
+        + "It's all mud after the rain, mind, and I've a forge to tend, so don't ask me to show you. "
+        + "Facts: Marrowby is a village of Tessaly, with 60 persons in 14 households. A cheerful girl says: Oh, this is Marrowby! We're a village of Tessaly, "
+        + "60 persons in 14 households. Everybody knows everybody, which is nice, except when my mother hears what I've been up to before I'm even home.";
 
-    /// <summary>What the prompt of a second try ends with, after a line that was the facts word for word.</summary>
-    public const string Again = "Say it in your own words this time, the way you talk: not in the words the facts are written in.";
+    /// <summary>What the prompt of a later try ends with, after a line that was the facts word for word.</summary>
+    public const string Again = "Say it in your own words this time, the way you talk: not in the words the facts are written in. And say a word of your own about it.";
+
+    /// <summary>What the prompt of a later try ends with, after a line that did not keep to its facts: what was wrong with it.</summary>
+    public static string AgainAfter(string fault) => $"Your last answer was no good: {fault}. Answer once more, and put that right.";
 
     /// <summary>The system text: who the speaker is, and how it is to answer.</summary>
     public static string System(Speaker speaker)
@@ -133,8 +153,10 @@ public static class TalkPrompt
     /// </summary>
     /// <param name="more">Whether the person has told of the topic before and goes on now.</param>
     /// <param name="asker">The name of the one who asks, where the speaker knows it.</param>
-    public static string Prompt(string question, IReadOnlyList<string> facts, bool more = false, string? asker = null) =>
-        (more ? $"{asker ?? "The stranger"} wants to hear more of what you were telling. The facts you tell now:\n" : $"{asker ?? "The stranger"} asks: {question}\nThe facts you tell:\n")
+    /// <param name="before">What the speaker said before, the oldest first: it opens the prompt, so the speaker stays with it.</param>
+    public static string Prompt(string question, IReadOnlyList<string> facts, bool more = false, string? asker = null, IReadOnlyList<string>? before = null) =>
+        (before is { Count: > 0 } ? $"Earlier you told {asker ?? "the stranger"} this, which you do not say again:\n{string.Join("\n", before.Select(b => $"- {b}"))}\n\n" : "")
+        + (more ? $"{asker ?? "The stranger"} wants to hear more of what you were telling. The facts you tell now:\n" : $"{asker ?? "The stranger"} asks: {question}\nThe facts you tell:\n")
         + string.Join("\n", facts.Select(f => $"- {f}"));
 
     private static string Article(string word) => word.Length > 0 && "AEIOUaeiou".Contains(word[0]) ? "an" : "a";

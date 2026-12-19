@@ -64,6 +64,7 @@ switch (words[0])
         var tellings = options.TryGetValue("tellings", out var given) ? int.Parse(given, CultureInfo.InvariantCulture) : 1;
         var playthrough = PlaythroughAt(found.Kingdom, found.Settlement, found.Person);
         var speaker = found.Speaker with { Detail = Talks.DetailOf(found.Person, topic) };
+        var before = new List<string>();
         Console.WriteLine($"{found.Person.Name}, {found.Person.Age}, {found.Person.Vocation?.Name.ToLowerInvariant() ?? "no vocation"}, in {found.Settlement.Name}, tells {speaker.Detail.ToString().ToLowerInvariant()}\nThe stranger asks: {topic.Question}\n");
         for (var n = 0; n < tellings; n++)
         {
@@ -73,7 +74,9 @@ switch (words[0])
                 Console.WriteLine(told.Result == TalkResult.Unknown ? "It knows nothing of that." : told.Result == TalkResult.Refused ? "It does not talk of that with the stranger." : "It has no more to tell of that.");
                 break;
             }
-            var worded = await voice.SayAsync(speaker, topic.Question, told.Lines, t => Draws.SeedOf(playthrough.Seed, Draws.LinePurpose, playthrough.Actions, t), n > 0);
+            var worded = await voice.SayAsync(speaker with { Before = before.TakeLast(Speaker.MostBefore).ToList() }, topic.Question, told.Lines,
+                t => Draws.SeedOf(playthrough.Seed, Draws.LinePurpose, playthrough.Actions, t), n > 0);
+            if (worded is not null) before.Add(worded.Line);
             Console.WriteLine($"The facts: {string.Join(" ", told.Lines)}");
             Console.WriteLine(worded is null ? $"No line: {voice.Why}\n" : $"The line:  {worded.Line}\n           ({worded.Seconds:0.0} s, {(worded.Tries == 1 ? "the first try" : $"try {worded.Tries}")})\n");
         }
@@ -87,12 +90,14 @@ switch (words[0])
         // Persons of as many vocations as there are, and one who knows of the kingdoms around first.
         var persons = kingdom.Households.Where(h => h.Settlement == capital.Id).SelectMany(h => h.Persons).Where(p => p.HumanAge >= Rules.TalksFromAge)
             .GroupBy(p => p.Vocation).Select(g => g.First()).OrderBy(p => Rules.KnowsTheKingdomsAround(p) ? 0 : 1).ThenBy(p => p.Id.Household.Slot).Take(most).ToList();
-        var (lines, first, second, none, seconds, word) = (0, 0, 0, 0, new List<double>(), 0);
+        var (lines, first, second, none, seconds, word, stiff) = (0, 0, 0, 0, new List<double>(), 0, 0);
         foreach (var person in persons)
         {
             var home = kingdom.Households[person.Household.Slot];
             var who = Speaker.Of(person, home, capital, kingdom);
             var playthrough = PlaythroughAt(kingdom, capital, person);
+            // What the person said before goes with every line, as in the game.
+            var before = new List<string>();
             Console.WriteLine($"── {person.Name}, {person.HumanAge}, {person.Vocation?.Name.ToLowerInvariant() ?? "no vocation"}: {string.Join(", ", who.Traits)}{(who.Holds is null ? "" : $"; holds: {who.Holds}")}");
             foreach (var topic in Topic.Shown)
             {
@@ -100,7 +105,9 @@ switch (words[0])
                 for (Told told; (told = Talks.Ask(playthrough, world, person.Id, topic)).Result == TalkResult.Told;)
                 {
                     var more = playthrough.Memories.Of(person.Id)!.ToldOf(topic) > 1;
-                    var worded = await voice.SayAsync(speaker, topic.Question, told.Lines, t => Draws.SeedOf(playthrough.Seed, Draws.LinePurpose, playthrough.Actions, t), more);
+                    var worded = await voice.SayAsync(speaker with { Before = before.TakeLast(Speaker.MostBefore).ToList() }, topic.Question, told.Lines,
+                        t => Draws.SeedOf(playthrough.Seed, Draws.LinePurpose, playthrough.Actions, t), more);
+                    if (worded is not null) before.Add(worded.Line);
                     lines++;
                     Console.WriteLine($"   facts: {string.Join(" ", told.Lines)}");
                     if (worded is null)
@@ -113,12 +120,13 @@ switch (words[0])
                     if (worded.Tries == 1) first++; else second++;
                     seconds.Add(worded.Seconds);
                     if (worded.Line == string.Join(" ", told.Lines)) word++;
-                    Console.WriteLine($"   line{(worded.Tries == 1 ? " " : "2")}: {worded.Line}");
+                    if (Voice.Recites(told.Lines, worded.Line)) stiff++;
+                    Console.WriteLine($"   line{(worded.Tries == 1 ? " " : worded.Tries.ToString())}: {worded.Line}");
                 }
             }
         }
         seconds.Sort();
-        Console.WriteLine($"\n{lines} answers of {persons.Count} persons: {first} lines at the first try, {second} at the second, {none} without a line. {word} lines are the facts word for word.");
+        Console.WriteLine($"\n{lines} answers of {persons.Count} persons: {first} lines at the first try, {second} at a later one, {none} without a line. {word} lines are the facts word for word, {stiff} hold a fact as it is written.");
         if (seconds.Count > 0) Console.WriteLine($"Seconds for a line: least {seconds[0]:0.0}, median {seconds[seconds.Count / 2]:0.0}, most {seconds[^1]:0.0}.");
         return 0;
     }

@@ -105,6 +105,13 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
         var more = TalkPrompt.Prompt(Topic.TheRoads.Question, facts, more: true);
         Assert.DoesNotContain(Topic.TheRoads.Question, more);
         Assert.EndsWith("- A road leads to Dimmdal, to the north-east.\n- Its capital is Haverminster.", more);
+
+        // What the person said before opens the prompt, the oldest first, and nothing of it is there without.
+        Assert.DoesNotContain("Earlier", first);
+        var after = TalkPrompt.Prompt(Topic.TheRoads.Question, facts, asker: "Ada", before: ["I bake before dawn.", "My back aches."]);
+        Assert.StartsWith($"Earlier you told Ada this, which you do not say again:\n- I bake before dawn.\n- My back aches.\n\nAda asks: {Topic.TheRoads.Question}\n", after);
+        Assert.StartsWith("Earlier you told the stranger this, which you do not say again:\n", TalkPrompt.Prompt("Who?", facts, before: ["I bake."]));
+        Assert.DoesNotContain("Earlier", TalkPrompt.Prompt("Who?", facts, before: []));
     }
 
     /// <summary>docs/plans/talk-rework.md, "The words": who asks, what the speaker thinks of it, and how much it tells.</summary>
@@ -114,14 +121,14 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
         var (person, home, settlement, kingdom) = Somebody(p => p.HumanAge >= 30);
         var stranger = Speaker.Of(person, home, settlement, kingdom);
         var text = TalkPrompt.System(stranger);
-        Assert.Contains("A stranger asks you something, and you tell the stranger the facts you are given", text);
-        Assert.Contains("one to three short sentences.", text);
+        Assert.Contains("A stranger asks you something, and you chat with the stranger: you tell the facts you are given", text);
+        Assert.Contains("add a remark of your own. You say two or three sentences.", text);
         Assert.DoesNotContain("it shows in how you speak", text);
         Assert.DoesNotContain("earlier day", text);
 
         var known = TalkPrompt.System(stranger with { Asker = "Ada", Regard = RegardLevel.Wary, MetBefore = true, Detail = Detail.Brief });
-        Assert.Contains("Ada, a traveller, asks you something, and you tell Ada the facts you are given", known);
-        Assert.Contains("one short sentence.", known);
+        Assert.Contains("Ada, a traveller, asks you something, and you chat with Ada: you tell the facts you are given", known);
+        Assert.Contains("You say little: one or two short sentences.", known);
         Assert.Contains("You have talked with Ada on an earlier day.", known);
         Assert.Contains("You are wary of Ada, and it shows in how you speak.", known);
         Assert.All(Enum.GetValues<RegardLevel>().Where(l => l != RegardLevel.Neutral),
@@ -134,6 +141,8 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
         string[] facts = ["I sell bread."];
         Assert.Null(Voice.Keeps(facts, "Well, Ada, I sell bread.", ["Ada"]));
         Assert.NotNull(Voice.Keeps(facts, "Well, Ada, I sell bread.", []));
+        // A name of what the speaker said before is one it may say again.
+        Assert.Null(Voice.Keeps(facts, "I sell bread, as far as Dimmdal.", ["There's a road to Dimmdal."]));
     }
 
     private static readonly string[] Known = ["Wen Barburgess", "Barburgess", "Torvtorg", "Qajar Territory", "Northmen"];
@@ -147,6 +156,10 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
     [InlineData("Its capital is Haverminster, to the east.", "Haverminster's our capital, off to the east. I'm from Torvtorg myself.")]
     [InlineData("My household is short of food: it is destitute.", "We're destitute, stranger. There's never enough food in the house.")]
     [InlineData("There is not enough to eat at home.", "We don't have enough to eat at home.")]
+    // A line chats: small talk of its own that names nothing and counts nothing, a vocation and a wealth among it.
+    [InlineData("A road leads to Dimmdal, to the north-east.", "There's a road north-east to Dimmdal. All mud after the rain, mind, and the baker lost a cart on it.")]
+    [InlineData("Its capital is Haverminster.", "Haverminster is the capital. Full of rich folk, I hear, not that a poor servant like me would know.")]
+    [InlineData("Its head is Farzena Baine, an official.", "Farzena Baine is its head, an official. I wonder she ever leaves town, with all she has to do.")]
     public void A_line_that_keeps_to_its_facts_is_taken(string fact, string line) =>
         Assert.Null(Voice.Keeps([fact], line, Known));
 
@@ -156,7 +169,9 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
     [InlineData("A road leads to Dimmdal, to the north-east.", "A road leads to Dimmdal.", "leaves out 'north-east'")]
     [InlineData("A road leads to Dimmdal, to the north-east.", "A road leads north-east to Dimmdal, two days on foot, 30 miles.", "adds the number 30")]
     [InlineData("A road leads to Dimmdal, to the north-east.", "A river route leads to Dimmdal, to the north-east.", "leaves out 'road'")]
-    [InlineData("A road leads to Dimmdal, to the north-east.", "A road leads to Dimmdal, to the north-east, where the rich merchants live.", "adds 'rich'")]
+    [InlineData("A road leads to Dimmdal, to the north-east.", "A road leads to Dimmdal, to the north-east, and a sea lane too.", "adds 'sea lane'")]
+    [InlineData("Its capital is Haverminster.", "Haverminster is the capital, a good way south.", "adds 'south'")]
+    [InlineData("Its head is Farzena Baine, an official.", "Farzena Baine is its head, an official. Her man Orrin drinks.", "adds the name Orrin")]
     [InlineData("A road leads to Dimmdal, to the north-east.", "The road goes north-east to Dimmdal. That's all there is to it.", "says 'that's all'")]
     [InlineData("A road leads to Dimmdal, to the north-east.", "The road goes north-east to Dimmdal. *She points along it.*", "stage directions")]
     [InlineData("Haverminster is the capital, with 338 persons in 87 households.", "Haverminster is the capital, some 300 persons in 87 households.", "leaves out 338")]
@@ -173,6 +188,23 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
         Assert.Contains("characters long", Voice.Keeps(["Its capital is Haverminster."], "Its capital is Haverminster. " + new string('a', Voice.LongestLine), Known));
         // The example of the text for the model has names of no world: a line that repeats one is not taken.
         Assert.Contains("adds the name Ashcombe", Voice.Keeps(["Its capital is Haverminster."], "Its capital is Haverminster, past Ashcombe.", Known));
+    }
+
+    [Fact]
+    public void A_line_does_not_say_again_what_was_said_before()
+    {
+        string[] facts = ["A road leads to Myrkgruva, to the south."];
+        string[] before = ["A river route leads to Myrkgruva, to the south. I'm still sipping my tea and counting the coins, mind."];
+        Assert.Null(Voice.Repeats(facts, "There's a road to Myrkgruva, to the south. Mud to the axles this week.", before));
+        // The words of the facts are not counted, nor is a word or two after them.
+        Assert.Null(Voice.Repeats(facts, "A road leads to Myrkgruva, to the south. I'm not going that way.", before));
+        Assert.Equal("i'm still sipping my tea and", Voice.Repeats(facts, "A road leads to Myrkgruva, to the south. I'm still sipping my tea and minding my own.", before));
+        Assert.Null(Voice.Repeats(facts, "I'm still sipping my tea and minding my own.", []));
+
+        // A line that says a fact as it is written is stiff: a short fact is not counted.
+        Assert.True(Voice.Recites(facts, "A road leads to Myrkgruva, to the south. Mud to the axles this week."));
+        Assert.False(Voice.Recites(facts, "There's a road south to Myrkgruva. Mud to the axles this week."));
+        Assert.False(Voice.Recites(["Its capital is Haverminster."], "Its capital is Haverminster. A fine place."));
     }
 
     [Fact]
