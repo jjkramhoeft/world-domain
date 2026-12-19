@@ -57,6 +57,27 @@ public sealed class TalkTests(StepWorld shared) : IClassFixture<StepWorld>
     private OfferState? StateOf(Playthrough playthrough, Person person, Topic topic) =>
         Talks.Offered(playthrough, World, person).FirstOrDefault(o => o.Topic == topic)?.State;
 
+    private static string Article(string word) => "aeiou".Contains(char.ToLowerInvariant(word[0])) ? "an" : "a";
+
+    /// <summary>How long a person says it has done its work, by the rule written out again: from the working age or the first age of the vocation, in the years of its race.</summary>
+    private string YearsOf(Person person)
+    {
+        var began = Math.Max(World.Parameters.People.WorkingAge, person.Vocation!.FromAge);
+        var human = Math.Max(0, person.HumanAge - began);
+        var years = Math.Max(0, person.Age - person.Race.FirstAgeOf(person.HumanAge - human));
+        return human < Rules.NewToWorkUnderYears || years < 1 ? "I took up this work only this year."
+            : years == 1 ? "I have done this work for a year." : $"I have done this work for {years} years.";
+    }
+
+    /// <summary>What a person says its work is, by its grade from plain up.</summary>
+    private static string WorkOf(Person person, Detail detail)
+    {
+        var name = person.Vocation!.Name.ToLowerInvariant();
+        return detail >= Detail.Plain && person.Grade == Grade.Master ? $"I am a master {name}."
+            : detail >= Detail.Plain && person.Grade == Grade.Apprentice ? $"I am learning to be {Article(name)} {name}."
+            : $"I am {Article(name)} {name}.";
+    }
+
     private static string Listed(IEnumerable<string> names)
     {
         var all = names.ToList();
@@ -88,7 +109,9 @@ public sealed class TalkTests(StepWorld shared) : IClassFixture<StepWorld>
         var told = Introduce(playthrough, person);
         Assert.Equal($"I am {person.Name}.", told.Lines[0]);
         Assert.Equal($"I am the {(person.Sex == Sex.Male ? "husband" : "wife")} of {head.Name}.", told.Lines[1]);
-        Assert.Equal($"I am {(person.Grade == Grade.Apprentice ? "an" : "a")} {person.Grade!.Name.ToLowerInvariant()} {person.Vocation!.Name.ToLowerInvariant()}.", told.Lines[2]);
+        // Its work without its grade, and a hidden trade by its cover.
+        var called = Covers.Of(person.Vocation)?.Name ?? person.Vocation!.Name.ToLowerInvariant();
+        Assert.Equal($"I am {Article(called)} {called}.", told.Lines[2]);
         Assert.Equal(3, told.Lines.Count);
         Assert.False(told.More);
         Assert.Equal(Familiarity.HeardOf, playthrough.Knowledge.Persons[head.Id].Familiarity);
@@ -276,14 +299,15 @@ public sealed class TalkTests(StepWorld shared) : IClassFixture<StepWorld>
     {
         var playthrough = At(shared.Capital);
         // A head whose household the land made richer or poorer: it holds the vocation the fortune is of.
-        var person = Adult(Topic.Vocation, Detail.Full, p => p.Role == HouseholdRole.Head && HomeOf(p).Fortune is not null && p.Vocation == HomeOf(p).HeadVocation);
+        var person = Adult(Topic.Vocation, Detail.Full, p => p.Role == HouseholdRole.Head && HomeOf(p).Fortune is not null && p.Vocation == HomeOf(p).HeadVocation && !Covers.Keeps(p));
         var (work, fortune) = (person.Vocation!, HomeOf(person).Fortune!);
         Introduce(playthrough, person);
         var known = playthrough.Knowledge.Count;
         var told = AskAll(playthrough, person.Id, Topic.Vocation);
         Assert.Equal(3, told.Count);
-        Assert.Equal($"I am {(person.Grade == Grade.Apprentice ? "an" : "a")} {person.Grade!.Name.ToLowerInvariant()} {work.Name.ToLowerInvariant()}.", told[0].Lines[0]);
-        Assert.EndsWith(work.Description[1..], told[0].Lines[1]);
+        Assert.Equal([WorkOf(person, Detail.Full), YearsOf(person)], told[0].Lines.Take(2));
+        Assert.Equal(3, told[0].Lines.Count);
+        Assert.EndsWith(work.Description[1..], told[0].Lines[2]);
         Assert.Equal("I work with " + Listed(work.Tools.Take(6).Select(t => "the " + t.Name.ToLowerInvariant())) + ".", told[1].Lines[0]);
         var land = Assert.Single(told[2].Lines);
         if (fortune.Resource is { } resource)
@@ -307,6 +331,187 @@ public sealed class TalkTests(StepWorld shared) : IClassFixture<StepWorld>
         Introduce(playthrough, other);
         Assert.Null(StateOf(playthrough, other, Topic.Business));
         Assert.Equal(TalkResult.Refused, Talks.Ask(playthrough, World, other.Id, Topic.Business).Result);
+    }
+
+    [Fact]
+    public void Of_its_work_a_person_names_its_years_and_never_its_journeymanship()
+    {
+        var hamlet = shared.Capital.Hamlet;
+        var (masters, novices, briefs, asked) = (0, 0, 0, 0);
+        foreach (var person in Capital.Persons.Where(p => Talks.CanTell(p, Topic.Vocation)))
+        {
+            // Introduced, and back on many days: every topic the regard can open is open.
+            var playthrough = At(shared.Capital);
+            playthrough.Memories.Put(person.Id, new Memory(0, 3, hamlet, introduced: 0, visits: 9, lastDay: Clock.DayOf(3)));
+            var told = AskAll(playthrough, person.Id, Topic.Vocation);
+            if (told.Count == 0) continue;
+            asked++;
+            var detail = Talks.DetailOf(person, Topic.Vocation);
+            Assert.All(told.SelectMany(t => t.Lines), l => Assert.DoesNotContain("journeyman", l, StringComparison.OrdinalIgnoreCase));
+            if (Covers.Keeps(person)) continue;
+            var first = told[0].Lines;
+            Assert.Equal(WorkOf(person, detail), first[0]);
+            if (detail == Detail.Brief)
+            {
+                Assert.Single(first);
+                briefs++;
+                continue;
+            }
+            Assert.Equal(YearsOf(person), first[1]);
+            if (person.Grade == Grade.Master) Assert.StartsWith("I am a master ", first[0]);
+            if (person.Grade == Grade.Master) masters++;
+            if (first[1] == "I took up this work only this year.") novices++;
+        }
+        Assert.True(asked > 0 && masters > 0 && briefs > 0, $"asked {asked}, masters {masters}, brief {briefs}");
+        // Who is at the first age of its work says that it is new to it.
+        var young = Capital.Persons.FirstOrDefault(p => p.Vocation is { } v && !Covers.Keeps(p) && p.HumanAge == Math.Max(World.Parameters.People.WorkingAge, v.FromAge));
+        if (young is not null) Assert.Equal("I took up this work only this year.", YearsOf(young));
+    }
+
+    [Fact]
+    public void A_person_of_a_hidden_trade_keeps_a_cover_until_it_likes_the_player()
+    {
+        // The hidden trades, and their covers: none is the name of a vocation or says a word a line of the model may not add.
+        Assert.Equal(new[] { Vocation.Thief, Vocation.Bandit, Vocation.Courtesan }.ToHashSet(), Covers.Vocations.ToHashSet());
+        Assert.Null(Covers.Of(null));
+        Assert.Null(Covers.Of(Vocation.Beggar));
+        foreach (var each in Covers.Vocations.Select(v => Covers.Of(v)!))
+        {
+            Assert.DoesNotContain(each.Name, Vocation.All.Select(v => v.Name.ToLowerInvariant()));
+            Assert.Equal($"I am {Article(each.Name)} {each.Name}.", each.Lines[0]);
+            Assert.All(each.Lines, l => Assert.DoesNotContain(Voices.Voice.Terms, t => System.Text.RegularExpressions.Regex.IsMatch(l, $@"(?<![\p{{L}}-]){System.Text.RegularExpressions.Regex.Escape(t)}(?![\p{{L}}-])", System.Text.RegularExpressions.RegexOptions.IgnoreCase)));
+        }
+
+        // A grown person of a hidden trade of the kingdom, and a player it is neither warm nor cold to after the cover, and friendly once the player has come back often enough.
+        var kingdom = World.Advance(shared.Kingdom.Id, KingdomStage.Peopled);
+        var creations = (from race in new[] { Race.All[0], Race.All[^1] }
+                         from wealth in WealthLevel.All
+                         from trade in new Vocation?[] { Hero.Sheet.Vocation, Vocation.Thief, Vocation.Bandit, Vocation.Courtesan }
+                         select Hero with { Player = Hero.Player with { Race = race, Wealth = wealth }, Sheet = Hero.Sheet with { Vocation = trade, SecondVocation = null } }).ToList();
+        var found = (from home in kingdom.Households
+                     from p in home.Persons
+                     where Covers.Keeps(p) && p.HumanAge >= 20
+                     from c in creations
+                     let after = FirstView(p, c) + Rules.IntroductionGain + Rules.VocationGain
+                     where after - Rules.VocationGain >= Rules.NeutralFrom && after < Rules.FriendlyFrom && after + Rules.MostReturnGain >= Rules.FriendlyFrom
+                     select (Person: p, Creation: c)).FirstOrDefault();
+        Assert.True(found.Person is not null, $"The kingdom has {kingdom.Households.SelectMany(h => h.Persons).Count(Covers.Keeps)} persons of a hidden trade, and none fits.");
+        var (person, creation) = found;
+        var (work, cover, detail) = (person.Vocation!, Covers.Of(person.Vocation)!, Talks.DetailOf(person, Topic.Vocation));
+        var at = new Position(kingdom.Id, kingdom.Settlements.First(s => s.Id == HomeOf(person).Settlement).Hamlet);
+        var playthrough = new Playthrough(FoundationRef.Of(World.Foundation), 1, creation, at, new Knowledge(), hour: 3);
+        bool Names(string line) => System.Text.RegularExpressions.Regex.IsMatch(line, $@"\b{work.Name}\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        // To a new acquaintance it names its cover.
+        var introduced = Introduce(playthrough, person);
+        if (Talks.DetailOf(person, Topic.Introduction) >= Detail.Plain) Assert.Contains(cover.Lines[0], introduced.Lines);
+        Assert.DoesNotContain(introduced.Lines, Names);
+        var known = playthrough.Knowledge.Count;
+
+        // Asked of its work it tells the cover, and has no more to tell.
+        var told = Talks.Ask(playthrough, World, person.Id, Topic.Vocation);
+        Assert.Equal(TalkResult.Told, told.Result);
+        Assert.Equal(detail == Detail.Brief ? [cover.Lines[0]] : cover.Lines, told.Lines);
+        Assert.False(told.More);
+        Assert.Equal(TalkResult.NoMore, Talks.Ask(playthrough, World, person.Id, Topic.Vocation).Result);
+        var memory = playthrough.Memories.Of(person.Id)!;
+        Assert.Equal(1, memory.ToldOf(Topic.Vocation));
+        Assert.False(Covers.Confided(person, memory));
+        Assert.Equal(cover.Name, Covers.Shown(person, memory));
+
+        // The player has come back on three later days: it likes the player, and tells the truth after the cover.
+        playthrough.Memories.Put(person.Id, new Memory(memory.First, 3 + 3 * Clock.HoursADay, memory.Where, memory.Told, memory.Introduced, visits: 4, lastDay: 4));
+        var later = new Playthrough(playthrough.Foundation, 1, creation, at, playthrough.Knowledge, hour: 3 + 3 * Clock.HoursADay, memories: playthrough.Memories);
+        Assert.True(Regards.Of(later, kingdom, HomeOf(person), person).Level >= Rules.CandidFrom);
+        var truth = Talks.Ask(later, World, person.Id, Topic.Vocation);
+        Assert.Equal(TalkResult.Told, truth.Result);
+        Assert.Equal("I am in truth " + WorkOf(person, detail)[5..], truth.Lines[0]);
+        if (detail >= Detail.Plain) Assert.Equal(YearsOf(person), truth.Lines[1]);
+        Assert.True(truth.More);
+        var rest = AskAll(later, person.Id, Topic.Vocation);
+        Assert.StartsWith("I work with ", rest[0].Lines[0]);
+        memory = later.Memories.Of(person.Id)!;
+        Assert.True(Covers.Confided(person, memory));
+        Assert.Equal(work.Name.ToLowerInvariant(), Covers.Shown(person, memory));
+        // Neither the cover nor the truth teaches anything.
+        Assert.Equal(known, later.Knowledge.Count);
+
+        // Where it thinks less of the player again, it does not take back what it told.
+        var far = memory.ToldOf(Topic.Vocation);
+        playthrough.Memories.Put(person.Id, new Memory(memory.First, 3, memory.Where, memory.Told, memory.Introduced, visits: 1, lastDay: Clock.DayOf(3)));
+        Assert.Equal(TalkResult.NoMore, Talks.Ask(playthrough, World, person.Id, Topic.Vocation).Result);
+        Assert.Equal(far, playthrough.Memories.Of(person.Id)!.ToldOf(Topic.Vocation));
+        Assert.True(Covers.Confided(person, playthrough.Memories.Of(person.Id)));
+
+        // Where telling its cover makes it like the player on the day they met, it keeps the cover all the same: the player is a new acquaintance.
+        var won = (from home in kingdom.Households
+                   from p in home.Persons
+                   where Covers.Keeps(p) && p.HumanAge >= 20
+                   from c in creations
+                   let introducedView = FirstView(p, c) + Rules.IntroductionGain
+                   where introducedView >= Rules.NeutralFrom && introducedView < Rules.FriendlyFrom && introducedView + Rules.VocationGain >= Rules.FriendlyFrom
+                   select (Person: p, Creation: c)).FirstOrDefault();
+        if (won.Person is not null)
+        {
+            var there = new Position(kingdom.Id, kingdom.Settlements.First(s => s.Id == HomeOf(won.Person).Settlement).Hamlet);
+            var winning = new Playthrough(FoundationRef.Of(World.Foundation), 1, won.Creation, there, new Knowledge(), hour: 3);
+            Introduce(winning, won.Person);
+            Assert.False(Talks.Ask(winning, World, won.Person.Id, Topic.Vocation).More);
+            Assert.True(Regards.Of(winning, kingdom, HomeOf(won.Person), won.Person).Level >= Rules.CandidFrom);
+            Assert.Equal(TalkResult.NoMore, Talks.Ask(winning, World, won.Person.Id, Topic.Vocation).Result);
+            // On the next day it tells the truth.
+            var next = new Playthrough(winning.Foundation, 1, won.Creation, there, winning.Knowledge, hour: 3 + Clock.HoursADay, memories: winning.Memories);
+            Assert.StartsWith("I am in truth ", Talks.Ask(next, World, won.Person.Id, Topic.Vocation).Lines[0]);
+        }
+
+        // Of the households of standing the town names the cover of a head, never its trade.
+        foreach (var settlement in kingdom.Settlements)
+        {
+            var here = new Position(kingdom.Id, settlement.Hamlet);
+            if (Place.Of(World, here).Persons.FirstOrDefault(p => p.HumanAge >= 20 && Talks.DetailOf(p, Topic.ThisPlace) == Detail.Full && Willing(p, Topic.ThisPlace)) is not { } teller) continue;
+            var asking = At(here);
+            Introduce(asking, teller);
+            var lines = AskAll(asking, teller.Id, Topic.ThisPlace).SelectMany(t => t.Lines).ToList();
+            Assert.DoesNotContain(lines, l => Covers.Vocations.Any(v => System.Text.RegularExpressions.Regex.IsMatch(l, $@"\b{v.Name}\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)));
+        }
+    }
+
+    [Fact]
+    public void A_person_of_a_hidden_trade_does_not_say_its_trade_is_looked_down_on_before_it_is_candid()
+    {
+        const string Trade = "my trade is looked down on";
+        var creations = (from race in new[] { Race.All[0], Race.All[^1] }
+                         from wealth in WealthLevel.All
+                         from trade in new Vocation?[] { Hero.Sheet.Vocation, Vocation.Thief, Vocation.Bandit, Vocation.Courtesan }
+                         select Hero with { Player = Hero.Player with { Race = race, Wealth = wealth }, Sheet = Hero.Sheet with { Vocation = trade, SecondVocation = null } }).ToList();
+        // A thief or a bandit that would name its trade among what troubles it, and a player it likes on the day they met.
+        var kingdoms = new[] { shared.Kingdom.Id, new KingdomId(1, 0), new KingdomId(0, 1) };
+        var found = (from id in kingdoms
+                     let kingdom = World.Advance(id, KingdomStage.Peopled)
+                     from home in kingdom.Households
+                     from p in home.Persons
+                     where Covers.Keeps(p) && p.HumanAge >= 20 && Talks.DetailOf(p, Topic.Needs) >= Detail.Plain
+                     let settlement = kingdom.Settlements.First(s => s.Id == home.Settlement)
+                     where Troubles.Of(World, kingdom, settlement, home, p, Talks.DetailOf(p, Topic.Needs)).Any(l => l.Contains(Trade))
+                     from c in creations
+                     where FirstView(p, c) + Rules.IntroductionGain >= Rules.FriendlyFrom
+                     select (Person: p, Creation: c, At: new Position(kingdom.Id, settlement.Hamlet))).FirstOrDefault();
+        Assert.True(found.Person is not null, "No thief or bandit of three kingdoms names its trade and likes a player on the day they met.");
+        var (person, creation, at) = found;
+
+        // On the day they met it likes the player and tells what troubles it, but not its trade.
+        var playthrough = new Playthrough(FoundationRef.Of(World.Foundation), 1, creation, at, new Knowledge(), hour: 3);
+        Introduce(playthrough, person);
+        Assert.True(Regards.Of(playthrough, World.Advance(at.Kingdom, KingdomStage.Peopled), HomeOf(person), person).Level >= Rules.RegardFor(Topic.Needs, false));
+        var first = AskAll(playthrough, person.Id, Topic.Needs).SelectMany(t => t.Lines).ToList();
+        Assert.NotEmpty(first);
+        Assert.All(first, l => Assert.DoesNotContain(Trade, l));
+
+        // On a later day, candid, it names it.
+        var later = new Playthrough(FoundationRef.Of(World.Foundation), 1, creation, at, new Knowledge(), hour: 3 + Clock.HoursADay);
+        Introduce(later, person);
+        later.Memories.Put(person.Id, new Memory(3, 3 + Clock.HoursADay, at.Hamlet, later.Memories.Of(person.Id)!.Told, 3, visits: 2, lastDay: Clock.DayOf(3 + Clock.HoursADay)));
+        Assert.Contains(AskAll(later, person.Id, Topic.Needs).SelectMany(t => t.Lines), l => l.Contains(Trade));
     }
 
     [Fact]

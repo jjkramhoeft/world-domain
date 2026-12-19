@@ -41,6 +41,8 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
     private const uint CoatSeedPurpose = 0x7b04;
     // The picture of a place: a hamlet.
     private const uint PlaceSeedPurpose = 0x7b05;
+    // The full-body picture of a sitter that is no person of the world: not the seed of its portrait.
+    private const uint SitterFullBodySeedPurpose = 0x7b06;
 
     private static readonly TimeSpan Wait = TimeSpan.FromMinutes(10);
 
@@ -150,6 +152,48 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
         var file = Path.Combine(Folder, foundation.Seed.Text, $"{name}-portrait.png");
         var seed = Hashing.Hash4(foundation.Seed.Value, SitterSeedPurpose, roll, 0);
         return await InTurnAsync(make, making => StoreAsync(foundation, file, label, PicturePrompt.Portrait(sitter, foundation), seed, ImageWorkflow.ForPortrait, false, null, making, stop), stop);
+    }
+
+    /// <summary>The file a picture of a sitter that is no person of the world is kept in under its name, whether it is there or not.</summary>
+    public string FileOfSitter(string worldSeed, string name, PictureKind kind) =>
+        Path.Combine(Folder, Seed.FromText(worldSeed).Text, $"{name}-{(kind == PictureKind.FullBody ? "fullbody" : "portrait")}.png");
+
+    /// <summary>
+    /// The full-body picture of a sitter that is no person of the world, made from its stored
+    /// portrait (<see cref="PortraitOfAsync"/>): the stored one, or a new one from ComfyUI. It is
+    /// kept under the name of the portrait, one per world, and is made again once that portrait
+    /// is new. A portrait is never made here.
+    /// </summary>
+    /// <param name="name">The name the portrait is kept under: letters, digits and hyphens.</param>
+    /// <param name="label">Who the sitter is, for the text file.</param>
+    /// <param name="make">False to get the stored picture only: null when there is none, or it is older than its portrait.</param>
+    /// <returns>Null also where the sitter has no stored portrait.</returns>
+    /// <exception cref="PictureUnavailableException">ComfyUI is not there or cannot run the workflow.</exception>
+    public async Task<StoredPicture?> FullBodyOfAsync(Foundation foundation, string name, string label, Sitter sitter,
+        bool make = true, CancellationToken stop = default)
+    {
+        if (name.Length == 0 || name.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '-'))
+            throw new ArgumentException("The name of a picture holds letters, digits and hyphens only.", nameof(name));
+        var worldSeed = foundation.Seed.Text;
+        var portraitFile = FileOfSitter(worldSeed, name, PictureKind.Portrait);
+        if (!File.Exists(portraitFile)) return null;
+        var file = FileOfSitter(worldSeed, name, PictureKind.FullBody);
+        var seed = Hashing.Hash4(foundation.Seed.Value, SitterFullBodySeedPurpose, 0, 0);
+        var portrait = new StoredPicture(portraitFile, false, null);
+        return await InTurnAsync(make, making => StoreAsync(foundation, file, $"{label}, full body", PicturePrompt.FullBody(sitter, foundation), seed,
+            ImageWorkflow.ForFullBody, false, portrait, making, stop), stop);
+    }
+
+    /// <summary>
+    /// The stored picture of a person, found without waiting for the picture that is being made
+    /// and never made: null where it is not stored, or where it is no longer what it would be
+    /// made from now. A full-body picture is found only beside its stored portrait.
+    /// </summary>
+    public async Task<StoredPicture?> StoredAsync(Foundation foundation, Person person, PictureKind kind, CancellationToken stop = default)
+    {
+        var portrait = await OneAsync(foundation, person, PictureKind.Portrait, ImageWorkflow.ForPortrait, null, false, null, false, stop);
+        if (kind == PictureKind.Portrait || portrait is null) return portrait;
+        return await OneAsync(foundation, person, PictureKind.FullBody, ImageWorkflow.ForFullBody, null, false, portrait, false, stop);
     }
 
     /// <summary>The file the picture of the coat of arms of a kingdom is kept in, whether it is there or not.</summary>

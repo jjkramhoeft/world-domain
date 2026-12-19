@@ -22,9 +22,12 @@ public static class Troubles
     /// <summary>
     /// One line for every need the person tells of. None where nothing presses. The detail
     /// (docs/plans/talk-rework.md, "Detail") cuts how many needs are told and how many reasons
-    /// each has: none where the person is brief.
+    /// each has: none where the person is brief. A person of a hidden trade that has not been
+    /// candid with the player (docs/plans/talk-covers.md) does not say that its trade is looked
+    /// down on: <paramref name="tellsTrade"/> is false, and the next reason takes its place.
     /// </summary>
-    public static IReadOnlyList<string> Of(World world, Kingdom kingdom, Settlement settlement, Household household, Person person, Detail detail = Detail.Full)
+    public static IReadOnlyList<string> Of(World world, Kingdom kingdom, Settlement settlement, Household household, Person person, Detail detail = Detail.Full,
+        bool tellsTrade = true)
     {
         var rules = world.NeedRules;
         var place = rules.PlaceOf(kingdom, settlement);
@@ -36,7 +39,7 @@ public static class Troubles
         {
             // Only a cause the person has words for is a reason: the first that takes the most, and a second that takes much.
             var reasons = rules.TermsOf(place, household, person, need).Where(t => t.Loss > 0 && IsReason(need, t))
-                .Select(t => (Term: t, Words: Reason(need, t, place, household, person, world))).Where(r => r.Words is not null)
+                .Select(t => (Term: t, Words: t.Cause == NeedCause.Calling && !tellsTrade ? null : Reason(need, t, place, household, person, world))).Where(r => r.Words is not null)
                 .OrderByDescending(r => r.Term.Loss).Where((r, n) => n == 0 || r.Term.Loss > Rules.SecondReasonFrom).Take(most)
                 .Select(r => r.Words!).Distinct().ToList();
             // The cold raises the need and takes nothing from the house, so it is no term: it is told beside one where the land is cold.

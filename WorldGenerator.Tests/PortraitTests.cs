@@ -356,6 +356,57 @@ public class PortraitTests(SettledWorld settled)
             Directory.Delete(folder, true);
         }
     }
+
+    [Fact]
+    public async Task TheFullBodyPictureOfASitterIsMadeFromItsStoredPortraitAndIsOldOnceThatIsNew()
+    {
+        // No ComfyUI answers at the address, so the store fails exactly where it would make a picture.
+        var folder = Path.Combine(Path.GetTempPath(), $"world-domain-store-{Guid.NewGuid():N}");
+        var store = new PictureStore(new ComfyClient("http://127.0.0.1:9"), folder);
+        var sitter = Sitter.Of(Persons().First());
+        var (name, label, seed) = ("player-test", "the player", Foundation.Seed.Text);
+        var portraitFile = store.FileOfSitter(seed, name, PictureKind.Portrait);
+        var file = store.FileOfSitter(seed, name, PictureKind.FullBody);
+        Assert.Equal(Path.Combine(folder, seed, $"{name}-portrait.png"), portraitFile);
+        Assert.Equal(Path.Combine(folder, seed, $"{name}-fullbody.png"), file);
+        string Fingerprint() =>
+            Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(portraitFile)))[..16];
+        // The seed is its own (0x7b06), not that of the portrait (0x7b03).
+        var pictureSeed = WorldGenerator.Basics.Hashing.Hash4(Foundation.Seed.Value, 0x7b06, 0, 0);
+        Assert.NotEqual(WorldGenerator.Basics.Hashing.Hash4(Foundation.Seed.Value, 0x7b03, 0, 0), pictureSeed);
+        string Text() =>
+            $"{label}, full body\nworkflow {ImageWorkflow.ForFullBody.Id}, picture seed {pictureSeed}, portrait {Fingerprint()}\n\n"
+            + $"{PicturePrompt.FullBody(sitter, Foundation)}\n";
+        try
+        {
+            // Without a stored portrait there is no full-body picture, and none is made: ComfyUI is not asked.
+            Assert.Null(await store.FullBodyOfAsync(Foundation, name, label, sitter, make: false));
+            Assert.Null(await store.FullBodyOfAsync(Foundation, name, label, sitter));
+
+            // With a portrait and nothing else, asked for the stored one there is none, and to make one ComfyUI is asked.
+            Directory.CreateDirectory(Path.GetDirectoryName(portraitFile)!);
+            File.WriteAllBytes(portraitFile, [1]);
+            Assert.Null(await store.FullBodyOfAsync(Foundation, name, label, sitter, make: false));
+            await Assert.ThrowsAsync<PictureUnavailableException>(() => store.FullBodyOfAsync(Foundation, name, label, sitter));
+
+            // A stored picture whose text names this portrait is the full-body picture of the sitter.
+            File.WriteAllBytes(file, [2]);
+            File.WriteAllText(Path.ChangeExtension(file, ".txt"), Text());
+            var found = await store.FullBodyOfAsync(Foundation, name, label, sitter, make: false);
+            Assert.NotNull(found);
+            Assert.False(found.Made);
+            Assert.Equal(file, found.File);
+
+            // A new portrait, as the start demo copies one under the name of a playthrough: the picture is old.
+            File.WriteAllBytes(portraitFile, [3]);
+            Assert.Null(await store.FullBodyOfAsync(Foundation, name, label, sitter, make: false));
+            await Assert.ThrowsAsync<PictureUnavailableException>(() => store.FullBodyOfAsync(Foundation, name, label, sitter));
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
 }
 
 /// <summary>

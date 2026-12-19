@@ -41,6 +41,13 @@ public sealed record Speaker(
     /// </summary>
     public IReadOnlyList<string> Before { get; init; } = [];
 
+    /// <summary>
+    /// The cover a person of a hidden trade gives itself while it has not confided
+    /// (docs/plans/talk-covers.md), such as "traveller": the host sets it, and then gives no
+    /// vocation and no grade, so that the text model never knows the trade it could give away.
+    /// </summary>
+    public string? Cover { get; init; }
+
     /// <summary>The most earlier lines a speaker is given.</summary>
     public const int MostBefore = 3;
 
@@ -135,6 +142,7 @@ public static class TalkPrompt
             $"You are {speaker.Name}, a {speaker.HumanAge}-year-old {noun} of the {speaker.Race.Name}",
             speaker.Vocation is { } work
                 ? $"You are {Article(work.Name)} {work.Name.ToLowerInvariant()}{(speaker.Grade is { } grade ? $", {Article(grade.Name)} {grade.Name.ToLowerInvariant()} of your trade" : "")}"
+                : speaker.Cover is { } cover ? $"You are {Article(cover)} {cover}"
                 : null,
             $"You are {role} of the household {speaker.Surname}, which is {speaker.Wealth.Name.ToLowerInvariant()}",
             $"You live in {speaker.Settlement}, {speaker.SettlementKind} of {speaker.Kingdom}",

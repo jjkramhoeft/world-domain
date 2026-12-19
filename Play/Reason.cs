@@ -61,6 +61,12 @@ public sealed record Reason(string Id, string Name, bool FamilyKnown, string Est
         new("curse", "Curse", true, "No impact", null, 1,
             "Something follows your bloodline: a sickness, bad luck or a thing that comes at night, and in your generation it has settled on you. The healers and priests at home have done what they can. Whoever can lift it lives somewhere else, and you would rather look for them than wait for it to take you.",
             Knows: [Skill.Ritual]),
+        // The two reasons with money (docs/plans/start-demo-changes.md): each leaves the player at wealth Common for free.
+        new("spoiledBrat", "Spoiled brat", true, "No impact", WealthLevel.Common, 0,
+            "You grew up in a rich house where every wish was granted before you had finished making it. Your parents have at last decided that the world must teach you what they could not, and sent you off with a full purse and a letter that forbids you to come home until you have earned your own keep. The purse will not last, and the servants at home are already laying bets on when you return.",
+            Knows: [Skill.ReadingAndWriting]),
+        new("earlyInheritance", "Early inheritance", true, "Divided", null, 0,
+            "A parent of yours died before their time, and by the custom of your people each child had its share at once rather than at its coming of age. Yours came as a purse of coin, more than you have ever held, while the house and the fields stayed with the family. You can go home whenever you like, but everyone there is waiting to see whether you make something of your share or come back with empty pockets."),
     ];
 
     public static Reason? FromId(string? id) => All.FirstOrDefault(r => r.Id == id);

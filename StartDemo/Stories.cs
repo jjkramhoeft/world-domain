@@ -219,6 +219,31 @@ public static class Stories
                 after.Add(new("Your parents", "You know the name of your owner far better than those of your parents.",
                     $"The household of {head.Name} in {PlaceOf(settlement, kingdom)}."));
                 break;
+
+            case "spoiledBrat":
+                knows.AddRange([surname, hometown]);
+                hometownKnown = true;
+                after.Add(new("Your allowance", "Your parents expect you back when the purse is empty, and not before you have earned your own keep.",
+                    $"The household of {head.Name} in {settlement.Name}: {household.Wealth.Name.ToLowerInvariant()}, {household.Size} persons, {household.ServantCount} servants."));
+                if (household.Persons.FirstOrDefault(p => p.Role == HouseholdRole.Servant) is { } servant)
+                    after.Add(new("The one sent after you", "Somebody of the house is surely keeping an eye on you.",
+                        $"{Describe(servant)}, of the household of {head.Name}.", Settlement: settlement.Id));
+                break;
+
+            case "earlyInheritance":
+                knows.AddRange([surname, hometown]);
+                hometownKnown = true;
+                knows.Add(parent is not null
+                    ? $"Your {parent.Role.ToLowerInvariant()} {parent.GivenName} died, and you had your share early."
+                    : "Your parents are dead, and you had your share early.");
+                after.Add(new("The family at home", $"The house and the fields stayed with {head.GivenName}, and everyone is waiting to see what you make of your share.",
+                    $"{Describe(head)}, in {PlaceOf(settlement, kingdom)}."));
+                var reader = PersonsOf(kingdom, settlement).FirstOrDefault(p => p.Vocation == Vocation.Scribe)
+                    ?? PersonsOf(kingdom, settlement).FirstOrDefault(p => p.Vocation == Vocation.Priest);
+                if (reader is not null)
+                    after.Add(new("The one who read the will", $"{reader.Name} read the will.",
+                        $"{Describe(reader)}, in {PlaceOf(settlement, kingdom)}.", SpotOf(kingdom, settlement), settlement.Name, true, Settlement: settlement.Id));
+                break;
         }
         return new Story(knows, after, surnameKnown, hometownKnown);
     }

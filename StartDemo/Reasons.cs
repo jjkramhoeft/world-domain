@@ -10,8 +10,8 @@ namespace StartDemo;
 /// </summary>
 public static class Costs
 {
-    /// <summary>The creation points a player has.</summary>
-    public const int Points = 10;
+    /// <summary>The creation points a player has: 20 since 2026-12-19 (docs/plans/start-demo-changes.md), 10 before. The other costs stayed.</summary>
+    public const int Points = 20;
 
     public const int HumanRace = 1, ClassicRace = 2, NewRace = 3;
 

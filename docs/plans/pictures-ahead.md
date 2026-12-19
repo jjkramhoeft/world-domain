@@ -1,6 +1,6 @@
 # Pictures ahead of time
 
-Status: implemented on 2026-12-19, in the play demo only. The numbers are first values. The points under "To measure" are open.
+Status: implemented on 2026-12-19 in the play demo. The numbers are first values. The points under "To measure" are open. The start demo has had an Ahead of its own since the same day, built on this one, which makes the pictures of places the play demo will want first: see [start-demo-changes.md](start-demo-changes.md). Since the same day a full-body picture follows every portrait made ahead, and the full-body picture of the player comes right after the place: see [sheet-pictures.md](sheet-pictures.md), which gives the list below with them.
 
 ## Why
 
@@ -13,7 +13,7 @@ A long queue of pictures would make the wait worse: a picture nobody wants any m
 - **Important persons** are those of a vocation that meets the public, those who do business, the heads of the households of a faction, and the heads of the richest households.
 - **Nearby** is the settlement the player is at, then the nearest settlements it has seen or heard of. A settlement the player knows nothing of is not read.
 - **A picture in flight is interrupted** when the player asks for a line of a talk or presses a button of a picture.
-- **The place the player stands at is made by itself**, first of all. This ends "looking asks nothing of ComfyUI" for the play demo. The map demo and the start demo keep it.
+- **The place the player stands at is made by itself**, first of all. This ends "looking asks nothing of ComfyUI" for the play demo. The map demo keeps it. The start demo kept it until its own Ahead ([start-demo-changes.md](start-demo-changes.md)).
 
 ## The rule
 
@@ -29,7 +29,7 @@ One picture is in flight at most. Each time, the host is asked for the picture t
 4. The portraits of the important persons of the settlement the player is at, at most 8 (`PortraitsHere`).
 5. The portraits of the important persons of the 2 nearest settlements the player knows of (`SettlementsNear`), within 12 hamlets (`NearHamlets`), at most 4 each (`PortraitsNear`).
 
-That is at most about 25 pictures for a place.
+That is at most about 25 pictures for a place. With the full-body pictures of [sheet-pictures.md](sheet-pictures.md) it is about twice that.
 
 ### Who is important
 
@@ -44,7 +44,7 @@ A picture made ahead is a file. The views show the picture of a place only where
 `Ahead` (`PlayDemo/Ahead.cs`) is a background service of the host.
 
 - Before it sends a picture that must be made, it reads the queue of ComfyUI and waits while anything is in it: it never stands behind the work of another demo.
-- `Ahead.YieldAsync` is the player coming first: it cancels the picture in flight, waits until the worker has let go, and holds the worker off until the request is done and 3 seconds more (`Ahead.Quiet`: a talk comes in runs). `/api/ask` takes it where a voice words the answer, and the three picture requests where they make a picture.
+- `Ahead.YieldAsync` is the player coming first: it cancels the picture in flight, waits until the worker has let go, and holds the worker off until the request is done and 3 seconds more (`Ahead.Quiet`: a talk comes in runs). `/api/ask` takes it where a voice words the answer, and the picture requests where they make a picture: since [sheet-pictures.md](sheet-pictures.md) five of them, with the two full-body pictures.
 - Where ComfyUI does not answer or lacks what a workflow needs, nothing is tried for a minute (`Ahead.Away`), and `/api/ahead` says why. A picture that fails otherwise is not wished again while the host runs.
 - `PICTURES_AHEAD=false` turns it off: the play demo is then as it was.
 
@@ -55,7 +55,7 @@ A picture made ahead is a file. The views show the picture of a place only where
 
 ### The page
 
-Where the picture of the place or the portrait of the open person is not stored, the page asks `/api/ahead` every two seconds whether it is still to come, shows that it is being made, and fetches it once it is there. The buttons stay for another picture, and for making one where nothing is made ahead.
+Where the picture of the place or the portrait of the open person is not stored, the page asks `/api/ahead` every two seconds whether it is still to come, shows that it is being made, and fetches it once it is there. The buttons stay for another picture, and for making one where nothing is made ahead. The page waits for the full-body picture of the open person and of the player in the same way, and the button "Another portrait" is gone ([sheet-pictures.md](sheet-pictures.md)).
 
 ## To measure
 

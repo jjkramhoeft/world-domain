@@ -71,9 +71,14 @@ public sealed record HomeFound(
     Player Player, Candidate Home, Candidate? Next, AddedPerson? Parent, Story Story, IReadOnlyList<Kingdom> Searched,
     Kingdom Start, Settlement StartSettlement, int Planned, double Seconds);
 
+/// <summary>A picture that is wanted ahead of time: the file it is kept in, what it is, and how it is made.</summary>
+public sealed record Wish(string File, string Label, Func<PictureStore, CancellationToken, Task> Make);
+
 /// <summary>
 /// Holds the one world and the one player of the demo. The world is not thread-safe, so every use
 /// is serialised. The player is kept in memory only, until "Begin" writes the first save of its playthrough.
+/// Looking asks ComfyUI for pictures: once the player has left the first page, <see cref="Ahead"/>
+/// makes the pictures of places the play demo will want (docs/plans/start-demo-changes.md).
 /// </summary>
 public sealed class StartHost
 {
@@ -100,6 +105,14 @@ public sealed class StartHost
     private int _version;
     // The playthrough that was begun last: Begin with the same creation saves it again and begins no other.
     private Playthrough? _begun;
+    // Whether the player has left the first page with this world: the pictures ahead wait for it.
+    private bool _chosen;
+
+    /// <summary>Something the pictures ahead read has changed: the world was chosen, or a home was found.</summary>
+    public event Action? Changed;
+
+    /// <summary>Another world: a picture of the old one is wanted no more.</summary>
+    public event Action? Replaced;
 
     private uint SeedValue => _world.Foundation.Seed.Value;
     private PeopleParameters People => _world.Parameters.People;
@@ -128,7 +141,21 @@ public sealed class StartHost
             _world = world;
             (_player, _job, _sheet, _map) = (null, null, new(), null);
             _version++;
+            _chosen = false;
         }
+        Replaced?.Invoke();
+        Changed?.Invoke();
+    }
+
+    /// <summary>The player has left the first page: the world is chosen, and its pictures can be made ahead.</summary>
+    public void WorldChosen()
+    {
+        lock (_gate)
+        {
+            if (_chosen) return;
+            _chosen = true;
+        }
+        Changed?.Invoke();
     }
 
     /// <summary>
@@ -444,13 +471,13 @@ public sealed class StartHost
 
             lock (_gate)
             {
-                var startSettlement = start.Capital ?? start.Settlements.FirstOrDefault()
-                    ?? throw new InvalidOperationException("The kingdom at the center has no settlement to start in.");
+                var startSettlement = HomeFinder.StartOf(start, home);
                 var parent = HomeFinder.AddedParent(world.Foundation.Seed.Value, player, home);
                 var story = Stories.Of(player, home, parent, holding, start, startSettlement);
                 job.Result = new HomeFound(player, home, found.Next, parent, story, holding, start, startSettlement, job.Planned, job.Seconds);
             }
             job.Phase = "done";
+            Changed?.Invoke();
         }
         catch (Exception e)
         {
@@ -873,5 +900,89 @@ public sealed class StartHost
             MapOf(r);
             return _map?.Png;
         }
+    }
+
+    // ───────────────────────── The pictures ahead ─────────────────────────
+
+    /// <summary>How many cities and towns get the picture of their place ahead. A first value: some 12 a kingdom.</summary>
+    public const int CitiesAndTowns = 24;
+    /// <summary>The rings of kingdoms around the center whose cities and towns are read, where the find has peopled them.</summary>
+    public const int CitiesAndTownsRing = 1;
+
+    /// <summary>
+    /// The picture that is wanted most now and that <paramref name="skip"/> does not name
+    /// (docs/plans/start-demo-changes.md): nothing before the player has left the first page;
+    /// once a home is found the place of the start and the hamlets one step from it, in the order
+    /// of the play demo; then the cities and towns of the kingdom at the center and of the
+    /// kingdoms around it that are Peopled already, nearest to the start first. The home is
+    /// secret and has none. The list is not kept: it is made again for every picture.
+    /// </summary>
+    /// <param name="skip">The file of a picture that is not wanted: one that was made or found, or that failed.</param>
+    public Wish? Wish(PictureStore pictures, Func<string, bool> skip)
+    {
+        lock (_gate)
+        {
+            if (!_chosen) return null;
+            var world = _world;
+            var seed = world.Foundation.Seed.Text;
+            // Read to the first wish inside the lock: the text of a picture is made only for the one that is wished.
+            foreach (var at in WishedPlaces(world))
+            {
+                var file = pictures.PlaceFileOf(seed, at.Hamlet);
+                if (skip(file)) continue;
+                var p = PlacePictureOf(world, at);
+                return new Wish(file, p.Label, (store, stop) => store.PlaceAsync(p.Foundation, p.Hamlet, p.Label, p.Prompt, stop: stop));
+            }
+            return null;
+        }
+    }
+
+    /// <summary>The places whose pictures are wanted, the most wanted first. Inside the lock.</summary>
+    private IEnumerable<Position> WishedPlaces(World world)
+    {
+        var center = new KingdomId(new GridCoord(0, 0));
+        WorldPoint? from = null;
+        if (Home is { } r)
+        {
+            var at = new Position(r.Start.Id, r.StartSettlement.Hamlet);
+            yield return at;
+            // The hamlets one step away, as the play demo orders them: by road first, then the nearest in hours, and those of another kingdom last.
+            foreach (var step in Steps.From(world, at).OrderBy(s => s.To.Kingdom == at.Kingdom ? 0 : 1).ThenBy(s => s.Road ? 0 : 1).ThenBy(s => s.Hours))
+                yield return step.To;
+            from = Stories.SpotOf(r.Start, r.StartSettlement);
+        }
+
+        // The cities and towns: of the kingdom at the center, which the find peoples anyway, and of the kingdoms
+        // around it only where they are Peopled already. No other kingdom is advanced for a picture.
+        var middle = world.Advance(center, KingdomStage.Peopled);
+        if (from is null && middle.Capital is { } capital) from = Stories.SpotOf(middle, capital);
+        var kingdoms = new List<Kingdom> { middle };
+        for (var i = -CitiesAndTownsRing; i <= CitiesAndTownsRing; i++)
+            for (var j = -CitiesAndTownsRing; j <= CitiesAndTownsRing; j++)
+            {
+                var id = new KingdomId(new GridCoord(i, j));
+                if (id != center && world.StageOf(id) >= KingdomStage.Peopled) kingdoms.Add(world.Advance(id, KingdomStage.Peopled));
+            }
+        var places = kingdoms
+            .SelectMany(k => k.Settlements.Where(s => !s.IsVillage).Select(s => (Kingdom: k, Settlement: s)))
+            .OrderBy(x => Stories.SpotOf(x.Kingdom, x.Settlement) is { } p && from is { } q ? p.DistanceTo(q) : double.MaxValue)
+            .ThenBy(x => x.Kingdom.Id.Coord).ThenBy(x => x.Settlement.Slot)
+            .Take(CitiesAndTowns)
+            .Select(x => new Position(x.Kingdom.Id, x.Settlement.Hamlet))
+            .ToList();
+        foreach (var place in places) yield return place;
+    }
+
+    /// <summary>
+    /// A place as its picture is made. This must match PlayHost.PlacePictureOf of the play demo
+    /// character for character: the label and the prompt are in the text file beside a picture,
+    /// and the play demo makes a picture again whose text file says other than it would.
+    /// </summary>
+    private static (Foundation Foundation, HamletId Hamlet, string Label, string Prompt) PlacePictureOf(World world, Position at)
+    {
+        var place = Place.Of(world, at);
+        int? households = place.Settlement is { } s ? place.Kingdom.Households.Count(h => h.Settlement == s.Id) : null;
+        var label = $"{place.Settlement?.Name ?? place.Hamlet.Biome?.Name ?? "Land"}, {place.Kingdom.Name} ({place.Hamlet.Id})";
+        return (world.Foundation, place.Hamlet.Id, label, PlacePrompt.Place(place.Hamlet, place.County, place.Settlement, households, place.Wonder, world.Foundation));
     }
 }

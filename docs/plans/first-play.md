@@ -75,6 +75,8 @@ Built without a ruling, or measured with a result worth a look:
   pace, the share of a road and the factors of the ground are first values in `Rules`.
 - **A hamlet that is only heard of is washed out** on the map (step 5). Point 6 gives it the
   color of its biome, as a hamlet that was seen.
+  Since 2026-12-19 docs/plans/map-veil.md replaces this: a hamlet heard of is grey, and one
+  beside a hamlet the player has been to is in sight and in color.
 - **What the player sees of a person** (step 6): everything that shows, and nothing of its
   abilities, its facets, its convictions and its skills.
 - **The topic "Somebody" is left out**, and a person under 5 tells nothing (step 7).
@@ -349,6 +351,10 @@ hamlet (point 6):
 - **Heard of**: the biome in its color, the settlement or the wonder with its name, and the
   roads between hamlets that are known.
 - **Seen**: as heard of, with the icons of its resources, and the place can be opened.
+
+Since 2026-12-19 docs/plans/map-veil.md replaces these states on the map: a hamlet heard of
+is grey, a hamlet beside one the player has been to is in sight and in color, and the
+version of a tile is `PlayMap.VersionOf`.
 
 The host of `PlayDemo` lays the veil on a tile itself: it knows the hamlet under a pixel
 and what the player knows, so the generator's renderer needs no change. A tile is drawn
@@ -713,6 +719,7 @@ through three kingdoms took 1.4 s in all, the save written after each, and the s
 - **A hamlet that is only heard of is washed out** half way to the veil, so the player can
   tell where it has been from far away, where no icon is drawn. This was not ruled on:
   point 6 gives both the biome in its color.
+  Replaced on 2026-12-19 by the grey and the in sight of docs/plans/map-veil.md.
 - **The rivers and the lakes are on known land too**, beside the roads the design names:
   a map without them is hard to read. They are those of the kingdoms the knowledge names,
   drawn whole and taken off again wherever the land is not known. The same limit as for a

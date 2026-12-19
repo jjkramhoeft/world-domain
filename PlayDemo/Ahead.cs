@@ -10,6 +10,8 @@ namespace PlayDemo;
 /// most wanted one each time (<see cref="PlayHost.Wish"/>), from where the player is then, and
 /// the picture in flight is dropped as soon as the player asks ComfyUI for something itself
 /// (<see cref="YieldAsync"/>): the player never waits behind a picture it did not ask for.
+/// A full-body picture is one more wish, right after the portrait it is made from
+/// (docs/plans/sheet-pictures.md): still one picture at a time.
 /// </summary>
 public sealed class Ahead : BackgroundService
 {

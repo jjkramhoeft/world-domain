@@ -23,8 +23,9 @@ builder.Services.AddSingleton(new PictureStore(
 // The words of a person: the facts of an answer are worded on the same ComfyUI, by a workflow of text.
 builder.Services.AddSingleton(new Voice(new ComfyClient(builder.Configuration[ComfyClient.AddressVariable] ?? ComfyClient.DefaultAddress)));
 builder.Services.AddSingleton<PlayHost>();
-// The pictures ahead of time: the place the player is at, the hamlets one step away and the important persons near it are
-// made while the player reads, one at a time and with no queue. PICTURES_AHEAD=false turns it off.
+// The pictures ahead of time: the place the player is at, the full-body picture of the player, the hamlets one step away
+// and the important persons near it, each portrait followed by the full-body picture made from it, are made while the
+// player reads, one at a time and with no queue. PICTURES_AHEAD=false turns it off.
 builder.Services.AddSingleton<Ahead>();
 builder.Services.AddHostedService(services => services.GetRequiredService<Ahead>());
 var app = builder.Build();
@@ -94,32 +95,47 @@ app.MapGet("/api/place/picture", (bool? make, bool? again, PlayHost host, Pictur
     Picture(response, stop, (make ?? false) || (again ?? false) ? ahead : null, host.PlacePicture() is { } p
         ? () => pictures.PlaceAsync(p.Foundation, p.Hamlet, p.Label, p.Prompt, again ?? false, (make ?? false) || (again ?? false), stop) : null));
 
-app.MapGet("/api/person/portrait", (int household, int slot, bool? make, bool? again, PlayHost host, PictureStore pictures, Ahead ahead, HttpResponse response, CancellationToken stop) =>
-    Picture(response, stop, (make ?? false) || (again ?? false) ? ahead : null, host.PersonPicture(household, slot) is { } p
-        ? async () => (make ?? false) || (again ?? false) || File.Exists(pictures.FileOf(p.Foundation.Seed.Text, p.Person.Id, PictureKind.Portrait))
-            ? await pictures.GetAsync(p.Foundation, p.Person, PictureKind.Portrait, again ?? false, stop: stop) : null
-        : null));
+// The pictures of a person the player has met: the portrait, and the full-body picture made from it, which makes the
+// portrait first where it is not stored. There is no other portrait of a person: a new one would make its full-body
+// picture old. Without make a picture is only found, and a look never waits behind a picture that is being made.
+app.MapGet("/api/person/portrait", (int household, int slot, bool? make, PlayHost host, PictureStore pictures, Ahead ahead, HttpResponse response, CancellationToken stop) =>
+    PersonPicture(PictureKind.Portrait, household, slot, make ?? false, host, pictures, ahead, response, stop));
+
+app.MapGet("/api/person/fullbody", (int household, int slot, bool? make, PlayHost host, PictureStore pictures, Ahead ahead, HttpResponse response, CancellationToken stop) =>
+    PersonPicture(PictureKind.FullBody, household, slot, make ?? false, host, pictures, ahead, response, stop));
 
 // What the pictures ahead are at: whether they are on, why not where ComfyUI is away, and whether the picture of the
-// place the player is at and the portrait of the person it has open are still to come, so that the page asks again.
+// place the player is at, the portrait and the full-body picture of the person it has open and the full-body picture of
+// the player are still to come, so that the page asks again.
 app.MapGet("/api/ahead", (PlayHost host, PictureStore pictures, Ahead ahead) =>
 {
     var shown = host.Shown(pictures);
+    bool Coming(string? file) => file is not null && !File.Exists(file) && ahead.Pending(file);
     return Results.Json(new
     {
         ahead.On, ahead.Why, ahead.Making,
-        Place = shown is { } s && !File.Exists(s.Place) && ahead.Pending(s.Place),
-        Open = shown is { Open: { } open } && !File.Exists(open) && ahead.Pending(open),
+        Place = Coming(shown?.Place),
+        Open = Coming(shown?.Open),
+        OpenFull = Coming(shown?.OpenFull),
+        PlayerFull = Coming(shown?.PlayerFull),
     }, PlayHost.Json);
 });
 
-// The portrait of the player is kept under the name of its playthrough. Another roll is another picture of the same looks.
+// The portrait of the player is kept under the name of its playthrough. The start demo stored it, and a roll names which
+// picture of the same looks: the page sends the roll it made last, so a portrait made here is the one made before.
 app.MapGet("/api/player/portrait", (bool? make, int? roll, PlayHost host, PictureStore pictures, Ahead ahead, HttpResponse response, CancellationToken stop) =>
     Picture(response, stop, make ?? false ? ahead : null, host.PlayerPicture() is { } p
         ? async () => make ?? false
             ? await pictures.PortraitOfAsync(p.Foundation, p.Name, p.Label, p.Sitter, roll ?? 0, true, stop)
-            : File.Exists(Path.Combine(pictures.Folder, p.Foundation.Seed.Text, $"{p.Name}-portrait.png"))
-                ? new StoredPicture(Path.Combine(pictures.Folder, p.Foundation.Seed.Text, $"{p.Name}-portrait.png"), false, null) : null
+            : File.Exists(pictures.FileOfSitter(p.Foundation.Seed.Text, p.Name, PictureKind.Portrait))
+                ? new StoredPicture(pictures.FileOfSitter(p.Foundation.Seed.Text, p.Name, PictureKind.Portrait), false, null) : null
+        : null));
+
+// The full-body picture of the player, made from its stored portrait and kept beside it. No content while there is no
+// portrait: it is never rolled here.
+app.MapGet("/api/player/fullbody", (bool? make, PlayHost host, PictureStore pictures, Ahead ahead, HttpResponse response, CancellationToken stop) =>
+    Picture(response, stop, make ?? false ? ahead : null, host.PlayerPicture() is { } p
+        ? () => pictures.FullBodyOfAsync(p.Foundation, p.Name, p.Label, p.Sitter, make ?? false, stop)
         : null));
 
 app.Run();
@@ -143,6 +159,16 @@ static async Task<IResult> Picture(HttpResponse response, CancellationToken stop
         return Results.Json(new { error = e.Message }, statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 }
+
+// A picture of a person the player has met: made where make is set, which goes before a picture made ahead, and found
+// only otherwise.
+static Task<IResult> PersonPicture(PictureKind kind, int household, int slot, bool make, PlayHost host, PictureStore pictures, Ahead ahead,
+    HttpResponse response, CancellationToken stop) =>
+    Picture(response, stop, make ? ahead : null, host.PersonPicture(household, slot) is { } p
+        ? async () => make
+            ? await pictures.GetAsync(p.Foundation, p.Person, kind, stop: stop)
+            : await pictures.StoredAsync(p.Foundation, p.Person, kind, stop)
+        : null);
 
 // What a rule or the store refuses is a bad request with the reason.
 static IResult Guarded(Func<object?> act)

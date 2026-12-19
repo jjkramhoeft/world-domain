@@ -114,6 +114,19 @@ public sealed class VoiceTests(StepWorld shared) : IClassFixture<StepWorld>
         Assert.DoesNotContain("Earlier", TalkPrompt.Prompt("Who?", facts, before: []));
     }
 
+    /// <summary>docs/plans/talk-covers.md: a speaker with a cover is told its cover, and nothing of its trade or its grade.</summary>
+    [Fact]
+    public void A_speaker_with_a_cover_is_told_the_cover_and_not_the_trade()
+    {
+        var (person, home, settlement, kingdom) = Somebody(p => p.Vocation is not null && p.Grade is not null);
+        var speaker = Speaker.Of(person, home, settlement, kingdom);
+        var covered = TalkPrompt.System(speaker with { Vocation = null, Grade = null, Cover = "traveller" });
+        Assert.Contains("You are a traveller", covered);
+        Assert.DoesNotContain(person.Vocation!.Name.ToLowerInvariant(), covered.ToLowerInvariant());
+        Assert.DoesNotContain("of your trade", covered);
+        Assert.Contains($"{person.Vocation.Name.ToLowerInvariant()}", TalkPrompt.System(speaker).ToLowerInvariant());
+    }
+
     /// <summary>docs/plans/talk-rework.md, "The words": who asks, what the speaker thinks of it, and how much it tells.</summary>
     [Fact]
     public void The_text_says_who_asks_what_the_speaker_thinks_of_it_and_how_much_it_tells()

@@ -75,6 +75,15 @@
   .frame:has(img) { padding: 0; }
   .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
   aside .frame { width: 100%; height: auto; aspect-ratio: 1; margin: 8px 0; }
+  /* A full-body picture: as tall as the picture is, and a frame of two by three while there is none. */
+  .frame.tall { height: auto; min-height: 252px; margin-top: 8px; }
+  .frame.tall:has(img) { min-height: 0; }
+  .frame.tall img { height: auto; object-fit: contain; }
+  aside .frame.tall { aspect-ratio: auto; min-height: 0; }
+  aside .frame.tall:not(:has(img)) { aspect-ratio: 2 / 3; }
+  /* The portrait and the full-body picture of the player stand side by side. */
+  .pics2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+  .pics2 p { margin: 0; font-size: 12.5px; }
   /* Who is here: everybody of the settlement, to search and to filter. */
   .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; max-width: 760px; }
   .filters input, .filters select { background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; min-width: 0; }
@@ -113,6 +122,16 @@
   .mapbox .over > * { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
   .mapbox .name { font-size: 12px; font-weight: 600; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; display: flex; align-items: center; transform: translate(-11px, -50%); }
   .mapbox .name.heard { font-weight: 400; font-style: italic; }
+  /* A place on grey land, which the player has only heard of and not seen from beside it. */
+  .mapbox .name.far { color: #6b665e; }
+  /* The marks of what the player is after: one shape for each kind. A quest and an event have no source in play yet. */
+  .mapbox .mark { display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); pointer-events: auto; cursor: help; }
+  .mapbox .mark .pin { width: 14px; height: 14px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #6b6157; border: 2px solid #fffdf7; box-shadow: 0 0 0 1.5px #2a241c; margin: 3px 0 2px; }
+  .mapbox .mark.story .pin { background: #d9822b; border-radius: 50% 50% 50% 0; box-shadow: 0 0 0 1.5px #2a241c, 0 0 0 4px #d9822b55; }
+  .mapbox .mark.quest .pin { background: #c9a227; border-radius: 2px; }
+  .mapbox .mark.event .pin { background: #5b3f8c; border-radius: 50%; }
+  .mapbox .mark .label { font-size: 11px; font-weight: 600; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
+  .legend .pin { display: inline-block; width: 10px; height: 10px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #d9822b; border: 1.5px solid #2a241c; margin-right: 6px; vertical-align: -1px; }
   .mapbox .name .i { margin-right: 3px; }
   .mapbox .name .i svg { width: 20px; height: 20px; }
   .mapbox .gives { display: flex; gap: 1px; transform: translate(-50%, 9px); opacity: .8; }
@@ -162,7 +181,7 @@
         </div>
         <div class="scale" id="scale"></div>
       </div>
-      <p class="note legend"><span><i style="background:#566b58"></i>Seen</span><span><i style="background:#9ba38f"></i>Heard of</span><span><i style="background:#e0d9c8"></i>Not known</span><span><i style="background:#84a2ac"></i>Sea</span>
+      <p class="note legend" id="legend"><span><i style="background:#566b58"></i>Seen, or seen from beside it</span><span><i style="background:#84827e"></i>Heard of</span><span><i style="background:#e0d9c8"></i>Not known</span><span><i style="background:#84a2ac"></i>Sea</span><span id="legendMarks"></span>
         <span>Drag to move the map. Click a hamlet to look at what you know of it, or a number of hours to walk there.</span></p>
       <div id="look" aria-live="polite"></div>
     </section>
@@ -285,6 +304,7 @@ function render() {
   showScene();
   showPeople();
   showFace();
+  showBody();
 }
 
 function stepRow(x) {
@@ -308,7 +328,7 @@ function renderSide() {
   const q = play.Player, k = play.Known;
   const known = (name, x) => x.Seen + x.HeardOf ? `<tr><td>${name}</td><td>${x.Seen} seen, ${x.HeardOf} heard of</td></tr>` : "";
   $("side").innerHTML = `<h3>The player</h3>
-    <div id="face"></div>
+    <div class="pics2"><div id="face"></div><div id="body"></div></div>
     <div class="who">${icons.Races[q.Race.Id] ?? ""}<div><b>${esc(q.Name)}</b><br>${esc(q.Race.Name)}, ${esc(lower(q.Sex))}, ${q.Age} <span class="note">(${esc(lower(q.Stage))})</span></div></div>
     <p style="margin-top:8px">${q.Vocation ? `${glyph("Vocations", q.Vocation.Id)}${esc(q.Vocation.Name)}${q.Grade ? ` <span class="note">(${esc(lower(q.Grade))})</span>` : ""}` : "No vocation"}${
       q.SecondVocation ? ` and ${glyph("Vocations", q.SecondVocation.Id)}${esc(lower(q.SecondVocation.Name))}` : ""}<br>${glyph("Persons", "wealth")}${esc(q.Wealth)}</p>
@@ -326,6 +346,9 @@ function renderSide() {
     ${q.Skills.map(g => `<p><b>${esc(g.Name)}:</b> ${g.Skills.map(x => `${esc(lower(x.Name))} ${x.Rank}${x.Locked ? "*" : ""}`).join(", ")}</p>`).join("") || `<p class="note">None yet.</p>`}
     ${q.Skills.some(g => g.Skills.some(x => x.Locked)) ? `<p class="note">* A locked skill: you can try it, and most cannot.</p>` : ""}
     <details><summary>For the tester</summary><p class="note">The playthrough ${esc(play.Name)} on the world ${esc(play.World.Seed)}. The server holds ${play.Held} kingdoms, and this view took ${play.Seconds} s to make. Of the tiles of the map it has drawn ${play.Map.Drawn} and answered ${play.Map.Kept} from those it kept.</p></details>`;
+  // The pictures of the player stand in the sheet as the page holds them.
+  drawFace();
+  drawBody();
 }
 
 // ───────── The pictures ─────────
@@ -338,14 +361,15 @@ async function picture(url) {
   return { error: (await response.json().catch(() => null))?.error ?? "The picture could not be made." };
 }
 
-// What the page holds of the pictures: that of the place the player is at, and that of the player.
-const pics = { scene: null, sceneOf: null, face: null, faceOf: null, making: new Set() };
+// What the page holds of the pictures: that of the place the player is at, and the portrait and the full-body picture of the player.
+const pics = { scene: null, sceneOf: null, face: null, faceOf: null, body: null, bodyOf: null, making: new Set() };
 const sceneKey = () => `${play.Name}/${play.Map.X},${play.Map.Y}`;
 
-// The server makes some pictures by itself, ahead of time: that of the place the player is at and the portrait of the
-// person it has open among them. Where one of the two is not stored yet, the page waits for it: it asks every two
-// seconds whether the picture is still to come, and fetches it once it no longer is.
-const coming = { scene: 0, person: 0 };
+// The server makes some pictures by itself, ahead of time: that of the place the player is at, the full-body picture of
+// the player, and the portrait and the full-body picture of the person it has open among them. Where one of them is not
+// stored yet, the page waits for it: it asks every two seconds whether the picture is still to come, and fetches it once
+// it no longer is.
+const coming = { scene: 0, person: 0, player: 0, personBody: 0 };
 async function waitFor(what, flag, same, fetchIt, draw) {
   const turn = ++coming[what], mark = what + "Ahead";
   for (;;) {
@@ -385,27 +409,52 @@ function drawScene() {
 
 async function showFace(make) {
   if (make || pics.faceOf !== play.Name) {
-    if (make) { pics.making.add("face"); drawFace(); }
+    if (make) { pics.making.add("face"); drawFace(); drawBody(); }
     else [pics.face, pics.faceOf] = [null, play.Name];
     const name = play.Name;
-    // Another roll is another picture of the same looks: the browser keeps which one was made last.
-    const key = "playDemo.roll." + name;
-    const roll = +(localStorage.getItem(key) ?? 0) + (make === "another" ? 1 : 0);
+    // The portrait is the one the start demo stored. Where there is none, it is made with the roll the browser made last:
+    // there is no other portrait, since a new one would make the full-body picture old.
+    const roll = +(localStorage.getItem("playDemo.roll." + name) ?? 0);
     const got = await picture("/api/player/portrait" + (make ? `?make=true&roll=${roll}` : ""));
     pics.making.delete("face");
     if (name !== play?.Name) return;
-    if (make && got.url) localStorage.setItem(key, roll);
     pics.face = got.error && pics.face?.url ? { ...pics.face, error: got.error } : got;
+    // The full-body picture is made from the portrait: now that there is one, it can come.
+    if (make && got.url) { pics.bodyOf = null; showBody(); }
   }
   drawFace();
+  drawBody();
 }
 
 function drawFace() {
   const box = $("face"), x = pics.face, making = pics.making.has("face");
   if (!box || !x) return;
-  box.innerHTML = `${x.url ? `<div class="frame"><img src="${x.url}" alt="Your portrait"></div>` : ""}
-    <p>${making ? `<span class="note">Your portrait is being made: this takes some seconds.</span>`
-      : `<button data-face="${x.url ? "another" : "make"}">${x.url ? "Another portrait" : "Make your portrait"}</button>`}
+  box.innerHTML = `<div class="frame">${x.url ? `<img src="${x.url}" alt="Your portrait">` : making ? "Your portrait is being made: this takes some seconds." : "No portrait yet."}</div>
+    <p>${x.url || making ? "" : `<button data-face="make">Make your portrait</button>`}
+      ${x.error ? `<br><span class="error">${esc(x.error)}</span>` : ""}</p>`;
+}
+
+// The full-body picture of the player, made from its portrait: the server makes it ahead where the portrait is stored.
+async function showBody(make, waited) {
+  const name = play.Name;
+  if (make || waited || pics.bodyOf !== name) {
+    if (make) { pics.making.add("body"); drawBody(); }
+    else if (!waited) [pics.body, pics.bodyOf] = [null, name];
+    const got = await picture("/api/player/fullbody" + (make ? "?make=true" : ""));
+    pics.making.delete("body");
+    if (name !== play?.Name) return;
+    pics.body = got.error && pics.body?.url ? { ...pics.body, error: got.error } : got.none && pics.body?.url ? pics.body : got;
+    if (got.none && !make && !waited) waitFor("player", "PlayerFull", () => name === play?.Name && !pics.body?.url, () => showBody(null, true), drawBody);
+  }
+  drawBody();
+}
+
+function drawBody() {
+  const box = $("body"), x = pics.body, making = pics.making.has("body") || pics.making.has("playerAhead");
+  if (!box || !x) return;
+  const portrait = !!pics.face?.url;
+  box.innerHTML = `<div class="frame tall">${x.url ? `<img src="${x.url}" alt="Your full-body picture">` : making ? "Your full-body picture is being made: this takes some seconds." : "No full-body picture yet."}</div>
+    <p>${x.url || making ? "" : `<button data-body="make" ${portrait ? "" : "disabled"}>Make your full-body picture</button>${portrait ? "" : `<br><span class="note">It is made from your portrait.</span>`}`}
       ${x.error ? `<br><span class="error">${esc(x.error)}</span>` : ""}</p>`;
 }
 
@@ -413,7 +462,7 @@ function drawFace() {
 
 // Everybody of the settlement, as the server lists them: those the player has met first, then those who meet the
 // public. The page searches and filters the list, and shows the person that was opened last.
-const people = { of: null, list: null, text: "", home: "", work: "", all: false, open: null, face: null, noVoice: null };
+const people = { of: null, list: null, text: "", home: "", work: "", all: false, open: null, face: null, body: null, noVoice: null };
 // For the tester: the answers as the facts of the rule, without the text model. The browser keeps the choice.
 let plainLines = localStorage.getItem("playDemo.plain") === "true";
 const FIRST_SHOWN = 30;
@@ -421,7 +470,7 @@ const FIRST_SHOWN = 30;
 async function showPeople() {
   const key = sceneKey();
   if (people.of !== key) {
-    Object.assign(people, { of: key, list: null, text: "", home: "", work: "", all: false, open: null, face: null });
+    Object.assign(people, { of: key, list: null, text: "", home: "", work: "", all: false, open: null, face: null, body: null });
     $("people").hidden = true;
     if (play.Place.Settlement) people.list = await api("GET", "/api/persons").catch(() => null);
     if (key !== sceneKey()) return;
@@ -475,7 +524,7 @@ async function meet(household, slot) {
     return;
   }
   if (!met) return;
-  [people.open, people.face, people.noVoice] = [met, null, null];
+  [people.open, people.face, people.body, people.noVoice] = [met, null, null, null];
   [play.Known, play.Clock] = [met.Known, met.Clock];
   const row = people.list.Persons.find(p => p.Household === household && p.Slot === slot);
   if (row) row.Met = true;
@@ -486,6 +535,7 @@ async function meet(household, slot) {
   drawPerson();
   $("person").scrollIntoView({ block: "nearest", behavior: "smooth" });
   showPortrait();
+  showPersonBody();
 }
 
 async function showPortrait(how, waited) {
@@ -501,21 +551,41 @@ async function showPortrait(how, waited) {
   drawPerson();
 }
 
+// The full-body picture of the person the player has open: made from its portrait, which is made first where it is not
+// stored. The server makes it ahead right after the portrait, and the page waits for it as it does for the portrait.
+async function showPersonBody(make, waited) {
+  const open = people.open;
+  if (!open) return;
+  if (make) { pics.making.add("personBody"); drawPerson(); }
+  const got = await picture(`/api/person/fullbody?household=${open.Person.Household}&slot=${open.Person.Slot}` + (make ? "&make=true" : ""));
+  pics.making.delete("personBody");
+  if (people.open !== open) return;
+  people.body = got.error && people.body?.url ? { ...people.body, error: got.error } : got.none && people.body?.url ? people.body : got;
+  if (got.none && !make && !waited) waitFor("personBody", "OpenFull", () => people.open === open && !people.body?.url, () => showPersonBody(null, true), drawPerson);
+  // A full-body picture that was made made its portrait first where there was none.
+  if (make && got.url && !people.face?.url) return showPortrait(null, true);
+  drawPerson();
+}
+
 function drawPerson() {
   const box = $("person"), m = people.open;
   if (!box) return;
   if (!m) { box.innerHTML = ""; return; }
   const q = m.Person, h = m.Home, f = people.face, making = pics.making.has("person") || pics.making.has("personAhead");
+  const b = people.body, makingBody = pics.making.has("personBody") || pics.making.has("personBodyAhead");
   const looks = [q.Skin && `${lower(q.Skin)} skin`, q.Eyes && `${lower(q.Eyes)} eyes`, q.Hair && `${lower(q.Hair)} hair`, q.Hairstyle && lower(q.Hairstyle)].filter(Boolean).join(", ");
   box.innerHTML = `<div class="card2">
     <div><div class="frame">${f?.url ? `<img src="${f.url}" alt="The portrait of ${esc(q.Name)}">` : making ? "The portrait is being made: this takes some seconds." : "No portrait yet."}</div>
-      <p style="margin-top:6px">${making ? "" : `<button data-portrait="${f?.url ? "again" : "make"}">${f?.url ? "Another portrait" : "Make the portrait"}</button>`}
-        ${f?.error ? `<br><span class="error">${esc(f.error)}</span>` : ""}</p></div>
+      <p style="margin-top:6px">${making || f?.url ? "" : `<button data-portrait="make">Make the portrait</button>`}
+        ${f?.error ? `<br><span class="error">${esc(f.error)}</span>` : ""}</p>
+      <div class="frame tall">${b?.url ? `<img src="${b.url}" alt="A full-body picture of ${esc(q.Name)}">` : makingBody ? "The full-body picture is being made: this takes some seconds." : "No full-body picture yet."}</div>
+      <p style="margin-top:6px">${makingBody || b?.url ? "" : `<button data-body="make">Make the full-body picture</button>`}
+        ${b?.error ? `<br><span class="error">${esc(b.error)}</span>` : ""}</p></div>
     <div class="body">
       <h4>${icon("Races", q.Race.Id)}${esc(q.Name)}</h4>
       <p>${esc(q.Race.Name)}, ${esc(lower(q.Sex))}, ${q.Age} <span class="note">(${esc(lower(q.Stage))})</span>${q.HeightCm ? `, ${q.HeightCm} cm and ${q.WeightKg} kg` : ""}<br>
         ${q.Vocation ? `${glyph("Vocations", q.Vocation.Id)}${esc(q.Vocation.Name)}${q.Grade ? ` <span class="note">(${esc(lower(q.Grade))})</span>` : ""}` : "No vocation"}</p>
-      ${q.Vocation ? `<p class="note">${esc(q.Vocation.Description)}</p>` : ""}
+      ${q.Vocation?.Description ? `<p class="note">${esc(q.Vocation.Description)}</p>` : ""}
       <p>${looks ? esc(looks[0].toUpperCase() + looks.slice(1)) + "." : ""} ${q.Outfit ? esc(q.Outfit) : ""}${q.Accessories.length ? ` ${esc(q.Accessories.join(", "))}.` : ""}</p>
       <p>${glyph("HouseholdRoles", q.Role.Id)}${esc(q.Role.Name)} of the household ${esc(h.Surname)}: ${glyph("Persons", "wealth")}${esc(lower(h.Wealth.Name))}. <span class="note">${esc(h.Wealth.Description)}</span></p>
       <div class="kin">${h.Members.filter(x => x.Slot !== q.Slot).map(x =>
@@ -653,15 +723,21 @@ function drawMap() {
   if (k) {
     if (map.z >= 3)
       html += k.Hamlets.filter(h => inView(h.X, h.Y)).map(h => `<div class="gives" style="${at(h.X, h.Y)}">${h.Resources.map(r => icon("Resources", r)).join("")}</div>`).join("");
+    // The marks first, at every zoom level, so that no name hides them.
+    for (const mk of k.Marks ?? [])
+      if (inView(mk.X, mk.Y) && fits(mk.X, mk.Y, mk.Role))
+        html += markers[mk.Kind in markers ? mk.Kind : "plain"](mk, at(mk.X, mk.Y));
+    const nameClass = x => `${x.Seen ? "" : "heard"} ${x.Seen || x.InSight ? "" : "far"}`;
     const mostRank = [1, 2, 3, 3, 3][map.z];
     for (const s of [...k.Settlements].sort((a, b) => a.Rank - b.Rank || b.Seen - a.Seen))
       if (s.Rank <= mostRank && inView(s.X, s.Y) && fits(s.X, s.Y, s.Name))
-        html += `<div class="name ${s.Seen ? "" : "heard"}" style="${at(s.X, s.Y)}">${place(s.KindId)}${esc(s.Name)}</div>`;
+        html += `<div class="name ${nameClass(s)}" style="${at(s.X, s.Y)}">${place(s.KindId)}${esc(s.Name)}</div>`;
     if (map.z >= 1)
       for (const w of k.Wonders)
         if (inView(w.X, w.Y) && fits(w.X, w.Y, w.Name))
-          html += `<div class="name ${w.Seen ? "" : "heard"}" style="${at(w.X, w.Y)}">${glyph("Map", "wonder")}${esc(w.Name)}</div>`;
+          html += `<div class="name ${nameClass(w)}" style="${at(w.X, w.Y)}">${glyph("Map", "wonder")}${esc(w.Name)}</div>`;
   }
+  legendMarks(k?.Marks ?? []);
   if (map.picked && inView(map.picked.X, map.picked.Y)) html += `<div class="picked" style="${at(map.picked.X, map.picked.Y)}"></div>`;
   // The steps on offer, each by its hours: a click walks there. From far away the hours would stand on each other.
   if (map.z >= 1)
@@ -676,6 +752,19 @@ function drawMap() {
   $("scale").textContent = `${km} km`;
   $("zoomIn").disabled = map.z >= play.Map.MetresPerPixel.length - 1;
   $("zoomOut").disabled = map.z <= 0;
+}
+
+// The marks of the map by their kind. Only "story" has a source today: the places the player's story is after.
+// "quest" and "event" are ready for when play has quests and events; a kind the page does not know is a plain pin.
+const markOf = kind => (mk, style) => `<div class="mark ${kind}" style="${style}" title="${esc(mk.Role)}${mk.Known ? ": " + esc(mk.Known) : ""}">
+  <span class="label">${esc(mk.Role)}</span><span class="pin"></span></div>`;
+const markers = { story: markOf("story"), quest: markOf("quest"), event: markOf("event"), plain: markOf("plain") };
+const markNames = { story: "A place your story is after", quest: "A quest", event: "An event" };
+
+// The legend names a kind of mark only once a mark of it is on the map.
+function legendMarks(marks) {
+  const kinds = [...new Set(marks.map(mk => mk.Kind))].filter(kind => kind in markNames);
+  $("legendMarks").innerHTML = kinds.map(kind => `<span><span class="pin"${kind === "story" ? "" : ` style="background:${kind === "quest" ? "#c9a227" : "#5b3f8c"}"`}></span>${markNames[kind]}</span>`).join(" ");
 }
 
 function zoom(by) {
@@ -696,7 +785,8 @@ async function look(x, y) {
   else {
     const h = seen.Heard, p = seen.Place, s = h.Settlement;
     html = `<h4>${s ? `${place(s.KindId)}${esc(s.Name)}` : `${icon("Biomes", h.Biome?.Id)}${esc(h.Biome?.Name ?? "Land")}`}</h4>
-      <p class="note">${seen.Here ? "You are here." : seen.Known === "seen" ? `You were here, first on day ${seen.Day}.` : `You have heard of it, on day ${seen.Day}, and have not been there.`}</p>
+      <p class="note">${seen.Here ? "You are here." : seen.Known === "seen" ? `You were here, first on day ${seen.Day}.`
+        : seen.Known === "inSight" ? `You have seen it from beside it, on day ${seen.Day}, and have not been there.` : `You have heard of it, on day ${seen.Day}, and have not been there.`}</p>
       ${p ? p.Text.map(line => `<p>${esc(line)}</p>`).join("")
           : `<p>${icon("Biomes", h.Biome?.Id)}${esc(h.Biome?.Name ?? "Land")}, ${glyph("Elevations", h.Elevation?.Id)}${esc(lower(h.Elevation?.Name))}, in ${esc(h.Kingdom)}.${
               s ? ` ${esc(s.Name)} stands there, a ${esc(lower(s.Kind))}.` : ""}${h.Wonder ? ` A wonder is there: ${esc(h.Wonder)}.` : ""}</p>`}
@@ -757,15 +847,17 @@ $("main").addEventListener("click", e => {
   }
   if (t.dataset.scene) return showScene(t.dataset.scene);
   if (t.dataset.portrait) return showPortrait(t.dataset.portrait);
+  if (t.dataset.body) return showPersonBody(true);
   if (t.dataset.meet) return meet(...t.dataset.meet.split(",").map(Number));
   if (t.dataset.ask) return ask(t.dataset.ask);
   if ("all" in t.dataset) { people.all = true; return drawPeopleList(); }
 });
 $("toSaves").addEventListener("click", () => { if (!busy) showSaves(); });
-// The portrait of the player is in the part beside the place.
+// The pictures of the player are in the part beside the place.
 $("side").addEventListener("click", e => {
-  const t = e.target.closest("button[data-face]");
-  if (t) showFace(t.dataset.face);
+  const t = e.target.closest("button[data-face], button[data-body]");
+  if (t?.dataset.face) showFace(t.dataset.face);
+  else if (t?.dataset.body) showBody(true);
 });
 $("people").addEventListener("change", e => {
   if (e.target.id !== "plain") return;

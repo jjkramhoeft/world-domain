@@ -10,6 +10,11 @@ domain, and a proposal for a demo project to prototype the start of play in. Wha
 still to rule on is under "Open". Nothing of it is in the readme or the rule documents
 yet: the demo is a prototype.
 
+On 2026-12-19 the start demo changed again ([start-demo-changes.md](start-demo-changes.md)):
+20 creation points in place of 10, two more reasons (`spoiledBrat` and `earlyInheritance`),
+the start in the nearest village of the kingdom (0, 0) in place of its capital, and the
+pictures of places made ahead of time. The parts below that say otherwise are marked.
+
 ## What was asked
 
 On 2026-12-11 the user asked how the player character creation project could be used in
@@ -269,6 +274,10 @@ to be fixed later.
 | `orphan` | Prefers a city or a town | | The settlement it grew up in. Not its surname |
 | `stolen` | Prefers a kingdom that is not the nearest | Those who raised it: a household of another race, near the start | Nothing of its home. The household that raised it |
 | `runaway` | Any | The owner: the head of a Rich household with servants, near the start | Nothing of its home. The name of its owner |
+| `spoiledBrat` | Wealth Comfortable or Rich. Prefers Rich, servants, and a child before a sibling. The player is Common at no cost | A servant of the house: the one sent after it | Its surname and its hometown |
+| `earlyInheritance` | A child of a head without a husband or a wife, where the parent that is added is the one who died, or a sibling of a head in a household with no parent. No drop of wealth | The scribe, or else the priest, of the hometown, who read the will | Its surname and its hometown |
+
+The last two rows were added on 2026-12-19 ([start-demo-changes.md](start-demo-changes.md)).
 
 What the table shows:
 
@@ -314,7 +323,9 @@ The player then moves them, with cp for the abilities.
   its faction do, and the vocations on offer fit its wealth and the tier of its settlement. That is in the spirit of
   "mostly secret": the player can sense where it comes from.
 
-**What 10 cp buys.** A grown human with a vocation has 7 in eight abilities before the
+**What 10 cp buys.** (Since 2026-12-19 the player has 20 cp, `Costs.Points`, and the other
+costs are as they were: see [start-demo-changes.md](start-demo-changes.md). The reading
+below is of the 10 cp of the first cut.) A grown human with a vocation has 7 in eight abilities before the
 draw, 9 in the main one of the vocation and 8 in the secondary one, and a man has one more
 in Might. A new race costs 3 cp and an adult 2, which leaves 5 for everything else. The
 numbers of the source were set before the rule of section 10 existed, so the prototype is
@@ -326,7 +337,9 @@ deviation among the persons the player meets.
 What the prototype is for is the first minutes, not only the sheet.
 
 - **Where the player stands.** At the center: a settlement of the kingdom (0, 0), its
-  capital in the demo. The home is somewhere in the kingdoms around it, and the player is
+  capital in the first cut. Since 2026-12-19 it is the village of that kingdom nearest to
+  the capital, never the home settlement (`HomeFinder.StartOf`,
+  [start-demo-changes.md](start-demo-changes.md)). The home is somewhere in the kingdoms around it, and the player is
   not told where, unless its reason says so.
 - **What it knows.** The settlement it stands in, the name of the kingdom, the ruling
   faction and its form, the settlements one link away on the travel network, and what its
@@ -429,7 +442,7 @@ For the user to rule on:
   to the wealth of the family.
 - **The names.** "Reason" or another word for the reason to be adventuring, and "creation
   points".
-- **The costs.** What 10 cp is to buy, and the two costs under "The steps of the
+- **The costs.** What 20 cp is to buy (10 until 2026-12-19), and the two costs under "The steps of the
   creation".
 - **How far a stat can be moved** from what the game gives.
 - **The classic and the new races.** The cost by group needs the group on `Race`, or the

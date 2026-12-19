@@ -121,6 +121,16 @@ public sealed class PlayHost(PlaythroughStore store)
     // ───────────────────────── The persons ─────────────────────────
 
     /// <summary>
+    /// The work of a person as the player knows it (docs/plans/talk-covers.md): the cover of a
+    /// hidden trade until the person has confided, with an id of its own that is no vocation and
+    /// has no glyph, else its vocation. Every view of a person of the world reads it.
+    /// </summary>
+    private static (string? Id, string? Name, bool Covered) WorkOf(Person person, Playthrough playthrough) =>
+        Covers.Of(person.Vocation) is { } cover && !Covers.Confided(person, playthrough.Memories.Of(person.Id))
+            ? ("cover-" + cover.Name, char.ToUpperInvariant(cover.Name[0]) + cover.Name[1..], true)
+            : (person.Vocation?.Id, person.Vocation?.Name, false);
+
+    /// <summary>
     /// Everybody of the settlement the player is at (docs/plans/first-play.md, point 7): the
     /// persons it has met first, then those of the vocations that meet the public, then the rest
     /// by their households. The order is a matter of the view. Null where nobody lives.
@@ -141,7 +151,7 @@ public sealed class PlayHost(PlaythroughStore store)
                 Persons = households.SelectMany(h => h.Persons.Select(p => new
                     {
                         Household = h.Slot, p.Slot, p.Name, Race = p.Race.Id, Sex = p.Sex.Id, p.Age,
-                        Vocation = p.Vocation?.Id, VocationName = p.Vocation?.Name, Role = p.Role.Id, RoleName = p.Role.Name,
+                        Vocation = WorkOf(p, playthrough).Id, VocationName = WorkOf(p, playthrough).Name, Role = p.Role.Id, RoleName = p.Role.Name,
                         Met = Met(known, p.Id), Heard = known.ContainsKey(p.Id) && !Met(known, p.Id), Public = Rules.MeetsThePublic(p.Vocation),
                         Portrait = Met(known, p.Id) && File.Exists(pictures.FileOf(seed, p.Id, PictureKind.Portrait)),
                     }))
@@ -176,8 +186,9 @@ public sealed class PlayHost(PlaythroughStore store)
                 {
                     Household = household, Slot = slot, person.Name, Race = new { person.Race.Id, person.Race.Name }, Sex = person.Sex.Name, person.Age,
                     Stage = LifeStage.Of(person.HumanAge).Name,
-                    Vocation = person.Vocation is { } vocation ? new { vocation.Id, vocation.Name, vocation.Description } : null,
-                    Grade = person.Grade?.Name,
+                    // A person of a hidden trade shows its cover until it has confided: no description and no grade of the trade.
+                    Vocation = WorkOf(person, playthrough) is { Id: { } workId } work ? new { Id = workId, work.Name, Description = work.Covered ? null : person.Vocation!.Description } : null,
+                    Grade = WorkOf(person, playthrough).Covered ? null : person.Grade?.Name,
                     Role = new { person.Role.Id, person.Role.Name },
                     // What one sees of a person: its build and its looks. Its abilities, its facets and its skills do not show.
                     person.Stats?.HeightCm, person.Stats?.WeightKg,
@@ -190,7 +201,7 @@ public sealed class PlayHost(PlaythroughStore store)
                     home.Surname, Wealth = new { home.Wealth.Name, home.Wealth.Description }, Race = home.Race.Name,
                     Members = home.Persons.Select(p => new
                     {
-                        p.Slot, p.Name, p.Age, Role = p.Role.Id, RoleName = p.Role.Name, Vocation = p.Vocation?.Id, VocationName = p.Vocation?.Name,
+                        p.Slot, p.Name, p.Age, Role = p.Role.Id, RoleName = p.Role.Name, Vocation = WorkOf(p, playthrough).Id, VocationName = WorkOf(p, playthrough).Name,
                         Met = Met(playthrough.Knowledge.Persons, p.Id),
                     }),
                 },
@@ -291,6 +302,9 @@ public sealed class PlayHost(PlaythroughStore store)
                     // What it said to the player before, in its own words: it stays with what it made up there.
                     Before = store.SaidBy(playthrough.Name, id).Where(s => s.By != Said.Facts).TakeLast(Voices.Speaker.MostBefore).SelectMany(s => s.Lines).ToList(),
                 };
+                // A person of a hidden trade speaks as its cover until it has confided, so that a worded line cannot give the trade away.
+                if (Covers.Of(person.Vocation) is { } cover && !Covers.Confided(person, memory))
+                    speaker = speaker with { Vocation = null, Grade = null, Cover = cover.Name };
             }
         }
 
@@ -316,8 +330,8 @@ public sealed class PlayHost(PlaythroughStore store)
                 NoVoice = why,
                 Known = KnownView(playthrough.Knowledge),
                 Clock = new { playthrough.Hour, Day = Clock.DayOf(playthrough.Hour), HourOfDay = Clock.HourOfDay(playthrough.Hour), playthrough.Actions },
-                // The map is drawn again when the player has learned something.
-                Version = playthrough.Knowledge.Count,
+                // The map is drawn again when the player has learned something it shows.
+                Version = PlayMap.VersionOf(playthrough.Knowledge),
             });
         }
     }
@@ -355,9 +369,11 @@ public sealed class PlayHost(PlaythroughStore store)
 
     /// <summary>
     /// The picture that is wanted most now and that <paramref name="skip"/> does not name
-    /// (docs/plans/pictures-ahead.md): the place the player is at, the portrait of the person it
-    /// has open, the hamlets one step away, the important persons of the settlement it is at,
-    /// and those of the nearest settlements it knows of. Null where nothing is wanted, and
+    /// (docs/plans/pictures-ahead.md): the place the player is at, the full-body picture of the
+    /// player where its portrait is stored, the portrait of the person it has open, the hamlets
+    /// one step away, the important persons of the settlement it is at, and those of the
+    /// nearest settlements it knows of. Every portrait is followed by the full-body picture of
+    /// the same person (docs/plans/sheet-pictures.md). Null where nothing is wanted, and
     /// before a save is loaded. The list is not kept: it is made again for every picture, from
     /// where the player is then.
     /// </summary>
@@ -372,15 +388,21 @@ public sealed class PlayHost(PlaythroughStore store)
         }
     }
 
-    /// <summary>The files of the picture of the place the player is at and of the portrait of the person it has open, where it has one.</summary>
-    public (string Place, string? Open)? Shown(PictureStore pictures)
+    /// <summary>
+    /// The files of the pictures the page waits for: that of the place the player is at, the
+    /// portrait and the full-body picture of the person it has open, where it has one, and the
+    /// full-body picture of the player, where its portrait is stored.
+    /// </summary>
+    public (string Place, string? Open, string? OpenFull, string? PlayerFull)? Shown(PictureStore pictures)
     {
         lock (_gate)
         {
             if (_playthrough is not { } playthrough || _world is not { } world) return null;
             var seed = world.Foundation.Seed.Text;
             return (pictures.PlaceFileOf(seed, playthrough.Position.Hamlet),
-                _open is { } open ? pictures.FileOf(seed, open, PictureKind.Portrait) : null);
+                _open is { } open ? pictures.FileOf(seed, open, PictureKind.Portrait) : null,
+                _open is { } full ? pictures.FileOf(seed, full, PictureKind.FullBody) : null,
+                File.Exists(pictures.FileOfSitter(seed, playthrough.Name, PictureKind.Portrait)) ? pictures.FileOfSitter(seed, playthrough.Name, PictureKind.FullBody) : null);
         }
     }
 
@@ -396,11 +418,26 @@ public sealed class PlayHost(PlaythroughStore store)
         }
         Wish PortraitWish(Person person) => new(pictures.FileOf(seed, person.Id, PictureKind.Portrait), $"{person.Name} ({person.Id})",
             async (store, stop) => await store.GetAsync(foundation, person, PictureKind.Portrait, stop: stop));
+        // Made from the portrait, right after it: the next wish, not a second picture in flight.
+        Wish FullBodyWish(Person person) => new(pictures.FileOf(seed, person.Id, PictureKind.FullBody), $"{person.Name} ({person.Id}), full body",
+            async (store, stop) => await store.GetAsync(foundation, person, PictureKind.FullBody, stop: stop));
 
         yield return PlaceWish(at);
 
+        // The full-body picture of the player, from the portrait the start demo stored: the portrait itself is never made ahead.
+        if (File.Exists(pictures.FileOfSitter(seed, playthrough.Name, PictureKind.Portrait)))
+        {
+            var (_, name, label, sitter) = PlayerPictureOf(playthrough, world);
+            yield return new Wish(pictures.FileOfSitter(seed, name, PictureKind.FullBody), $"{label}, full body",
+                async (store, stop) => await store.FullBodyOfAsync(foundation, name, label, sitter, true, stop));
+        }
+
         var here = Place.Of(world, at);
-        if (_open is { } open && here.Persons.FirstOrDefault(p => p.Id == open) is { } opened) yield return PortraitWish(opened);
+        if (_open is { } open && here.Persons.FirstOrDefault(p => p.Id == open) is { } opened)
+        {
+            yield return PortraitWish(opened);
+            yield return FullBodyWish(opened);
+        }
 
         // The hamlets one step away: by road first, then the nearest in hours, and those of another kingdom last.
         foreach (var step in Steps.From(world, at).OrderBy(s => s.To.Kingdom == at.Kingdom ? 0 : 1).ThenBy(s => s.Road ? 0 : 1).ThenBy(s => s.Hours))
@@ -408,7 +445,10 @@ public sealed class PlayHost(PlaythroughStore store)
 
         if (here.Settlement is { } settlement)
             foreach (var person in Important(here.Kingdom, settlement).Take(PortraitsHere))
+            {
                 yield return PortraitWish(person);
+                yield return FullBodyWish(person);
+            }
 
         // The nearest settlements the player has seen or heard of. A settlement it knows nothing of is not read.
         var far = NearHamlets * world.Cells.HamletSize;
@@ -422,7 +462,10 @@ public sealed class PlayHost(PlaythroughStore store)
             .Take(SettlementsNear).Select(s => s.Settlement).ToList();
         foreach (var other in near)
             foreach (var person in Important(world.Advance(other.Id.Kingdom, KingdomStage.Peopled), other).Take(PortraitsNear))
+            {
                 yield return PortraitWish(person);
+                yield return FullBodyWish(person);
+            }
     }
 
     /// <summary>
@@ -451,7 +494,7 @@ public sealed class PlayHost(PlaythroughStore store)
             .Select(p => p.Person);
     }
 
-    /// <summary>A person the player has met in the settlement it is at, for its portrait. Null for anybody else.</summary>
+    /// <summary>A person the player has met in the settlement it is at, for its portrait and its full-body picture. Null for anybody else.</summary>
     public (Foundation Foundation, Person Person)? PersonPicture(int household, int slot)
     {
         lock (_gate)
@@ -463,16 +506,21 @@ public sealed class PlayHost(PlaythroughStore store)
         }
     }
 
-    /// <summary>The player as the sitter of its portrait, which is kept under the name of the playthrough. Null before a save is loaded.</summary>
+    /// <summary>
+    /// The player as the sitter of its pictures, which are kept under the name of the playthrough:
+    /// the portrait and the full-body picture made from it. Null before a save is loaded.
+    /// </summary>
     public (Foundation Foundation, string Name, string Label, Sitter Sitter)? PlayerPicture()
     {
         lock (_gate)
-        {
-            if (_playthrough is not { } playthrough || _world is not { } world) return null;
-            var p = playthrough.Creation.Player;
-            var sitter = new Sitter(p.Race, p.Sex, p.HumanAge, p.Skin, p.Eyes, p.Hair, p.Hairstyle, p.Outfit?.DescriptionIn(p.MainColor, p.AccentColor, p.Fabric), p.Accessories);
-            return (world.Foundation, playthrough.Name, $"{playthrough.Creation.Name} (the player of {playthrough.Name})", sitter);
-        }
+            return _playthrough is { } playthrough && _world is { } world ? PlayerPictureOf(playthrough, world) : null;
+    }
+
+    private static (Foundation Foundation, string Name, string Label, Sitter Sitter) PlayerPictureOf(Playthrough playthrough, World world)
+    {
+        var p = playthrough.Creation.Player;
+        var sitter = new Sitter(p.Race, p.Sex, p.HumanAge, p.Skin, p.Eyes, p.Hair, p.Hairstyle, p.Outfit?.DescriptionIn(p.MainColor, p.AccentColor, p.Fabric), p.Accessories);
+        return (world.Foundation, playthrough.Name, $"{playthrough.Creation.Name} (the player of {playthrough.Name})", sitter);
     }
 
     // ───────────────────────── The map ─────────────────────────
@@ -486,7 +534,8 @@ public sealed class PlayHost(PlaythroughStore store)
 
     /// <summary>
     /// What the map writes and draws on the tiles: every settlement and wonder the player knows
-    /// of, with its name and where it is, and the resources of every hamlet it has seen.
+    /// of, with its name, where it is and whether its land is in color, the resources of every
+    /// hamlet it has seen, and the marks: the places the player is after (docs/plans/map-veil.md).
     /// </summary>
     public object? KnownPlaces()
     {
@@ -503,13 +552,14 @@ public sealed class PlayHost(PlaythroughStore store)
                 {
                     var settlement = Of(entry.Key.Kingdom).Settlements.First(s => s.Id == entry.Key);
                     var site = map.SiteOf(settlement.Hamlet);
-                    return new { site.X, site.Y, settlement.Name, KindId = KindIdOf(settlement), Rank = settlement.Capital ? 0 : settlement.IsCity ? 1 : settlement.IsTown ? 2 : 3, Seen = entry.Value.Familiarity == Familiarity.Seen };
+                    return new { site.X, site.Y, settlement.Name, KindId = KindIdOf(settlement), Rank = settlement.Capital ? 0 : settlement.IsCity ? 1 : settlement.IsTown ? 2 : 3, Seen = entry.Value.Familiarity == Familiarity.Seen,
+                        InSight = map.IsInSight(known, settlement.Hamlet) };
                 }),
                 Wonders = known.Wonders.Select(entry =>
                 {
                     var wonder = Of(entry.Key.Kingdom).Wonder!;
                     var site = map.SiteOf(wonder.Hamlet);
-                    return new { site.X, site.Y, wonder.Type.Name, Seen = entry.Value.Familiarity == Familiarity.Seen };
+                    return new { site.X, site.Y, wonder.Type.Name, Seen = entry.Value.Familiarity == Familiarity.Seen, InSight = map.IsInSight(known, wonder.Hamlet) };
                 }),
                 // The three resources a hamlet the player has seen holds most of.
                 Hamlets = known.Hamlets.Where(entry => entry.Value.Familiarity == Familiarity.Seen).Select(entry =>
@@ -517,8 +567,27 @@ public sealed class PlayHost(PlaythroughStore store)
                     var site = map.SiteOf(entry.Key);
                     return new { site.X, site.Y, Resources = HamletOf(entry.Key).Resources.Listed.OrderByDescending(r => r.Amount.Amount).Take(3).Select(r => r.Resource.Id) };
                 }),
+                Marks = MarksOf(playthrough, map, Of),
             });
         }
+    }
+
+    /// <summary>
+    /// The marks of the map, each with its kind: today only "story", a place the story of the
+    /// player is after and that it knows the place of, by its role and what it was told, never its
+    /// secret. The kinds "quest" and "event" are for play to add here: they have no source yet,
+    /// and the page has a mark ready for each.
+    /// </summary>
+    private static List<object> MarksOf(Playthrough playthrough, PlayMap map, Func<KingdomId, Kingdom> kingdomOf)
+    {
+        var marks = new List<object>();
+        foreach (var part in playthrough.Creation.Story.After)
+        {
+            if (!part.PlaceKnown) continue;
+            WorldPoint? site = part.Settlement is { } id ? map.SiteOf(kingdomOf(id.Kingdom).Settlements.First(s => s.Id == id).Hamlet) : part.Where;
+            if (site is { } at) marks.Add(new { Kind = "story", part.Role, part.Known, at.X, at.Y });
+        }
+        return marks;
     }
 
     /// <summary>
@@ -542,7 +611,8 @@ public sealed class PlayHost(PlaythroughStore store)
             var seen = learned.Familiarity == Familiarity.Seen;
             return Frozen(new
             {
-                Known = seen ? "seen" : "heardOf", Here = here, I = id.Coord.I, J = id.Coord.J, site.X, site.Y,
+                // A hamlet in sight is in color on the map, but the player has not been there: what it heard is all it knows.
+                Known = seen ? "seen" : map.IsInSight(playthrough.Knowledge, id) ? "inSight" : "heardOf", Here = here, I = id.Coord.I, J = id.Coord.J, site.X, site.Y,
                 Day = Clock.DayOf(learned.Hour),
                 Heard = HeardView(world, at),
                 Place = seen ? PlaceView(Place.Of(world, at)) : null,
@@ -584,7 +654,7 @@ public sealed class PlayHost(PlaythroughStore store)
             // The map: where the player is, the zoom levels, and a number that grows when the player learns something.
             Map = new
             {
-                place.Hamlet.Site.X, place.Hamlet.Site.Y, PlayMap.TileSize, PlayMap.MetresPerPixel, Version = playthrough.Knowledge.Count,
+                place.Hamlet.Site.X, place.Hamlet.Site.Y, PlayMap.TileSize, PlayMap.MetresPerPixel, Version = PlayMap.VersionOf(playthrough.Knowledge),
                 HamletSize = world.Cells.HamletSize, Drawn = _map?.Drawn, Kept = _map?.Kept,
             },
             Steps = steps.Select(step => StepView(world, playthrough, place, step)),

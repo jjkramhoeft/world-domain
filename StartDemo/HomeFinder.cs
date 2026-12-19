@@ -139,9 +139,39 @@ public static class HomeFinder
                 return settlement.IsVillage ? 0 : 1;
             case "stolen":
                 return rank > 0 ? 1 : 0;
+            case "spoiledBrat":
+                // A rich house that can fill a purse: Comfortable or Rich, the richer, with servants, and a child before a sibling.
+                if (wealth.Value < WealthLevel.Comfortable.Value) return null;
+                return (wealth == WealthLevel.Rich ? 0.5 : 0) + (household.ServantCount > 0 ? 0.3 : 0) + (child ? 0.2 : 0);
+            case "earlyInheritance":
+                // A parent died: for a child, the one that is added, since the head has no husband or wife; for a
+                // sibling, the parents of the head, so nobody of the household is of the role Parent.
+                if (child) return addsParent ? 1 : null;
+                return household.Persons.Any(p => p.Role == HouseholdRole.Parent) ? null : 0.5;
             default:
                 return 0;
         }
+    }
+
+    /// <summary>
+    /// The settlement the playthrough starts in (docs/plans/start-demo-changes.md): the capital of
+    /// the start kingdom, or its first settlement, moved to a village where it is a city or a town.
+    /// The village is the nearest of the kingdom by the spots of their Prospects, ties by slot, and
+    /// never the home settlement of the player, who has left home. Nearby has no limit: a kingdom
+    /// has some 25 villages, so the nearest is close. Where the kingdom has no other village, the
+    /// start stays where it was.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The kingdom has no settlement.</exception>
+    public static Settlement StartOf(Kingdom start, Candidate home)
+    {
+        var first = start.Capital ?? start.Settlements.FirstOrDefault()
+            ?? throw new InvalidOperationException("The kingdom at the center has no settlement to start in.");
+        if (first.IsVillage) return first;
+        var spot = Stories.SpotOf(start, first);
+        return start.Settlements.Where(s => s.IsVillage && s.Id != home.Settlement.Id)
+            .OrderBy(s => Stories.SpotOf(start, s) is { } p && spot is { } q ? p.DistanceTo(q) : double.MaxValue)
+            .ThenBy(s => s.Slot)
+            .FirstOrDefault() ?? first;
     }
 
     /// <summary>How many of the skin, the eye and the hair color of the player a parent has: the head for a sibling, who has the same parents.</summary>

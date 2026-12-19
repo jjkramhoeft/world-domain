@@ -70,6 +70,55 @@ public sealed record Offer(Topic Topic, OfferState State)
 /// <param name="Acted">Whether the asking was an action: something was told, or the playthrough learned that there is nothing to tell.</param>
 public sealed record Told(Topic Topic, TalkResult Result, IReadOnlyList<string> Lines, bool More, bool Acted);
 
+/// <summary>What a person of a hidden trade calls itself: the name with an article, and what it says of that work.</summary>
+/// <param name="Name">The work it names, without an article: "traveller".</param>
+/// <param name="Lines">What it says of that work, the first naming it: "I am a traveller."</param>
+public sealed record Cover(string Name, IReadOnlyList<string> Lines);
+
+/// <summary>
+/// The vocations that are not socially accepted, and the work a person of one of them names
+/// instead (docs/plans/talk-covers.md). The thief and the bandit are hanged by the law, and the
+/// courtesan is tolerated and despised at once: each tells a cover until it likes the player
+/// (<see cref="Rules.CandidFrom"/>), and then the truth, of its work only. The beggar has to be
+/// seen to beg and keeps none. A new acquaintance hears the cover: the truth is told from a
+/// later day than the first meeting on (<see cref="Rules.CandidFromVisit"/>). The words are made up, as the goods of <see cref="Business"/> are,
+/// and no cover is the name of a vocation.
+/// </summary>
+public static class Covers
+{
+    private static readonly IReadOnlyDictionary<Vocation, Cover> ByVocation = new Dictionary<Vocation, Cover>
+    {
+        [Vocation.Thief] = new("traveller", ["I am a traveller.", "I have a knack for coming by things that are hard to find."]),
+        [Vocation.Bandit] = new("woodsman", ["I am a woodsman.", "I know the wild country and the trails through it, and who passes along them."]),
+        [Vocation.Courtesan] = new("companion", ["I am a companion.", "I keep good company for those who can afford it: music, wit and conversation."]),
+    };
+
+    /// <summary>The vocations that keep a cover.</summary>
+    public static IEnumerable<Vocation> Vocations => ByVocation.Keys;
+
+    /// <summary>The cover of a vocation. Null for one that is socially accepted, and for none.</summary>
+    public static Cover? Of(Vocation? vocation) => vocation is not null && ByVocation.TryGetValue(vocation, out var cover) ? cover : null;
+
+    /// <summary>Whether a person keeps a cover over its work.</summary>
+    public static bool Keeps(Person person) => Of(person.Vocation) is not null;
+
+    /// <summary>
+    /// Whether a person of a hidden trade has told the player the truth of its work: it has told
+    /// of its work past the cover. It follows from the memory: nothing of it is stored.
+    /// </summary>
+    public static bool Confided(Person person, Memory? memory) => Keeps(person) && memory is not null && memory.ToldOf(Topic.Vocation) >= 2;
+
+    /// <summary>
+    /// The work of a person as the player knows it: its cover until it has confided, else the
+    /// name of its vocation, in lower case. Null for a person without a vocation. A view and the
+    /// words of a person read it, so that nothing shows the truth before the person told it.
+    /// </summary>
+    public static string? Shown(Person person, Memory? memory) =>
+        person.Vocation is not { } work ? null
+        : Of(work) is { } cover && !Confided(person, memory) ? cover.Name
+        : work.Name.ToLowerInvariant();
+}
+
 /// <summary>
 /// Talk by topics: the player asks a person of the settlement it is at about a topic, the rule
 /// decides the facts, and the knowledge gains them as heard of. The facts are plain lines: an LLM
@@ -80,7 +129,10 @@ public sealed record Told(Topic Topic, TalkResult Result, IReadOnlyList<string> 
 /// one where it has introduced itself and thinks well enough of the player (<see cref="Offered"/>).
 /// It tells one thing of a topic at a time, in a fixed order, until it has no more: its memory
 /// keeps how far it has come. How much one thing holds, and how many things a topic has, follow
-/// the detail of the person (<see cref="DetailOf"/>): only what is told is learned. What a telling
+/// the detail of the person (<see cref="DetailOf"/>): only what is told is learned. A person of a
+/// hidden trade tells its cover first, and the truth of its work only once it likes the player
+/// and they met on an earlier day (<see cref="Covers"/>): its list of its work grows at its end with the regard, and never
+/// changes before it, so the memory stays a place in it. What a telling
 /// reads of another kingdom takes that kingdom to Settled, so what the player learns does not
 /// depend on what the world held.
 /// </remarks>
@@ -172,7 +224,13 @@ public static class Talks
         if (Offered(playthrough, world, person).FirstOrDefault(o => o.Topic == topic) is not { Open: true }) return Answer(TalkResult.Refused, [], false, false);
         if (!CanTell(person, topic)) return Answer(TalkResult.Unknown, [], false, memory.Tell(topic, 0));
 
-        var tellings = Tellings(world, place, person, topic, DetailOf(person, topic));
+        var home = place.Kingdom.Households[person.Household.Slot];
+        // A person of a hidden trade tells the truth of its work to somebody it likes, and not on the day they met.
+        bool Candid() => memory.Visits >= Rules.CandidFromVisit && Regards.Of(playthrough, place.Kingdom, home, person).Level >= Rules.CandidFrom;
+        var candid = Candid();
+        // Nor does it hint at its trade elsewhere before it has been candid, or has told it.
+        var tellsTrade = !Covers.Keeps(person) || candid || Covers.Confided(person, memory);
+        var tellings = Tellings(world, place, person, topic, DetailOf(person, topic), candid, tellsTrade);
         var at = memory.ToldOf(topic);
         while (at < tellings.Count)
         {
@@ -180,16 +238,21 @@ public static class Talks
             telling.Teach(playthrough.Knowledge, playthrough.Hour);
             memory.Tell(topic, at);
             if (topic == Topic.Introduction) memory.Introduced ??= playthrough.Hour;
-            return Answer(TalkResult.Told, telling.Lines, at < tellings.Count, true);
+            // Telling its cover gains regard: where that makes the person candid, the truth follows.
+            var more = at < tellings.Count || (topic == Topic.Vocation && !candid && Covers.Keeps(person) && Candid());
+            return Answer(TalkResult.Told, telling.Lines, more, true);
         }
-        return Answer(TalkResult.NoMore, [], false, memory.Tell(topic, tellings.Count));
+        // The list of a person of a hidden trade is shorter while it is not candid: the memory never goes back.
+        return Answer(TalkResult.NoMore, [], false, memory.Tell(topic, Math.Max(at, tellings.Count)));
     }
 
     /// <summary>
     /// What a person has to tell of a topic at a detail, in the order it tells it. A thing is made
     /// when it is told, and may turn out to be nothing: a kingdom across the border without a capital.
+    /// Of its work a person of a hidden trade has its cover alone to tell until it is candid, and
+    /// then the truth, its tools and its land after the cover.
     /// </summary>
-    private static IReadOnlyList<Func<Telling?>> Tellings(World world, Place place, Person person, Topic topic, Detail detail)
+    private static IReadOnlyList<Func<Telling?>> Tellings(World world, Place place, Person person, Topic topic, Detail detail, bool candid, bool tellsTrade)
     {
         var (kingdom, settlement, here) = (place.Kingdom, place.Settlement!, place.Hamlet.Site);
         var home = kingdom.Households[person.Household.Slot];
@@ -209,7 +272,8 @@ public static class Talks
                 if (detail >= Detail.Plain)
                 {
                     lines.Add(RoleOf(person, head, home));
-                    if (person.Vocation is { } work) lines.Add($"I am {Trade(person, work, true)}.");
+                    // A person of a hidden trade names its cover: the player is a new acquaintance here.
+                    if (person.Vocation is { } work) lines.Add($"I am {Called(work)}.");
                 }
                 if (faction is not null) lines.Add($"My household belongs to {Words(faction)}.");
                 return new Telling(lines, (known, hour) =>
@@ -243,7 +307,8 @@ public static class Talks
                     things.Add(() => new Telling(
                         [
                             $"One of the leading households here is the household {one.Surname}: it is {one.Wealth.Name.ToLowerInvariant()}{(faction is null ? "" : $", and belongs to {Words(faction)}")}.",
-                            $"Its head is {head.Name}{(head.Vocation is { } work ? $", {Article(work.Name)} {work.Name.ToLowerInvariant()}" : "")}.",
+                            // Of a head of a hidden trade the town knows its cover.
+                            $"Its head is {head.Name}{(head.Vocation is { } work ? $", {Called(work)}" : "")}.",
                         ],
                         (known, hour) =>
                         {
@@ -322,13 +387,22 @@ public static class Talks
         {
             var work = person.Vocation!;
             var name = work.Name.ToLowerInvariant();
-            things.Add(() =>
+            // The work as it is: by its grade and its years, and in full what the vocation is, as the list of vocations says it.
+            List<string> Truth(string opening)
             {
-                var lines = new List<string> { $"I am {Trade(person, work, detail >= Detail.Plain)}." };
-                // What the vocation is, as the list of vocations says it: "A smith works hot metal with hammer and anvil".
+                var lines = new List<string> { opening };
+                if (detail >= Detail.Plain) lines.Add(YearsLine(world, person, work));
                 if (detail == Detail.Full) lines.Add($"{Capitalised(Article(name))} {name} {char.ToLowerInvariant(work.Description[0])}{work.Description[1..]}");
-                return new Telling(lines, Nothing);
-            });
+                return lines;
+            }
+            if (Covers.Of(work) is { } cover)
+            {
+                things.Add(() => new Telling(detail == Detail.Brief ? [cover.Lines[0]] : cover.Lines, Nothing));
+                // Until it likes the player, the cover is all it has to tell of its work.
+                if (!candid) return things;
+                things.Add(() => new Telling(Truth($"I am in truth {WorkLine(person, work, detail)[5..]}"), Nothing));
+            }
+            else things.Add(() => new Telling(Truth(WorkLine(person, work, detail)), Nothing));
             var tools = work.Tools.Take(Rules.ToolsAt(detail)).Select(t => $"the {t.Name.ToLowerInvariant()}").ToList();
             if (tools.Count > 0) things.Add(() => new Telling([$"I work with {Listed(tools)}."], Nothing));
             // The land: what made the household richer or poorer where the person holds the vocation of its head, or else what the work needs.
@@ -350,7 +424,7 @@ public static class Talks
         }
         else if (topic == Topic.Needs)
         {
-            foreach (var line in Troubles.Of(world, kingdom, settlement, home, person, detail))
+            foreach (var line in Troubles.Of(world, kingdom, settlement, home, person, detail, tellsTrade))
                 things.Add(() => new Telling([line], Nothing));
             if (things.Count == 0) things.Add(() => new Telling(["I have nothing to complain of."], Nothing));
         }
@@ -369,11 +443,45 @@ public static class Talks
             : $"I serve in the household {home.Surname}.";
     }
 
-    /// <summary>The vocation of a person with an article, and with its grade where that is told: "a journeyman smith".</summary>
-    private static string Trade(Person person, Vocation work, bool graded)
+    /// <summary>A vocation as a person names it to a stranger, with an article: its cover where it keeps one, "a traveller", else "a smith".</summary>
+    private static string Called(Vocation work)
     {
-        var name = graded && person.Grade is { } grade ? $"{grade.Name.ToLowerInvariant()} {work.Name.ToLowerInvariant()}" : work.Name.ToLowerInvariant();
+        var name = Covers.Of(work)?.Name ?? work.Name.ToLowerInvariant();
         return $"{Article(name)} {name}";
+    }
+
+    /// <summary>
+    /// What a person says its work is: "I am a smith.", and from plain up by its grade: "I am a
+    /// master smith." or "I am learning to be a smith.". Never "journeyman": the years say how
+    /// long it has done the work (<see cref="YearsLine"/>).
+    /// </summary>
+    private static string WorkLine(Person person, Vocation work, Detail detail)
+    {
+        var name = work.Name.ToLowerInvariant();
+        return detail >= Detail.Plain && person.Grade == Grade.Master ? $"I am a master {name}."
+            : detail >= Detail.Plain && person.Grade == Grade.Apprentice ? $"I am learning to be {Article(name)} {name}."
+            : $"I am {Article(name)} {name}.";
+    }
+
+    /// <summary>How long a person has done its work, in the years of its race, or that it took the work up only this year.</summary>
+    private static string YearsLine(World world, Person person, Vocation work)
+    {
+        var (human, race) = YearsOfWork(world, person, work);
+        return human < Rules.NewToWorkUnderYears || race < 1 ? "I took up this work only this year."
+            : race == 1 ? "I have done this work for a year."
+            : $"I have done this work for {race} years.";
+    }
+
+    /// <summary>
+    /// The years a person has done its work: in human years since the working age or the first
+    /// age of the vocation, whichever is later, and in the years of its race, which a person says:
+    /// its age less the first age of its race at the human age it began at.
+    /// </summary>
+    public static (int Human, int Race) YearsOfWork(World world, Person person, Vocation work)
+    {
+        var began = Math.Max(world.Parameters.People.WorkingAge, work.FromAge);
+        var human = Math.Max(0, person.HumanAge - began);
+        return (human, Math.Max(0, person.Age - person.Race.FirstAgeOf(person.HumanAge - human)));
     }
 
     private static string KindOf(Settlement settlement) => settlement.Capital ? "the capital" : $"{Article(settlement.Kind.Name)} {settlement.Kind.Name.ToLowerInvariant()}";

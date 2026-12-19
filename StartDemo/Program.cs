@@ -23,10 +23,23 @@ builder.Services.AddSingleton(new PictureStore(
 // The saves of the playthroughs: "Begin" writes the first save of one. The folder is PLAYTHROUGHS_FOLDER, or
 // playthroughs beside the solution.
 builder.Services.AddSingleton(new PlaythroughStore(builder.Configuration[PlaythroughStore.FolderVariable] ?? PlaythroughStore.DefaultFolder()));
+// The pictures of places made ahead once the world is chosen (docs/plans/start-demo-changes.md). PICTURES_AHEAD=false turns them off.
+builder.Services.AddSingleton<Ahead>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Ahead>());
 var app = builder.Build();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+// The player leaves the first page: the world is chosen, and the pictures of its places are made ahead. A new world takes it back.
+app.MapPost("/api/world/chosen", (StartHost host, Ahead ahead) =>
+{
+    host.WorldChosen();
+    return Results.Json(AheadView(ahead), StartHost.Json);
+});
+
+// How the pictures ahead stand: whether they are on, why none are made, what is made now and how many are done.
+app.MapGet("/api/ahead", (Ahead ahead) => Results.Json(AheadView(ahead), StartHost.Json));
 
 // The lists the page chooses from, and the costs.
 app.MapGet("/api/reference", (StartHost host) => Results.Json(host.Reference(), StartHost.Json));
@@ -58,11 +71,13 @@ app.MapPost("/api/choices", async (HttpRequest request, StartHost host) =>
 // The portrait of the player as it is chosen now: the stored one, or with make=true a new one from ComfyUI, which
 // takes some seconds. Another roll is another picture of the same looks. No content when it is not stored and not
 // to be made; without ComfyUI the answer says why there is none.
-app.MapGet("/api/player/portrait", async (int? roll, bool? make, StartHost host, PictureStore store, HttpResponse response, CancellationToken stop) =>
+app.MapGet("/api/player/portrait", async (int? roll, bool? make, StartHost host, PictureStore store, Ahead ahead, HttpResponse response, CancellationToken stop) =>
 {
     if (host.PlayerSitter() is not { } found) return Results.NotFound();
     try
     {
+        // A portrait the player asks to be made comes before every picture made ahead.
+        using var hold = make == true ? await ahead.YieldAsync() : null;
         var picture = await store.PortraitOfAsync(found.Foundation, "player", found.Label, found.Sitter, roll ?? 0, make ?? false, stop);
         if (picture is null) return Results.NoContent();
         response.Headers.CacheControl = "no-store";
@@ -101,6 +116,8 @@ app.MapPost("/api/begin", (StartHost host, PlaythroughStore store, PictureStore 
 });
 
 app.Run();
+
+static object AheadView(Ahead ahead) => new { ahead.On, ahead.Why, ahead.Making, ahead.Made };
 
 static async Task<T?> Read<T>(HttpRequest request) where T : class
 {

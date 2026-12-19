@@ -72,6 +72,27 @@ public sealed class TalkMeasures(ITestOutputHelper output)
             }
         }
 
+        // docs/plans/talk-covers.md: who keeps a cover, and how soon it tells the truth of its work.
+        var covered = talking.Where(x => Covers.Keeps(x.Person)).ToList();
+        output.WriteLine($"\nOf a hidden trade (talk-covers): {covered.Count} of the {talking.Count} who talk ({Share(covered.Count, talking.Count)}): "
+            + string.Join(", ", Covers.Vocations.Select(v => $"{v.Name} {covered.Count(x => x.Person.Vocation == v)}")) + ".");
+        foreach (var (name, creation) in new[] { ("the player of the tests", full), ("a common stranger", plain) })
+        {
+            (string Name, int Gained, int Visits)[] stages =
+            [
+                ("after the introduction", Rules.IntroductionGain, 1), ("after asking of its work", Rules.IntroductionGain + Rules.VocationGain, 1),
+                ("after one day more", Rules.IntroductionGain + Rules.VocationGain + Rules.ReturnGain, 2),
+                ("after two days more", Rules.IntroductionGain + Rules.VocationGain + 2 * Rules.ReturnGain, 3),
+                ("after three days more", Rules.IntroductionGain + Rules.VocationGain + 3 * Rules.ReturnGain, 4),
+            ];
+            // Friendly by the regard alone, and candid by the rule, which waits for a later day.
+            int Friendly((Kingdom Kingdom, Settlement Settlement, Household Home, Person Person) x, int gained) =>
+                Regard.LevelOf(Regards.FirstOf(creation, x.Kingdom, x.Home, x.Person) + gained) >= Rules.CandidFrom ? 1 : 0;
+            output.WriteLine($"  Friendly to {name}: " + string.Join("; ", stages.Select(s => $"{s.Name} {Share(covered.Sum(x => Friendly(x, s.Gained)), covered.Count)}")) + ".");
+            output.WriteLine($"  Candid to {name}: " + string.Join("; ", stages.Select(s =>
+                $"{s.Name} {Share(s.Visits < Rules.CandidFromVisit ? 0 : covered.Sum(x => Friendly(x, s.Gained)), covered.Count)}")) + ".");
+        }
+
         output.WriteLine("\nWho does business, by the kind of settlement (persons that offer the topic, of those who talk, and settlements with nobody):");
         foreach (var kind in talking.GroupBy(x => x.Settlement.Capital ? "Capital" : x.Settlement.Kind.Name).OrderBy(g => g.Key))
         {

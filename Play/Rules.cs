@@ -17,11 +17,6 @@ public static class Rules
     public const double RoadShare = 0.5;
 
     /// <summary>
-    /// How much slower the ground of an elevation is than flat land: the county factor of the
-    /// cost grid (map-generation.md section 16.1). The biome factor beside it is
-    /// <see cref="model.BiomeFactors.RoadCost"/>.
-    /// </summary>
-    /// <summary>
     /// The vocations that meet the public: the list of the persons of a settlement puts them
     /// before the others. A first list (docs/plans/first-play.md, "First values").
     /// </summary>
@@ -118,6 +113,24 @@ public static class Rules
         : RegardLevel.Neutral;
 
     /// <summary>
+    /// The regard from which a person of a hidden trade tells the truth of its work
+    /// (docs/plans/talk-covers.md), from the visit <see cref="CandidFromVisit"/> on: until then it
+    /// tells its cover (<see cref="Covers"/>). The level at which a person tells what troubles it.
+    /// A first value.
+    /// </summary>
+    public const RegardLevel CandidFrom = RegardLevel.Friendly;
+
+    /// <summary>
+    /// The visit from which a person of a hidden trade tells the truth of its work: the day of
+    /// the first meeting is the first, so the player is a new acquaintance until a later day. A
+    /// first value: by the regard alone most told the truth on the day they met (talk-covers.md, "As built").
+    /// </summary>
+    public const int CandidFromVisit = 2;
+
+    /// <summary>The human years in its work under which a person says that it took the work up only this year. A first value.</summary>
+    public const int NewToWorkUnderYears = 1;
+
+    /// <summary>
     /// Whether a person knows of the kingdoms around its own: by a vocation that deals with
     /// far places, or by a rank in a skill of the way. A first list.
     /// </summary>
@@ -126,6 +139,11 @@ public static class Rules
             model.Vocation.Scholar, model.Vocation.Official, model.Vocation.Noble)
         || person.Rank(model.Skill.Geography) > 0 || person.Rank(model.Skill.Navigation) > 0 || person.Rank(model.Skill.Caravaneering) > 0;
 
+    /// <summary>
+    /// How much slower the ground of an elevation is than flat land: the county factor of the
+    /// cost grid (map-generation.md section 16.1). The biome factor beside it is
+    /// <see cref="model.BiomeFactors.RoadCost"/>.
+    /// </summary>
     public static double GroundFactor(model.Elevation elevation) =>
         elevation == model.Elevation.FlatLand ? 1
         : elevation == model.Elevation.Lowland ? 1.15
