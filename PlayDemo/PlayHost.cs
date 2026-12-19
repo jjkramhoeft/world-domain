@@ -8,6 +8,9 @@ using WorldGenerator;
 
 namespace PlayDemo;
 
+/// <summary>A picture that is wanted before it is asked for: its file, what it shows, and how it is made.</summary>
+public sealed record Wish(string File, string Label, Func<PictureStore, CancellationToken, Task> Make);
+
 /// <summary>
 /// Holds the one world and the one playthrough of the demo, and shows them. The world is not
 /// thread-safe, so every use is serialised. The rules are those of <c>Play</c>: the host loads a
@@ -39,6 +42,11 @@ public sealed class PlayHost(PlaythroughStore store)
     private Playthrough? _playthrough;
     private string? _warning;
     private double _lastSeconds;
+    // The person the player has open: the one it met last at the place it is at.
+    private PersonId? _open;
+
+    /// <summary>The player has acted, or another save is loaded: what is wanted of the pictures may have changed.</summary>
+    public event Action? Acted;
 
     /// <summary>The icons of the lists and every glyph by its group and its id: the page shows one beside the word it stands for.</summary>
     public static object Icons() => new
@@ -79,6 +87,8 @@ public sealed class PlayHost(PlaythroughStore store)
                 _ => throw new SaveException($"The save is of the world '{foundation.Seed}', which could not be made."),
             };
             _playthrough = playthrough;
+            _open = null;
+            Acted?.Invoke();
             return Frozen(ViewOf(playthrough, _world, null));
         }
     }
@@ -102,6 +112,8 @@ public sealed class PlayHost(PlaythroughStore store)
             store.Save(playthrough);
             if (world.HeldCount > MaxHeldKingdoms) world.EvictOldest(KeptKingdoms);
             world.Trim();
+            _open = null;
+            Acted?.Invoke();
             return Frozen(ViewOf(playthrough, world, taken));
         }
     }
@@ -155,6 +167,8 @@ public sealed class PlayHost(PlaythroughStore store)
             var home = place.Kingdom.Households[household];
             var person = home.Persons[slot];
             var met = playthrough.Knowledge.Persons[id];
+            _open = id;
+            Acted?.Invoke();
             return Frozen(new
             {
                 First = first, MetDay = Clock.DayOf(met.Hour),
@@ -314,13 +328,127 @@ public sealed class PlayHost(PlaythroughStore store)
     public (Foundation Foundation, HamletId Hamlet, string Label, string Prompt)? PlacePicture()
     {
         lock (_gate)
+            return _playthrough is { } playthrough && _world is { } world ? PlacePictureOf(world, playthrough.Position) : null;
+    }
+
+    /// <summary>A place as its picture is made. Its kingdom is taken to Peopled: the text says how many households its settlement has.</summary>
+    private static (Foundation Foundation, HamletId Hamlet, string Label, string Prompt) PlacePictureOf(World world, Position at)
+    {
+        var place = Place.Of(world, at);
+        int? households = place.Settlement is { } s ? place.Kingdom.Households.Count(h => h.Settlement == s.Id) : null;
+        var label = $"{place.Settlement?.Name ?? place.Hamlet.Biome?.Name ?? "Land"}, {place.Kingdom.Name} ({place.Hamlet.Id})";
+        return (world.Foundation, place.Hamlet.Id, label, PlacePrompt.Place(place.Hamlet, place.County, place.Settlement, households, place.Wonder, world.Foundation));
+    }
+
+    // ───────────────────────── The pictures ahead ─────────────────────────
+
+    /// <summary>How many portraits of the settlement the player is at are made ahead. A first value.</summary>
+    public const int PortraitsHere = 8;
+    /// <summary>How many settlements near the player get portraits ahead, beside the one it is at. A first value.</summary>
+    public const int SettlementsNear = 2;
+    /// <summary>How many portraits of a settlement near the player are made ahead. A first value.</summary>
+    public const int PortraitsNear = 4;
+    /// <summary>How far a settlement near the player is, in hamlets. A first value.</summary>
+    public const double NearHamlets = 12;
+    /// <summary>The heads of this many of the richest households of a settlement are important. A first value.</summary>
+    public const int RichestHouseholds = 3;
+
+    /// <summary>
+    /// The picture that is wanted most now and that <paramref name="skip"/> does not name
+    /// (docs/plans/pictures-ahead.md): the place the player is at, the portrait of the person it
+    /// has open, the hamlets one step away, the important persons of the settlement it is at,
+    /// and those of the nearest settlements it knows of. Null where nothing is wanted, and
+    /// before a save is loaded. The list is not kept: it is made again for every picture, from
+    /// where the player is then.
+    /// </summary>
+    /// <param name="skip">The file of a picture that is not wanted: one that was made or found, or that failed.</param>
+    public Wish? Wish(PictureStore pictures, Func<string, bool> skip)
+    {
+        lock (_gate)
         {
             if (_playthrough is not { } playthrough || _world is not { } world) return null;
-            var place = Place.Of(world, playthrough.Position);
-            int? households = place.Settlement is { } s ? place.Kingdom.Households.Count(h => h.Settlement == s.Id) : null;
-            var label = $"{place.Settlement?.Name ?? place.Hamlet.Biome?.Name ?? "Land"}, {place.Kingdom.Name} ({place.Hamlet.Id})";
-            return (world.Foundation, place.Hamlet.Id, label, PlacePrompt.Place(place.Hamlet, place.County, place.Settlement, households, place.Wonder, world.Foundation));
+            // Read to its first wish inside the lock: what comes after it is not made, and a kingdom it would read is not advanced.
+            return Wishes(playthrough, world, pictures).FirstOrDefault(w => !skip(w.File));
         }
+    }
+
+    /// <summary>The files of the picture of the place the player is at and of the portrait of the person it has open, where it has one.</summary>
+    public (string Place, string? Open)? Shown(PictureStore pictures)
+    {
+        lock (_gate)
+        {
+            if (_playthrough is not { } playthrough || _world is not { } world) return null;
+            var seed = world.Foundation.Seed.Text;
+            return (pictures.PlaceFileOf(seed, playthrough.Position.Hamlet),
+                _open is { } open ? pictures.FileOf(seed, open, PictureKind.Portrait) : null);
+        }
+    }
+
+    private IEnumerable<Wish> Wishes(Playthrough playthrough, World world, PictureStore pictures)
+    {
+        var foundation = world.Foundation;
+        var seed = foundation.Seed.Text;
+        var at = playthrough.Position;
+        Wish PlaceWish(Position of)
+        {
+            var p = PlacePictureOf(world, of);
+            return new Wish(pictures.PlaceFileOf(seed, of.Hamlet), p.Label, (store, stop) => store.PlaceAsync(p.Foundation, p.Hamlet, p.Label, p.Prompt, stop: stop));
+        }
+        Wish PortraitWish(Person person) => new(pictures.FileOf(seed, person.Id, PictureKind.Portrait), $"{person.Name} ({person.Id})",
+            async (store, stop) => await store.GetAsync(foundation, person, PictureKind.Portrait, stop: stop));
+
+        yield return PlaceWish(at);
+
+        var here = Place.Of(world, at);
+        if (_open is { } open && here.Persons.FirstOrDefault(p => p.Id == open) is { } opened) yield return PortraitWish(opened);
+
+        // The hamlets one step away: by road first, then the nearest in hours, and those of another kingdom last.
+        foreach (var step in Steps.From(world, at).OrderBy(s => s.To.Kingdom == at.Kingdom ? 0 : 1).ThenBy(s => s.Road ? 0 : 1).ThenBy(s => s.Hours))
+            yield return PlaceWish(step.To);
+
+        if (here.Settlement is { } settlement)
+            foreach (var person in Important(here.Kingdom, settlement).Take(PortraitsHere))
+                yield return PortraitWish(person);
+
+        // The nearest settlements the player has seen or heard of. A settlement it knows nothing of is not read.
+        var far = NearHamlets * world.Cells.HamletSize;
+        var near = playthrough.Knowledge.Settlements.Keys
+            // A save of another generator version can name a settlement this world does not have: it is passed over.
+            .Select(id => world.Advance(id.Kingdom, KingdomStage.Settled).Settlements.FirstOrDefault(s => s.Id == id))
+            .Where(s => s is not null && s.Hamlet != at.Hamlet)
+            .Select(s => (Settlement: s!,Distance: world.Cells.HamletShapeOf(s.Hamlet.Coord).Site.DistanceTo(here.Hamlet.Site)))
+            .Where(s => s.Distance <= far)
+            .OrderBy(s => s.Distance).ThenBy(s => s.Settlement.Id.Kingdom.Coord.I).ThenBy(s => s.Settlement.Id.Kingdom.Coord.J).ThenBy(s => s.Settlement.Slot)
+            .Take(SettlementsNear).Select(s => s.Settlement).ToList();
+        foreach (var other in near)
+            foreach (var person in Important(world.Advance(other.Id.Kingdom, KingdomStage.Peopled), other).Take(PortraitsNear))
+                yield return PortraitWish(person);
+    }
+
+    /// <summary>
+    /// The important persons of a settlement, the most important first: a point for a vocation
+    /// that meets the public, one for doing business, one for the head of a household of a
+    /// faction and one more where the faction rules, and one for the head of one of the richest
+    /// households. Nobody too young to talk. A rule of the view, with no draw: it only says
+    /// whose portrait is made ahead.
+    /// </summary>
+    private static IEnumerable<Person> Important(Kingdom kingdom, Settlement settlement)
+    {
+        var households = kingdom.Households.Where(h => h.Settlement == settlement.Id).ToList();
+        var richest = households.OrderByDescending(h => h.Wealth.Index).ThenBy(h => h.Slot).Take(RichestHouseholds).Select(h => h.Id).ToHashSet();
+        var ruling = kingdom.Ruling?.Id;
+        return households
+            .SelectMany(h => h.Persons.Where(p => p.HumanAge >= Rules.TalksFromAge).Select(p =>
+            {
+                var head = p.Slot == 0;
+                var points = (Rules.MeetsThePublic(p.Vocation) ? 1 : 0) + (Business.Does(p) ? 1 : 0)
+                    + (head && h.Faction is not null ? 1 : 0) + (head && h.Faction is { } f && f == ruling ? 1 : 0)
+                    + (head && richest.Contains(h.Id) ? 1 : 0);
+                return (Person: p, Points: points, Household: h.Slot);
+            }))
+            .Where(p => p.Points > 0)
+            .OrderByDescending(p => p.Points).ThenBy(p => p.Household).ThenBy(p => p.Person.Slot)
+            .Select(p => p.Person);
     }
 
     /// <summary>A person the player has met in the settlement it is at, for its portrait. Null for anybody else.</summary>

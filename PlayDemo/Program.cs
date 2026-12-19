@@ -23,6 +23,10 @@ builder.Services.AddSingleton(new PictureStore(
 // The words of a person: the facts of an answer are worded on the same ComfyUI, by a workflow of text.
 builder.Services.AddSingleton(new Voice(new ComfyClient(builder.Configuration[ComfyClient.AddressVariable] ?? ComfyClient.DefaultAddress)));
 builder.Services.AddSingleton<PlayHost>();
+// The pictures ahead of time: the place the player is at, the hamlets one step away and the important persons near it are
+// made while the player reads, one at a time and with no queue. PICTURES_AHEAD=false turns it off.
+builder.Services.AddSingleton<Ahead>();
+builder.Services.AddHostedService(services => services.GetRequiredService<Ahead>());
 var app = builder.Build();
 
 app.UseDefaultFiles();
@@ -68,10 +72,12 @@ app.MapPost("/api/meet", (int household, int slot, PlayHost host) => Guarded(() 
 
 // The player asks a person of the settlement it is at about a topic: what the person tells, as plain lines. The
 // save is written and the lines are kept beside it before the answer.
-app.MapPost("/api/ask", async (int household, int slot, string topic, bool? plain, PlayHost host, Voice voice, CancellationToken stop) =>
+app.MapPost("/api/ask", async (int household, int slot, string topic, bool? plain, PlayHost host, Voice voice, Ahead ahead, CancellationToken stop) =>
 {
     try
     {
+        // The words come from the machine of the pictures: a picture that is made ahead gives way to them.
+        using var hold = plain == true ? null : await ahead.YieldAsync();
         return await host.AskAsync(household, slot, topic, plain == true ? null : voice, stop) is { } told ? Results.Json(told, PlayHost.Json) : Results.NotFound();
     }
     catch (Exception e) when (e is SaveException or InvalidOperationException or ArgumentException)
@@ -82,20 +88,34 @@ app.MapPost("/api/ask", async (int household, int slot, string topic, bool? plai
 
 // The pictures. Each answers with the stored picture at once, and with no content where there is none. With
 // make=true a picture that is not stored is made by ComfyUI, which takes some seconds, and with again=true it is made
-// even when it is stored: so looking at a place or a person asks nothing of ComfyUI.
-app.MapGet("/api/place/picture", (bool? make, bool? again, PlayHost host, PictureStore pictures, HttpResponse response, CancellationToken stop) =>
-    Picture(response, stop, host.PlacePicture() is { } p
+// even when it is stored. Looking asks ComfyUI for nothing by itself: the pictures ahead do (Ahead), and a picture
+// they have in flight gives way to one the player asks for here.
+app.MapGet("/api/place/picture", (bool? make, bool? again, PlayHost host, PictureStore pictures, Ahead ahead, HttpResponse response, CancellationToken stop) =>
+    Picture(response, stop, (make ?? false) || (again ?? false) ? ahead : null, host.PlacePicture() is { } p
         ? () => pictures.PlaceAsync(p.Foundation, p.Hamlet, p.Label, p.Prompt, again ?? false, (make ?? false) || (again ?? false), stop) : null));
 
-app.MapGet("/api/person/portrait", (int household, int slot, bool? make, bool? again, PlayHost host, PictureStore pictures, HttpResponse response, CancellationToken stop) =>
-    Picture(response, stop, host.PersonPicture(household, slot) is { } p
+app.MapGet("/api/person/portrait", (int household, int slot, bool? make, bool? again, PlayHost host, PictureStore pictures, Ahead ahead, HttpResponse response, CancellationToken stop) =>
+    Picture(response, stop, (make ?? false) || (again ?? false) ? ahead : null, host.PersonPicture(household, slot) is { } p
         ? async () => (make ?? false) || (again ?? false) || File.Exists(pictures.FileOf(p.Foundation.Seed.Text, p.Person.Id, PictureKind.Portrait))
             ? await pictures.GetAsync(p.Foundation, p.Person, PictureKind.Portrait, again ?? false, stop: stop) : null
         : null));
 
+// What the pictures ahead are at: whether they are on, why not where ComfyUI is away, and whether the picture of the
+// place the player is at and the portrait of the person it has open are still to come, so that the page asks again.
+app.MapGet("/api/ahead", (PlayHost host, PictureStore pictures, Ahead ahead) =>
+{
+    var shown = host.Shown(pictures);
+    return Results.Json(new
+    {
+        ahead.On, ahead.Why, ahead.Making,
+        Place = shown is { } s && !File.Exists(s.Place) && ahead.Pending(s.Place),
+        Open = shown is { Open: { } open } && !File.Exists(open) && ahead.Pending(open),
+    }, PlayHost.Json);
+});
+
 // The portrait of the player is kept under the name of its playthrough. Another roll is another picture of the same looks.
-app.MapGet("/api/player/portrait", (bool? make, int? roll, PlayHost host, PictureStore pictures, HttpResponse response, CancellationToken stop) =>
-    Picture(response, stop, host.PlayerPicture() is { } p
+app.MapGet("/api/player/portrait", (bool? make, int? roll, PlayHost host, PictureStore pictures, Ahead ahead, HttpResponse response, CancellationToken stop) =>
+    Picture(response, stop, make ?? false ? ahead : null, host.PlayerPicture() is { } p
         ? async () => make ?? false
             ? await pictures.PortraitOfAsync(p.Foundation, p.Name, p.Label, p.Sitter, roll ?? 0, true, stop)
             : File.Exists(Path.Combine(pictures.Folder, p.Foundation.Seed.Text, $"{p.Name}-portrait.png"))
@@ -106,11 +126,13 @@ app.Run();
 
 // A picture of the store as an answer: the file, no content where there is none, not found where there is nothing
 // to picture, and the reason where ComfyUI cannot make it.
-static async Task<IResult> Picture(HttpResponse response, CancellationToken stop, Func<Task<StoredPicture?>>? get)
+static async Task<IResult> Picture(HttpResponse response, CancellationToken stop, Ahead? ahead, Func<Task<StoredPicture?>>? get)
 {
     if (get is null) return Results.NotFound();
     try
     {
+        // A picture the player asks to have made goes before one that is made ahead.
+        using var hold = ahead is null ? null : await ahead.YieldAsync();
         if (await get() is not { } picture) return Results.NoContent();
         // The address of a picture does not change when the picture is made again.
         response.Headers.CacheControl = "no-store";

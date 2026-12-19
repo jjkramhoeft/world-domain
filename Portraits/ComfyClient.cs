@@ -151,15 +151,48 @@ public sealed class ComfyClient(string address) : IDisposable
         var id = JsonNode.Parse(answer)!["prompt_id"]!.GetValue<string>();
 
         var until = DateTime.UtcNow + wait;
-        while (DateTime.UtcNow < until)
+        try
         {
-            await Task.Delay(between, stop);
-            var history = await http.GetFromJsonAsync<JsonObject>($"history/{id}", stop);
-            if (history?[id] is not JsonObject done) continue;
-            if (done["status"]?["status_str"]?.GetValue<string>() != "success")
-                throw new InvalidOperationException($"ComfyUI failed at the workflow: {done["status"]?.ToJsonString()}");
-            return done;
+            while (DateTime.UtcNow < until)
+            {
+                await Task.Delay(between, stop);
+                var history = await http.GetFromJsonAsync<JsonObject>($"history/{id}", stop);
+                if (history?[id] is not JsonObject done) continue;
+                if (done["status"]?["status_str"]?.GetValue<string>() != "success")
+                    throw new InvalidOperationException($"ComfyUI failed at the workflow: {done["status"]?.ToJsonString()}");
+                return done;
+            }
         }
+        catch (OperationCanceledException)
+        {
+            // Given up: ComfyUI is not left working on what nobody waits for.
+            await DropAsync(id);
+            throw;
+        }
+        await DropAsync(id);
         throw new TimeoutException($"ComfyUI was not done with the workflow after {wait.TotalSeconds:0} seconds.");
+    }
+
+    /// <summary>
+    /// Takes a workflow that was queued off ComfyUI: out of its queue where it waits, and
+    /// interrupted where it is the one that runs. The queue is read first, so that the work of
+    /// somebody else is never interrupted. It does its best and never throws.
+    /// </summary>
+    private async Task DropAsync(string id)
+    {
+        try
+        {
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var queue = await http.GetFromJsonAsync<JsonObject>("queue", limit.Token);
+            // An entry of the queue is a list: its number, the id of its prompt, and the workflow.
+            bool Holds(string list) => queue?[list]?.AsArray().Any(e => e is JsonArray { Count: > 1 } entry && entry[1]?.GetValue<string>() == id) ?? false;
+            if (Holds("queue_pending"))
+                (await http.PostAsJsonAsync("queue", new JsonObject { ["delete"] = new JsonArray(id) }, limit.Token)).Dispose();
+            else if (Holds("queue_running"))
+                (await http.PostAsJsonAsync("interrupt", new JsonObject { ["prompt_id"] = id }, limit.Token)).Dispose();
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or InvalidOperationException)
+        {
+        }
     }
 }

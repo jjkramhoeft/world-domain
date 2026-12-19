@@ -24,7 +24,8 @@ public sealed class PictureUnavailableException(string message) : Exception(mess
 /// per person and kind with a text file beside it that says what it was made from. The
 /// picture of the coat of arms of a kingdom is kept the same way. A picture
 /// is made once. It is made again only when what it would be made from has changed, when its
-/// portrait is new, or when it is asked for again. Pictures are made one at a time.
+/// portrait is new, or when it is asked for again. Pictures are made one at a time, and a stored
+/// picture is found at once, also while another is being made.
 /// </summary>
 public sealed partial class PictureStore(ComfyClient comfy, string folder)
 {
@@ -96,11 +97,33 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
         if (workflow.NeedsPortrait != full)
             throw new ArgumentException($"The workflow '{workflow.Id}' {(full ? "takes no portrait" : "needs a portrait")}.", nameof(workflow));
 
+        // A stored portrait is found without waiting for the picture that is being made.
+        if (!full && await OneAsync(foundation, person, kind, workflow, pictureSeed, again, null, false, stop) is { } found) return found;
         await one.WaitAsync(stop);
         try
         {
-            var portrait = full ? await OneAsync(foundation, person, PictureKind.Portrait, ImageWorkflow.ForPortrait, null, false, null, stop) : null;
-            return await OneAsync(foundation, person, kind, workflow, pictureSeed, again, portrait, stop);
+            var portrait = full ? await OneAsync(foundation, person, PictureKind.Portrait, ImageWorkflow.ForPortrait, null, false, null, true, stop) : null;
+            return (await OneAsync(foundation, person, kind, workflow, pictureSeed, again, portrait, true, stop))!;
+        }
+        finally
+        {
+            one.Release();
+        }
+    }
+
+    /// <summary>
+    /// One picture at a time: a stored picture is found at once, also while another is being
+    /// made, and only a picture that must be made waits its turn.
+    /// </summary>
+    /// <param name="store">The picture, found only (false) or made where it must be (true).</param>
+    private async Task<StoredPicture?> InTurnAsync(bool make, Func<bool, Task<StoredPicture?>> store, CancellationToken stop)
+    {
+        if (await store(false) is { } found) return found;
+        if (!make) return null;
+        await one.WaitAsync(stop);
+        try
+        {
+            return await store(true);
         }
         finally
         {
@@ -126,15 +149,7 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
             throw new ArgumentException("The name of a picture holds letters, digits and hyphens only.", nameof(name));
         var file = Path.Combine(Folder, foundation.Seed.Text, $"{name}-portrait.png");
         var seed = Hashing.Hash4(foundation.Seed.Value, SitterSeedPurpose, roll, 0);
-        await one.WaitAsync(stop);
-        try
-        {
-            return await StoreAsync(foundation, file, label, PicturePrompt.Portrait(sitter, foundation), seed, ImageWorkflow.ForPortrait, false, null, make, stop);
-        }
-        finally
-        {
-            one.Release();
-        }
+        return await InTurnAsync(make, making => StoreAsync(foundation, file, label, PicturePrompt.Portrait(sitter, foundation), seed, ImageWorkflow.ForPortrait, false, null, making, stop), stop);
     }
 
     /// <summary>The file the picture of the coat of arms of a kingdom is kept in, whether it is there or not.</summary>
@@ -163,16 +178,8 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
         if (workflow.NeedsPortrait)
             throw new ArgumentException($"The workflow '{workflow.Id}' needs a portrait.", nameof(workflow));
         var worldSeed = foundation.Seed.Text;
-        await one.WaitAsync(stop);
-        try
-        {
-            return await StoreAsync(foundation, CoatFileOf(worldSeed, id), $"{label}: {arms.Blazon}", CoatPrompt.Coat(arms, foundation),
-                pictureSeed ?? CoatSeedOf(worldSeed, id), workflow, again, null, make, stop);
-        }
-        finally
-        {
-            one.Release();
-        }
+        return await InTurnAsync(make, making => StoreAsync(foundation, CoatFileOf(worldSeed, id), $"{label}: {arms.Blazon}", CoatPrompt.Coat(arms, foundation),
+                pictureSeed ?? CoatSeedOf(worldSeed, id), workflow, again, null, making, stop), stop);
     }
 
     /// <summary>The file the picture of a place is kept in, whether it is there or not.</summary>
@@ -198,25 +205,17 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
     {
         var workflow = ImageWorkflow.All.First(w => !w.NeedsPortrait && w.AspectRatio is not null);
         var worldSeed = foundation.Seed.Text;
-        await one.WaitAsync(stop);
-        try
-        {
-            return await StoreAsync(foundation, PlaceFileOf(worldSeed, hamlet), label, prompt, PlaceSeedOf(worldSeed, hamlet), workflow, again, null, make, stop,
-                ImageWorkflow.Wide);
-        }
-        finally
-        {
-            one.Release();
-        }
+        return await InTurnAsync(make, making => StoreAsync(foundation, PlaceFileOf(worldSeed, hamlet), label, prompt, PlaceSeedOf(worldSeed, hamlet), workflow, again, null, making, stop,
+                ImageWorkflow.Wide), stop);
     }
 
-    private async Task<StoredPicture> OneAsync(Foundation foundation, Person person, PictureKind kind, ImageWorkflow workflow,
-        uint? pictureSeed, bool again, StoredPicture? portrait, CancellationToken stop)
+    private async Task<StoredPicture?> OneAsync(Foundation foundation, Person person, PictureKind kind, ImageWorkflow workflow,
+        uint? pictureSeed, bool again, StoredPicture? portrait, bool make, CancellationToken stop)
     {
         var worldSeed = foundation.Seed.Text;
         var prompt = kind == PictureKind.FullBody ? PicturePrompt.FullBody(person, foundation) : PicturePrompt.Portrait(person, foundation);
         var seed = pictureSeed ?? SeedOf(worldSeed, person.Id, kind);
-        return (await StoreAsync(foundation, FileOf(worldSeed, person.Id, kind), $"{person.Name} ({person.Id})", prompt, seed, workflow, again, portrait, true, stop))!;
+        return await StoreAsync(foundation, FileOf(worldSeed, person.Id, kind), $"{person.Name} ({person.Id})", prompt, seed, workflow, again, portrait, make, stop);
     }
 
     /// <summary>The picture in a file: the stored one while it is what it would be made from now, a new one otherwise. Null when it would be made and <paramref name="make"/> is false.</summary>
@@ -259,7 +258,9 @@ public sealed partial class PictureStore(ComfyClient comfy, string folder)
             : await Comfy.UploadAsync(await File.ReadAllBytesAsync(portrait.File, stop), $"world-domain-{Seed.FromText(worldSeed).Text}-{Path.GetFileName(portrait.File)}", stop);
         var picture = await Comfy.MakeAsync(workflow.Fill(prompt, seed, $"world-domain/{name}", uploaded, aspectRatio), Wait, stop);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        await File.WriteAllBytesAsync(file, picture, stop);
+        // The picture takes its place whole: a stored picture is read without waiting for the one that is being made.
+        await File.WriteAllBytesAsync(file + ".new", picture, stop);
+        File.Move(file + ".new", file, true);
         await File.WriteAllTextAsync(textFile, text, stop);
         return new(file, true, why);
     }

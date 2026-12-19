@@ -342,21 +342,40 @@ async function picture(url) {
 const pics = { scene: null, sceneOf: null, face: null, faceOf: null, making: new Set() };
 const sceneKey = () => `${play.Name}/${play.Map.X},${play.Map.Y}`;
 
-async function showScene(how) {
+// The server makes some pictures by itself, ahead of time: that of the place the player is at and the portrait of the
+// person it has open among them. Where one of the two is not stored yet, the page waits for it: it asks every two
+// seconds whether the picture is still to come, and fetches it once it no longer is.
+const coming = { scene: 0, person: 0 };
+async function waitFor(what, flag, same, fetchIt, draw) {
+  const turn = ++coming[what], mark = what + "Ahead";
+  for (;;) {
+    const ahead = await fetch("/api/ahead").then(r => r.json()).catch(() => null);
+    if (turn !== coming[what] || !same()) { pics.making.delete(mark); return; }
+    if (!ahead?.[flag]) break;
+    if (!pics.making.has(mark)) { pics.making.add(mark); draw(); }
+    await new Promise(done => setTimeout(done, 2000));
+    if (turn !== coming[what] || !same()) { pics.making.delete(mark); return; }
+  }
+  pics.making.delete(mark);
+  await fetchIt();
+}
+
+async function showScene(how, waited) {
   const key = sceneKey();
-  if (how || pics.sceneOf !== key) {
+  if (how || waited || pics.sceneOf !== key) {
     if (how) { pics.making.add("scene"); drawScene(); }
-    else [pics.scene, pics.sceneOf] = [null, key];
+    else if (!waited) [pics.scene, pics.sceneOf] = [null, key];
     const got = await picture("/api/place/picture" + (how ? `?${how}=true` : ""));
     pics.making.delete("scene");
     if (key !== sceneKey()) return;
-    pics.scene = got.error && pics.scene?.url ? { ...pics.scene, error: got.error } : got;
+    pics.scene = got.error && pics.scene?.url ? { ...pics.scene, error: got.error } : got.none && pics.scene?.url ? pics.scene : got;
+    if (got.none && !how && !waited) waitFor("scene", "Place", () => key === sceneKey() && !pics.scene?.url, () => showScene(null, true), drawScene);
   }
   drawScene();
 }
 
 function drawScene() {
-  const box = $("scene"), x = pics.scene, making = pics.making.has("scene");
+  const box = $("scene"), x = pics.scene, making = pics.making.has("scene") || pics.making.has("sceneAhead");
   if (!box || !x) return;
   box.innerHTML = `${x.url ? `<img src="${x.url}" alt="A picture of this place">` : ""}
     <div class="tools2">${making ? `<span class="note">The picture is being made: this takes some seconds.</span>`
@@ -469,14 +488,16 @@ async function meet(household, slot) {
   showPortrait();
 }
 
-async function showPortrait(how) {
+async function showPortrait(how, waited) {
   const open = people.open;
   if (!open) return;
   if (how) { pics.making.add("person"); drawPerson(); }
   const got = await picture(`/api/person/portrait?household=${open.Person.Household}&slot=${open.Person.Slot}` + (how ? `&${how}=true` : ""));
   pics.making.delete("person");
   if (people.open !== open) return;
-  people.face = got.error && people.face?.url ? { ...people.face, error: got.error } : got;
+  people.face = got.error && people.face?.url ? { ...people.face, error: got.error } : got.none && people.face?.url ? people.face : got;
+  // The portrait of the person the player has open is made by itself: the page waits for it.
+  if (got.none && !how && !waited) waitFor("person", "Open", () => people.open === open && !people.face?.url, () => showPortrait(null, true), drawPerson);
   drawPerson();
 }
 
@@ -484,7 +505,7 @@ function drawPerson() {
   const box = $("person"), m = people.open;
   if (!box) return;
   if (!m) { box.innerHTML = ""; return; }
-  const q = m.Person, h = m.Home, f = people.face, making = pics.making.has("person");
+  const q = m.Person, h = m.Home, f = people.face, making = pics.making.has("person") || pics.making.has("personAhead");
   const looks = [q.Skin && `${lower(q.Skin)} skin`, q.Eyes && `${lower(q.Eyes)} eyes`, q.Hair && `${lower(q.Hair)} hair`, q.Hairstyle && lower(q.Hairstyle)].filter(Boolean).join(", ");
   box.innerHTML = `<div class="card2">
     <div><div class="frame">${f?.url ? `<img src="${f.url}" alt="The portrait of ${esc(q.Name)}">` : making ? "The portrait is being made: this takes some seconds." : "No portrait yet."}</div>
