@@ -299,7 +299,7 @@ public sealed class TalkTests(StepWorld shared) : IClassFixture<StepWorld>
     {
         var playthrough = At(shared.Capital);
         // A head whose household the land made richer or poorer: it holds the vocation the fortune is of.
-        var person = Adult(Topic.Vocation, Detail.Full, p => p.Role == HouseholdRole.Head && HomeOf(p).Fortune is not null && p.Vocation == HomeOf(p).HeadVocation && !Covers.Keeps(p));
+        var person = Adult(Topic.Vocation, Detail.Full, p => p.Role == HouseholdRole.Head && HomeOf(p).Fortune is not null && p.Vocation == HomeOf(p).HeadVocation && !Covers.Keeps(p) && !Rules.KnowsTheCounty(p.Vocation));
         var (work, fortune) = (person.Vocation!, HomeOf(person).Fortune!);
         Introduce(playthrough, person);
         var known = playthrough.Knowledge.Count;

@@ -98,6 +98,8 @@
   .person .work { display: flex; align-items: center; color: var(--muted); font-size: 12.5px; min-width: 0; }
   /* What a person the player has met thinks of it: the face of its level and the word. */
   .person .regard { display: flex; align-items: center; font-size: 12.5px; white-space: nowrap; }
+  .person .marks { display: flex; align-items: center; gap: 6px; }
+  .person .pictured { display: flex; align-items: center; font-size: 12.5px; white-space: nowrap; color: var(--muted); }
   .card2 { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
            padding: 12px 14px; max-width: 760px; margin: 0 0 10px; }
   .card2 .body { flex: 1 1 320px; min-width: 0; }
@@ -123,9 +125,8 @@
   .mapbox .over { position: absolute; inset: 0; pointer-events: none; color: #2a241c; }
   .mapbox .over > * { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
   .mapbox .name { font-size: 12px; font-weight: 600; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; display: flex; align-items: center; transform: translate(-11px, -50%); }
-  .mapbox .name.heard { font-weight: 400; font-style: italic; }
-  /* A place on grey land, which the player has only heard of and not seen from beside it. */
-  .mapbox .name.far { color: #6b665e; }
+  /* A place on land the player has only heard of: italic and grey. */
+  .mapbox .name.heard { font-weight: 400; font-style: italic; color: #6b665e; }
   /* The marks of what the player is after: one shape for each kind. A quest and an event have no source in play yet. */
   .mapbox .mark { display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -100%); pointer-events: auto; cursor: help; }
   .mapbox .mark .pin { width: 14px; height: 14px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #6b6157; border: 2px solid #fffdf7; box-shadow: 0 0 0 1.5px #2a241c; margin: 3px 0 2px; }
@@ -183,7 +184,7 @@
         </div>
         <div class="scale" id="scale"></div>
       </div>
-      <p class="note legend" id="legend"><span><i style="background:#566b58"></i>Seen, or seen from beside it</span><span><i style="background:#84827e"></i>Heard of</span><span><i style="background:#e0d9c8"></i>Not known</span><span><i style="background:#84a2ac"></i>Sea</span><span id="legendMarks"></span>
+      <p class="note legend" id="legend"><span><i style="background:#566b58"></i>Seen or explored</span><span><i style="background:#afaeac"></i>Heard of</span><span><i style="background:#c4dbe3"></i>Sea heard of</span><span><i style="background:#4a4845"></i>Not known</span><span id="legendMarks"></span>
         <span>Drag to move the map. Click a hamlet to look at what you know of it, or a number of hours to walk there.</span></p>
       <div id="look" aria-live="polite"></div>
     </section>
@@ -294,8 +295,10 @@ function render() {
       <dt>Biome</dt><dd>${icon("Biomes", p.Biome?.Id)}${esc(p.Biome?.Name ?? "")}<br><span class="note">${esc(p.Biome?.Description ?? "")}</span></dd>
       <dt>${glyph("Map", "flora")}Flora</dt><dd>${esc(p.Flora.join(", ") || "None.")}</dd>
       <dt>${glyph("Map", "fauna")}Fauna</dt><dd>${esc(p.Fauna.join(", ") || "None.")}</dd>
-      <dt>Resources</dt><dd>${list(p.Resources.map(r => `<span>${icon("Resources", r.Id)}${esc(r.Variant ?? r.Name)}</span>`), "None worth the name.")}</dd>
-    </dl>`;
+      <dt>Resources</dt><dd>${p.Explored ? list(p.Resources.map(r => `<span>${icon("Resources", r.Id)}${esc(r.Variant ?? r.Name)}</span>`), "None worth the name.")
+        : `<span class="note">Survey the land to learn what it holds.</span>`}</dd>
+    </dl>
+    ${play.Survey ? `<button class="primary" data-survey>Survey the land: ${hours(play.Survey.Hours)}</button>` : ""}`;
 
   $("place").innerHTML = html;
   const steps = [...play.Steps].sort((a, b) => COMPASS.indexOf(a.Direction) - COMPASS.indexOf(b.Direction) || a.Hours - b.Hours);
@@ -328,7 +331,7 @@ function stepRow(x) {
 
 function renderSide() {
   const q = play.Player, k = play.Known;
-  const known = (name, x) => x.Seen + x.HeardOf ? `<tr><td>${name}</td><td>${x.Seen} seen, ${x.HeardOf} heard of</td></tr>` : "";
+  const known = (name, x) => x.Seen + x.HeardOf ? `<tr><td>${name}</td><td>${x.Seen} seen${x.Explored ? ` (${x.Explored} explored)` : ""}, ${x.HeardOf} heard of</td></tr>` : "";
   $("side").innerHTML = `<h3>The player</h3>
     <div class="pics2"><div id="face"></div><div id="body"></div></div>
     <div class="who">${icons.Races[q.Race.Id] ?? ""}<div><b>${esc(q.Name)}</b><br>${esc(q.Race.Name)}, ${esc(lower(q.Sex))}, ${q.Age} <span class="note">(${esc(lower(q.Stage))})</span></div></div>
@@ -510,8 +513,8 @@ function drawPeopleList() {
     <ul class="people">${shown.map(p => `<li><button class="person" data-meet="${p.Household},${p.Slot}" aria-pressed="${people.open?.Person.Household === p.Household && people.open?.Person.Slot === p.Slot}">
         <span class="who2">${icon("Races", p.Race)}<span><b>${esc(p.Name)}</b> <small>${p.Age}</small></span></span>
         <span class="work">${p.Vocation ? `${glyph("Vocations", p.Vocation)}${esc(p.VocationName)}` : esc(lower(p.RoleName))}</span>
-        <span>${p.Met ? (p.Regard ? `<span class="regard" title="${esc(p.Regard.Words)}">${glyph("Regards", p.Regard.Glyph)}${esc(lower(p.Regard.Name))}</span>` : `<span class="tag">met</span>`)
-          : p.Heard ? `<span class="tag quiet">heard of</span>` : ""}</span>
+        <span class="marks">${p.Met ? (p.Regard ? `<span class="regard" title="${esc(p.Regard.Words)}">${glyph("Regards", p.Regard.Glyph)}${esc(lower(p.Regard.Name))}</span>` : `<span class="tag">met</span>`)
+          : p.Heard ? `<span class="tag quiet">heard of</span>` : ""}${p.Portrait ? `<span class="pictured" title="Its portrait is made">${glyph("Persons", "portrait")}portrait</span>` : ""}</span>
       </button></li>`).join("")}</ul>
     ${found.length > shown.length ? `<p><button data-all>Show all ${found.length}</button></p>` : ""}
     ${found.length ? "" : `<p class="note">Nobody here answers to that.</p>`}`;
@@ -731,7 +734,7 @@ function drawMap() {
     for (const mk of k.Marks ?? [])
       if (inView(mk.X, mk.Y) && fits(mk.X, mk.Y, mk.Role))
         html += markers[mk.Kind in markers ? mk.Kind : "plain"](mk, at(mk.X, mk.Y));
-    const nameClass = x => `${x.Seen ? "" : "heard"} ${x.Seen || x.InSight ? "" : "far"}`;
+    const nameClass = x => x.Seen ? "" : "heard";
     const mostRank = [1, 2, 3, 3, 3][map.z];
     for (const s of [...k.Settlements].sort((a, b) => a.Rank - b.Rank || b.Seen - a.Seen))
       if (s.Rank <= mostRank && inView(s.X, s.Y) && fits(s.X, s.Y, s.Name))
@@ -790,12 +793,12 @@ async function look(x, y) {
     const h = seen.Heard, p = seen.Place, s = h.Settlement;
     html = `<h4>${s ? `${place(s.KindId)}${esc(s.Name)}` : `${icon("Biomes", h.Biome?.Id)}${esc(h.Biome?.Name ?? "Land")}`}</h4>
       <p class="note">${seen.Here ? "You are here." : seen.Known === "seen" ? `You were here, first on day ${seen.Day}.`
-        : seen.Known === "inSight" ? `You have seen it from beside it, on day ${seen.Day}, and have not been there.` : `You have heard of it, on day ${seen.Day}, and have not been there.`}</p>
+        : seen.Known === "explored" ? `You know its land, since day ${seen.Day}.` : `You have heard of it, on day ${seen.Day}, and have not been there.`}</p>
       ${p ? p.Text.map(line => `<p>${esc(line)}</p>`).join("")
           : `<p>${icon("Biomes", h.Biome?.Id)}${esc(h.Biome?.Name ?? "Land")}, ${glyph("Elevations", h.Elevation?.Id)}${esc(lower(h.Elevation?.Name))}, in ${esc(h.Kingdom)}.${
               s ? ` ${esc(s.Name)} stands there, a ${esc(lower(s.Kind))}.` : ""}${h.Wonder ? ` A wonder is there: ${esc(h.Wonder)}.` : ""}</p>`}
       ${p?.Wonder ? `<p class="lore">${esc(p.Wonder.Lore)}</p>` : ""}
-      ${p ? `<p><span class="chips">${p.Resources.map(r => `<span>${icon("Resources", r.Id)}${esc(r.Variant ?? r.Name)}</span>`).join("") || `<span class="note">No resources worth the name.</span>`}</span></p>` : ""}
+      ${p?.Explored ? `<p><span class="chips">${p.Resources.map(r => `<span>${icon("Resources", r.Id)}${esc(r.Variant ?? r.Name)}</span>`).join("") || `<span class="note">No resources worth the name.</span>`}</span></p>` : ""}
       ${seen.Step ? `<button class="primary" data-step="${seen.I},${seen.J}">Walk there: ${hours(seen.Step.Hours)}${seen.Step.Road ? " by the road" : ""}, ${seen.Step.Km} km</button>`
                   : seen.Here ? "" : `<p class="note">It is not beside the place you are at: you walk there step by step.</p>`}`;
   }
@@ -849,6 +852,7 @@ $("main").addEventListener("click", e => {
     const [i, j] = t.dataset.step.split(",");
     return act(() => api("POST", `/api/step?i=${i}&j=${j}`));
   }
+  if ("survey" in t.dataset) return act(() => api("POST", "/api/survey"), "Surveying the land…");
   if (t.dataset.scene) return showScene(t.dataset.scene);
   if (t.dataset.portrait) return showPortrait(t.dataset.portrait);
   if (t.dataset.body) return showPersonBody(true);

@@ -21,6 +21,9 @@ public sealed class Ahead : BackgroundService
     /// <summary>How long nothing is made ahead after the player was served: a talk comes in runs. A first value.</summary>
     public static readonly TimeSpan Quiet = TimeSpan.FromSeconds(3);
 
+    /// <summary>The pause after a picture was made ahead, before the next is made: ComfyUI gets a breath between pictures. A first value.</summary>
+    public static readonly TimeSpan Pause = TimeSpan.FromSeconds(2);
+
     /// <summary>How long nothing is tried after ComfyUI did not answer or could not run a workflow.</summary>
     public static readonly TimeSpan Away = TimeSpan.FromMinutes(1);
 
@@ -151,7 +154,10 @@ public sealed class Ahead : BackgroundService
             // A picture that must be made does not stand behind the work of somebody else on the machine.
             if (!File.Exists(wish.File) && await _pictures.Comfy.QueuedAsync(flight.Token) > 0) return Turn.Held;
             _making = wish;
+            var made = !File.Exists(wish.File);
             await wish.Make(_pictures, flight.Token);
+            // Only a picture that was made pauses the next: one that was stored already took nothing of ComfyUI.
+            if (made) lock (_gate) if (_notBefore < DateTime.UtcNow + Pause) _notBefore = DateTime.UtcNow + Pause;
             _done[wish.File] = true;
             _why = null;
             return Turn.Made;

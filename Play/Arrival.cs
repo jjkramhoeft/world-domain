@@ -6,7 +6,8 @@ namespace Play;
 /// <summary>
 /// What the player learns on arriving at a hamlet (docs/plans/first-play.md, "Knowledge and the
 /// map"). Seen: the hamlet, its kingdom, and its settlement and its wonder where it has them.
-/// Heard of: every neighbouring hamlet of land, with its kingdom, its settlement and its wonder.
+/// Heard of: every neighbouring hamlet of land, with its kingdom, its settlement and its wonder,
+/// and every neighbouring hamlet of the sea, alone (docs/plans/map-explored.md).
 /// The persons of a settlement are not learned on arrival: a person is seen when the player opens
 /// it or talks to it.
 /// </summary>
@@ -28,7 +29,8 @@ public static class Arrival
         foreach (var root in here.Neighbours)
         {
             var there = cells.HamletShapeOf(root);
-            if (there.Ocean) continue;
+            // The sea beside: its hamlet alone, which advances no kingdom.
+            if (there.Ocean) { known.Learn(new HamletId(new HamletCellId(root)), Familiarity.HeardOf, hour); continue; }
             Learn(known, world.Advance(new KingdomId(there.Kingdom), KingdomStage.Settled), new HamletId(new HamletCellId(root)), Familiarity.HeardOf, hour);
         }
     }
@@ -45,6 +47,18 @@ public static class Arrival
     {
         var kingdom = world.Advance(id.Kingdom, KingdomStage.Settled);
         Learn(known, kingdom, kingdom.Settlements.First(s => s.Id == id).Hamlet, Familiarity.HeardOf, hour);
+    }
+
+    /// <summary>
+    /// The player learns what a hamlet of land holds, by a survey or from somebody who knows its
+    /// county (docs/plans/map-explored.md): the hamlet is explored, and its kingdom, its
+    /// settlement and its wonder are heard of, since being told of land is not being there.
+    /// </summary>
+    public static void Explore(Knowledge known, World world, Position of, int hour)
+    {
+        if (world.Cells.HamletShapeOf(of.Hamlet.Coord).Ocean) throw new ArgumentException($"{of.Hamlet} is a hamlet of the sea.", nameof(of));
+        Learn(known, world.Advance(of.Kingdom, KingdomStage.Settled), of.Hamlet, Familiarity.HeardOf, hour);
+        known.Learn(of.Hamlet, Familiarity.Explored, hour);
     }
 
     /// <summary>A hamlet with its kingdom, and its settlement and its wonder where it has them, all as well as each other.</summary>

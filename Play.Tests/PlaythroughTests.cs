@@ -41,6 +41,7 @@ public sealed class PlaythroughTests
         known.Learn(new KingdomId(3, -1), Familiarity.HeardOf, 12);
         known.Learn(new HamletId(40, -12), Familiarity.Seen, 4);
         known.Learn(new HamletId(41, -12), Familiarity.HeardOf, 4);
+        known.Learn(new HamletId(40, -13), Familiarity.Explored, 20);
         known.Learn(new SettlementId(Home, 3), Familiarity.Seen, 4);
         known.Learn(new WonderKey(new KingdomId(3, -1)), Familiarity.HeardOf, 12);
         known.Learn(new RouteKey(TravelLink.All[0], Home, new HamletId(40, -12), new KingdomId(3, -1), new HamletId(51, -9)), Familiarity.HeardOf, 4);
@@ -86,7 +87,8 @@ public sealed class PlaythroughTests
         Assert.Equal(before.Knowledge.Factions, after.Knowledge.Factions);
         Assert.Equal(before.Knowledge.Households, after.Knowledge.Households);
         Assert.Equal(before.Knowledge.Persons, after.Knowledge.Persons);
-        Assert.Equal(10, after.Knowledge.Count);
+        Assert.Equal(Familiarity.Explored, after.Knowledge.Hamlets[new HamletId(40, -13)].Familiarity);
+        Assert.Equal(11, after.Knowledge.Count);
 
         var (remembered, again) = (before.Memories.Of(new PersonId(Home, 17, 2))!, after.Memories.Of(new PersonId(Home, 17, 2))!);
         Assert.Single(after.Memories.All);

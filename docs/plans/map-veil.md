@@ -1,6 +1,6 @@
 # The map under its veil, in grey and in color
 
-Status: implemented on 2026-12-19, in the play demo only. The user has not ruled on the points under "To rule on": each was built as it recommends. The grey and its lightening are first values.
+Status: implemented on 2026-12-19, in the play demo only, and replaced the same day by docs/plans/map-explored.md: in sight is gone, the veil is dark grey over land and sea, and the resources show on explored land only. The marks and the version below still stand. The user has not ruled on the points under "To rule on": each was built as it recommends. The grey and its lightening are first values.
 
 ## What the braindump asked
 

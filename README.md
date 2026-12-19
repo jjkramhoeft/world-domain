@@ -187,11 +187,12 @@ The start of play is the moment the derived data describes: the age of a person 
 * **Check**: an attempt at something with a [skill](#skill-and-skill-group), by the player or by a person: the ability of the skill
   plus twice the rank, plus two dice of six less 7, against a **difficulty**. A locked skill that is not held fails.
 * **Knowledge**: what the player knows of the world: a set of identities of kingdoms, hamlets, settlements, wonders,
-  routes, factions, households and persons, each **heard of** or **seen**, with the hour it was learned. It only
-  gains. A wonder has no identity of its own and is known by its kingdom, which holds at most one.
+  routes, factions, households and persons, each **heard of** or **seen**, and a hamlet also **explored**: the
+  player has surveyed its land or been told of it by somebody who knows its county, and knows what it holds. Each
+  comes with the hour it was learned. It only gains. A wonder has no identity of its own and is known by its kingdom, which holds at most one.
 * **Arrival**: what the player learns on arriving at a hamlet. It sees the hamlet, its kingdom, and its settlement and
   its wonder where it has them. It hears of every neighbouring hamlet of land, with its kingdom, its settlement and
-  its wonder. The persons of a settlement are not learned on arrival.
+  its wonder, and of every neighbouring hamlet of the sea. The persons of a settlement are not learned on arrival.
 * **Meeting**: the player opens a person of the settlement it is at. The person and its household are seen from then
   on. The first meeting of a person is an action, and it costs no time. The player sees of a person what shows: its
   name, its race, its sex, its age, its build, its vocation with its grade, its looks and its household. Its
@@ -902,16 +903,18 @@ is built: the loop of a place.
   page shows what was said, on this visit and before. A closed topic is a button that waits, with the reason under
   the buttons, beside what the person thinks of the player as a word. What a person tells of the land is on the map at once. Where ComfyUI is up, an answer is
   in the words of the person, with the facts folded under it: a switch asks for the plain facts instead.
-* **The map of what you know**: the land in the colors of the atlas, under a veil. A hamlet the player has seen is in
-  the color of its biome, one it has only heard of is washed out, and land it knows nothing of shows as a shape:
-  the sea, the coast and the land, and nothing else. On known land the map has the rivers, the lakes, the roads, the
-  border of a kingdom, the names of the settlements and the wonders, and from close by the three resources a hamlet
-  the player has seen holds most of. The player is a red dot, and every step on offer stands at its hamlet as its
+* **The map of what you know**: the land in the colors of the atlas, under a veil. A hamlet the player has seen or
+  explored is in the color of its biome, land it has only heard of is a light grey and sea it has heard of a light
+  blue, and land and sea it knows nothing of are under a dark-grey veil with no coast. On known land the map has the
+  rivers, the lakes, the roads, the border of a kingdom and the names of the settlements and the wonders, italic and
+  grey where only heard of, and from close by the three resources a hamlet the player has explored holds most of. The player is a red dot, and every step on offer stands at its hamlet as its
   hours: a click walks there. The map moves by dragging and has five zoom levels, from 640 to 40 m a pixel. A click
   on a hamlet says what the player knows of it: the place where it has been there, what it heard where it has not.
 * **Where you can go**: a step to every neighbouring hamlet of land, clockwise from the north, with what the player
   has heard of it (its settlement or its biome, its ground, a wonder, another kingdom), whether a road leads there,
   the km and the hours. A click takes the step: the clock moves, the player arrives, and the save is written.
+  Under the place, "Survey the land" explores the hamlet the player stands on, for some hours, and its resources are
+  listed from then on.
 * **The player**: its portrait, who it is, the day and the hour, how much it knows, its reason and what it is after,
   its abilities and its skills. Begin in the start demo carries the portrait of the player over, where one was made
   of the same looks.

@@ -16,6 +16,17 @@ public static class Rules
     /// <summary>The share of its hours a step takes where a road of the travel network runs between the two hamlets. A first value.</summary>
     public const double RoadShare = 0.5;
 
+    /// <summary>The hours a survey of the land of a hamlet takes (docs/plans/map-explored.md). A first value.</summary>
+    public const int SurveyHours = 4;
+
+    /// <summary>
+    /// The vocations that know every corner of the county they live in and tell it as the last
+    /// thing of their work, which explores its land (docs/plans/map-explored.md): the ruler, a
+    /// miner, a hunter and a trader. A first list.
+    /// </summary>
+    public static bool KnowsTheCounty(model.Vocation? vocation) => model.StaticTypeExtensions.In(vocation,
+        model.Vocation.Noble, model.Vocation.Miner, model.Vocation.Hunter, model.Vocation.Merchant);
+
     /// <summary>
     /// The vocations that meet the public: the list of the persons of a settlement puts them
     /// before the others. A first list (docs/plans/first-play.md, "First values").

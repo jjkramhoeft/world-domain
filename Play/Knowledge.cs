@@ -2,8 +2,13 @@ using model;
 
 namespace Play;
 
-/// <summary>How well the player knows something.</summary>
-public enum Familiarity { HeardOf, Seen }
+/// <summary>
+/// How well the player knows something, the least first, so that a familiarity compares.
+/// Explored is for a hamlet only (docs/plans/map-explored.md): the player has surveyed its land
+/// or been told of it by somebody who knows it, and knows what it holds. It gives all that Seen
+/// gives: read "has been seen" as <c>&gt;= Seen</c>.
+/// </summary>
+public enum Familiarity { HeardOf, Seen, Explored }
 
 /// <summary>When and how well the player learned of something.</summary>
 public readonly record struct Learned(Familiarity Familiarity, int Hour);
@@ -29,8 +34,9 @@ public readonly record struct WonderKey(KingdomId Kingdom)
 
 /// <summary>
 /// What the player knows (readme, "Playthrough"): identities of kingdoms, hamlets, settlements,
-/// wonders, routes, factions, households and persons, each heard of or seen, with the hour it was
-/// learned. It only gains: what is seen stays seen. <see cref="Arrival"/> and
+/// wonders, routes, factions, households and persons, each heard of or seen, and a hamlet also
+/// explored, with the hour it was learned. A hamlet of the sea is heard of beside an arrival.
+/// It only gains: what is seen stays seen. <see cref="Arrival"/> and
 /// <see cref="Playthrough.KnownAtStart"/> say when the player learns something.
 /// </summary>
 public sealed class Knowledge

@@ -415,6 +415,14 @@ public static class Talks
                 : work.ByTrade ? "My work lives off the trade of the place."
                 : null;
             if (detail >= Detail.Plain && land is not null) things.Add(() => new Telling([land], Nothing));
+            // Last, so that a memory keeps its place: who knows the county tells it, and its land is explored (docs/plans/map-explored.md).
+            if (Rules.KnowsTheCounty(work))
+                things.Add(() => new Telling([$"I know every corner of {(place.County.Name is { } county ? county : "this county")}."], (known, hour) =>
+                {
+                    foreach (var hamlet in place.County.Hamlets)
+                        if (!world.Cells.HamletShapeOf(hamlet.Id.Coord).Ocean)
+                            Arrival.Explore(known, world, new Position(kingdom.Id, hamlet.Id), hour);
+                }));
         }
         else if (topic == Topic.Business)
         {

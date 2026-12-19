@@ -118,6 +118,22 @@ public sealed class PlayHost(PlaythroughStore store)
         }
     }
 
+    /// <summary>
+    /// A survey of the land where the player stands (docs/plans/map-explored.md): the action and
+    /// the save. Null before a save is loaded.
+    /// </summary>
+    public object? Survey()
+    {
+        lock (_gate)
+        {
+            if (_playthrough is not { } playthrough || _world is not { } world) return null;
+            Play.Survey.Take(playthrough, world);
+            store.Save(playthrough);
+            Acted?.Invoke();
+            return Frozen(ViewOf(playthrough, world, null));
+        }
+    }
+
     // ───────────────────────── The persons ─────────────────────────
 
     /// <summary>
@@ -153,7 +169,8 @@ public sealed class PlayHost(PlaythroughStore store)
                         Household = h.Slot, p.Slot, p.Name, Race = p.Race.Id, Sex = p.Sex.Id, p.Age,
                         Vocation = WorkOf(p, playthrough).Id, VocationName = WorkOf(p, playthrough).Name, Role = p.Role.Id, RoleName = p.Role.Name,
                         Met = Met(known, p.Id), Heard = known.ContainsKey(p.Id) && !Met(known, p.Id), Public = Rules.MeetsThePublic(p.Vocation),
-                        Portrait = Met(known, p.Id) && File.Exists(pictures.FileOf(seed, p.Id, PictureKind.Portrait)),
+                        // Whether its portrait is stored, made ahead or asked for: the list marks it beside the meeting.
+                        Portrait = File.Exists(pictures.FileOf(seed, p.Id, PictureKind.Portrait)),
                         // What a person the player has met thinks of it: its level, which names its glyph, with its words. Nothing for one it has not met.
                         Regard = Met(known, p.Id) ? RegardView(Regards.Of(playthrough, place.Kingdom, h, p).Level) : null,
                     }))
@@ -210,7 +227,7 @@ public sealed class PlayHost(PlaythroughStore store)
                 // What the player can ask the person about now, what the person thinks of the player, and what was said before.
                 Talk = TalkView(playthrough, world, person),
                 Said = store.SaidBy(playthrough.Name, id).Select(said => SaidView(said)),
-                Known = KnownView(playthrough.Knowledge),
+                Known = KnownView(_world, playthrough.Knowledge),
                 Clock = new { playthrough.Hour, Day = Clock.DayOf(playthrough.Hour), HourOfDay = Clock.HourOfDay(playthrough.Hour), playthrough.Actions },
             });
         }
@@ -222,7 +239,7 @@ public sealed class PlayHost(PlaythroughStore store)
 
     /// <summary>Whether the player has met a person: one it has only heard of is not met.</summary>
     private static bool Met(IReadOnlyDictionary<PersonId, Learned> known, PersonId id) =>
-        known.TryGetValue(id, out var learned) && learned.Familiarity == Familiarity.Seen;
+        known.TryGetValue(id, out var learned) && learned.Familiarity >= Familiarity.Seen;
 
     /// <summary>
     /// The talk with a person as it stands (docs/plans/talk-rework.md): whether it talks at all,
@@ -334,7 +351,7 @@ public sealed class PlayHost(PlaythroughStore store)
                 Said = SaidView(said), told.More, told.Acted, Talk = talk,
                 // Why the answer is in plain lines though a voice was asked for.
                 NoVoice = why,
-                Known = KnownView(playthrough.Knowledge),
+                Known = KnownView(_world, playthrough.Knowledge),
                 Clock = new { playthrough.Hour, Day = Clock.DayOf(playthrough.Hour), HourOfDay = Clock.HourOfDay(playthrough.Hour), playthrough.Actions },
                 // The map is drawn again when the player has learned something it shows.
                 Version = PlayMap.VersionOf(playthrough.Knowledge),
@@ -540,8 +557,9 @@ public sealed class PlayHost(PlaythroughStore store)
 
     /// <summary>
     /// What the map writes and draws on the tiles: every settlement and wonder the player knows
-    /// of, with its name, where it is and whether its land is in color, the resources of every
-    /// hamlet it has seen, and the marks: the places the player is after (docs/plans/map-veil.md).
+    /// of, with its name, where it is and whether the player has seen it, the resources of every
+    /// hamlet it has explored, and the marks: the places the player is after
+    /// (docs/plans/map-veil.md, docs/plans/map-explored.md).
     /// </summary>
     public object? KnownPlaces()
     {
@@ -558,17 +576,16 @@ public sealed class PlayHost(PlaythroughStore store)
                 {
                     var settlement = Of(entry.Key.Kingdom).Settlements.First(s => s.Id == entry.Key);
                     var site = map.SiteOf(settlement.Hamlet);
-                    return new { site.X, site.Y, settlement.Name, KindId = KindIdOf(settlement), Rank = settlement.Capital ? 0 : settlement.IsCity ? 1 : settlement.IsTown ? 2 : 3, Seen = entry.Value.Familiarity == Familiarity.Seen,
-                        InSight = map.IsInSight(known, settlement.Hamlet) };
+                    return new { site.X, site.Y, settlement.Name, KindId = KindIdOf(settlement), Rank = settlement.Capital ? 0 : settlement.IsCity ? 1 : settlement.IsTown ? 2 : 3, Seen = entry.Value.Familiarity >= Familiarity.Seen };
                 }),
                 Wonders = known.Wonders.Select(entry =>
                 {
                     var wonder = Of(entry.Key.Kingdom).Wonder!;
                     var site = map.SiteOf(wonder.Hamlet);
-                    return new { site.X, site.Y, wonder.Type.Name, Seen = entry.Value.Familiarity == Familiarity.Seen, InSight = map.IsInSight(known, wonder.Hamlet) };
+                    return new { site.X, site.Y, wonder.Type.Name, Seen = entry.Value.Familiarity >= Familiarity.Seen };
                 }),
-                // The three resources a hamlet the player has seen holds most of.
-                Hamlets = known.Hamlets.Where(entry => entry.Value.Familiarity == Familiarity.Seen).Select(entry =>
+                // The three resources a hamlet the player has explored holds most of.
+                Hamlets = known.Hamlets.Where(entry => entry.Value.Familiarity >= Familiarity.Explored).Select(entry =>
                 {
                     var site = map.SiteOf(entry.Key);
                     return new { site.X, site.Y, Resources = HamletOf(entry.Key).Resources.Listed.OrderByDescending(r => r.Amount.Amount).Take(3).Select(r => r.Resource.Id) };
@@ -599,7 +616,8 @@ public sealed class PlayHost(PlaythroughStore store)
     /// <summary>
     /// A look at a point of the map: what the player knows of the hamlet there. Nothing of the sea
     /// and of a hamlet it knows nothing of; of a hamlet it has heard of what it heard; and of a
-    /// hamlet it has seen the place, as it was told at the start of play.
+    /// hamlet it has seen the place, as it was told at the start of play, with what it holds where
+    /// the player has explored it.
     /// </summary>
     public object? Look(double x, double y)
     {
@@ -614,14 +632,13 @@ public sealed class PlayHost(PlaythroughStore store)
             var site = map.SiteOf(id);
             var here = at == playthrough.Position;
             var step = here ? null : Steps.From(world, playthrough.Position).FirstOrDefault(s => s.To == at);
-            var seen = learned.Familiarity == Familiarity.Seen;
+            var seen = learned.Familiarity >= Familiarity.Seen;
             return Frozen(new
             {
-                // A hamlet in sight is in color on the map, but the player has not been there: what it heard is all it knows.
-                Known = seen ? "seen" : map.IsInSight(playthrough.Knowledge, id) ? "inSight" : "heardOf", Here = here, I = id.Coord.I, J = id.Coord.J, site.X, site.Y,
+                Known = learned.Familiarity >= Familiarity.Explored ? "explored" : seen ? "seen" : "heardOf", Here = here, I = id.Coord.I, J = id.Coord.J, site.X, site.Y,
                 Day = Clock.DayOf(learned.Hour),
                 Heard = HeardView(world, at),
-                Place = seen ? PlaceView(Place.Of(world, at)) : null,
+                Place = seen ? PlaceView(Place.Of(world, at), learned.Familiarity >= Familiarity.Explored) : null,
                 Step = step is null ? null : new { step.Hours, step.Road, Km = Math.Round(step.Km, 1) },
             });
         }
@@ -656,7 +673,9 @@ public sealed class PlayHost(PlaythroughStore store)
             World = new { playthrough.Foundation.Seed, Warning = _warning },
             Clock = new { playthrough.Hour, Day = Clock.DayOf(playthrough.Hour), HourOfDay = Clock.HourOfDay(playthrough.Hour), playthrough.Actions },
             Taken = taken is null ? null : new { taken.Hours, taken.Road, Km = Math.Round(taken.Km, 1) },
-            Place = PlaceView(place),
+            Place = PlaceView(place, playthrough.Knowledge.Hamlets.TryGetValue(place.Hamlet.Id, out var here) && here.Familiarity >= Familiarity.Explored),
+            // A survey of the land here, where it is not explored (docs/plans/map-explored.md).
+            Survey = Play.Survey.CanTake(playthrough) ? new { Hours = Rules.SurveyHours } : null,
             // The map: where the player is, the zoom levels, and a number that grows when the player learns something.
             Map = new
             {
@@ -664,7 +683,7 @@ public sealed class PlayHost(PlaythroughStore store)
                 HamletSize = world.Cells.HamletSize, Drawn = _map?.Drawn, Kept = _map?.Kept,
             },
             Steps = steps.Select(step => StepView(world, playthrough, place, step)),
-            Known = KnownView(playthrough.Knowledge),
+            Known = KnownView(_world, playthrough.Knowledge),
             Player = PlayerView(playthrough.Creation),
             Held = world.HeldCount,
             Seconds = 0.0,
@@ -675,7 +694,8 @@ public sealed class PlayHost(PlaythroughStore store)
 
     private static string KindIdOf(Settlement settlement) => settlement.Capital ? "capital" : settlement.Kind.Id;
 
-    private static object PlaceView(Place place)
+    /// <summary>A place as the player sees it: what it holds only where the player has explored it.</summary>
+    private static object PlaceView(Place place, bool explored)
     {
         var (hamlet, settlement, wonder) = (place.Hamlet, place.Settlement, place.Wonder);
         return new
@@ -687,8 +707,9 @@ public sealed class PlayHost(PlaythroughStore store)
             hamlet.IsCoastal,
             Flora = hamlet.Flora.Select(f => f.Name),
             Fauna = hamlet.Fauna.Select(f => f.Name),
-            Resources = hamlet.Resources.Listed.OrderByDescending(r => r.Amount.Amount)
-                .Select(r => new { r.Resource.Id, r.Resource.Name, Variant = r.Amount.Variant, Amount = Math.Round(r.Amount.Amount, 2) }),
+            Explored = explored,
+            Resources = explored ? hamlet.Resources.Listed.OrderByDescending(r => r.Amount.Amount)
+                .Select(r => new { r.Resource.Id, r.Resource.Name, Variant = r.Amount.Variant, Amount = Math.Round(r.Amount.Amount, 2) }) : null,
             Settlement = settlement is null ? null : new
             {
                 settlement.Name, Kind = settlement.Capital ? "Capital" : settlement.Kind.Name, KindId = KindIdOf(settlement), settlement.Persons,
@@ -719,19 +740,25 @@ public sealed class PlayHost(PlaythroughStore store)
             Wonder = kingdom.Wonder is { } wonder && wonder.Hamlet == hamlet.Id ? wonder.Type.Name : null,
             // Another kingdom than the one the player is in, by its name.
             Kingdom = kingdom.Id == from.Kingdom.Id ? null : kingdom.Name,
-            Seen = learned.Familiarity == Familiarity.Seen && playthrough.Knowledge.Hamlets.ContainsKey(step.To.Hamlet),
-            SeenDay = learned.Familiarity == Familiarity.Seen ? Clock.DayOf(learned.Hour) : (int?)null,
+            Seen = learned.Familiarity >= Familiarity.Seen && playthrough.Knowledge.Hamlets.ContainsKey(step.To.Hamlet),
+            SeenDay = learned.Familiarity >= Familiarity.Seen ? Clock.DayOf(learned.Hour) : (int?)null,
         };
     }
 
-    private static object KnownView(Knowledge known)
+    /// <summary>How much the player knows of each kind. The hamlets are those of land: the sea beside an arrival is counted apart.</summary>
+    private static object KnownView(World? world, Knowledge known)
     {
-        static object Of<T>(IReadOnlyDictionary<T, Learned> of) =>
-            new { Seen = of.Values.Count(l => l.Familiarity == Familiarity.Seen), HeardOf = of.Values.Count(l => l.Familiarity == Familiarity.HeardOf) };
+        static object Of<T>(IEnumerable<KeyValuePair<T, Learned>> of) => new
+        {
+            Explored = of.Count(l => l.Value.Familiarity == Familiarity.Explored),
+            Seen = of.Count(l => l.Value.Familiarity >= Familiarity.Seen),
+            HeardOf = of.Count(l => l.Value.Familiarity == Familiarity.HeardOf),
+        };
+        var land = known.Hamlets.Where(h => world is null || !world.Cells.HamletShapeOf(h.Key.Coord).Ocean).ToList();
         return new
         {
             known.Count,
-            Kingdoms = Of(known.Kingdoms), Hamlets = Of(known.Hamlets), Settlements = Of(known.Settlements), Wonders = Of(known.Wonders),
+            Kingdoms = Of(known.Kingdoms), Hamlets = Of(land), Sea = known.Hamlets.Count - land.Count, Settlements = Of(known.Settlements), Wonders = Of(known.Wonders),
             Routes = Of(known.Routes), Factions = Of(known.Factions), Persons = Of(known.Persons),
         };
     }

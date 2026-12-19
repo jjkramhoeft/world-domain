@@ -64,6 +64,9 @@ app.MapGet("/api/look", (double x, double y, PlayHost host) =>
 // A step to the neighbouring hamlet (i, j). The save is written before the answer.
 app.MapPost("/api/step", (int i, int j, PlayHost host) => Guarded(() => host.Step(i, j)));
 
+// A survey of the land where the player stands: it takes some hours and teaches what the land holds.
+app.MapPost("/api/survey", (PlayHost host) => Guarded(() => host.Survey()));
+
 // The persons of the settlement the player is at: everybody, those it has met first.
 app.MapGet("/api/persons", (PlayHost host, PictureStore pictures) => host.Persons(pictures) is { } persons ? Results.Json(persons, PlayHost.Json) : Results.NoContent());
 

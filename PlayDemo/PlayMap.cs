@@ -8,11 +8,11 @@ namespace PlayDemo;
 
 /// <summary>
 /// The map of what the player knows (docs/plans/first-play.md, "Knowledge and the map"), as tiles
-/// in the colors of the atlas (docs/plans/map-veil.md). A hamlet of land has one of four states.
-/// Unknown: under the veil, where the sea, the coast and the land show as shapes and nothing else.
-/// Heard of: the biome as a tone of grey, with the rivers, the lakes and the roads on it in grey.
-/// In sight: a hamlet heard of that lies beside a hamlet the player has been to, which an arrival
-/// showed it, in full color. Seen: a hamlet the player has been to, in full color.
+/// in the colors of the atlas (docs/plans/map-explored.md). A hamlet has one of four states.
+/// Unknown: under the veil, a dark grey over land and sea alike, with no coast. Heard of: land as
+/// a light tone of grey, with the rivers, the lakes and the roads on it in grey, and the sea a
+/// light blue. Seen: land the player has been to, and sea it has sailed on, in full color.
+/// Explored: land drawn as seen; the page adds what it holds.
 /// </summary>
 /// <remarks>
 /// It is drawing only: no rule reads it. Land the player knows nothing of is drawn from the cell
@@ -28,12 +28,21 @@ public sealed class PlayMap(World world)
     public static readonly double[] MetresPerPixel = [640, 320, 160, 80, 40];
 
     private static readonly Rgb Ocean = new(132, 162, 172), Coast = new(72, 64, 54), Water = new(96, 134, 154), Border = new(122, 70, 42);
-    /// <summary>The veil: land the player knows nothing of, in the tone of the paper.</summary>
-    private static readonly Rgb Veil = new(224, 217, 200);
-    /// <summary>How far the grey of a hamlet that is only heard of is lightened towards the veil, so that it reads apart from land in color and from the veil.</summary>
-    private const double HeardOfLight = 0.25;
-    /// <summary>The states of a pixel. Known land is <see cref="HeardOf"/> or more, land in color <see cref="InSight"/> or more.</summary>
-    private const byte Sea = 0, Unknown = 1, HeardOf = 2, InSight = 3, Seen = 4;
+    /// <summary>The veil: land and sea the player knows nothing of, a dark grey. A first value.</summary>
+    private static readonly Rgb Veil = new(74, 72, 69);
+    /// <summary>The light grey the grey of a hamlet that is only heard of is lightened towards, and how far, so that it reads apart from land in color and from the veil. First values.</summary>
+    private static readonly Rgb Light = new(236, 234, 230);
+    private const double HeardOfLight = 0.55;
+    /// <summary>The sea the player has only heard of: a light blue. A first value.</summary>
+    private static readonly Rgb HeardSea = new(196, 219, 227);
+    /// <summary>
+    /// The states of a pixel: the sea below <see cref="Unknown"/>, the land from it. Known land is
+    /// <see cref="HeardOf"/> or more, land in color <see cref="Seen"/> or more.
+    /// </summary>
+    private const byte SeaUnknown = 0, SeaHeard = 1, SeaSeen = 2, Unknown = 3, HeardOf = 4, Seen = 5, Explored = 6;
+
+    private static bool IsSea(byte state) => state < Unknown;
+    private static bool IsKnown(byte state) => state is SeaHeard or SeaSeen or >= HeardOf;
 
     /// <summary>What is drawn of a kingdom on known land, kept as plain points: its roads, its rivers and its lakes.</summary>
     private sealed record Overlay(WorldPoint Site, List<(WorldPoint A, WorldPoint B)> Roads, List<(WorldPoint A, WorldPoint B, int Flow)> Rivers, List<WorldPoint[]> Lakes);
@@ -42,7 +51,6 @@ public sealed class PlayMap(World world)
     private readonly Dictionary<GridCoord, Overlay> _overlays = new();
     private readonly Dictionary<long, Rgb> _biomeColor = new();
     private readonly Dictionary<long, WorldPoint> _sites = new();
-    private readonly Dictionary<long, GridCoord[]> _neighbours = new();
 
     /// <summary>How many tiles were drawn, and how many were answered from those kept: for the tester.</summary>
     public int Drawn { get; private set; }
@@ -55,29 +63,14 @@ public sealed class PlayMap(World world)
     }
 
     /// <summary>
-    /// Whether a hamlet is in color: the player has been there, or it is heard of and lies beside
-    /// a hamlet the player has been to, as an arrival shows the land around. It follows from the
-    /// knowledge and the cell map, so it is stored nowhere and advances no kingdom.
-    /// </summary>
-    public bool IsInSight(Knowledge known, HamletId hamlet)
-    {
-        if (!known.Hamlets.TryGetValue(hamlet, out var learned)) return false;
-        if (learned.Familiarity == Familiarity.Seen) return true;
-        if (!_neighbours.TryGetValue(hamlet.Coord.Key, out var around))
-            _neighbours[hamlet.Coord.Key] = around = world.Cells.HamletShapeOf(hamlet.Coord).Neighbours;
-        foreach (var root in around)
-            if (known.Hamlets.TryGetValue(new HamletId(new HamletCellId(root)), out var next) && next.Familiarity == Familiarity.Seen) return true;
-        return false;
-    }
-
-    /// <summary>
     /// The version of the map in the address of a tile: a number that grows whenever the player
-    /// learns something the map shows, 1 for every hamlet, settlement, wonder and route heard of
-    /// and 2 for every one seen, so that it grows too when something heard of becomes seen.
+    /// learns something the map shows, 1 for every hamlet, settlement, wonder and route heard of,
+    /// 2 for every one seen and 3 for a hamlet explored, so that it grows too when something
+    /// becomes better known.
     /// </summary>
     public static int VersionOf(Knowledge known)
     {
-        static int Of<T>(IReadOnlyDictionary<T, Learned> all) where T : notnull => all.Values.Sum(l => l.Familiarity == Familiarity.Seen ? 2 : 1);
+        static int Of<T>(IReadOnlyDictionary<T, Learned> all) where T : notnull => all.Values.Sum(l => Weight(l.Familiarity));
         return Of(known.Hamlets) + Of(known.Settlements) + Of(known.Wonders) + Of(known.Routes);
     }
 
@@ -101,9 +94,8 @@ public sealed class PlayMap(World world)
 
     /// <summary>
     /// What is known in the reach of a tile, as one number that only grows: 1 for every hamlet
-    /// heard of and 2 for every hamlet seen, within three hamlets of the tile. A hamlet of merged
-    /// cells reaches further than its site. Whether a hamlet is in sight follows from the hamlets
-    /// seen beside it, which the stamp counts already: a hamlet that becomes seen adds to it.
+    /// heard of, 2 for every hamlet seen and 3 for one explored, within three hamlets of the tile.
+    /// A hamlet of merged cells reaches further than its site.
     /// </summary>
     private long StampOf(Knowledge known, MapView view)
     {
@@ -114,10 +106,12 @@ public sealed class PlayMap(World world)
         foreach (var (hamlet, learned) in known.Hamlets)
         {
             var site = SiteOf(hamlet);
-            if (site.X >= left && site.X <= right && site.Y >= top && site.Y <= bottom) stamp += learned.Familiarity == Familiarity.Seen ? 2 : 1;
+            if (site.X >= left && site.X <= right && site.Y >= top && site.Y <= bottom) stamp += Weight(learned.Familiarity);
         }
         return stamp;
     }
+
+    private static int Weight(Familiarity familiarity) => (int)familiarity + 1;
 
     private Canvas Draw(Knowledge known, MapView view, bool nothingKnown)
     {
@@ -137,14 +131,13 @@ public sealed class PlayMap(World world)
                 var c = cells.CellAt(view.Left + (px - 1 + 0.5) * mpp, wy);
                 var at = py * w + px;
                 (hamlet[at], kingdom[at]) = (c.Hamlet.Key, c.Kingdom.Key);
-                if (c.Ocean) continue;
-                if (nothingKnown) { state[at] = Unknown; continue; }
+                if (nothingKnown) { state[at] = c.Ocean ? SeaUnknown : Unknown; continue; }
                 if (!states.TryGetValue(c.Hamlet.Key, out var s))
                 {
-                    var id = new HamletId(new HamletCellId(c.Hamlet));
-                    states[c.Hamlet.Key] = s = known.Hamlets.TryGetValue(id, out var learned)
-                        ? learned.Familiarity == Familiarity.Seen ? Seen : IsInSight(known, id) ? InSight : HeardOf
-                        : Unknown;
+                    var known1 = known.Hamlets.TryGetValue(new HamletId(new HamletCellId(c.Hamlet)), out var learned);
+                    states[c.Hamlet.Key] = s = c.Ocean
+                        ? !known1 ? SeaUnknown : learned.Familiarity >= Familiarity.Seen ? SeaSeen : SeaHeard
+                        : !known1 ? Unknown : learned.Familiarity >= Familiarity.Explored ? Explored : learned.Familiarity >= Familiarity.Seen ? Seen : HeardOf;
                 }
                 state[at] = s;
             }
@@ -156,7 +149,13 @@ public sealed class PlayMap(World world)
             for (var x = 0; x < size; x++)
             {
                 var at = (y + 1) * w + x + 1;
-                var color = state[at] == Sea ? Ocean : state[at] == Unknown ? Veil : BiomeColor(hamlet[at], kingdom[at]);
+                var color = state[at] switch
+                {
+                    SeaUnknown or Unknown => Veil,
+                    SeaHeard => HeardSea,
+                    SeaSeen => Ocean,
+                    _ => BiomeColor(hamlet[at], kingdom[at]),
+                };
                 ground[y * size + x] = color;
                 canvas.Set(x, y, color);
             }
@@ -196,14 +195,15 @@ public sealed class PlayMap(World world)
                     if (state[(y + 1) * w + x + 1] == HeardOf) canvas.Set(x, y, Grey(canvas.Get(x, y)));
         }
 
-        // The coast everywhere. On known land the border of a kingdom, dashed, and the edge of a hamlet, faint, where a hamlet is wide enough.
+        // The coast where it is known on one side at least: the veil hides the shape of the land. On known land the border of a kingdom, dashed, and the edge of a hamlet, faint, where a hamlet is wide enough.
         var showHamlets = cells.HamletSize / mpp >= 40;
         var (gx0, gy0) = ((long)Math.Round(view.Left / mpp), (long)Math.Round(view.Top / mpp));
         for (var y = 0; y < size; y++)
             for (var x = 0; x < size; x++)
             {
                 var (here, leftOf, above) = ((y + 1) * w + x + 1, (y + 1) * w + x, y * w + x + 1);
-                if ((state[here] == Sea) != (state[leftOf] == Sea) || (state[here] == Sea) != (state[above] == Sea))
+                if ((IsSea(state[here]) != IsSea(state[leftOf]) && (IsKnown(state[here]) || IsKnown(state[leftOf])))
+                    || (IsSea(state[here]) != IsSea(state[above]) && (IsKnown(state[here]) || IsKnown(state[above]))))
                 {
                     canvas.Set(x, y, Coast);
                     continue;
@@ -233,11 +233,11 @@ public sealed class PlayMap(World world)
         return color;
     }
 
-    /// <summary>The grey of a color: its brightness (the luma of Rec. 709), lightened a little towards the veil.</summary>
+    /// <summary>The grey of a color: its brightness (the luma of Rec. 709), lightened towards a light grey.</summary>
     private static Rgb Grey(Rgb color)
     {
         var luma = (byte)Math.Clamp(Math.Round(0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B), 0, 255);
-        return Rgb.Lerp(new Rgb(luma, luma, luma), Veil, HeardOfLight);
+        return Rgb.Lerp(new Rgb(luma, luma, luma), Light, HeardOfLight);
     }
 
     private Overlay OverlayOf(KingdomId id)

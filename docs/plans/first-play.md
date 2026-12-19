@@ -354,7 +354,9 @@ hamlet (point 6):
 
 Since 2026-12-19 docs/plans/map-veil.md replaces these states on the map: a hamlet heard of
 is grey, a hamlet beside one the player has been to is in sight and in color, and the
-version of a tile is `PlayMap.VersionOf`.
+version of a tile is `PlayMap.VersionOf`. Later the same day docs/plans/map-explored.md
+replaced those in turn: in sight is gone, the land beside a visited hamlet is heard of and
+light grey, the sea is veiled and heard of too, and the resources show only on explored land.
 
 The host of `PlayDemo` lays the veil on a tile itself: it knows the hamlet under a pixel
 and what the player knows, so the generator's renderer needs no change. A tile is drawn
