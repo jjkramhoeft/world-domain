@@ -750,6 +750,7 @@ description of what a picture shows of a person of that stage, for the portrait.
 | [docs/wonders-adjusted-to-world-domain.md](docs/wonders-adjusted-to-world-domain.md) | The wonders one by one: the concept as it was decided, and the catalogue of the 140 types, each with a description, a lore, a placement, variants and an influence on the game play. `WonderType` holds them; the rules are map-generation.md section 20 |
 | [docs/research/](docs/research/) | 13 dated research notes with their sources: five on the map and eight on the society |
 | [docs/archive/](docs/archive/) | Notes taken out of use, kept as written: five early map notes, four on comics craft (one with its pictures), a candidate list of human races that was not adopted, a note on quest systems, the catalogue of invented wonders the wonder list is built from, and an early stub of principles for society and character generation |
+| [project-goal.md](project-goal.md) | The goal of the project and the parts it breaks down into, with where each stands and what is open. It decides nothing |
 | [braindump.md](braindump.md) | Notes in progress. Nothing in it is decided |
 | [model/parameters/ParameterSet.cs](model/parameters/ParameterSet.cs) | The Parameter Set, grouped by kingdom generation stage: the default, the description and the range of every parameter |
 

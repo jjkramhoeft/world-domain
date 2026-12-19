@@ -8,11 +8,6 @@ should use more input for variaty and for story telling.
 use biome, elevation, flora, fauna, temperature, humidity, vocations, resources
 number of houses, farms, mines, workshop, wheels, sawmills, windmills
 
-## picture person
-
-smile (or a more broad facial expression) can be driven by 
-Facets  Compassion (cruel to kind), Honesty (deceitful to candid) and Greed (generous to grasping) 
-
 ## TalkPreompt Speaker
 
 use skills, and more
