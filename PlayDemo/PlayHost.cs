@@ -5,6 +5,7 @@ using model;
 using Play;
 using Portraits;
 using WorldGenerator;
+using WorldGenerator.People;
 
 namespace PlayDemo;
 
@@ -55,6 +56,10 @@ public sealed class PlayHost(PlaythroughStore store)
         Biomes = Biome.All.ToDictionary(b => b.Id, b => IconSet.Svg(b)),
         Resources = Resource.All.ToDictionary(r => r.Id, r => IconSet.Svg(r)),
         Abilities = Ability.All.ToDictionary(a => a.Id, a => IconSet.Svg(a)),
+        // The house of every race, as it stands in the skyline of a settlement.
+        Houses = Race.All.ToDictionary(r => r.Id, Skyline.HouseOf),
+        // The weave of every race, for the woven band of a settlement (docs/plans/sheet-elements.md).
+        Weaves = Race.All.ToDictionary(r => r.Id, Weaves.Of),
         Glyphs = IconSet.GlyphFiles.GroupBy(g => g.Group).ToDictionary(g => g.Key, g => g.ToDictionary(x => x.Id, x => IconSet.Glyph(x.Group, x.Id))),
     };
 
@@ -210,10 +215,12 @@ public sealed class PlayHost(PlaythroughStore store)
                     Grade = WorkOf(person, playthrough).Covered ? null : person.Grade?.Name,
                     Role = new { person.Role.Id, person.Role.Name },
                     // What one sees of a person: its build and its looks. Its abilities, its facets and its skills do not show.
-                    person.Stats?.HeightCm, person.Stats?.WeightKg,
+                    person.Stats?.HeightCm, person.Stats?.WeightKg, Growth = StatsRules.GrowthAt(person.HumanAge),
                     Skin = person.Looks?.SkinColor?.Name, Eyes = person.Looks?.EyeColor?.Name, Hair = person.Looks?.HairColor?.Name,
                     Hairstyle = person.Looks?.Hairstyle?.Name, Outfit = person.Looks?.OutfitDescription,
                     Accessories = person.Looks?.Accessories.Select(a => a.Name) ?? [],
+                    // The cloth and the colors of the person as a drawing, for the words above.
+                    Swatches = Swatches.Of(person.Looks),
                 },
                 Home = new
                 {
@@ -222,6 +229,11 @@ public sealed class PlayHost(PlaythroughStore store)
                     {
                         p.Slot, p.Name, p.Age, Role = p.Role.Id, RoleName = p.Role.Name, Vocation = WorkOf(p, playthrough).Id, VocationName = WorkOf(p, playthrough).Name,
                         Met = Met(playthrough.Knowledge.Persons, p.Id),
+                        // What is left of the lifespan of its race, as a share: nothing in the world says when a person dies.
+                        p.Race.Lifespan, Left = Math.Round(Math.Max(0, 1 - (double)p.Age / p.Race.Lifespan), 3),
+                        // How tall it is, only where the player has met it.
+                        Body = Met(playthrough.Knowledge.Persons, p.Id) && p.Stats is { } stats
+                            ? new { stats.HeightCm, stats.WeightKg, Growth = StatsRules.GrowthAt(p.HumanAge) } : null,
                     }),
                 },
                 // What the player can ask the person about now, what the person thinks of the player, and what was said before.
@@ -295,14 +307,17 @@ public sealed class PlayHost(PlaythroughStore store)
         Said said;
         Voices.Speaker? speaker = null;
         Func<int, uint> seedOf;
-        bool more;
+        bool more, explored;
         lock (_gate)
         {
             if (_playthrough is not { } held || _world is not { } world) return null;
             playthrough = held;
             var topic = Topic.FromId(topicId) ?? throw new ArgumentException($"There is no topic '{topicId}'.");
             var id = new PersonId(playthrough.Position.Kingdom, household, slot);
+            // A person who knows its county explores it for the player, and with it the land they both stand on.
+            var wasExplored = Explored(playthrough.Knowledge, playthrough.Position.Hamlet);
             told = Talks.Ask(playthrough, world, id, topic);
+            explored = !wasExplored && Explored(playthrough.Knowledge, playthrough.Position.Hamlet);
             said = new Said(id, playthrough.Hour, topic.Id, told.Result, told.Lines);
             store.Save(playthrough);
             // The words follow from the playthrough and the action, so the same asking gives the same words.
@@ -344,8 +359,9 @@ public sealed class PlayHost(PlaythroughStore store)
         {
             if (told.Acted && told.Result != TalkResult.Refused) store.Keep(playthrough, said);
             // What the person offers now: the introduction opens the other topics, and it may think better of the player than before.
-            var talk = _world is { } held && ReferenceEquals(_playthrough, playthrough)
-                ? TalkView(playthrough, held, Place.Of(held, playthrough.Position).Kingdom.Households[household].Persons[slot]) : null;
+            var here = _world is not null && ReferenceEquals(_playthrough, playthrough) ? Place.Of(_world, playthrough.Position) : null;
+            var talk = here is not null
+                ? TalkView(playthrough, _world!, here.Kingdom.Households[household].Persons[slot]) : null;
             return Frozen(new
             {
                 Said = SaidView(said), told.More, told.Acted, Talk = talk,
@@ -355,6 +371,9 @@ public sealed class PlayHost(PlaythroughStore store)
                 Clock = new { playthrough.Hour, Day = Clock.DayOf(playthrough.Hour), HourOfDay = Clock.HourOfDay(playthrough.Hour), playthrough.Actions },
                 // The map is drawn again when the player has learned something it shows.
                 Version = PlayMap.VersionOf(playthrough.Knowledge),
+                // The place again where the asking has explored its land: the page shows what the land holds then.
+                Place = explored && here is not null ? PlaceView(here, true, here: true) : null,
+                Survey = explored && here is not null ? SurveyView(playthrough) : null,
             });
         }
     }
@@ -634,7 +653,7 @@ public sealed class PlayHost(PlaythroughStore store)
                 Known = learned.Familiarity >= Familiarity.Explored ? "explored" : seen ? "seen" : "heardOf", Here = here, I = id.Coord.I, J = id.Coord.J, site.X, site.Y,
                 Day = Clock.DayOf(learned.Hour),
                 Heard = HeardView(world, at),
-                Place = seen ? PlaceView(Place.Of(world, at), learned.Familiarity >= Familiarity.Explored) : null,
+                Place = seen ? PlaceView(Place.Of(world, at), learned.Familiarity >= Familiarity.Explored, here) : null,
                 Step = step is null ? null : new { step.Hours, step.Road, Km = Math.Round(step.Km, 1) },
             });
         }
@@ -669,9 +688,9 @@ public sealed class PlayHost(PlaythroughStore store)
             World = new { playthrough.Foundation.Seed, Warning = _warning },
             Clock = new { playthrough.Hour, Day = Clock.DayOf(playthrough.Hour), HourOfDay = Clock.HourOfDay(playthrough.Hour), playthrough.Actions },
             Taken = taken is null ? null : new { taken.Hours, taken.Road, Km = Math.Round(taken.Km, 1) },
-            Place = PlaceView(place, playthrough.Knowledge.Hamlets.TryGetValue(place.Hamlet.Id, out var here) && here.Familiarity >= Familiarity.Explored),
+            Place = PlaceView(place, Explored(playthrough.Knowledge, place.Hamlet.Id), here: true),
             // A survey of the land here, where it is not explored (docs/plans/map-explored.md).
-            Survey = Play.Survey.CanTake(playthrough) ? new { Hours = Rules.SurveyHours } : null,
+            Survey = SurveyView(playthrough),
             // The map: where the player is, the zoom levels, and a number that grows when the player learns something.
             Map = new
             {
@@ -679,8 +698,11 @@ public sealed class PlayHost(PlaythroughStore store)
                 HamletSize = world.Cells.HamletSize, Drawn = _map?.Drawn, Kept = _map?.Kept,
             },
             Steps = steps.Select(step => StepView(world, playthrough, place, step)),
+            // The sites of the hamlets of the sea beside this one, for the way rose: an arrival hears of them.
+            Sea = SeaBeside(world, place.Hamlet.Id),
             Known = KnownView(_world, playthrough.Knowledge),
             Player = PlayerView(playthrough.Creation),
+            Stamps = StampsOf(playthrough.Knowledge, world),
             Held = world.HeldCount,
             Seconds = 0.0,
         };
@@ -688,10 +710,64 @@ public sealed class PlayHost(PlaythroughStore store)
         return view with { Seconds = Math.Round(_lastSeconds, 2) };
     }
 
+    private static IEnumerable<object> SeaBeside(World world, HamletId hamlet) =>
+        world.Cells.HamletShapeOf(hamlet.Coord).Neighbours.Select(n => world.Cells.HamletShapeOf(n)).Where(n => n.Ocean).Select(n => new { n.Site.X, n.Site.Y });
+
+    /// <summary>The skyline of the settlement the player is at (docs/plans/skyline-and-way-rose.md). Null before a save is loaded, and where nobody lives.</summary>
+    public string? SkylineHere()
+    {
+        lock (_gate)
+            return _playthrough is { } playthrough && _world is { } world ? Skyline.Of(Place.Of(world, playthrough.Position)) : null;
+    }
+
+    /// <summary>
+    /// The cut through the ground of the hamlet the player is at (docs/plans/sheet-elements.md):
+    /// what it holds where the player has explored it, and a dark section else. Null before a save is loaded.
+    /// </summary>
+    public string? GroundHere()
+    {
+        lock (_gate)
+            return _playthrough is { } playthrough && _world is { } world
+                ? GroundCut.Of(Place.Of(world, playthrough.Position), Explored(playthrough.Knowledge, playthrough.Position.Hamlet)) : null;
+    }
+
+    private static bool Explored(Knowledge known, HamletId hamlet) =>
+        known.Hamlets.TryGetValue(hamlet, out var learned) && learned.Familiarity >= Familiarity.Explored;
+
+    /// <summary>
+    /// The travel stamps of the player (docs/plans/sheet-elements.md): the settlements and the
+    /// wonders it has been to, the newest first, each with the day of the first visit. The hour is
+    /// that of the settlement: exploring a hamlet writes a new hour on the hamlet.
+    /// </summary>
+    private static List<object> StampsOf(Knowledge known, World world)
+    {
+        // A save of another generator version can name what this world does not have: it is passed over.
+        var settlements = known.Settlements.Where(entry => entry.Value.Familiarity >= Familiarity.Seen).Select(entry =>
+        {
+            var kingdom = world.Advance(entry.Key.Kingdom, KingdomStage.Settled);
+            return kingdom.Settlements.FirstOrDefault(s => s.Id == entry.Key) is { } settlement
+                ? (entry.Value.Hour, Stamp: (object)new { Id = entry.Key.ToString(), settlement.Name, Kingdom = kingdom.Name, KindId = KindIdOf(settlement), Day = Clock.DayOf(entry.Value.Hour) }) : default;
+        });
+        var wonders = known.Wonders.Where(entry => entry.Value.Familiarity >= Familiarity.Seen).Select(entry =>
+        {
+            var kingdom = world.Advance(entry.Key.Kingdom, KingdomStage.Settled);
+            return kingdom.Wonder is { } wonder
+                ? (entry.Value.Hour, Stamp: (object)new { Id = entry.Key.ToString(), wonder.Type.Name, Kingdom = kingdom.Name, KindId = "wonder", Day = Clock.DayOf(entry.Value.Hour) }) : default;
+        });
+        return settlements.Concat(wonders).Where(s => s.Stamp is not null).OrderByDescending(s => s.Hour).Select(s => s.Stamp).ToList();
+    }
+
     private static string KindIdOf(Settlement settlement) => settlement.Capital ? "capital" : settlement.Kind.Id;
 
-    /// <summary>A place as the player sees it: what it holds only where the player has explored it.</summary>
-    private static object PlaceView(Place place, bool explored)
+    /// <summary>The survey on offer where the player stands. Null where the land is explored already.</summary>
+    private static object? SurveyView(Playthrough playthrough) => Play.Survey.CanTake(playthrough) ? new { Hours = Rules.SurveyHours } : null;
+
+    /// <summary>
+    /// A place as the player sees it: what the land holds only where the player has explored it, and the
+    /// settlement with its persons only where the player is. A look at the map shows of a settlement what
+    /// was heard: its land can be explored by being told of it, and the player may never have been there.
+    /// </summary>
+    private static object PlaceView(Place place, bool explored, bool here)
     {
         var (hamlet, settlement, wonder) = (place.Hamlet, place.Settlement, place.Wonder);
         return new
@@ -704,13 +780,20 @@ public sealed class PlayHost(PlaythroughStore store)
             Flora = hamlet.Flora.Select(f => f.Name),
             Fauna = hamlet.Fauna.Select(f => f.Name),
             Explored = explored,
+            Bedrock = explored && place.County.Bedrock is { } bedrock ? new { bedrock.Id, bedrock.Name } : null,
             Resources = explored ? hamlet.Resources.Listed.OrderByDescending(r => r.Amount.Amount)
                 .Select(r => new { r.Resource.Id, r.Resource.Name, Variant = r.Amount.Variant, Amount = Math.Round(r.Amount.Amount, 2) }) : null,
-            Settlement = settlement is null ? null : new
+            Settlement = settlement is null || !here ? null : new
             {
                 settlement.Name, Kind = settlement.Capital ? "Capital" : settlement.Kind.Name, KindId = KindIdOf(settlement), settlement.Persons,
                 Households = place.Kingdom.Households.Count(h => h.Settlement == settlement.Id),
                 Races = settlement.Races.OrderByDescending(r => r.Persons).Select(r => new { r.Race.Id, r.Race.Name, r.Persons }),
+                // The races of the households, the most first: whose houses stand in the skyline.
+                Houses = place.Kingdom.Households.Where(h => h.Settlement == settlement.Id).GroupBy(h => h.Race)
+                    .OrderByDescending(g => g.Count()).ThenBy(g => g.Key.Index).Select(g => new { g.Key.Id, g.Key.Name, Count = g.Count() }),
+                // The trades that do business here with how many sell in each, the most first. No hidden trade does business.
+                Trades = place.Persons.Where(Business.Does).GroupBy(p => p.Vocation!).OrderByDescending(g => g.Count()).ThenBy(g => g.Key.Index)
+                    .Select(g => new { g.Key.Id, g.Key.Name, Count = g.Count() }),
                 Temples = settlement.Temples.Select(t => new { t.Name, Kind = t.Kind.Name, t.HolyPlace }),
             },
             Wonder = wonder is null ? null : new { wonder.Type.Name, Kind = wonder.Type.Kind.Name, wonder.Type.Description, wonder.Type.Lore },
@@ -766,6 +849,9 @@ public sealed class PlayHost(PlaythroughStore store)
         {
             creation.Name,
             Race = new { player.Race.Id, player.Race.Name }, Sex = player.Sex.Name, player.Age, Stage = player.Stage.Name,
+            // The height at its age: a young player is shorter than it will be.
+            HeightCm = StatsRules.HeightAt(player.GrownHeightCm, player.HumanAge), WeightKg = StatsRules.WeightAt(player.GrownWeightKg, player.GrownHeightCm, player.HumanAge),
+            Growth = StatsRules.GrowthAt(player.HumanAge),
             Vocation = sheet.Vocation is { } vocation ? new { vocation.Id, vocation.Name } : null,
             SecondVocation = sheet.SecondVocation is { } second ? new { second.Id, second.Name } : null,
             Grade = sheet.Grade?.Name,

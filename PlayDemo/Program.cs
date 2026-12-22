@@ -53,6 +53,12 @@ app.MapGet("/api/frame.svg", (string style, int width, int height, string seed, 
     }
 });
 
+// The skyline of the settlement the player is at, as SVG. No content where nobody lives, and before a save is loaded.
+app.MapGet("/api/place/skyline.svg", (PlayHost host) => host.SkylineHere() is { } svg ? Results.Text(svg, "image/svg+xml") : Results.NoContent());
+
+// The cut through the ground of the hamlet the player is at, as SVG: dark until the land is explored. No content before a save is loaded.
+app.MapGet("/api/place/ground.svg", (PlayHost host) => host.GroundHere() is { } svg ? Results.Text(svg, "image/svg+xml") : Results.NoContent());
+
 // The saves there are to load, the one written last first.
 app.MapGet("/api/saves", (PlayHost host) => Results.Json(host.Saves(), PlayHost.Json));
 

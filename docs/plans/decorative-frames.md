@@ -11,7 +11,7 @@ It is drawing, not generation. No entity holds a frame, no save names one, no ru
 ## To rule on
 
 1. **Which pictures get a frame.** Built: the portraits and the full-body pictures of the play demo, which share one box (`.frame`). Not built: the picture of a place, the coat of arms in the map demo, the start demo. The picture of a place needs a box of its own first, since its buttons are in the same element.
-2. **What decides the style.** Built: `classic` for all. It is quiet, reads at 130 pixels and weighs 1 to 3 KB. The style could follow the race, the wealth or the kingdom, but that is a rule to write.
+2. **What decides the style.** Built at first: `classic` for all. Since the same day it follows the wealth of the household, from `modern` for Destitute to `victorian` for Rich ([sheet-elements.md](sheet-elements.md), element 13). It is not ruled on.
 3. **What decides the seed.** Built: the identity of what the picture shows, so a person has the same frame every time: the name of the playthrough for the player, and the kingdom by its name, the household and the slot for a person. The full-body picture has a frame of its own.
 4. **The name.** Built: `Frames`. The source calls it a border, which here is the border of a kingdom.
 5. **Over the picture or around it.** Built: over it. The picture shows between and outside the lines.

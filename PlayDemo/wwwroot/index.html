@@ -44,6 +44,36 @@
   .chips { display: flex; flex-wrap: wrap; gap: 4px 14px; }
   .chips span { display: inline-flex; align-items: center; white-space: nowrap; }
   .lore { border-left: 3px solid var(--line); padding: 2px 12px; color: var(--muted); max-width: 70ch; }
+  /* The skyline of the settlement, in colors of its own that do not follow the theme, and whose houses are whose. */
+  .skyline { max-width: 760px; margin: 0 0 12px; }
+  #skyline { aspect-ratio: 1100 / 520; }
+  #skyline img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .skyline figcaption { margin-top: 6px; }
+  .skyline .chips svg { width: 72px; height: 70px; margin-right: 6px; }
+  /* The way rose: the ways out of the place, each in its direction and as long as its hours. The list under it says the same. */
+  .rose { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 0 8px; }
+  .rose text { fill: var(--ink); font-size: 14px; }
+  .rose .quiet { fill: var(--muted); font-size: 12px; }
+  .rose .ring { fill: none; stroke: var(--line); stroke-dasharray: 2 5; }
+  .rose .leader { fill: none; stroke: var(--muted); stroke-width: .7; opacity: .7; }
+  .rose .ringText { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
+  .rose .sea { fill: #7fa9b8; fill-opacity: .3; }
+  .rose .wave { fill: none; stroke: #5f8794; stroke-width: 1.5; stroke-linecap: round; }
+  .rose .road { stroke: var(--ink); stroke-width: 7; }
+  .rose .road2 { stroke: var(--bg); stroke-width: 3.5; }
+  .rose .trail { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 7; }
+  .rose .way2 { cursor: pointer; }
+  .rose .way2 circle { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+  .rose .way2:hover circle, .rose .way2.on circle { stroke: var(--accent); stroke-width: 3; }
+  .rose .way2:hover .to2, .rose .way2.on .to2 { fill: var(--accent); }
+  /* On a narrow screen the rose is drawn at twice the size and without its names, which stand in the list under it. */
+  .roseBox { overflow: hidden; }
+  @media (max-width: 600px) { .rose { width: 200%; max-width: none; margin-left: -50%; } .rose .to2, .rose .way2 .quiet, .rose .leader { display: none; } }
+  /* The cut through the ground, in colors of its own. On a narrow screen its labels go: the row of the resources says the same. */
+  .ground { container-type: inline-size; max-width: 760px; margin: 0 0 12px; }
+  .ground svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+  @container (max-width: 565px) { .ground .lab { display: none; } }
+  .step.on { border-color: var(--accent); }
   .steps { display: grid; gap: 6px; max-width: 760px; padding: 0; margin: 0; list-style: none; }
   .step { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 8px 12px; }
   .step:hover:not(:disabled) { border-color: var(--accent); }
@@ -107,6 +137,11 @@
            padding: 12px 14px; max-width: 760px; margin: 0 0 10px; }
   .card2 .body { flex: 1 1 320px; min-width: 0; }
   .card2 h4 { margin: 0 0 2px; font-size: 16px; display: flex; align-items: center; }
+  /* The craft mark beside the words of the vocation, and the cord beside the words of the regard. */
+  .crafted { display: flex; gap: 12px; align-items: center; }
+  .crafted p { min-width: 0; }
+  .regardLine { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-bottom: 8px; }
+  .regardLine p { flex: 1 1 260px; margin: 0; }
   .card2 .kin { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .card2 .kin button { padding: 2px 8px; font-size: 12.5px; }
   /* The talk: the topics to ask about, and what was said, the newest last. */
@@ -161,6 +196,147 @@
   .i { display: inline-flex; vertical-align: middle; margin-right: 6px; flex: none; }
   .i svg { width: 22px; height: 22px; }
   h2 .i svg { width: 28px; height: 28px; }
+  /* The woven band: the races of the settlement as one cloth, in colors of its own that do not follow the theme. */
+  .weave { max-width: 760px; margin: 0 0 12px; }
+  .weave svg { display: block; }
+  .weave .note { margin: 4px 0 0; }
+  /* Dark behind the strips: where one ends between two pixels, the gap to the next reads as a seam and not as a hole. */
+  .weaveCloth { display: flex; border: solid #b3a283; border-width: 2px 0; background: #2a241c; }
+  /* The smallest race still has a thread or two, however few its persons are. */
+  .weaveStrip { flex: 1 1 0; min-width: 3px; overflow: hidden; }
+  .weaveStrip svg { width: calc(100% + 1px); }
+  .weaveFringe path { fill: none; stroke: #b3a283; stroke-width: 1.8; stroke-linecap: round; }
+  .weaveFringe.above { transform: scaleY(-1); }
+  /* The trade signs: painted boards on a beam. Every sign carries its own piece of the beam, so that a second row has one too. */
+  .signs { container-type: inline-size; max-width: 760px; margin: 0 0 12px; }
+  .signs ul { display: grid; row-gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .signs li { position: relative; display: flex; }
+  .signs li::before { content: ""; position: absolute; inset: 4px 0 auto; height: 9px; background: linear-gradient(#8f7350, #75593a 40%, #65492d); border: solid #2a241c; border-width: 1.2px 0; }
+  .signs li:last-child::before { border-right-width: 1.2px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+  .signs .tradeSign { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; border: 0; border-radius: 6px; background: none; padding: 0 1px 4px; font-size: 12.5px; line-height: 1.25; }
+  .signs .tradeSign > svg { display: block; width: 80px; height: 109px; flex: none; transform-origin: 50% 9px; transition: transform .18s; }
+  .signs .band { fill: none; stroke: #2a241c; stroke-width: 4; }
+  .signs .chain { fill: none; stroke: #85827b; stroke-width: 2.2; stroke-dasharray: 3.2 1.6; }
+  .signs .link { fill: none; stroke: #85827b; stroke-width: 1.8; }
+  .signs .board { stroke: #2a241c; stroke-width: 1.6; }
+  .signs .edge { fill: none; stroke: #f1e3c2; stroke-width: 1; opacity: .85; }
+  .signs .grain { fill: none; stroke: #2a241c; stroke-width: 1; opacity: .2; }
+  .signs .nail { fill: #d9d3c4; stroke: #2a241c; stroke-width: .8; }
+  .signs .painted { color: #f9efd6; }
+  .signs .plank { fill: #ead9b4; stroke: #2a241c; stroke-width: 1.2; }
+  .signs text { fill: #2a241c; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .signs .tradeSign:hover:not(:disabled) { color: var(--accent); }
+  .signs .tradeSign:hover:not(:disabled) > svg { transform: rotate(3deg); }
+  .signs .tradeSign:hover:not(:disabled) .edge, .signs .tradeSign:focus-visible .edge { stroke-width: 2; opacity: 1; }
+  .signs .alsoTrade { border: 0; border-radius: 3px; background: none; color: inherit; padding: 2px 0; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .signs .alsoTrade:hover:not(:disabled) { color: var(--accent); text-decoration-color: currentColor; }
+  @media (prefers-reduced-motion: reduce) { .signs .tradeSign > svg { transition: none; } .signs .tradeSign:hover:not(:disabled) > svg { transform: none; } }
+  /* Eight signs to a row, four, or three where even four names would run into each other. The first and the last piece of a row close the beam. */
+  @container (min-width: 640px) {
+    .signs ul { grid-template-columns: repeat(8, minmax(0, 95px)); }
+    .signs li:nth-child(8n + 1)::before { border-left-width: 1.2px; border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+    .signs li:nth-child(8n)::before { border-right-width: 1.2px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+  }
+  @container (min-width: 326px) and (max-width: 639.9px) {
+    .signs ul { grid-template-columns: repeat(4, minmax(0, 95px)); }
+    .signs li:nth-child(4n + 1)::before { border-left-width: 1.2px; border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+    .signs li:nth-child(4n)::before { border-right-width: 1.2px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+  }
+  @container (max-width: 325.9px) {
+    .signs ul { grid-template-columns: repeat(3, minmax(0, 110px)); }
+    .signs li:nth-child(3n + 1)::before { border-left-width: 1.2px; border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
+    .signs li:nth-child(3n)::before { border-right-width: 1.2px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+  }
+  /* The travel stamps: old inks on the paper of the sheet, lighter ones where the sheet is dark. */
+  .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 4px 6px; align-items: center; list-style: none; margin: 4px 0 8px; padding: 0; }
+  .stamp { display: block; width: 100%; max-width: 156px; height: auto; margin: 0 auto; }
+  .stamp.ink0 { color: #8a2f2a; } .stamp.ink1 { color: #2d4f80; } .stamp.ink2 { color: #35633f; } .stamp.ink3 { color: #623c74; } .stamp.ink4 { color: #4a4036; }
+  @media (prefers-color-scheme: dark) {
+    .stamp.ink0 { color: #e58f82; } .stamp.ink1 { color: #93b4e2; } .stamp.ink2 { color: #8fc79c; } .stamp.ink3 { color: #c6a5dd; } .stamp.ink4 { color: #cdc2ae; }
+  }
+  .stamp text { fill: currentColor; font-family: Georgia, "Times New Roman", serif; text-anchor: middle; }
+  .stamp .name2 { font-weight: 700; }
+  .stamp .thick, .stamp .thick2, .stamp .thin, .stamp .beads { fill: none; stroke: currentColor; }
+  .stamp .thick { stroke-width: 2.6; stroke-linejoin: round; }
+  .stamp .thick2 { stroke-width: 1.8; }
+  .stamp .thin { stroke-width: .9; opacity: .8; }
+  .stamp .beads { stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 5.6; stroke-dashoffset: 0; }
+  /* The ink did not take everywhere: a few thin gaps in the outer line. */
+  .stamp .worn { stroke-dasharray: 131 1 57 .7 173 1.2; }
+  .stamp .none { fill: none; stroke: none; }
+  /* The cord of regard, in the colors of hemp and brass in both themes. After a change of the level the old cord goes and
+     the new one comes in under a second, each level in its own way: it snaps, frays, falls slack, is pulled taut or is tied. */
+  .cord { display: block; width: 240px; max-width: 100%; height: auto; overflow: visible; }
+  .cordWas { opacity: 0; }
+  .cordLeft { transform-origin: 17px 18px; }
+  .cordRight { transform-origin: 223px 18px; }
+  .cordSlack { transform-origin: 120px 18px; }
+  .cordKnot { transform-origin: 120px 18px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cord .cordWas { animation: cordGo .24s ease-in; }
+    .cord[class*=" to"] .cordNow { animation: cordCome .8s linear; }
+    .toHostile .cordNow .cordLeft { animation: cordFallLeft .8s ease-out; }
+    .toHostile .cordNow .cordRight { animation: cordFallRight .8s ease-out; }
+    .toWary .cordNow .cordLeft { animation: cordPluckLeft .8s ease-out; }
+    .toWary .cordNow .cordRight { animation: cordPluckRight .8s ease-out; }
+    .toWary .cordNow .cordThread { animation: cordPluckThread .8s ease-out; }
+    .toNeutral .cordNow .cordSlack { animation: cordSag .8s ease-out; }
+    .toFriendly .cordNow .cordLeft { animation: cordPluckLeft .8s ease-out; }
+    .toFriendly .cordNow .cordRight { animation: cordPluckRight .8s ease-out; }
+    .toTrusting .cordNow .cordKnot { animation: cordTie .8s ease-out; }
+  }
+  @keyframes cordGo { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes cordCome { 0%, 5% { opacity: 0; } 22%, 100% { opacity: 1; } }
+  @keyframes cordFallLeft { 0%, 15% { transform: rotate(-13deg); } 50% { transform: rotate(5deg); } 72% { transform: rotate(-2deg); } 100% { transform: none; } }
+  @keyframes cordFallRight { 0%, 15% { transform: rotate(13deg); } 55% { transform: rotate(-5deg); } 77% { transform: rotate(2deg); } 100% { transform: none; } }
+  @keyframes cordPluckLeft { 0%, 15% { transform: skewY(6deg); } 35% { transform: skewY(-3.5deg); } 55% { transform: skewY(2deg); } 75% { transform: skewY(-1deg); } 100% { transform: none; } }
+  @keyframes cordPluckRight { 0%, 15% { transform: skewY(-6deg); } 35% { transform: skewY(3.5deg); } 55% { transform: skewY(-2deg); } 75% { transform: skewY(1deg); } 100% { transform: none; } }
+  @keyframes cordPluckThread { 0%, 15% { transform: translateY(7.2px); } 35% { transform: translateY(-4.2px); } 55% { transform: translateY(2.4px); } 75% { transform: translateY(-1.2px); } 100% { transform: none; } }
+  @keyframes cordSag { 0%, 15% { transform: scaleY(.1); } 50% { transform: scaleY(1.12); } 75% { transform: scaleY(.94); } 100% { transform: none; } }
+  @keyframes cordTie { 0%, 15% { transform: scale(1.4, 1.25); } 45% { transform: scale(1.02); } 65% { transform: scale(1.08); } 100% { transform: none; } }
+  /* The mark of the craft: a badge of leather beside the words of the work. */
+  .craft { display: block; width: 56px; height: 68px; flex: none; }
+  /* The constellation of the player: a night sky in both themes. */
+  .nightSky { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 8px; }
+  .nightSky text { fill: #f3ead0; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .nightSky .ringOf { fill: #e8c777; font-size: 10.5px; font-weight: 400; paint-order: stroke; stroke: #1a2440; stroke-width: 3px; stroke-linejoin: round; }
+  /* The life candles: a candle for each member of the household on a shelf, in colors of their own that do not follow the theme.
+     The shelf is behind the whole row, so a row that is not full has one too. */
+  .candles { container-type: inline-size; margin: 12px 0 4px; }
+  .candleRows { --shelf: 85px; --row: 128px; display: grid; grid-template-columns: repeat(var(--many), minmax(0, 1fr)); grid-auto-rows: var(--row); max-width: calc(var(--many) * 84px);
+                background: linear-gradient(#7d6243 0 2px, #5d4a33 2px 7px, transparent 7px) 0 var(--shelf) / 100% var(--row) repeat-y; }
+  @container (max-width: 480px) { .candleRows { grid-template-columns: repeat(var(--few), minmax(0, 1fr)); max-width: calc(var(--few) * 84px); } }
+  .candle { display: block; align-self: start; min-width: 0; margin: 0; padding: 0 2px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: center; }
+  .candle:disabled { opacity: 1; }
+  .candle svg { display: block; width: 56px; height: 86px; margin: 0 auto 8px; overflow: visible; fill: none; stroke: #2a241c; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .candle .fine { stroke: #c2ab74; stroke-width: 1.6; }
+  .candle .wick { stroke: #2a241c; stroke-width: 1.5; }
+  .candle .whole { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 1.5 3.5; opacity: .6; }
+  .candle .shine { stroke: #e6cb84; stroke-width: 1; }
+  .candle .ring2 { stroke: #b8903f; stroke-width: 2.4; }
+  .candle b, .candle small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 16px; }
+  .candle b { font-size: 12.5px; font-weight: 400; }
+  .candle small { font-size: 11.5px; color: var(--muted); line-height: 14px; }
+  button.candle:hover b, button.candle:focus-visible b { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  button.candle:hover svg { transform: translateY(-2px); }
+  .candle:focus-visible { outline-offset: -1px; }
+  /* The open person: its name is on a plate. */
+  .candle.open b { width: fit-content; max-width: 100%; margin: 0 auto; padding: 0 5px; font-weight: 700; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--accent); }
+  /* The height rule: the player, the open person and its household as plain figures on one scale. */
+  .heightRule { display: block; width: 100%; height: auto; margin: 12px 0 4px; }
+  .heightRule text { fill: var(--ink); font-size: 12px; }
+  .heightRule .quiet { fill: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .heightRule .level { stroke: var(--line); stroke-dasharray: 3 4; }
+  .heightRule .floor { stroke: var(--ink); stroke-width: 1.5; }
+  .heightRule .rod { fill: #d9bf8a; stroke: #5d4a33; }
+  .heightRule .tick { stroke: #5d4a33; }
+  .heightRule .lead2 { fill: none; stroke: var(--muted); stroke-width: .7; }
+  .heightRule .self { fill: var(--ink); }
+  .heightRule .open { fill: var(--accent); }
+  .heightRule .open text:not(.quiet) { font-weight: 700; }
+  .heightRule .kin2 { fill: color-mix(in srgb, var(--muted) 65%, var(--panel)); }
+  /* The swatches of a met person: the cloth of its outfit and the dabs of its skin, its hair and its eyes. */
+  .swatches { display: block; max-width: 100%; height: auto; margin: 2px 0 6px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -243,6 +419,7 @@ async function showSaves() {
 }
 
 async function load(name) {
+  stampsAll = false;
   await act(() => api("POST", "/api/load?name=" + encodeURIComponent(name)), "Making the world of this playthrough…");
 }
 
@@ -272,11 +449,13 @@ function renderFrame() {
   $("mapSection").hidden = !play;
 }
 
+// A row of words with their icons, or a note that there are none.
+const list = (items, none) => items.length ? `<span class="chips">${items.join("")}</span>` : `<span class="note">${none}</span>`;
+
 function render() {
   renderFrame();
   const p = play.Place, s = p.Settlement, w = p.Wonder, t = play.Taken;
   const title = s ? `${place(s.KindId)}${esc(s.Name)}` : `${icon("Biomes", p.Biome?.Id)}${esc(p.Biome?.Name ?? "Land")}`;
-  const list = (items, none) => items.length ? `<span class="chips">${items.join("")}</span>` : `<span class="note">${none}</span>`;
   let html = `${play.World.Warning ? `<p class="error">${esc(play.World.Warning)}</p>` : ""}${message ? `<p class="error">${esc(message)}</p>` : ""}
     <h2>${title}</h2>
     ${t ? `<p class="walked">You walked ${hours(t.Hours)}${t.Road ? " by the road" : ""}: ${t.Km} km.</p>` : ""}
@@ -286,33 +465,140 @@ function render() {
   if (w) html += `<h3>${glyph("Map", "wonder")}The wonder: ${esc(w.Name)} <span class="tag quiet">${esc(lower(w.Kind))}</span></h3>
     <p style="max-width:70ch">${esc(w.Description)}</p><p class="lore">${esc(w.Lore)}</p>`;
 
-  if (s) html += `<h3>The settlement</h3><dl class="facts">
+  if (s) html += `<h3>The settlement</h3>
+    <figure class="skyline"><div id="skyline"></div><figcaption><span class="chips">${s.Houses.map(r => `<span>${icons.Houses[r.Id] ?? ""}${esc(r.Name)} <span class="note">&nbsp;${r.Count}</span></span>`).join("")}</span>
+      <span class="note">One house for each household: the larger beside its neighbours, the richer. The richest live near the square.</span></figcaption></figure>
+    ${weaveBand(s.Races)}<dl class="facts">
       <dt>Kind</dt><dd>${place(s.KindId)}${esc(s.Kind)} of ${esc(p.Kingdom)}</dd>
       <dt>Who lives here</dt><dd>${glyph("Persons", "person")}${s.Persons} persons in ${glyph("Persons", "household")}${s.Households} households</dd>
       <dt>Races</dt><dd>${list(s.Races.map(r => `<span>${icon("Races", r.Id)}${esc(r.Name)} ${r.Persons}</span>`), "None.")}</dd>
       <dt>Temples</dt><dd>${list(s.Temples.map(x => `<span>${esc(x.Name)} <span class="note">&nbsp;${esc(lower(x.Kind))}${x.HolyPlace ? ", a holy place" : ""}</span></span>`), "None.")}</dd>
-    </dl>`;
-
-  html += `<h3>The land</h3><dl class="facts">
-      <dt>Ground</dt><dd>${glyph("Elevations", p.Elevation?.Id)}${esc(p.Elevation?.Name ?? "")}${p.IsCoastal ? `, ${glyph("Map", "coast")}by the sea` : ""}</dd>
-      <dt>Biome</dt><dd>${icon("Biomes", p.Biome?.Id)}${esc(p.Biome?.Name ?? "")}<br><span class="note">${esc(p.Biome?.Description ?? "")}</span></dd>
-      <dt>${glyph("Map", "flora")}Flora</dt><dd>${esc(p.Flora.join(", ") || "None.")}</dd>
-      <dt>${glyph("Map", "fauna")}Fauna</dt><dd>${esc(p.Fauna.join(", ") || "None.")}</dd>
-      <dt>Resources</dt><dd>${p.Explored ? list(p.Resources.map(r => `<span>${icon("Resources", r.Id)}${esc(r.Variant ?? r.Name)}</span>`), "None worth the name.")
-        : `<span class="note">Survey the land to learn what it holds.</span>`}</dd>
     </dl>
-    ${play.Survey ? `<button class="primary" data-survey>Survey the land: ${hours(play.Survey.Hours)}</button>` : ""}`;
+    ${s.Trades.length ? `<h3>Who sells here</h3>${tradeSigns(s.Trades)}` : ""}`;
+
+  html += `<div id="land">${landOf(p)}</div>`;
 
   $("place").innerHTML = html;
   const steps = [...play.Steps].sort((a, b) => COMPASS.indexOf(a.Direction) - COMPASS.indexOf(b.Direction) || a.Hours - b.Hours);
   $("steps").innerHTML = `<h3>Where you can go</h3>
+    ${wayRose(steps)}
     ${steps.length ? `<ul class="steps">${steps.map(stepRow).join("")}</ul>` : `<p class="note">No land lies beside this place: you cannot walk on from here.</p>`}`;
   renderSide();
   arrive();
   showScene();
+  showSkyline();
+  showGround();
   showPeople();
   showFace();
   showBody();
+}
+
+// The land of the place: its ground, its biome and what it holds where the player has explored it. It stands apart, since
+// a person who knows its county can explore the land in a talk.
+function landOf(p) {
+  return `<h3>The land</h3><div class="ground" id="ground"></div><dl class="facts">
+      <dt>Ground</dt><dd>${glyph("Elevations", p.Elevation?.Id)}${esc(p.Elevation?.Name ?? "")}${p.IsCoastal ? `, ${glyph("Map", "coast")}by the sea` : ""}</dd>
+      <dt>Biome</dt><dd>${icon("Biomes", p.Biome?.Id)}${esc(p.Biome?.Name ?? "")}<br><span class="note">${esc(p.Biome?.Description ?? "")}</span></dd>
+      <dt>${glyph("Map", "flora")}Flora</dt><dd>${esc(p.Flora.join(", ") || "None.")}</dd>
+      <dt>${glyph("Map", "fauna")}Fauna</dt><dd>${esc(p.Fauna.join(", ") || "None.")}</dd>
+      ${p.Bedrock ? `<dt>Bedrock</dt><dd>${esc(p.Bedrock.Name)}</dd>` : ""}
+      <dt>Resources</dt><dd>${p.Explored ? list(p.Resources.map(r => `<span>${icon("Resources", r.Id)}${esc(r.Variant ?? r.Name)}</span>`), "None worth the name.")
+        : `<span class="note">Survey the land to learn what it holds.</span>`}</dd>
+    </dl>
+    ${play.Survey ? `<button class="primary" data-survey>Survey the land: ${hours(play.Survey.Hours)}</button>` : ""}`;
+}
+
+// The skyline of the settlement: the server draws it, and the page keeps the one of the place it shows. It is shown as an
+// image and not as elements of the page: a city has tens of thousands of shapes.
+const skyline = { of: null, url: "" };
+async function showSkyline() {
+  const key = sceneKey();
+  if (!$("skyline")) return;
+  if (skyline.of !== key) {
+    const svg = await fetch("/api/place/skyline.svg").then(r => r.status === 200 ? r.text() : "").catch(() => "");
+    if (!play || key !== sceneKey()) return;
+    if (skyline.url) URL.revokeObjectURL(skyline.url);
+    [skyline.of, skyline.url] = [svg ? key : null, svg ? URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })) : ""];
+  }
+  if ($("skyline")) $("skyline").innerHTML = skyline.url ? `<img src="${skyline.url}" alt="The skyline of ${esc(play.Place.Settlement?.Name ?? "")}: one house for each household">` : "";
+}
+
+// The cut through the ground of the place, kept as the skyline is. It changes once the land is explored.
+const ground = { of: null, svg: "" };
+async function showGround() {
+  const keyOf = () => `${sceneKey()}/${play.Place.Explored}`, key = keyOf();
+  if (ground.of !== key) {
+    const svg = await fetch("/api/place/ground.svg").then(r => r.status === 200 ? r.text() : "").catch(() => "");
+    if (!play || key !== keyOf()) return;
+    [ground.of, ground.svg] = [svg ? key : null, svg];
+  }
+  if ($("ground")) $("ground").innerHTML = ground.svg;
+}
+
+// The way rose: north is up, a way points where its hamlet lies, and the rings are the hours. The distance from the middle
+// grows with the root of the hours, so that a step of one hour and one of a day both fit. The rose is for the eye and the
+// mouse: the list under it holds the same ways as buttons, so it is hidden from a screen reader and from the keyboard.
+function wayRose(steps) {
+  if (!steps.length) return "";
+  const [cx, cy, near, far] = [400, 208, 58, 178], most = Math.max(4, ...steps.map(x => x.Hours));
+  const at = h => near + (far - near) * (Math.sqrt(h) - 1) / (Math.sqrt(most) - 1);
+  const angle = p => Math.atan2(p.Y - play.Map.Y, p.X - play.Map.X), n = v => v.toFixed(1);
+  const on = (a, r) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  let svg = "";
+  // The sea: a sector for each hamlet of the sea beside this one, up to half the way to its neighbours.
+  const around = [...play.Sea.map(p => ({ a: angle(p), sea: true })), ...steps.map(x => ({ a: angle(x) }))].sort((p, q) => p.a - q.a);
+  around.forEach((p, k) => {
+    if (!p.sea) return;
+    const gap = q => { const d = Math.abs(q.a - p.a); return Math.min(d > Math.PI ? 2 * Math.PI - d : d, Math.PI) || Math.PI; };
+    const before = around[(k + around.length - 1) % around.length], after = around[(k + 1) % around.length];
+    // Two seas side by side meet in the middle. Beside land the sea keeps a little off the way.
+    const half = q => Math.min(gap(q) / 2, .6) - (q.sea ? 0 : .06);
+    const [a, b] = [p.a - half(before), p.a + half(after)], [x1, y1] = on(a, near - 14), [x2, y2] = on(a, far), [x3, y3] = on(b, far), [x4, y4] = on(b, near - 14);
+    if (b - a < .1) return;
+    svg += `<path class="sea" d="M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}A${far} ${far} 0 0 1 ${n(x3)} ${n(y3)}L${n(x4)} ${n(y4)}A${near - 14} ${near - 14} 0 0 0 ${n(x1)} ${n(y1)}z"/>`;
+    for (const r of [74, 108, 142]) { const [x, y] = on((a + b) / 2, r); svg += `<path class="wave" d="M${n(x - 10)} ${n(y)}q5 -5 10 0t10 0"/>`; }
+  });
+  // The rings, as many as stand clear of each other, each with its hours where no way runs.
+  const free = [-.35, -.8, -1.25, .35, .8, 1.25, 2, -2, 2.6, -2.6].map(a => ({ a, room: Math.min(...around.map(p => Math.abs(Math.atan2(Math.sin(p.a - a), Math.cos(p.a - a))))) }))
+    .reduce((p, q) => q.room > p.room + .15 ? q : p).a;
+  let last = 0;
+  for (const h of [1, 2, 4, 8, 16, 24, 48, 72, 96]) {
+    if (h > most || at(h) - last < 24) continue;
+    last = at(h);
+    const [x, y] = on(free, last);
+    svg += `<circle class="ring" cx="${cx}" cy="${cy}" r="${n(last)}"/><text class="quiet ringText" x="${n(x)}" y="${n(y + 4)}" text-anchor="middle">${h} h</text>`;
+  }
+  // Two hamlets that would cover each other turn a little apart, each off its true direction by the same.
+  const ways = steps.map(x => ({ x, a: angle(x), r: at(x.Hours) }));
+  const place2 = w => [w.px, w.py] = on(w.a, w.r);
+  ways.forEach(place2);
+  for (let turn = 0; turn < 40; turn++)
+    for (const [k, p] of ways.entries()) for (const q of ways.slice(k + 1)) {
+      if (Math.hypot(p.px - q.px, p.py - q.py) >= 31) continue;
+      const way = Math.sin(q.a - p.a) >= 0 ? .015 : -.015;
+      p.a -= way; q.a += way; place2(p); place2(q);
+    }
+  // The names stand in a column on each side, in the order of their hamlets, with a thin line to each.
+  for (const w of ways) [w.right, w.ly] = [w.px >= cx, w.py];
+  for (const side of [true, false]) {
+    const names = ways.filter(w => w.right === side).sort((p, q) => p.py - q.py);
+    names.forEach((w, k) => w.ly = Math.max(w.ly, k ? names[k - 1].ly + 36 : 24));
+    names.reduceRight((below, w) => w.ly = Math.min(w.ly, below - 36), 432);
+  }
+  for (const { px, py, right, ly } of ways) {
+    const tx = cx + (right ? far + 26 : -far - 26);
+    svg += `<path class="leader" d="M${n(px)} ${n(py)}L${n(tx + (right ? -12 : 12))} ${n(ly)}H${n(tx + (right ? -4 : 4))}"/>`;
+  }
+  for (const w of ways) {
+    const { x, a, px, py, right, ly } = w, [sx, sy] = on(a, 15), line = `x1="${n(sx)}" y1="${n(sy)}" x2="${n(px)}" y2="${n(py)}"`;
+    const name = x.Settlement?.Name ?? x.Biome?.Name ?? "Land", art = x.Settlement ? icons.Glyphs[x.Settlement.KindId === "capital" ? "Kingdoms" : "SettlementKinds"]?.[x.Settlement.KindId] : icons.Biomes[x.Biome?.Id];
+    const tx = cx + (right ? far + 26 : -far - 26), end = right ? "start" : "end";
+    svg += (x.Road ? `<line class="road" ${line}/><line class="road2" ${line}/>` : `<line class="trail" ${line}/>`)
+      + `<g class="way2" data-way="${x.I},${x.J}"><circle cx="${n(px)}" cy="${n(py)}" r="15"/>${(art ?? "").replace("<svg ", `<svg x="${n(px - 10)}" y="${n(py - 10)}" `).replace('width="32"', 'width="20"').replace('height="32"', 'height="20"')}`
+      + `<text class="to2" x="${n(tx)}" y="${n(ly + 2)}" text-anchor="${end}">${esc(name)}</text><text class="quiet" x="${n(tx)}" y="${n(ly + 17)}" text-anchor="${end}">${hours(x.Hours)}${x.Road ? ", by road" : ""}</text></g>`;
+  }
+  return `<div class="roseBox"><svg class="rose" viewBox="0 0 800 420" aria-hidden="true">${svg}<circle cx="${cx}" cy="${cy}" r="11" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--bg)"/>
+    <path d="M${cx} 4l6 17l-6 -4l-6 4z" fill="var(--ink)"/><text class="quiet" x="${cx + 11}" y="17">N</text></svg></div>`;
 }
 
 function stepRow(x) {
@@ -332,23 +618,28 @@ function stepRow(x) {
     </button></li>`;
 }
 
+// Whether the sheet shows every travel stamp, or the newest alone.
+let stampsAll = false;
+
 function renderSide() {
   const q = play.Player, k = play.Known;
   const known = (name, x) => x.Seen + x.HeardOf ? `<tr><td>${name}</td><td>${x.Seen} seen${x.Explored ? ` (${x.Explored} explored)` : ""}, ${x.HeardOf} heard of</td></tr>` : "";
   $("side").innerHTML = `<h3>The player</h3>
     <div class="pics2"><div id="face"></div><div id="body"></div></div>
     <div class="who">${icons.Races[q.Race.Id] ?? ""}<div><b>${esc(q.Name)}</b><br>${esc(q.Race.Name)}, ${esc(lower(q.Sex))}, ${q.Age} <span class="note">(${esc(lower(q.Stage))})</span></div></div>
-    <p style="margin-top:8px">${q.Vocation ? `${glyph("Vocations", q.Vocation.Id)}${esc(q.Vocation.Name)}${q.Grade ? ` <span class="note">(${esc(lower(q.Grade))})</span>` : ""}` : "No vocation"}${
-      q.SecondVocation ? ` and ${glyph("Vocations", q.SecondVocation.Id)}${esc(lower(q.SecondVocation.Name))}` : ""}<br>${glyph("Persons", "wealth")}${esc(q.Wealth)}</p>
+    <div class="crafted">${craftMark(q.Vocation, q.Grade)}<p style="margin-top:8px">${q.Vocation ? `${glyph("Vocations", q.Vocation.Id)}${esc(q.Vocation.Name)}${q.Grade ? ` <span class="note">(${esc(lower(q.Grade))})</span>` : ""}` : "No vocation"}${
+      q.SecondVocation ? ` and ${glyph("Vocations", q.SecondVocation.Id)}${esc(lower(q.SecondVocation.Name))}` : ""}<br>${glyph("Persons", "wealth")}${esc(q.Wealth)}</p></div>
     <h3>The clock</h3>
     <p><b>${time(play.Clock)}</b><br><span class="note">${play.Clock.Hour} hours and ${play.Clock.Actions} ${play.Clock.Actions === 1 ? "action" : "actions"} since the start of play</span></p>
     <h3>What you know</h3>
     <table class="stats">${known("Kingdoms", k.Kingdoms)}${known("Hamlets", k.Hamlets)}${known("Settlements", k.Settlements)}${known("Wonders", k.Wonders)}${known("Routes", k.Routes)}${known("Factions", k.Factions)}${known("Persons", k.Persons)}</table>
+    ${play.Stamps.length ? `<h3>Where you have been</h3>${stampsOf(play.Stamps, stampsAll)}` : ""}
     <h3>${esc(q.Reason.Name)}</h3>
     <p class="note">${esc(q.Reason.Text)}</p>
     ${q.Knows.length ? `<ul class="plain">${q.Knows.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     ${q.After.length ? `<h3>What you are after</h3><ul class="plain">${q.After.map(a => `<li><b>${esc(a.Role)}.</b> ${esc(a.Known)}</li>`).join("")}</ul>` : ""}
     <h3>Abilities</h3>
+    ${constellation(q.Abilities)}
     <table class="stats">${q.Abilities.map(a => `<tr><td>${icon("Abilities", a.Id)}${esc(a.Name)}</td><td>${a.Now}</td></tr>`).join("")}</table>
     <h3>Skills</h3>
     ${q.Skills.map(g => `<p><b>${esc(g.Name)}:</b> ${g.Skills.map(x => `${esc(lower(x.Name))} ${x.Rank}${x.Locked ? "*" : ""}`).join(", ")}</p>`).join("") || `<p class="note">None yet.</p>`}
@@ -387,6 +678,10 @@ async function ornament(box, style, seed) {
     .replaceAll('"#000"', '"currentColor"').replaceAll('"#fff"', '"var(--panel)"')
     .replace("<svg ", '<svg class="ornament" aria-hidden="true" '));
 }
+
+// The style of the frame says the wealth of the household (docs/plans/sheet-elements.md): the richer, the more ornament.
+const FRAMES = { Destitute: "modern", Poor: "classic", Common: "geometric", Comfortable: "art-deco", Rich: "victorian" };
+const frameOf = wealth => FRAMES[wealth] ?? "classic";
 
 // What the page holds of the pictures: that of the place the player is at, and the portrait and the full-body picture of the player.
 const pics = { scene: null, sceneOf: null, face: null, faceOf: null, body: null, bodyOf: null, making: new Set() };
@@ -459,7 +754,7 @@ function drawFace() {
   box.innerHTML = `<div class="frame">${x.url ? `<img src="${x.url}" alt="Your portrait">` : making ? "Your portrait is being made: this takes some seconds." : "No portrait yet."}</div>
     <p>${x.url || making ? "" : `<button data-face="make">Make your portrait</button>`}
       ${x.error ? `<br><span class="error">${esc(x.error)}</span>` : ""}</p>`;
-  ornament(box.querySelector(".frame"), "classic", "player:" + play.Name);
+  ornament(box.querySelector(".frame"), frameOf(play.Player.Wealth), "player:" + play.Name);
 }
 
 // The full-body picture of the player, made from its portrait: the server makes it ahead where the portrait is stored.
@@ -484,14 +779,14 @@ function drawBody() {
   box.innerHTML = `<div class="frame tall">${x.url ? `<img src="${x.url}" alt="Your full-body picture">` : making ? "Your full-body picture is being made: this takes some seconds." : "No full-body picture yet."}</div>
     <p>${x.url || making ? "" : `<button data-body="make" ${portrait ? "" : "disabled"}>Make your full-body picture</button>${portrait ? "" : `<br><span class="note">It is made from your portrait.</span>`}`}
       ${x.error ? `<br><span class="error">${esc(x.error)}</span>` : ""}</p>`;
-  ornament(box.querySelector(".frame"), "classic", "player:" + play.Name + "/body");
+  ornament(box.querySelector(".frame"), frameOf(play.Player.Wealth), "player:" + play.Name + "/body");
 }
 
 // ───────── Who is here ─────────
 
 // Everybody of the settlement, as the server lists them: those the player has met first, then those who meet the
 // public. The page searches and filters the list, and shows the person that was opened last.
-const people = { of: null, list: null, text: "", home: "", work: "", all: false, open: null, face: null, body: null, noVoice: null };
+const people = { of: null, list: null, text: "", home: "", work: "", all: false, open: null, face: null, body: null, noVoice: null, was: null };
 // For the tester: the answers as the facts of the rule, without the text model. The browser keeps the choice.
 let plainLines = localStorage.getItem("playDemo.plain") === "true";
 const FIRST_SHOWN = 30;
@@ -527,6 +822,15 @@ function drawPeople() {
   drawPerson();
 }
 
+// A trade sign was clicked: the list shows the persons of its vocation.
+function showTrade(id) {
+  if (!people.list) return;
+  Object.assign(people, { text: "", home: "", work: id, all: false });
+  drawPeople();
+  $("whoWork").focus({ preventScroll: true });
+  $("whoWork").scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
 function drawPeopleList() {
   const l = people.list, text = people.text.trim().toLowerCase();
   const found = l.Persons.filter(p => (!text || p.Name.toLowerCase().includes(text)) && (!people.home || String(p.Household) === people.home) && (!people.work || p.Vocation === people.work));
@@ -554,7 +858,7 @@ async function meet(household, slot) {
     return;
   }
   if (!met) return;
-  [people.open, people.face, people.body, people.noVoice] = [met, null, null, null];
+  [people.open, people.face, people.body, people.noVoice, people.was] = [met, null, null, null, null];
   [play.Known, play.Clock] = [met.Known, met.Clock];
   const row = people.list.Persons.find(p => p.Household === household && p.Slot === slot);
   // What the person thinks of the player now: a meeting on a later day may have changed it.
@@ -614,30 +918,43 @@ function drawPerson() {
         ${b?.error ? `<br><span class="error">${esc(b.error)}</span>` : ""}</p></div>
     <div class="body">
       <h4>${icon("Races", q.Race.Id)}${esc(q.Name)}</h4>
-      <p>${esc(q.Race.Name)}, ${esc(lower(q.Sex))}, ${q.Age} <span class="note">(${esc(lower(q.Stage))})</span>${q.HeightCm ? `, ${q.HeightCm} cm and ${q.WeightKg} kg` : ""}<br>
-        ${q.Vocation ? `${glyph("Vocations", q.Vocation.Id)}${esc(q.Vocation.Name)}${q.Grade ? ` <span class="note">(${esc(lower(q.Grade))})</span>` : ""}` : "No vocation"}</p>
+      <div class="crafted">${craftMark(q.Vocation, q.Grade)}<p>${esc(q.Race.Name)}, ${esc(lower(q.Sex))}, ${q.Age} <span class="note">(${esc(lower(q.Stage))})</span>${q.HeightCm ? `, ${q.HeightCm} cm and ${q.WeightKg} kg` : ""}<br>
+        ${q.Vocation ? `${glyph("Vocations", q.Vocation.Id)}${esc(q.Vocation.Name)}${q.Grade ? ` <span class="note">(${esc(lower(q.Grade))})</span>` : ""}` : "No vocation"}</p></div>
       ${q.Vocation?.Description ? `<p class="note">${esc(q.Vocation.Description)}</p>` : ""}
       <p>${looks ? esc(looks[0].toUpperCase() + looks.slice(1)) + "." : ""} ${q.Outfit ? esc(q.Outfit) : ""}${q.Accessories.length ? ` ${esc(q.Accessories.join(", "))}.` : ""}</p>
+      ${q.Swatches ?? ""}
       <p>${glyph("HouseholdRoles", q.Role.Id)}${esc(q.Role.Name)} of the household ${esc(h.Surname)}: ${glyph("Persons", "wealth")}${esc(lower(h.Wealth.Name))}. <span class="note">${esc(h.Wealth.Description)}</span></p>
       <div class="kin">${h.Members.filter(x => x.Slot !== q.Slot).map(x =>
         `<button data-meet="${q.Household},${x.Slot}" title="${esc(x.RoleName)}${x.VocationName ? ", " + esc(lower(x.VocationName)) : ""}">${esc(x.Name)} <small>${x.Age}</small>${x.Met ? ` <span class="tag">met</span>` : ""}</button>`).join("")}</div>
+      ${lifeCandles(h.Members, q.Slot, q.Household)}
+      ${heightRule(measured(q, h.Members))}
       <p class="note" style="margin-top:8px">${m.First ? "You have met now." : `You met on day ${m.MetDay}${m.Talk.Visits > 1 ? `, and on ${m.Talk.Visits} days in all` : ""}.`}</p>
     </div>
     <div class="talk">
       <h3 style="margin-top:0">Ask ${esc(q.Name.split(" ")[0])}</h3>
-      ${topicsOf(m.Talk, esc(q.Name.split(" ")[0]))}
+      ${topicsOf(m.Talk, esc(q.Name.split(" ")[0]), people.was)}
       <label title="For the tester: the facts of the rule as they are, without the text model"><input type="checkbox" id="plain" ${plainLines ? "checked" : ""}> Plain lines: the facts as the rule gives them</label>
       ${people.noVoice ? `<p class="note">The answer is in plain lines: ${esc(people.noVoice)}</p>` : ""}
       <div class="said" id="said">${m.Said.map(x => saidRow(x, q)).join("") || `<p class="note">Nothing has been said yet. A talk costs no time.</p>`}</div>
     </div></div>`;
+  // The cord moves once, when the regard has just changed, and not at every redraw.
+  people.was = null;
   const who = "person:" + play.Place.Kingdom + "/" + q.Household + "/" + q.Slot;
-  ornament(box.querySelector(".frame:not(.tall)"), "classic", who);
-  ornament(box.querySelector(".frame.tall"), "classic", who + "/body");
+  ornament(box.querySelector(".frame:not(.tall)"), frameOf(h.Wealth.Name), who);
+  ornament(box.querySelector(".frame.tall"), frameOf(h.Wealth.Name), who + "/body");
+}
+
+// Who stands on the height rule: the player, the open person, and the members of its household the player has met.
+function measured(q, members) {
+  const you = play.Player;
+  return [{ Name: "You", HeightCm: you.HeightCm, WeightKg: you.WeightKg, Growth: you.Growth, Kind: "you" },
+    { Name: q.Name, HeightCm: q.HeightCm, WeightKg: q.WeightKg, Growth: q.Growth, Kind: "open" },
+    ...members.filter(x => x.Body && x.Slot !== q.Slot).map(x => ({ Name: x.Name, ...x.Body, Kind: "kin" }))];
 }
 
 // What the player can ask a person about now: an open topic is a button, a closed one a button that waits, with the reason under them.
 // A person too young to talk offers nothing. What it thinks of the player shows as a word, with its number and where the next level starts.
-function topicsOf(talk, name) {
+function topicsOf(talk, name, was) {
   if (!talk.CanTalk) return `<p class="note">${name} is too young to talk.</p>`;
   const closed = state => talk.Topics.some(t => t.State === state);
   const why = t => t.Open ? t.Name : t.State === "NotIntroduced" ? `${t.Name}: ask ${name} who it is first` : `${t.Name}: ${name} does not think well enough of you yet`;
@@ -649,7 +966,7 @@ function topicsOf(talk, name) {
   ].filter(Boolean).join(" ");
   return `<div class="topics">${talk.Topics.map(t =>
     `<button data-ask="${t.Id}" ${t.Open ? "" : "disabled"} title="${esc(why(t))}">${esc(t.Question)}</button>`).join("")}</div>
-    <p class="note">${notes}</p>`;
+    <div class="regardLine">${regardCord(talk.Regard.Id, was)}<p class="note">${notes}</p></div>`;
 }
 
 // One answer of a talk: the question as the player asked it, and what the person told, as plain lines.
@@ -666,6 +983,7 @@ function saidRow(x, q) {
 async function ask(topic) {
   const open = people.open;
   if (!open) return;
+  const key = sceneKey();
   let told;
   try {
     told = await api("POST", `/api/ask?household=${open.Person.Household}&slot=${open.Person.Slot}&topic=${encodeURIComponent(topic)}${plainLines ? "&plain=true" : ""}`);
@@ -673,9 +991,18 @@ async function ask(topic) {
     $("said").insertAdjacentHTML("beforeend", `<p class="error">${esc(e.message)}</p>`);
     return;
   }
+  // It told the player of the land they stand on: the page shows what the land holds, whoever is open by now.
+  if (told?.Place && play && key === sceneKey()) {
+    [play.Place, play.Survey] = [told.Place, told.Survey];
+    $("land").innerHTML = landOf(play.Place);
+    showGround();
+  }
   if (!told || people.open !== open) return;
   open.Said.push(told.Said);
-  if (told.Talk) open.Talk = told.Talk;
+  if (told.Talk) {
+    if (told.Talk.Regard.Id !== open.Talk.Regard.Id) people.was = open.Talk.Regard.Id;
+    open.Talk = told.Talk;
+  }
   people.noVoice = told.NoVoice;
   [play.Known, play.Clock, play.Map.Version] = [told.Known, told.Clock, told.Version];
   renderFrame();
@@ -692,6 +1019,485 @@ async function ask(topic) {
     map.known = await api("GET", "/api/known").catch(() => map.known);
     drawMap();
   }
+}
+
+// ───────── The drawings of the sheets (docs/plans/sheet-elements.md) ─────────
+
+// The woven band: one strip of cloth for the settlement, on which each race has its own weave (Weaves draws the tiles) and is
+// as wide as its share of the persons. A strip is an SVG of its own that is never scaled, so a tile has the same size however
+// wide the strip is, and each weave begins at the left end of its strip. The row "Races" lists the same races with their
+// numbers, so the cloth is hidden from a screen reader, and only what the row does not say stands under it.
+function weaveBand(races) {
+  const all = races.reduce((sum, r) => sum + r.Persons, 0);
+  if (!all) return "";
+  const share = r => r.Persons / all, tile = 32;
+  const strip = r => `<div class="weaveStrip" style="flex-grow:${r.Persons}" title="${esc(r.Name)}: ${r.Persons} of ${all} persons"><svg width="100%" height="${2 * tile}">
+      <pattern id="weave-${esc(r.Id)}" width="${tile}" height="${tile}" patternUnits="userSpaceOnUse" viewBox="0 0 40 40">${icons.Weaves[r.Id] ?? ""}</pattern>
+      <rect width="100%" height="100%" fill="url(#weave-${esc(r.Id)})"/></svg></div>`;
+  // The threads of the fringe hang a little unevenly, and the same way at every place. The fringe above is that below, turned over.
+  const threads = [8, 6, 9, 7, 5, 8, 9, 6].map((long, k) => `M${3 + k * 6} 0q${k % 3 - 1} ${long / 2} ${k % 2 ? .6 : -.6} ${long}`).join("");
+  const fringe = side => `<svg class="weaveFringe ${side}" width="100%" height="11">${side === "above" ? `<pattern id="weave-fringe" width="48" height="40" patternUnits="userSpaceOnUse"><path d="${threads}"/></pattern>` : ""}
+      <rect width="100%" height="100%" fill="url(#weave-fringe)"/></svg>`;
+  // A race under three in a hundred is a few threads at the right end, too thin to know by its weave: it is named in words.
+  const thin = races.filter(r => share(r) < .03).map(r => esc(r.Name));
+  const names = thin.length > 1 ? `${thin.slice(0, -1).join(", ")} and ${thin.at(-1)}` : thin[0];
+  const note = races.length === 1 ? "The cloth has one weave: everybody here is of one race."
+    : `Each race is as wide as its share of the persons, the largest first. The houses of the skyline stand for households.${names ? ` Too thin to read, at the right end: ${names}.` : ""}`;
+  return `<div class="weave"><div aria-hidden="true">${fringe("above")}<div class="weaveCloth">${races.map(strip).join("")}</div>${fringe("below")}</div>
+    <p class="note">${note}</p></div>`;
+}
+
+// ───────── The trade signs and the travel stamps ─────────
+
+// A whole number from the identity of a thing, so that a thing always looks the same. It is for drawing only.
+function lookOf(id) {
+  let h = 2166136261;
+  for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ h >>> 15, 2246822507);
+  return (h ^ h >>> 13) >>> 0;
+}
+
+// An icon of the set inside another drawing, with its middle at a point. No icon is drawn smaller than 20 pixels.
+const iconAt = (svg, x, y, size) => (svg ?? "").replace("<svg ", `<svg x="${(x - size / 2).toFixed(1)}" y="${(y - size / 2).toFixed(1)}" `)
+  .replace('width="32"', `width="${size}"`).replace('height="32"', `height="${size}"`);
+
+// The trade signs: a painted board for each trade that sells here, on a beam, the larger the more sellers. The trades come with
+// the most sellers first. The largest eight have a board and the rest is named in words. Every trade is a button that carries
+// its vocation in data-trade.
+const SIGN_PAINTS = ["#87552a", "#5f4630", "#44704c", "#35597f", "#99402f", "#83651d"], SIGNS_SHOWN = 8;
+
+function tradeSigns(trades) {
+  if (!trades?.length) return "";
+  const most = Math.max(...trades.map(t => t.Count));
+  const says = t => `aria-label="${esc(`${t.Name}: ${t.Count} ${t.Count === 1 ? "sells" : "sell"} here. Show who`)}"`;
+  const rest = trades.slice(SIGNS_SHOWN).map(t => `<button type="button" class="alsoTrade" data-trade="${esc(t.Id)}" ${says(t)}>${t.Count} ${esc(lower(t.Name))}${t.Count === 1 ? "" : "s"}</button>`);
+  return `<div class="signs"><ul>${trades.slice(0, SIGNS_SHOWN).map(t => `<li><button type="button" class="tradeSign" data-trade="${esc(t.Id)}" ${says(t)}>
+      ${signBoard(t, most)}<span>${esc(t.Name)}</span></button></li>`).join("")}</ul>${
+    rest.length ? `<p class="note">Also here: ${rest.length > 1 ? `${rest.slice(0, -1).join(", ")} and ${rest.at(-1)}` : rest[0]}.</p>` : ""}</div>`;
+}
+
+// One board with its two chains, and under it a small plank with the number of the sellers. The shape and the paint follow
+// from the trade, and the size from its sellers beside those of the most common trade: by the root, so that one seller
+// beside twenty still has a board its glyph fits on.
+function signBoard(t, most) {
+  const look = lookOf(t.Id), shape = (look >>> 1) % 3, paint = SIGN_PAINTS[(look >>> 16) % SIGN_PAINTS.length], n = v => v.toFixed(1);
+  const size = 38 + 22 * Math.sqrt(t.Count / most), half = size / 2, cx = 40, cy = 55, top = cy - half, foot = cy + half;
+  // The outline of the board, drawn in by some pixels for the line of light paint along its edge.
+  const outline = by => {
+    const h = half - by, x = cx - h, y = cy - h, s = 2 * h;
+    return shape === 0 ? `<rect x="${n(x)}" y="${n(y)}" width="${n(s)}" height="${n(s)}" rx="${by ? 2 : 4}"`
+      : shape === 1 ? `<path d="M${n(x)} ${n(y)}h${n(s)}v${n(s * .55)}q0 ${n(s * .32)} ${n(-h)} ${n(s * .45)}q${n(-h)} ${n(-s * .13)} ${n(-h)} ${n(-s * .45)}z"`
+      : `<circle cx="${cx}" cy="${cy}" r="${n(h)}"`;
+  };
+  // The chains reach the edge of the board, which curves away under them where it is round.
+  const reach = half * .58, eye = shape === 2 ? cy - Math.sqrt(half * half - reach * reach) + 3 : top + 4;
+  const chains = [cx - reach, cx + reach].map(x => `<path class="band" d="M${n(x)} 2.5V13.5"/><path class="chain" d="M${n(x)} 14V${n(eye)}"/>`).join("");
+  const grain = [-.3, .06, .38].map((a, k) => { const y = cy + a * size, w = (shape === 2 ? Math.sqrt(half * half - (y - cy) ** 2) : half) - (shape === 1 && k === 2 ? half * .4 : 5 + k); return `M${n(cx - w)} ${n(y)}q${n(w * .7)} ${k % 2 ? 2 : -2} ${n(w * 2)} 0`; }).join("");
+  return `<svg width="80" height="109" viewBox="0 0 80 109" aria-hidden="true">${chains}
+      <path class="link" d="M${cx - 8} ${n(foot - 3)}V${n(foot + 6)}M${cx + 8} ${n(foot - 3)}V${n(foot + 6)}"/>
+      ${outline(0)} class="board" fill="${paint}"/><path class="grain" d="${grain}"/>${outline(3.5)} class="edge"/>
+      ${[cx - reach, cx + reach].map(x => `<circle class="nail" cx="${n(x)}" cy="${n(eye)}" r="1.7"/>`).join("")}
+      <g class="painted">${iconAt(icons.Glyphs.Vocations?.[t.Id], cx, shape === 1 ? cy - 1 : cy, Math.max(20, Math.round(size * .52)))}</g>
+      <rect class="plank" x="${cx - 14}" y="${n(foot + 4)}" width="28" height="15" rx="2"/><text x="${cx}" y="${n(foot + 15.5)}" text-anchor="middle">${t.Count}</text></svg>`;
+}
+
+// The travel stamps: every settlement and wonder the player has been to, as a rubber stamp, the newest first. The kind has its
+// shape, and the ink and the tilt follow from the identity of the place. The page lists the visits nowhere else, so the
+// stamps are a list that a screen reader reads.
+const STAMPS_SHOWN = 6;
+
+function stampsOf(stamps, all) {
+  if (!stamps?.length) return "";
+  const shown = all ? stamps : stamps.slice(0, STAMPS_SHOWN);
+  return `<ul class="stamps" role="list">${shown.map((s, k) => `<li>${stampOf(s, k)}</li>`).join("")}</ul>${
+    shown.length < stamps.length ? `<p><button type="button" data-stamps>Show all ${stamps.length}</button></p>` : ""}`;
+}
+
+// How wide a text is in the letters of the stamps, in sizes of its font: a careful guess, a little too wide, since nothing is
+// measured in the page.
+const stampWidth = (text, bold) => [...text].reduce((sum, c) => sum + (/[ijl.,'’-]/.test(c) ? .37 : /[ftrsI ]/.test(c) ? .48 : /[mMW]/.test(c) ? 1.04 : /[wA-Z]/.test(c) ? .82 : .62), 0) * (bold ? 1.07 : .89);
+
+// A text on as few lines as let it be read: another line is taken only where it makes the letters clearly larger.
+function stampLines(text, room, most, lines, bold) {
+  const words = text.split(" ");
+  let best = null;
+  const split = (from, left, taken) => {
+    if (left === 1 || from === words.length - 1) {
+      const all = [...taken, words.slice(from).join(" ")], widest = Math.max(...all.map(l => stampWidth(l, bold))), size = Math.min(most, room / widest);
+      if (!best || size > best.size * (all.length === best.lines.length ? .999 : best.size < 9.5 ? 1.04 : 1.2)) best = { lines: all, size, tight: size < most };
+      return;
+    }
+    for (let to = from + 1; to < words.length; to++) split(to, left - 1, [...taken, words.slice(from, to).join(" ")]);
+  };
+  for (let k = 1; k <= Math.min(lines, words.length); k++) split(0, k, []);
+  return best;
+}
+
+function stampOf(s, k) {
+  const look = lookOf(s.Id), ink = look % 5, tilt = ((look >>> 5) % 13 - 6) * .9, wear = (look >>> 9) % 90, n = v => v.toFixed(1);
+  const kind = s.KindId, art = kind === "wonder" ? icons.Glyphs.Map.wonder : kind === "capital" ? icons.Glyphs.Kingdoms.capital : icons.Glyphs.SettlementKinds?.[kind];
+  const text = (line, y, size, more = "") => `<text y="${n(y)}" font-size="${n(size)}" ${more}>${esc(line)}</text>`;
+  // The rows of a text, the first with its middle at y. A tight line is held to its room, whatever letters the reader has.
+  const rows = (t, y, step, bold) => t.lines.map((l, i) => text(l, y + i * step + t.size * .34, t.size, `${bold ? `class="name2"` : ""} ${t.tight ? `textLength="${n(stampWidth(l, bold) * t.size)}" lengthAdjust="spacingAndGlyphs"` : ""}`)).join("");
+  const day = `Day ${s.Day}`;
+  let high = 136, svg;
+  if (kind === "capital" || kind === "city") {
+    // A round stamp with the name on a bar across it and the kingdom along the upper edge.
+    const name = stampLines(s.Name, 116, 16, 2, true), bar = name.lines.length > 1 ? 38 : 25, step = name.size * 1.06, mid = bar > 25 ? 5 : 3;
+    // The kingdom has the arc from one end of the bar to the other.
+    const up = mid - bar / 2, down = mid + bar / 2, reach = 98 * Math.acos((3 - up) / 49), size = Math.min(11, reach / stampWidth(s.Kingdom));
+    // The rings stop at the bar.
+    const ring = (r, more) => { const a = Math.sqrt(r * r - up * up), b = Math.sqrt(r * r - down * down);
+      return `<path ${more} d="M${n(-a)} ${n(up)}A${r} ${r} 0 0 1 ${n(a)} ${n(up)}M${n(b)} ${n(down)}A${r} ${r} 0 0 1 ${n(-b)} ${n(down)}"/>`; };
+    svg = (kind === "capital" ? ring(64, `class="beads"`) + ring(59.5, `class="thick worn"`) : ring(63, `class="thick worn"`) + ring(59, `class="thin"`))
+      + `<rect class="thick2 worn" x="-65" y="${n(up)}" width="130" height="${bar}" rx="3"/>${rows(name, mid - (name.lines.length - 1) * step / 2, step, true)}
+      <path id="stampArc${k}" class="none" d="M-49 0A49 49 0 0 1 49 0"/>
+      <text font-size="${n(size)}"><textPath href="#stampArc${k}" startOffset="50%">${esc(s.Kingdom)}</textPath></text>
+      ${iconAt(art, 0, up - 14, 22)}${text(day, down + 17, 12.5)}<path class="thin" d="M-17 ${n(down + 25)}H17M-10 ${n(down + 29)}H10"/>`;
+  } else if (kind === "village") {
+    // A plain ticket: the glyph and the day above, the name, and the kingdom under a line.
+    const name = stampLines(s.Name, 108, 16, 2, true), realm = stampLines(s.Kingdom, 110, 10.5, 2), step = name.size * 1.06, step2 = realm.size * 1.12;
+    const h = 48 + (name.lines.length - 1) * step + 20 + (realm.lines.length - 1) * step2, top = -h / 2, under = top + 48 + (name.lines.length - 1) * step;
+    high = h + 22;
+    svg = `<rect class="thick worn" x="-62" y="${n(top)}" width="124" height="${n(h)}" rx="7"/><rect class="thin" x="-58.5" y="${n(top + 3.5)}" width="117" height="${n(h - 7)}" rx="4"/>
+      ${iconAt(art, -41, top + 17, 22)}${text(day, top + 21, 12, `x="52" style="text-anchor:end"`)}${rows(name, top + 38.5, step, true)}
+      <path class="thin" d="M-52 ${n(under + 1)}H52"/>${rows(realm, under + 9.5, step2)}`;
+  } else {
+    // The octagon of a town and the seal of a wonder: everything in the middle, one under the other.
+    const seal = kind === "wonder", name = stampLines(s.Name, seal ? 95 : 112, 16, seal ? 3 : 2, true), realm = stampLines(s.Kingdom, seal ? 88 : 108, 10.5, 2);
+    const step = name.size * 1.06, step2 = realm.size * 1.12, tall = 24 + name.lines.length * step + realm.lines.length * step2 + 17;
+    let y = -tall / 2 + 11;
+    const glyph2 = iconAt(art, 0, y, 22);
+    y += 13 + step / 2;
+    const names = rows(name, y, step, true);
+    y += (name.lines.length - .5) * step + 1 + step2 / 2;
+    const realms = rows(realm, y, step2);
+    y += (realm.lines.length - .5) * step2 + 12.5;
+    const h = Math.max(45, tall / 2 + 7), eight = (w, h, c) => `M${n(-w + c)} ${n(-h)}H${n(w - c)}L${n(w)} ${n(-h + c)}V${n(h - c)}L${n(w - c)} ${n(h)}H${n(-w + c)}L${n(-w)} ${n(h - c)}V${n(-h + c)}z`;
+    const star = Array.from({ length: 40 }, (_, i) => { const a = i * Math.PI / 20, r = i % 2 ? 60 : 66; return `${i ? "L" : "M"}${n(r * Math.sin(a))} ${n(-r * Math.cos(a))}`; }).join("") + "z";
+    if (!seal) high = 2 * h + 18;
+    svg = (seal ? `<path class="thick2 worn" d="${star}"/><circle class="thin" r="56"/>` : `<path class="thick worn" d="${eight(64, h, 22)}"/><path class="thin" d="${eight(60, h - 4, 20)}"/>`)
+      + glyph2 + names + realms + text(day, y, 12);
+  }
+  return `<svg class="stamp ink${ink}" viewBox="-68 ${n(-high / 2)} 136 ${n(high)}" role="img" aria-label="${esc(`${s.Name}, ${kind} ${kind === "wonder" ? "in" : "of"} the ${s.Kingdom}, day ${s.Day}`)}">
+      <g transform="rotate(${n(tilt)})" stroke-dashoffset="${wear}">${svg}</g></svg>`;
+}
+
+// The cord of regard: what a person thinks of the player, as a cord between two rings. It is cut when the person is hostile,
+// hangs by a thread when it is wary, is slack when neutral, taut when friendly and knotted when trusting. The word and the
+// number stand in the text beside it, so it is hidden from a screen reader. Where "was" is another level than the one now,
+// the cord moves once from the one to the other: give it only on the drawing that follows a change, or every redraw plays it.
+function regardCord(id, was) {
+  const n = v => +v.toFixed(1), RING = [12, 228], Y = 18, MID = 120;
+  // The colors are those of hemp, brass and thread, and do not follow the theme.
+  const [dark, hemp, shade, light, red] = ["#4a3720", "#c6a56d", "#80612f", "#ecd7a6", "#a5432f"];
+  // A curve of cubic pieces as points one pixel apart, each with its direction, so that the twist runs evenly along it.
+  const curve = (from, ...pieces) => {
+    const raw = [from];
+    for (const [a, b, c] of pieces) {
+      const p = raw[raw.length - 1];
+      for (let k = 1; k <= 60; k++) {
+        const t = k / 60, u = 1 - t, at = i => u * u * u * p[i] + 3 * u * u * t * a[i] + 3 * u * t * t * b[i] + t * t * t * c[i];
+        raw.push([at(0), at(1)]);
+      }
+    }
+    const points = [];
+    let gone = 0, next = 0;
+    for (let k = 1; k < raw.length; k++) {
+      const [p, q] = [raw[k - 1], raw[k]], d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (!d) continue;
+      for (; next <= gone + d; next++) {
+        const t = (next - gone) / d;
+        points.push({ x: p[0] + (q[0] - p[0]) * t, y: p[1] + (q[1] - p[1]) * t, tx: (q[0] - p[0]) / d, ty: (q[1] - p[1]) / d });
+      }
+      gone += d;
+    }
+    return points;
+  };
+  const line = (d, color, width, cap = "round") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+  // A point beside the curve: so far along it from p, and so far to its side.
+  const beside = (p, along, side) => `${n(p.x + p.tx * along - p.ty * side)} ${n(p.y + p.ty * along + p.tx * side)}`;
+  // The rope itself: a dark edge, the hemp, the grooves between the strands and a light on each strand. A part of a curve
+  // keeps the twist of the whole, so two parts of one curve meet without a seam.
+  const rope = (points, from = 0, to = points.length - 1) => {
+    const part = points.slice(from, to + 1), shown = part.filter((_, k) => k % 3 === 0 || k === part.length - 1);
+    const d = "M" + shown.map(p => `${n(p.x)} ${n(p.y)}`).join("L");
+    let grooves = "", lights = "";
+    for (let k = 3; k < points.length - 2; k += 5) {
+      if (k < from || k > to) continue;
+      const p = points[k];
+      grooves += `M${beside(p, -2.8, -3.1)}C${beside(p, -.4, -2.6)} ${beside(p, .4, 2.6)} ${beside(p, 2.8, 3.1)}`;
+      if (k + 3 <= to) { const q = points[Math.min(k + 2, points.length - 1)]; lights += `M${beside(q, -.9, -1.7)}L${beside(q, .5, .7)}`; }
+    }
+    return line(d, dark, 8.4, "butt") + line(d, hemp, 6.4, "butt") + line(grooves, shade, 1.2, "butt") + line(lights, light, 1.3);
+  };
+  // The red thread that keeps an end from coming apart.
+  const bind = (points, at) => {
+    let turns = "";
+    for (let k = 0; k < 3; k++) { const p = points[at + k * 2]; turns += `M${beside(p, 0, -3.4)}L${beside(p, 0, 3.4)}`; }
+    const p = points[at + 2];
+    return line(`M${beside(p, 0, -4)}L${beside(p, 0, 4)}`, dark, 7.4, "butt") + line(turns, red, 1.7, "butt");
+  };
+  // The edge of an end that shows, such as the one that comes up out of a ring.
+  const tip = p => line(`M${beside(p, 0, -3.6)}L${beside(p, 0, 3.6)}`, dark, 1.2);
+  // The loose strands of an end that has come apart: each a curve to a point along and beside the last of the rope.
+  const strands = (p, list) => {
+    const all = list.map(([bendA, bendS, endA, endS, w = 2]) => ({ d: `M${beside(p, -1.5, Math.sign(endS || bendS) * 1.4)}Q${beside(p, bendA, bendS)} ${beside(p, endA, endS)}`, w }));
+    return all.map(s => line(s.d, dark, s.w + 1.6)).join("") + all.map(s => line(s.d, hemp, s.w)).join("");
+  };
+  const last = points => points[points.length - 1];
+  const rings = RING.map(x => `<circle cx="${x}" cy="${Y}" r="7.5" fill="none" stroke="${dark}" stroke-width="5"/><circle cx="${x}" cy="${Y}" r="7.5" fill="none" stroke="#cfa347" stroke-width="3"/>
+    <path d="M${x - 6.2} ${Y - 4.2}A7.5 7.5 0 0 1 ${x + 1} ${Y - 7.4}" fill="none" stroke="#f4dc97" stroke-width="1.2" stroke-linecap="round"/>`).join("");
+  // Both halves run from their ring to the middle.
+  const [left, right] = [RING[0] + 5, RING[1] - 5], half = (side, inner) => `<g class="cord${side}">${inner}</g>`;
+  const drawings = {
+    Hostile: () => {
+      const a = curve([left, Y], [[42, 17], [64, 24], [80, 34]]), b = curve([right, Y], [[200, 17], [182, 22], [165, 32]]);
+      return half("Left", strands(last(a), [[6, -4, 11, -8], [6, 0, 13, -1], [4, 3, 8, 6], [7, -1, 15, -5, .8]]) + rope(a) + tip(a[0]) + bind(a, 11))
+        + half("Right", strands(last(b), [[6, 4, 10, 9], [6, 1, 13, 2], [4, -3, 9, -5], [7, 3, 15, 6, .8]]) + rope(b) + tip(b[0]) + bind(b, 11));
+    },
+    Wary: () => {
+      const a = curve([left, Y], [[42, 20], [64, 23], [85, 24]]), b = curve([right, Y], [[198, 20], [176, 23], [155, 24]]);
+      const thread = `M82 24.2C95 27.5 106 23 120 25.5S145 27.5 158 24.2`;
+      return `<g class="cordThread">${line(thread, dark, 3.6)}${line(thread, hemp, 2)}</g>`
+        + half("Left", strands(last(a), [[10, -2, 17, -7.5], [6, -2, 8, -9, 1.1], [9, 2, 13, 8, 1.5]]) + rope(a) + tip(a[0]) + bind(a, 11))
+        + half("Right", strands(last(b), [[11, 1, 18, 8, 1.5], [9, -2, 14, -7.5], [6, 2, 8, 9, 1.1]]) + rope(b) + tip(b[0]) + bind(b, 11));
+    },
+    Neutral: () => {
+      const a = curve([left, Y], [[66, 44], [174, 44], [right, Y]]), b = [...a].reverse();
+      return `<g class="cordSlack">${rope(a)}${tip(a[0])}${tip(b[0])}${bind(a, 11)}${bind(b, 11)}</g>`;
+    },
+    Friendly: () => {
+      const a = curve([left, Y], [[80, Y], [160, Y], [right, Y]]), b = [...a].reverse(), m = MID - left;
+      return half("Left", rope(a, 0, m) + tip(a[0]) + bind(a, 11)) + half("Right", rope(a, m) + tip(b[0]) + bind(b, 11));
+    },
+    // Two cords tied in a reef knot: each comes up through the bend of the other, over its two legs and back under them.
+    Trusting: () => {
+      const tied = s => {
+        const at = (x, y) => [MID + s * x, Y + s * y];
+        return curve([s > 0 ? left : right, Y], [at(-70, 0), at(-48, 1), at(-34, -3)], [at(-28, -5), at(-14, -5), at(-8, -6)], [at(-3, -7), at(2, -13), at(10, -13)],
+          [at(19, -13), at(24, -7), at(24, 0)], [at(24, 7), at(19, 13), at(10, 13)], [at(2, 13), at(-3, 7), at(-8, 6)], [at(-16, 5), at(-28, 5), at(-37, 11)]);
+      };
+      const [a, b] = [tied(1), tied(-1)], start = MID - 42 - left, end = points => bind(points, points.length - 7) + tip(last(points));
+      // Where the second cord goes over the first: its two crossings above and below the middle.
+      const over = b.flatMap((p, k) => Math.abs(p.x - MID) < 13 ? [k] : []), split = over.findIndex((k, i) => i && k - over[i - 1] > 1);
+      return half("Left", rope(a, 0, start) + tip(a[0]) + bind(a, 11)) + half("Right", rope(b, 0, start) + tip(b[0]) + bind(b, 11))
+        + `<g class="cordKnot">${rope(b, start - 1)}${end(b)}${rope(a, start - 1)}${end(a)}${rope(b, over[0], over[split - 1])}${rope(b, over[split], last(over))}</g>`;
+    },
+  };
+  if (!Object.hasOwn(drawings, id)) return "";
+  const moves = was && was !== id && Object.hasOwn(drawings, was);
+  return `<svg class="cord${moves ? ` to${id}` : ""}" viewBox="0 0 240 44" width="240" height="44" aria-hidden="true">${rings}${
+    moves ? `<g class="cordWas">${drawings[was]()}</g>` : ""}<g class="cordNow">${drawings[id]()}</g></svg>`;
+}
+
+// The mark of the craft: a badge of leather with the glyph of the vocation, and one, two or three stars of three for the
+// apprentice, the journeyman and the master. Without a grade or a glyph there is no badge at all: a person under cover has
+// neither, and an empty badge would give it away. The words beside it say the same, so it is hidden from a screen reader.
+function craftMark(vocation, grade) {
+  const stars = ["Apprentice", "Journeyman", "Master"].indexOf(grade) + 1, art = icons.Glyphs.Vocations?.[vocation?.Id];
+  if (!stars || !art) return "";
+  const badge = "M7 5.5C14 3 21 5 28 2.5C35 5 42 3 49 5.5C52 6.5 53 8.5 53 11.5V41C53 53 41 60 28 65.5C15 60 3 53 3 41V11.5C3 8.5 4 6.5 7 5.5z";
+  const seam = "M9.5 9.6C16 7.6 22 9 28 6.8C34 9 40 7.6 46.5 9.6C48.3 10.2 48.9 11.2 48.9 13V41C48.9 50 39.5 55.8 28 60.9C16.5 55.8 7.1 50 7.1 41V13C7.1 11.2 7.7 10.2 9.5 9.6z";
+  const star = (x, y, held) => {
+    const points = Array.from({ length: 10 }, (_, k) => { const a = k * Math.PI / 5, r = k % 2 ? 2.3 : 5.2; return `${(x + r * Math.sin(a)).toFixed(1)} ${(y - r * Math.cos(a)).toFixed(1)}`; });
+    return `<path d="M${points.join("L")}z" ${held ? `fill="#ffd968" stroke="#3a2110" stroke-width="1"` : `fill="#3a2110" fill-opacity=".22" stroke="#3a2110" stroke-opacity=".55" stroke-width=".8"`} stroke-linejoin="round"/>`;
+  };
+  return `<svg class="craft" viewBox="0 0 56 68" width="56" height="68" aria-hidden="true"><path d="${badge}" fill="#b98250" stroke="#3a2110" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M52 12V41C52 52 40.5 59 28 64.3C15.5 59 4 52 4 41V37C5 48 16 54.5 28 59.5C40 54.5 50 48 50.5 37z" fill="#8f5c33" fill-opacity=".55"/>
+    <path d="M5 36V12C5 9.5 6 8 8 7.3C15 5 21.5 7 28 4.5" fill="none" stroke="#dcae7c" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="${seam}" fill="none" stroke="#6d4322" stroke-width="2.2" stroke-opacity=".6"/><path d="${seam}" fill="none" stroke="#f3e2bb" stroke-width="1.3" stroke-dasharray="3 2.2" stroke-linecap="butt"/>
+    <g color="#2b1709">${art.replace("<svg ", '<svg x="14" y="12" ').replace('width="32"', 'width="28"').replace('height="32"', 'height="28"')}</g>
+    ${star(17, 46.5, true)}${star(28, 50, stars > 1)}${star(39, 46.5, stars > 2)}</svg>`;
+}
+
+// The constellation of the player: its ten abilities as ten stars in a night sky, in the order of the list, the first at the
+// top and the others clockwise. A higher ability stands further out and is a larger star. The inner ring is at 7, the average
+// of a grown human, and the outer one at 20, the most there is. The sky is dark in both themes. The list under it holds the
+// same numbers with their names, so the sky is hidden from a screen reader.
+function constellation(abilities) {
+  if (!abilities?.length) return "";
+  const [W, H, first, most] = [272, 294, 14, 96], [cx, cy] = [W / 2, H / 2], n = v => +v.toFixed(1);
+  const far = v => first + (most - first) * (Math.min(20, Math.max(1, v)) - 1) / 19, turn = 2 * Math.PI / abilities.length;
+  const on = (a, r) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  const stars = abilities.map((ability, k) => {
+    const a = k * turn, r = far(ability.Now), [x, y] = on(a, r);
+    // The icon and the number under it stand past the outer ring, just as far out as keeps them clear of a star of 20.
+    const [lx, ly] = on(a, most + 13 + 10 * Math.abs(Math.sin(a)) + 16 * Math.abs(Math.cos(a)));
+    return { ability, a, r, x, y, lx, ly, size: 3.2 + 6 * (Math.min(20, Math.max(1, ability.Now)) - 1) / 19 };
+  });
+  let sky = "", rays = "", marks = "", labels = "";
+  // The faint stars behind: always the same ones, spread evenly and with no pattern the eye finds. None stands under a label.
+  for (let k = 1; k <= 90; k++) {
+    const x = 5 + (k * .7548777 % 1) * (W - 10), y = 5 + (k * .5698403 % 1) * (H - 10);
+    if (stars.some(s => Math.abs(s.lx - x) < 14 && Math.abs(s.ly - y) < 21) || (x < 84 && y > H - 22)) continue;
+    sky += `<circle cx="${n(x)}" cy="${n(y)}" r="${[.6, .8, .6, 1.1, .7][k % 5]}" opacity="${[.35, .55, .3, .6, .4][k % 5]}"/>`;
+  }
+  for (const { ability, a, x, y, lx, ly, size: s } of stars) {
+    const [x1, y1] = on(a, 5), [x2, y2] = on(a, most), art = icons.Abilities?.[ability.Id], w = s * .2;
+    rays += `M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`;
+    marks += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(s * .75)}" fill="#ffe9ad" opacity=".22"/><path d="M${n(x)} ${n(y - s)}Q${n(x + w)} ${n(y - w)} ${n(x + s)} ${n(y)}Q${n(x + w)} ${n(y + w)} ${n(x)} ${n(y + s)}Q${n(x - w)} ${n(y + w)} ${n(x - s)} ${n(y)}Q${n(x - w)} ${n(y - w)} ${n(x)} ${n(y - s)}z"/>`;
+    labels += `${(art ?? "").replace("<svg ", `<svg x="${n(lx - 11)}" y="${n(ly - 18)}" `).replace('width="32"', 'width="22"').replace('height="32"', 'height="22"')}<text x="${n(lx)}" y="${n(ly + 15)}" text-anchor="middle">${esc(ability.Now)}</text>`;
+  }
+  // The number of the inner ring stands between two rays, where the line between the stars is furthest from the ring.
+  const ring = far(7), room = stars.map((s, k) => {
+    const next = stars[(k + 1) % stars.length].r;
+    return { a: s.a + turn / 2, gap: Math.abs(2 * Math.cos(turn / 2) * s.r * next / (s.r + next) - ring) };
+  }).reduce((p, q) => q.gap > p.gap + .5 ? q : p), [rx, ry] = on(room.a, ring);
+  return `<svg class="nightSky" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="8" fill="#1a2440" stroke="#3c4a70"/>
+    <g fill="#dfe6f5">${sky}</g><path d="${rays}" stroke="#8fa3cf" stroke-width=".7" opacity=".3"/>
+    <circle cx="${cx}" cy="${cy}" r="${most}" fill="none" stroke="#8fa3cf" stroke-width=".8" opacity=".4"/>
+    <path d="M${stars.map(s => `${n(s.x)} ${n(s.y)}`).join("L")}z" fill="#9db8ea" fill-opacity=".14" stroke="#b9cdf2" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="${cx}" cy="${cy}" r="${n(ring)}" fill="none" stroke="#e8c777" stroke-width="1" stroke-dasharray="2.5 3" opacity=".75"/>
+    ${room.gap > 10 ? `<text class="ringOf" x="${n(rx)}" y="${n(ry + 3.5)}" text-anchor="middle">7</text>` : ""}
+    <g fill="#ffe9ad">${marks}</g><g color="#dfe6f5">${labels}</g>
+    <circle cx="13" cy="${H - 12}" r="4.5" fill="none" stroke="#e8c777" stroke-dasharray="2 1.5"/><text class="ringOf" x="21" y="${H - 8.5}">7 is average</text></svg>`;
+}
+
+// What the drawings of a household have in common: the given name of a person, and names as a list in words.
+const givenName = name => String(name ?? "").trim().split(/\s+/)[0];
+const inWords = names => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
+// The width of a text in an SVG, which cannot measure or cut one by itself: a guess for each letter, on the safe side.
+const textWidth = (text, size) => [...text].reduce((sum, c) => sum + (/[il.,'|!jI]/.test(c) ? .31 : /[frt\-]/.test(c) ? .42 : /[mwMW@]/.test(c) ? .93 : /[A-Z]/.test(c) ? .7 : c.charCodeAt(0) > 591 ? 1.05 : .58), 0) * size;
+const cutText = (text, width, size) => {
+  if (textWidth(text, size) <= width) return text;
+  let short = [...text];
+  while (short.length > 1 && textWidth(short.join("") + "…", size) > width) short.pop();
+  return short.join("") + "…";
+};
+
+// The life candles: one for each member of the household, and the wax is what is left of the lifespan of its race, so an
+// elf of 273 and a human of 30 stand about as tall. Who has outlived the lifespan has a stub that still burns: nothing in
+// the world says when a person dies, so nothing here does. A click opens the member. The list of members holds the same
+// buttons, so the keyboard passes the candles by. A screen reader still finds them, since how long a race lives stands in
+// no other words on the card.
+function lifeCandles(members, openSlot, household) {
+  const all = (members ?? []).filter(x => x.Left != null);
+  if (!all.length) return "";
+  const n = v => v.toFixed(1), outlived = x => x.Left <= 0, years = x => `${x} ${x === 1 ? "year" : "years"}`;
+  // As many in a row as leave every name some room, and rows of about the same length: on a narrow card and on a wide one.
+  const inRow = most => Math.ceil(all.length / Math.ceil(all.length / most));
+  const draw = (x, open) => {
+    // How a candle has melted is its own and stays so: it follows from the household and the slot.
+    const vary = k => (Math.imul(household * 97 + x.Slot * 31 + k * 13 + 7, 2654435761) >>> 0) / 4294967296;
+    const left = Math.min(1, Math.max(0, x.Left)), high = 5 + 49 * left, half = 8.5 + 1.5 * vary(1), top = 79 - high;
+    const [l, r] = [28 - half, 28 + half], lean = 2.4 * vary(2) - 1.2, drip = 28 + (vary(3) < .5 ? -1 : 1) * (half - 3.4);
+    // A stub has run out over its dish. A candle has a hollow around its wick, and wax that ran down its side.
+    const wax = outlived(x)
+      ? `<path d="M14.5 79c.5 -3.5 4 -2.5 6 -4.5q7 -2.5 14 .5c2 1.5 6 .5 7 4z" fill="#efe2bf"/><path class="fine" d="M20 77.5q8 -2 15 .3"/>`
+      : `<path d="M${n(l)} 79V${n(top + 1.2)}q${n(half * .4)} -2.6 ${n(half)} -.4t${n(half)} -1.4V79z" fill="#efe2bf"/>
+        <path d="M${n(r - 4)} 78.4V${n(top + 1.6)}l3.3 -1V78.4z" fill="#d9c593" stroke="none"/>`
+        + (high > 14 ? `<path class="fine" d="M${n(drip)} ${n(top + 3)}v${n(Math.min(high - 9, 6 + 14 * vary(4)))}"/>` : "");
+    // What has burned down, as a faint outline of the whole candle.
+    const whole = left < .97 ? `<path class="whole" d="M${n(l)} ${n(Math.min(74, top - 1))}V25H${n(r)}V${n(Math.min(74, top - 1))}"/>` : "";
+    const wick = outlived(x) ? 74 : top + .8;
+    const flame = `<g transform="translate(28 ${n(wick)})"><path d="M0 0V-5" class="wick"/>
+      ${open ? `<circle cy="-10" r="13" fill="#f0a63c" fill-opacity=".16" stroke="none"/><circle cy="-10" r="8.5" fill="#f0a63c" fill-opacity=".24" stroke="none"/>` : ""}
+      <path d="M0 -3c-4.2 0 -5.2 -4.4 -3 -7.8c1.4 -2.2 2.3 -4 ${n(3 + lean)} -8.2c.8 4 2 5.6 ${n(3.2 - lean)} 8c2 3.6 .8 8 -3.2 8z" fill="#e8912d" stroke="#a85a1c"/>
+      <path d="M0 -4c-2.2 0 -2.5 -2.6 -1.3 -4.4q1 -1.5 1.4 -3.2q.4 1.7 1.3 3.2c1.1 1.8 .7 4.4 -1.4 4.4z" fill="#fbe7b4" stroke="none"/></g>`;
+    // The candle of the open person stands in a dish with a ring to carry it by, and has a light around its flame.
+    return `<svg viewBox="0 0 56 86" aria-hidden="true">${open ? `<circle class="ring2" cx="49" cy="79.5" r="3.7"/>` : ""}
+      <path d="M9 78.5h38q-1.5 6 -8.5 6.7h-21q-7 -.7 -8.5 -6.7z" fill="#b8903f"/><path class="shine" d="M13.5 81.3q1 1.6 4 2h9"/>${whole}${wax}${flame}</svg>`;
+  };
+  const cells = all.map(x => {
+    const open = x.Slot === openSlot, given = givenName(x.Name);
+    const words = esc(`${x.Name}, ${years(x.Age)}, ${outlived(x) ? `has outlived the lifespan of its race (${years(x.Lifespan)})` : `the lifespan of its race is ${years(x.Lifespan)}`}`);
+    const inside = `${draw(x, open)}<b>${esc(given)}</b><small>${years(x.Age)}</small>`;
+    return open ? `<span class="candle open" role="img" title="${words}" aria-label="${words}. The person on this card">${inside}</span>`
+      : `<button type="button" class="candle" data-meet="${household},${x.Slot}" tabindex="-1" title="${words}" aria-label="${words}">${inside}</button>`;
+  }).join("");
+  const old = all.filter(outlived).map(x => esc(givenName(x.Name)));
+  return `<div class="candles"><div class="candleRows" role="group" aria-label="The household as candles" style="--few:${inRow(5)};--many:${inRow(8)}">${cells}</div></div>
+    <p class="note">The candle is what is left of the lifespan of its race.${old.length ? ` ${inWords(old)} ${old.length === 1 ? "has" : "have"} outlived it.` : ""}</p>`;
+}
+
+// The height rule: the player, the open person and the members of its household the player has met, on one scale from the
+// ground up. The figures are plain on purpose: only the height, the width and the proportions of a child say anything.
+// The card says the heights nowhere else, so the drawing is an image with the names and the heights as its words.
+function heightRule(people2) {
+  if (!people2 || people2.length < 2 || people2.some(p => !(p.HeightCm > 0))) return "";
+  const n = v => v.toFixed(1), mix = (a, b, t) => a + (b - a) * t;
+  const label = p => p.Kind === "you" ? "You" : givenName(p.Name);
+
+  // One figure on a height of 100, from the top down. The half widths are those of a grown person, and the parts move
+  // apart or together: a child has a larger head and shorter legs, by how much of its growth is still to come.
+  const figure = p => {
+    const child = Math.min(1, Math.max(0, (1 - (p.Growth ?? 1)) / .71));
+    // The width follows the weight for the height, held within limits. A child is slighter for its height than a grown person.
+    const build = p.WeightKg > 0 ? p.WeightKg / (p.HeightCm / 100) ** 2 / (22 * (1 - .3 * child)) : 1;
+    const f = Math.min(1.36, Math.max(.84, build ** .6)) - 1, wide = 1 + f * .6, belly = 1 + f * 1.35, limb = 1 + f * .85;
+    const head = mix(13.4, 25, child), fork = mix(51, 67, child);
+    const y = v => v < 13.4 ? v / 13.4 * head : v < 51 ? mix(head, fork, (v - 13.4) / 37.6) : mix(fork, 100, (v - 51) / 49);
+    // The arm hangs beside the body and gives way to a broad one.
+    const arm = 12 * wide + Math.max(0, 7.6 * belly - 8.6), half = 1.75 * limb;
+    const side = [
+      [2.5 * limb, 10.5], [2.7 * limb, 14.8], [6.3 * wide, 16.9], [arm - half * .3, 18.8], [arm + half * .9, 22.4], [arm + .3 + half * 1.05, 27], [arm + 1 + half * 1.05, 34], [arm + 1.7 + half * .8, 45.5],
+      [arm + 1.7 + half * .85, 50], [arm + 1.1, 53], [arm + 1 - half * .6, 50], [arm + 1.4 - half * .8, 45.5], [arm + .4 - half, 34], [arm - 1 - half * .9, 25.5],
+      [mix(8.1 * belly, 8.4 * wide, .4), 31], [7.9 * belly, 38], [8.4 * belly, 46], [8.4 * belly, 53], [7.8 * limb, 63], [6.9 * limb, 74], [6.6 * limb, 81], [5.4 * limb, 92],
+      [6.6 * limb, 97.6], [6.4 * limb, 99.9], [1.4, 99.9], [1.3, 92], [1.2, 80], [1.1, 73], [.8, 60], [0, 53.5]];
+    // The outline runs down one side and up the other as one soft line.
+    const line = [...side, ...side.slice(0, -1).reverse().map(([x, v]) => [-x, v])].map(([x, v]) => [x, y(v)]);
+    return { line, head, round: mix(.74, .86, child), half: (arm + 1.8 + half) * p.HeightCm / 100 };
+  };
+
+  // As many as stay readable stand side by side: the player and the open person always, and the last of the household go first.
+  const top = Math.max(200, (Math.floor(Math.max(...people2.map(p => p.HeightCm)) / 50) + 1) * 50);
+  const [ruler, most, tall] = [40, 300, 158];
+  let shown = people2.slice(0, 8).map(p => ({ p, ...figure(p) })), scale, slots, room, total;
+  for (; ; shown.pop()) {
+    // Two rows of names where there are many, so that each name has the room of two figures.
+    const least = shown.length > 4 ? 27 : 50;
+    [room, scale] = [Math.min(most, ruler + 72 * shown.length) - ruler, tall / top];
+    const fit = s => shown.map(q => Math.max(least, q.half * 2 * s + 5));
+    while (scale > .2 && fit(scale).reduce((a, b) => a + b) > room) scale *= .98;
+    slots = fit(scale);
+    total = slots.reduce((a, b) => a + b);
+    if (shown.length <= 2 || scale * top >= 90 && total <= room) break;
+  }
+  const left = people2.slice(shown.length), spare = (room - total) / shown.length, ground = 14 + top * scale, W = ruler + room;
+  let x = ruler;
+  shown.forEach((q, k) => { q.x = x + (slots[k] + spare) / 2; x += slots[k] + spare; });
+
+  const up = cm => ground - cm * scale;
+  let svg = "";
+  for (let cm = 50; cm <= top; cm += 50) svg += `<path class="level" d="M${ruler - 4} ${n(up(cm))}H${W}"/>`;
+  svg += `<rect class="rod" x="${ruler - 15}" y="${n(up(top) - 2)}" width="10" height="${n(top * scale + 2)}"/>`;
+  for (let cm = 0; cm <= top; cm += 10) {
+    if (cm && cm < top) svg += `<path class="tick" d="M${ruler - 5} ${n(up(cm))}h${cm % 50 ? -4 : -10}"/>`;
+    if (cm % 50 === 0) svg += `<text class="quiet" x="${ruler - 19}" y="${n(up(cm) + (cm ? 3.8 : 1))}" text-anchor="end">${cm}</text>`;
+  }
+  // The width of each name: all of it where there is room. Two names in one row that would touch give way, the longer one
+  // first. In the upper of two rows a name also keeps off the lines that lead to the lower one.
+  const rows = shown.length > 4;
+  shown.forEach((q, k) => {
+    // The name of the open person is bold, so it counts as set a size larger.
+    [q.name, q.size] = [label(q.p), q.p.Kind === "open" ? 13 : 12];
+    q.wide = Math.min(Math.max(38, textWidth(q.name, q.size) + 1), 2 * (W + 7 - q.x), 2 * (q.x - 1));
+    if (rows && k % 2 === 0) for (const o of [shown[k - 1], shown[k + 1]]) if (o) q.wide = Math.min(q.wide, 2 * Math.abs(o.x - q.x) - 6);
+  });
+  for (let turn = 0; turn < 900; turn++) {
+    const tight = shown.map((q, k) => [q, shown[k + (rows ? 2 : 1)]]).find(([q, o]) => o && (q.wide + o.wide) / 2 + 5 > o.x - q.x);
+    if (!tight) break;
+    (tight[0].wide > tight[1].wide ? tight[0] : tight[1]).wide -= 1;
+  }
+  shown.forEach((q, k) => {
+    const s = q.p.HeightCm * scale / 100, at = ([px, py]) => [q.x + px * s, ground - (100 - py) * s], m = q.line.map(at), c = m.length;
+    // A curve through every point of the outline.
+    let d = `M${n(m[0][0])} ${n(m[0][1])}`;
+    for (let i = 0; i < c; i++) {
+      const [a, b, e, g] = [m[(i + c - 1) % c], m[i], m[(i + 1) % c], m[(i + 2) % c]];
+      d += `C${n(b[0] + (e[0] - a[0]) / 6)} ${n(b[1] + (e[1] - a[1]) / 6)} ${n(e[0] - (g[0] - b[0]) / 6)} ${n(e[1] - (g[1] - b[1]) / 6)} ${n(e[0])} ${n(e[1])}`;
+    }
+    const low = rows && k % 2 === 1, y1 = ground + 15 + (low ? 28 : 0);
+    svg += `<g class="${q.p.Kind === "you" ? "self" : q.p.Kind === "open" ? "open" : "kin2"}"><path d="${d}z"/><ellipse cx="${n(q.x)}" cy="${n(ground - (100 - q.head / 2) * s)}" rx="${n(q.head / 2 * q.round * s)}" ry="${n(q.head / 2 * s)}"/>`
+      + (low ? `<path class="lead2" d="M${n(q.x)} ${n(ground + 4)}V${n(y1 - 12)}"/>` : "")
+      + `<text x="${n(q.x)}" y="${n(y1)}" text-anchor="middle">${esc(cutText(q.name, q.wide, q.size))}</text><text class="quiet" x="${n(q.x)}" y="${n(y1 + 12.5)}" text-anchor="middle">${q.p.HeightCm} cm</text></g>`;
+  });
+  const words = "Heights: " + shown.map(q => `${q.p.Kind === "you" ? "you" : q.p.Name} ${q.p.HeightCm} cm`).join(", ") + ".";
+  const H = ground + (rows ? 60 : 32);
+  return `<svg class="heightRule" viewBox="0 0 ${W + 8} ${n(H)}" style="max-width:${Math.round((W + 8) * 1.2)}px" role="img" aria-label="${esc(words)}">${svg}<path class="floor" d="M${ruler - 15} ${n(ground)}H${W}"/></svg>`
+    + (left.length ? `<p class="note">Not drawn for want of room: ${inWords(left.map(p => `${esc(givenName(p.Name))} (${p.HeightCm} cm)`))}.</p>` : "");
 }
 
 // ───────── The map ─────────
@@ -885,13 +1691,26 @@ $("main").addEventListener("click", e => {
   if (t.dataset.body) return showPersonBody(true);
   if (t.dataset.meet) return meet(...t.dataset.meet.split(",").map(Number));
   if (t.dataset.ask) return ask(t.dataset.ask);
+  if (t.dataset.trade) return showTrade(t.dataset.trade);
   if ("all" in t.dataset) { people.all = true; return drawPeopleList(); }
 });
+// The way rose: a click on a hamlet takes the step of its row, and pointing at either marks both.
+$("steps").addEventListener("click", e => {
+  const way = e.target.closest(".way2");
+  if (way && !busy) $("steps").querySelector(`[data-step="${way.dataset.way}"]`)?.click();
+});
+const markWay = e => {
+  const at = e.target.closest(".way2")?.dataset.way ?? e.target.closest(".step")?.dataset.step;
+  for (const x of $("steps").querySelectorAll(".way2, .step")) x.classList.toggle("on", e.type !== "mouseleave" && (x.dataset.way ?? x.dataset.step) === at);
+};
+$("steps").addEventListener("mouseover", markWay);
+$("steps").addEventListener("mouseleave", markWay);
 $("toSaves").addEventListener("click", () => { if (!busy) showSaves(); });
 // The pictures of the player are in the part beside the place.
 $("side").addEventListener("click", e => {
-  const t = e.target.closest("button[data-face], button[data-body]");
-  if (t?.dataset.face) showFace(t.dataset.face);
+  const t = e.target.closest("button[data-face], button[data-body], button[data-stamps]");
+  if (t && "stamps" in t.dataset) { stampsAll = true; renderSide(); }
+  else if (t?.dataset.face) showFace(t.dataset.face);
   else if (t?.dataset.body) showBody(true);
 });
 $("people").addEventListener("change", e => {
