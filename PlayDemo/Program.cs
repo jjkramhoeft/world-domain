@@ -1,4 +1,5 @@
 using System.Globalization;
+using Frames;
 using Play;
 using PlayDemo;
 using Portraits;
@@ -35,6 +36,22 @@ app.UseStaticFiles();
 
 // The icons and the glyphs the page shows beside their words, once.
 app.MapGet("/api/icons", () => Results.Json(PlayHost.Icons(), PlayHost.Json));
+
+// A decorative frame around a picture, as SVG in black and white: the page gives it its colors. It follows from the
+// address alone, so a browser may keep it.
+app.MapGet("/api/frame.svg", (string style, int width, int height, string seed, HttpResponse response) =>
+{
+    try
+    {
+        var svg = FrameGenerator.GenerateSvg(new FrameOptions { Style = style, Width = width, Height = height, Seed = seed });
+        response.Headers.CacheControl = "private, max-age=86400";
+        return Results.Text(svg, "image/svg+xml");
+    }
+    catch (FrameException e)
+    {
+        return Results.BadRequest(new { error = e.Message });
+    }
+});
 
 // The saves there are to load, the one written last first.
 app.MapGet("/api/saves", (PlayHost host) => Results.Json(host.Saves(), PlayHost.Json));

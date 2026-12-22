@@ -862,7 +862,7 @@ Then open http://localhost:5289. It is a prototype of the creation of the player
 0. **Before you start**: the seed, the image style and the image background of the world, and what earlier
    playthroughs have unlocked: races, reasons, vocations and locked skills.
 1. **Who you are**: the player picks a race, a sex, an age, a weight, a height, a reason to be adventuring, its wealth,
-   its looks and a given name, and pays for some of it with its 10 creation points. The portrait of the looks can be
+   its looks and a given name, and pays for some of it with its 20 creation points. The portrait of the looks can be
    made on ComfyUI.
 2. **The find**: the game looks through the kingdoms around the kingdom (0, 0) for the household the player comes
    from. The player is told only what its reason lets it know.

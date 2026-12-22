@@ -81,6 +81,9 @@
   .frame.tall img { height: auto; object-fit: contain; }
   aside .frame.tall { aspect-ratio: auto; min-height: 0; }
   aside .frame.tall:not(:has(img)) { aspect-ratio: 2 / 3; }
+  /* The decorative frame over a picture. It replaces the line and the round corners of the box, which would cut its corners. */
+  .frame.framed { position: relative; border: 0; border-radius: 0; }
+  .frame > .ornament { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--ink); }
   /* The portrait and the full-body picture of the player stand side by side. */
   .pics2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
   .pics2 p { margin: 0; font-size: 12.5px; }
@@ -366,6 +369,25 @@ async function picture(url) {
   return { error: (await response.json().catch(() => null))?.error ?? "The picture could not be made." };
 }
 
+// The decorative frame over the picture in a box: decoration only, so it is hidden from a screen reader. It is drawn for
+// the size the box has now and scales with it. A box without a picture gets none.
+const ornaments = new Map();
+async function ornament(box, style, seed) {
+  const img = box?.querySelector("img");
+  if (!img) return;
+  box.classList.add("framed");
+  await img.decode().catch(() => {});
+  const width = Math.round(box.clientWidth), height = Math.round(box.clientHeight);
+  if (!box.isConnected || width < 96 || height < 96) return;
+  const url = `/api/frame.svg?${new URLSearchParams({ style, width, height, seed })}`;
+  if (!ornaments.has(url)) ornaments.set(url, fetch(url).then(r => r.ok ? r.text() : "").catch(() => ""));
+  const svg = await ornaments.get(url);
+  if (!svg || !box.isConnected || box.querySelector(".ornament")) return;
+  box.insertAdjacentHTML("beforeend", svg
+    .replaceAll('"#000"', '"currentColor"').replaceAll('"#fff"', '"var(--panel)"')
+    .replace("<svg ", '<svg class="ornament" aria-hidden="true" '));
+}
+
 // What the page holds of the pictures: that of the place the player is at, and the portrait and the full-body picture of the player.
 const pics = { scene: null, sceneOf: null, face: null, faceOf: null, body: null, bodyOf: null, making: new Set() };
 const sceneKey = () => `${play.Name}/${play.Map.X},${play.Map.Y}`;
@@ -437,6 +459,7 @@ function drawFace() {
   box.innerHTML = `<div class="frame">${x.url ? `<img src="${x.url}" alt="Your portrait">` : making ? "Your portrait is being made: this takes some seconds." : "No portrait yet."}</div>
     <p>${x.url || making ? "" : `<button data-face="make">Make your portrait</button>`}
       ${x.error ? `<br><span class="error">${esc(x.error)}</span>` : ""}</p>`;
+  ornament(box.querySelector(".frame"), "classic", "player:" + play.Name);
 }
 
 // The full-body picture of the player, made from its portrait: the server makes it ahead where the portrait is stored.
@@ -461,6 +484,7 @@ function drawBody() {
   box.innerHTML = `<div class="frame tall">${x.url ? `<img src="${x.url}" alt="Your full-body picture">` : making ? "Your full-body picture is being made: this takes some seconds." : "No full-body picture yet."}</div>
     <p>${x.url || making ? "" : `<button data-body="make" ${portrait ? "" : "disabled"}>Make your full-body picture</button>${portrait ? "" : `<br><span class="note">It is made from your portrait.</span>`}`}
       ${x.error ? `<br><span class="error">${esc(x.error)}</span>` : ""}</p>`;
+  ornament(box.querySelector(".frame"), "classic", "player:" + play.Name + "/body");
 }
 
 // ───────── Who is here ─────────
@@ -606,6 +630,9 @@ function drawPerson() {
       ${people.noVoice ? `<p class="note">The answer is in plain lines: ${esc(people.noVoice)}</p>` : ""}
       <div class="said" id="said">${m.Said.map(x => saidRow(x, q)).join("") || `<p class="note">Nothing has been said yet. A talk costs no time.</p>`}</div>
     </div></div>`;
+  const who = "person:" + play.Place.Kingdom + "/" + q.Household + "/" + q.Slot;
+  ornament(box.querySelector(".frame:not(.tall)"), "classic", who);
+  ornament(box.querySelector(".frame.tall"), "classic", who + "/body");
 }
 
 // What the player can ask a person about now: an open topic is a button, a closed one a button that waits, with the reason under them.

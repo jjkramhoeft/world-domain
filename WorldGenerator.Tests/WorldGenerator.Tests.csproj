@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Frames\Frames.csproj" />
     <ProjectReference Include="..\Icons\Icons.csproj" />
     <ProjectReference Include="..\model\WorldDomain.csproj" />
     <ProjectReference Include="..\Portraits\Portraits.csproj" />

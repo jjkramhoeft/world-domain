@@ -5,6 +5,12 @@ documents or `StartDemo`. It is a proposal for part three of the creation of
 [player-start.md](player-start.md), and answers its open item "The crystal structures of
 the source as a picture of a character type".
 
+Brought in line on 2026-12-22 with two changes since: the player has 20 creation points in
+place of 10 ([start-demo-changes.md](start-demo-changes.md)), and the beliefs are built
+([belief-system.md](belief-system.md), section 11). What changed here: the edges, the third
+of the Three ties with a measurement, the reasons, the worked example, "Other persons" and the
+open items 1, 2, 3, 5, 6, 7 and 12. It is still a proposal, and the user has ruled on none of it.
+
 ## What was asked
 
 On 2026-12-12 the user asked to bring the proposal "The Bravais Lattice as a Character
@@ -28,7 +34,7 @@ names otherwise:
 | Skill | Skill (`Skill`, section 12 of [society-generation.md](../society-generation.md)). The start demo sells a rank for 1 cp: the row "Skill" is the cp spent there |
 | Hometown, family | Found by the game and kept mostly secret (player-start.md, decisions 2 and 3) |
 | Faction | The faction of the home household (`Household.Faction`): the player does not choose it |
-| Faith | Nothing yet: it waits for the belief system |
+| Faith | Belief (`Belief`, section 11): that of the home household (`Household.Belief`), which the player does not choose. The conviction Faith is another thing: see "The belief among the ties" |
 | Region | Kingdom |
 | Stress, opinion, needs, drift of facets and convictions | Played data, phase 2: not in the domain |
 
@@ -45,7 +51,7 @@ creation points (cp). It decides how the points may be spent:
 - The three **edges** of the unit cell hold the abilities.
 - The three **angles** hold the facets.
 - The **centring**, the extra points of the lattice, holds what the person is tied to:
-  its home, a conviction, or its family, faction and faith.
+  its home, a conviction, or its household, faction and belief.
 
 A lattice of high symmetry is a tight set of rules that pays back in steadiness and trust.
 One of low symmetry is nearly free and pays back nothing but the freedom. The player
@@ -81,10 +87,16 @@ Each edge is one group of abilities (`AbilityGroup`):
 | Bearing | Presence, Beauty |
 
 The **length of an edge** is the cp the player spends on it: every cp of an ability step in
-the group, and the cp of the vocation when its main ability is in the group. The race, the
-sex, the life stage, the draw of section 10 and the +1 Presence of a color that is not of
-the race do not count, so the lattice holds what the player chooses and not what the world
-gives.
+the group, and the cp of a vocation, the first or the second, when its main ability is in
+the group. A vocation that costs nothing adds nothing: an adult and a middle-aged player
+have one from their age, and a Journeyman has one from its reason. The race, the sex, the
+life stage, the draw of section 10 and the +1 Presence of a color that is not of the race
+do not count, so the lattice holds what the player chooses and not what the world gives.
+
+Of the 20 cp (`Costs.Points`) the race, the sex and the age take 3 to 7, so 13 to 17 are
+left for the edges and for what lies on no edge: the wealth, the skills and a color not of
+the race. An even build is 4/4/4 with 1 to 5 cp over, or 5/5/5 for a player who chose
+cheaply.
 
 The player decides which group sits on which edge (a, b, c). That only matters where the
 lattice singles one edge out.
@@ -124,13 +136,45 @@ anchor always gives a boon and an obligation.
 | P, primitive | none | None: self-made | none | none | nothing |
 | C, base-centred | one pair of faces | **Home**: the hometown and the estate of the household | A better opinion in the home kingdom, one wealth level free | Stress that rises the longer the estate is lost, barred or neglected | A reason with a known family and an estate |
 | I, body-centred | the center | **Conviction**: one conviction at 40 or more, or at −40 or less | Half the stress when the person acts on it, a resistance to arguments against it | Double the stress when it acts against it | nothing |
-| F, face-centred | all six faces | **Three ties**: the household, its faction and a faith | A better opinion and one contact in each | Each of the three can call on the person, and their enemies are its enemies | A reason with a known family, a household with a faction, and a faith |
+| F, face-centred | all six faces | **Three ties**: the household, its faction and its belief | A better opinion and one contact in each | Each of the three can call on the person, and their enemies are its enemies | A reason with a known family, and a household with a faction and a belief |
 
 The points of a cell (P 1, C 2, I 2, F 4) are the person and its anchors.
 
 The boons and the obligations are played data: the opinion, the stress and the calls of a
 tie do not exist yet. Only the free wealth level is a step of the creation today
 (`Costs.WealthStep`).
+
+### The belief among the ties
+
+The third tie waited for the belief system, and can now be named: it is the belief of the
+home household.
+
+- **Given, not chosen**, as the faction is. A household of a faction that holds a belief
+  holds that one, and any other has drawn its own or none (section 11.6). The `Player`
+  holds no belief yet and the start demo shows none: both would have to.
+- **It is not the conviction Faith.** The belief says which aspect of God the household
+  holds above the others, and Faith how firmly a person believes. Nothing ties the two, so
+  a player with Three ties can hold the belief of its house and have a Faith of −30. That
+  is a story, not an error. A player who believes above all takes the anchor Conviction,
+  with Faith.
+- **What it gives the tie.** The contact is a priest at a temple or a shrine of the belief
+  (`Settlement.Temples`, in cities and towns only). The call can come from its head
+  (`Belief.Head`) or lead to its holy place. Its enemies are known: those who hold a belief
+  that is Opposed to it, and in a lesser way a Rival (`Belief.RelationTo`).
+
+**Few homes can give all three.** Measured on 2026-12-22 on the five Peopled kingdoms of
+section 11.8 (default seed, 2,540 households):
+
+| Households that hold | Share |
+|---|---|
+| a belief | 71.8 % (50 to 81 % by kingdom) |
+| a faction | 1.0 % (26 households) |
+| both | 0.7 % (19 households) |
+
+So the belief is no longer what closes Three ties: the faction is. The find leans to a
+household with a faction for `razed` and `usurped` only, and for `journeyman` to one of a
+guild. With the lattice picked after the find, nearly every other player would see Sulfur
+and Halite closed (open item 6).
 
 ## The seven systems as sets of rules
 
@@ -163,14 +207,14 @@ Garnet" and never "body-centred cubic".
 | 3 | mC | Orthoclase | Monoclinic | Home | The same, with a place that holds it |
 | 4 | oP | Topaz | Orthorhombic | none | Uneven talents, a steady temper, self-made |
 | 5 | oC | Gallium | Orthorhombic | Home | Steady, and rooted in an estate |
-| 6 | oI | Hemimorphite | Orthorhombic | Conviction | Steady, and driven by one belief |
+| 6 | oI | Hemimorphite | Orthorhombic | Conviction | Steady, and driven by one conviction |
 | 7 | oF | Sulfur | Orthorhombic | Three ties | Steady, and bound on every side |
 | 8 | tP | Cassiterite | Tetragonal | none | The pure specialist |
 | 9 | tI | Zircon | Tetragonal | Conviction | The specialist with a cause |
 | 10 | hR | Calcite | Rhombohedral | none | Balanced talents, one slant all through |
 | 11 | hP | Beryl | Hexagonal | none | An even base with one fixed quirk |
 | 12 | cP | Pyrite | Cubic | none | Perfectly balanced and answerable to no one |
-| 13 | cI | Garnet | Cubic | Conviction | Perfectly balanced around one belief |
+| 13 | cI | Garnet | Cubic | Conviction | Perfectly balanced around one conviction |
 | 14 | cF | Halite | Cubic | Three ties | Perfectly balanced and woven into its society: the tightest build |
 
 ## Why only 14: the missing combinations
@@ -202,7 +246,14 @@ estate:
   on, which gives the reason weight from the first day.
 - **No claim**: `landless` has a family and no estate of its own. Whether it may take Home
   is open.
-- **A belief**: `pilgrimage` and `curse` fit Conviction.
+- **A share already paid out**: `earlyInheritance` has a family whose house and fields stand,
+  and has had its own share in coin. It is open in the same way.
+- **An estate in good order**: `spoiledBrat` may take Home as any reason with a known family
+  may. Its obligation fits the story: the letter that forbids it to come home.
+- **A conviction**: `pilgrimage` and `curse` fit Conviction. For `pilgrimage` it is Faith: the
+  find already prefers a family that is strong in it. The vow is made to God as the belief
+  of the household sees God, so where that household has a faction too, `pilgrimage` fits
+  Three ties as well.
 
 ## What symmetry pays
 
@@ -276,26 +327,31 @@ the body. The exile takes two levels off the wealth of the household, and he buy
 | Race: Dwarf (classic) | 2 | |
 | Sex: male | 1 | |
 | Life stage: Young | 1 | |
-| Vocation: Smith (main ability Might) | 1 | Body |
-| Might +2 | 2 | Body |
-| Wits +1 | 1 | Mind |
-| Presence +1 | 1 | Bearing |
 | Wealth +1 | 1 | |
-| **Total** | **10** | Body 3, Mind 1, Bearing 1 |
+| Vocation: Smith (main ability Might) | 1 | Body |
+| Might +3 | 3 | Body |
+| Endurance +2 | 2 | Body |
+| Wits +3 | 3 | Mind |
+| Presence +3 | 3 | Bearing |
+| Skills: three ranks | 3 | |
+| **Total** | **20** | Body 6, Mind 3, Bearing 3 |
 
-- **The edges:** Mind and Bearing are equal at 1, and the Body stands alone at 3. The rule
-  of the tetragonal system holds.
+- **The edges:** Mind and Bearing are equal at 3, and the Body stands alone at 6. The rule
+  of the tetragonal system holds. 8 of the 20 cp lie on no edge.
 - **The angles:** all three clusters are square, so every facet is between 35 and 65. He
   is a moderate man.
 - **The anchor:** Conviction. Tradition at 45, which suits a dwarf banished from the hall
   he believes in. His household's leaning in it is part of what the game gives him.
 
-Two things he cannot do show the constraint at work:
+Three changes show the constraint at work:
 
-- **Buy Might +1 instead of Presence +1.** The edges are Body 4, Mind 1, Bearing 0, no two
-  are equal, and the game offers a **Hemimorphite** (orthorhombic, Conviction), with less
-  Composure and Legibility.
-- **Set Temper to 85.** Nerve is no longer square. The nearest lattice that allows it is
+- **Might +4 and Presence +2.** The edges are Body 7, Mind 3, Bearing 2, no two are equal,
+  and the game offers a **Hemimorphite** (orthorhombic, Conviction), with less Composure
+  and Legibility.
+- **Might +2, Endurance +1, Wits +4 and Presence +4.** The same 20 cp give 4/4/4. All three
+  edges are equal, and the game offers a **Garnet** (cubic, Conviction): more Composure and
+  Legibility, for a smith who is no longer strong above all.
+- **Temper at 85.** Nerve is no longer square. The nearest lattice that allows it is
   monoclinic, which cannot hold a Conviction, so he gives the anchor up or reads it as
   Home: his estate is barred, so he may, and he becomes an **Orthoclase** with its
   obligation already on.
@@ -310,15 +366,16 @@ proposal here is the other way round:
 - **The lattice of a person is read off its stats**, not drawn: the lattice of most
   symmetry that its stats fit. That draws nothing and moves no hash. It needs a length of
   the edges for a person that spent no cp: see "Open".
-- **A household could give its anchors**: Home where it has an estate, Three ties where it
-  has a faction and a faith, Conviction where a person holds one at 40 or more. That
-  needs the estate and the faith, which do not exist.
+- **A household could give its anchors**: Three ties where it has a faction and a belief,
+  Conviction where a person holds one at 40 or more, and Home where it has an estate. The
+  first two can be read today. The estate does not exist.
 - **A settlement then has a character** that can be counted: a guild town heavy in Halite
-  and Sulfur, a frontier camp of Kyanite and Azurite. Whether the draw of section 10 gives
-  such spreads is to be measured before any rule leans on it.
+  and Sulfur, a frontier camp of Kyanite and Azurite. The guild town does not come out of
+  the world as it is: only 0.7 % of the households have both a faction and a belief.
+  Whether the draw of section 10 gives such spreads is to be measured before any rule leans on it.
 - **Reading people.** A check of Insight shows the gem of a person, and the player infers
   the rest: a Halite merchant is moderate in everything and has a family, a faction and a
-  faith to be used as leverage. A Garnet priest will not be argued out of its belief.
+  belief to be used as leverage. A Garnet priest will not be argued out of its conviction.
 - **Speech.** The lattice is a short hint of tone for the voice of a person: measured for
   high symmetry, erratic for low. It only colors the phrasing.
 
@@ -348,25 +405,36 @@ proposal here is the other way round:
 ## Open
 
 1. **The groups.** `AbilityGroup` gives 4, 4 and 2 abilities, where the source had 4, 3
-   and 3. With lengths in cp the size of a group matters less, but the Bearing is a short
-   edge to lengthen with two abilities. The clusters of facets are a first draft as well.
-2. **What counts on an edge.** The vocation counts on the group of its main ability here.
+   and 3. With 20 cp the edges are longer and the difference shows more: at 4/4/4 the Body
+   can be +1 in each of its abilities, and the Bearing is +2 in both. The clusters of facets
+   are a first draft as well.
+2. **What counts on an edge.** The vocations count on the group of their main ability here.
    The source counted skills. The skills are built since 2026-12-14 and cost 1 cp a rank
-   (skills.md, "The player"), and no edge counts them yet. The +1 Presence of a color not of the race does
-   not count.
-3. **Short edges.** With 10 cp, of which race, sex and age take 3 to 6, the edges are small
-   numbers, and the cubic rule is easy to meet with 0/0/0 or 1/1/1. If that is too easy,
-   measure the edges in grown abilities instead.
+   (skills.md, "The player"), and no edge counts them yet. The +1 Presence of a color not
+   of the race does not count.
+3. **Points that lie on no edge.** With 10 cp the worry was short edges. With 20 cp an equal
+   build is a real choice, but 0/0/0 is still a cube, and the wealth and the skills can take
+   all 13 to 17 cp that are left, so a player can have the boons of a Pyrite for
+   nothing. Recommended: count a rank bought in a skill on the edge of the ability the
+   skill names (`Skill.Ability`), which also answers item 2, and ask for an edge of 1 at
+   least. The other ways are a least sum of the edges, or measuring them in grown
+   abilities. How the 20 cp are spent is not measured (start-demo-changes.md).
 4. **The edges of other persons.** A person of the world spent no cp. Its edges could be
    its grown abilities less what the rule gives before the draw (average, race and sex), or
    that plus one for the group of the main ability of its vocation.
 5. **Home against the secret.** The home is found by the game and kept mostly secret
    (player-start.md, decision 3). An anchor Home with a better opinion in the home kingdom
-   tells the player where it comes from, unless the boon is felt and not shown.
-6. **The faction and the faith of Three ties.** The faction is the household's, given and
-   not chosen. The faith waits for the belief system: until then Three ties is out, or is
-   the household and its faction only.
-7. **Landless and Home.** It has a family and no estate.
+   tells the player where it comes from, unless the boon is felt and not shown. Three ties
+   tells more: the faction and the belief of the home.
+6. **Who can have Three ties.** The faction and the belief are the household's, given and not
+   chosen, and 0.7 % of the households have both. Three ways: leave it as the rare find it
+   is; let the player pick the lattice before the find, and have the find ask for such a
+   household; or let the tie to a faction be something else than belonging to it, such as
+   the faction that rules the home kingdom. Recommended: the second, which needs no change
+   of the world. It moves the pick from part three to before the find, so the find must
+   say when it has no such home.
+7. **Landless and Early inheritance, and Home.** Both have a family with an estate, and no
+   claim on it.
 8. **Race affinity.** Each race could have native lattices, and another could cost 1 cp,
    as a color not of the race does. Two native lattices for each of the 28 races would give
    each lattice exactly four races. The source would not rank the seven human races on a
@@ -377,3 +445,5 @@ proposal here is the other way round:
     it. The other way is to build freely and have the game name the lattice at the end:
     less of a constraint, easier to understand.
 11. **Names.** Gallium is a metal among minerals and may want a better name in the game.
+12. **The boon of Home.** A free wealth level is worth 1 cp. That was a tenth of the points
+    when this was written and is a twentieth now, so it may want to be more.

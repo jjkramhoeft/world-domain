@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <ProjectReference Include="..\Frames\Frames.csproj" />
     <ProjectReference Include="..\Icons\Icons.csproj" />
     <ProjectReference Include="..\model\WorldDomain.csproj" />
     <ProjectReference Include="..\Play\Play.csproj" />

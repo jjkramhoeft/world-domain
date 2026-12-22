@@ -1,5 +1,5 @@
 <Solution>
-  <Folder Name="/model/" />
+  <Project Path="Frames/Frames.csproj" />
   <Project Path="Icons/Icons.csproj" />
   <Project Path="MapDemo/MapDemo.csproj" />
   <Project Path="model/WorldDomain.csproj" />
